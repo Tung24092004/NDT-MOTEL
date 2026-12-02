@@ -33,8 +33,10 @@ class AccessTests(BusinessFixture):
 
     def recognize(self, room=None):
         # Mock image recognition only; execute the real authorization and history code.
+        import numpy as np
+        feature = np.ones((1, 128), dtype=np.float32)
         mocks=dict(_face_image_from_base64=object(),_face_load_models=(object(),object()),
-            _face_detect=object(),_face_feature=object(),_face_feature_from_text=object(),_face_compare=.9)
+            _face_detect=object(),_face_feature=feature,_face_feature_from_text=feature,_face_compare=.9)
         from contextlib import ExitStack
         with ExitStack() as stack:
             for name,value in mocks.items():stack.enter_context(patch('core.views_smart_room.'+name,return_value=value))
@@ -162,4 +164,4 @@ class AccessSimulationTests(BusinessFixture):
         req=self.request(self.admin,{'phong':str(self.room.pk),'chu_the':'nguoi_thue','nguoi_id':str(self.tenant.pk)})
         with gia_lap_views('render',side_effect=lambda request,name,ctx:ctx):
             ctx=views.smart_access_control(req)
-        self.assertFalse(ctx['ket_qua']['duoc_phep'])
+        self.assertFalse(ctx['ket_qua']['ready'])

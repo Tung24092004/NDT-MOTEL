@@ -1,0 +1,6 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+{% block title %}Thông báo - NDT MOTEL{% endblock %}
+{% block page_title %}Thông báo{% endblock %}
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">{% endblock %}
+{% block tenant_content %}{% include "core/partials/notification_feed.html" with audience="resident" %}{% endblock %}

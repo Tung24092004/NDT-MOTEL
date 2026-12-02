@@ -424,6 +424,12 @@
 }
 
 @media (max-width: 680px) {
+    .tenant-ui .invoice-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
     .tenant-ui .billing-page {
         padding-top: 8px;
     }
@@ -524,5 +530,349 @@
 
     .tenant-ui .billing-empty {
         min-height: 230px;
+    }
+}
+
+/* Personal payment hierarchy: only the remaining balance is primary. */
+.tenant-ui .billing-overview {
+    grid-template-columns: minmax(260px, .8fr) minmax(0, 1.7fr);
+    margin-bottom: 24px;
+}
+
+.tenant-ui .overview-stats {
+    grid-template-columns: minmax(190px, .8fr) minmax(0, 1.35fr);
+}
+
+.tenant-ui .overview-stats dd {
+    color: #18343b;
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.tenant-ui .overview-stats dd small {
+    display: block;
+    margin-top: 4px;
+    color: #6d8085;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tenant-ui .overview-next-action dd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tenant-ui .overview-next-action .ndt-f5-button {
+    flex: 0 0 auto;
+}
+
+.tenant-ui .invoice-row {
+    grid-template-columns: minmax(170px, .72fr) minmax(245px, 1.08fr) minmax(175px, .7fr) minmax(220px, 1fr) 170px;
+}
+
+.tenant-ui .invoice-identity small {
+    display: block;
+    margin-top: 3px;
+    color: #6d8085;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tenant-ui .invoice-financials {
+    display: grid;
+    gap: 4px;
+    color: #61777d;
+    font-size: 12px;
+}
+
+.tenant-ui .invoice-financials strong {
+    color: #294b53;
+    font-size: 13px;
+}
+
+.tenant-ui .invoice-amount--settled strong {
+    color: #267047;
+    font-size: 18px;
+}
+
+@media (max-width: 1180px) {
+    .tenant-ui .invoice-row {
+        grid-template-columns: minmax(180px, 1fr) minmax(250px, 1.15fr) minmax(220px, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .tenant-ui .billing-overview,
+    .tenant-ui .overview-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .tenant-ui .overview-stats div {
+        border-top: 1px solid #e3ecee;
+        border-left: 0;
+    }
+}
+
+/* Tenant invoice list refinement: one summary and one card per invoice. */
+.tenant-ui .billing-heading {
+    padding-bottom: 18px;
+}
+
+.tenant-ui .tenant-finance-summary {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.1fr) minmax(220px, .8fr) minmax(250px, .9fr);
+    align-items: stretch;
+    margin: 20px 0 28px;
+    border: 1px solid #d8e5e7;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.tenant-ui .tenant-finance-summary > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 20px 24px;
+}
+
+.tenant-ui .tenant-finance-summary > div + div {
+    border-left: 1px solid #e3ecee;
+}
+
+.tenant-ui .tenant-finance-summary__primary {
+    background: #087f8c;
+    color: #fff;
+}
+
+.tenant-ui .tenant-finance-summary__primary > span,
+.tenant-ui .tenant-finance-summary__deadline > span,
+.tenant-ui .tenant-invoice-card__financials dt,
+.tenant-ui .tenant-invoice-card__deadline span {
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.tenant-ui .tenant-finance-summary__primary strong {
+    font-size: clamp(1.85rem, 2.5vw, 2.5rem);
+    line-height: 1.1;
+}
+
+.tenant-ui .tenant-finance-summary__deadline > span,
+.tenant-ui .tenant-invoice-card__financials dt,
+.tenant-ui .tenant-invoice-card__deadline span {
+    color: #6d8085;
+}
+
+.tenant-ui .tenant-finance-summary__deadline strong {
+    color: #18343b;
+    font-size: 1.25rem;
+}
+
+.tenant-ui .tenant-finance-summary__deadline small {
+    color: #5d747a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tenant-ui .tenant-finance-summary__action {
+    align-items: flex-start;
+}
+
+.tenant-ui .tenant-finance-summary__action .ndt-f5-button {
+    margin-top: 4px;
+}
+
+.tenant-ui .tenant-finance-summary__status {
+    color: #5d747a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tenant-ui .register-head {
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.tenant-ui .tenant-invoice-card {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 20px 24px;
+    border: 1px solid #d7e4e6;
+    border-left: 4px solid #bfd2d5;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.tenant-ui .tenant-invoice-card--chua_thanh_toan { border-left-color: #d49a18; }
+.tenant-ui .tenant-invoice-card--cho_xac_nhan { border-left-color: #2e8198; }
+.tenant-ui .tenant-invoice-card--da_thanh_toan { border-left-color: #36855a; }
+.tenant-ui .tenant-invoice-card--qua_han { border-left-color: #c83d34; }
+.tenant-ui .tenant-invoice-card--huy { border-left-color: #89989b; }
+
+.tenant-ui .tenant-invoice-card__head,
+.tenant-ui .tenant-invoice-card__footer,
+.tenant-ui .tenant-invoice-card__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.tenant-ui .tenant-invoice-card__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tenant-ui .tenant-invoice-card__code {
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: #eaf6f6;
+    color: #087581;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.tenant-ui .tenant-invoice-card__identity h3 {
+    margin: 0;
+    color: #18343b;
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.tenant-ui .tenant-invoice-card__context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: -7px 0 0;
+    color: #5d747a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tenant-ui .tenant-invoice-card__context span::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 10px 2px 0;
+    border-radius: 50%;
+    background: #9bb0b4;
+}
+
+.tenant-ui .tenant-invoice-card__financials {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid #e3ecee;
+    border-bottom: 1px solid #e3ecee;
+}
+
+.tenant-ui .tenant-invoice-card__financials > div {
+    min-width: 0;
+    padding: 14px 18px;
+}
+
+.tenant-ui .tenant-invoice-card__financials > div + div {
+    border-left: 1px solid #e3ecee;
+}
+
+.tenant-ui .tenant-invoice-card__financials dd {
+    margin: 5px 0 0;
+    color: #294b53;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.tenant-ui .tenant-invoice-card__financials .tenant-invoice-card__remaining {
+    background: #f3f8f8;
+}
+
+.tenant-ui .tenant-invoice-card__remaining dd {
+    color: #087581;
+    font-size: 18px;
+}
+
+.tenant-ui .tenant-invoice-card__deadline {
+    display: grid;
+    gap: 2px;
+}
+
+.tenant-ui .tenant-invoice-card__deadline strong {
+    color: #18343b;
+    font-size: 14px;
+}
+
+.tenant-ui .tenant-invoice-card__actions {
+    justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+    .tenant-ui .tenant-finance-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .tenant-ui .tenant-finance-summary__action {
+        grid-column: 1 / -1;
+        border-top: 1px solid #e3ecee;
+    }
+
+    .tenant-ui .tenant-finance-summary__action .ndt-f5-button {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 680px) {
+    .tenant-ui .tenant-finance-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .tenant-ui .tenant-finance-summary > div + div,
+    .tenant-ui .tenant-finance-summary__action {
+        border-top: 1px solid #e3ecee;
+        border-left: 0;
+    }
+
+    .tenant-ui .tenant-finance-summary__action {
+        grid-column: auto;
+    }
+
+    .tenant-ui .tenant-finance-summary__action .ndt-f5-button,
+    .tenant-ui .tenant-invoice-card__actions .ndt-f5-button {
+        width: 100%;
+    }
+
+    .tenant-ui .tenant-invoice-card {
+        padding: 18px;
+    }
+
+    .tenant-ui .tenant-invoice-card__head,
+    .tenant-ui .tenant-invoice-card__footer,
+    .tenant-ui .tenant-invoice-card__actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .tenant-ui .tenant-invoice-card__head {
+        gap: 12px;
+    }
+
+    .tenant-ui .tenant-invoice-card__head .ndt-f5-badge {
+        align-self: flex-start;
+    }
+
+    .tenant-ui .tenant-invoice-card__financials {
+        grid-template-columns: 1fr;
+    }
+
+    .tenant-ui .tenant-invoice-card__financials > div + div {
+        border-top: 1px solid #e3ecee;
+        border-left: 0;
     }
 }

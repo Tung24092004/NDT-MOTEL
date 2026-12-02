@@ -1,0 +1,34 @@
+/* FULL-8012-RECOVERY-01: stable auth-modal password control contract. */
+.ndt-auth-password {
+    position: relative !important;
+    display: block !important;
+}
+.ndt-auth-password > input {
+    width: 100%;
+    padding-right: 72px !important;
+}
+.ndt-auth-password > button[data-password-toggle] {
+    position: absolute !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    min-width: 48px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: #edf5f6 !important;
+    color: #00758a !important;
+    font: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 34px !important;
+    cursor: pointer !important;
+    z-index: 2 !important;
+}
+.ndt-auth-password > button[data-password-toggle]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

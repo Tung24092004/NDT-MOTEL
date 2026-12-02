@@ -151,3 +151,141 @@ Chọn **Admin - Quản lý đặt phòng** làm module đầu tiên. Ảnh base
 | Ảnh bằng chứng | `luu_tru/kiem_thu/module_11/visual_qa/m01_admin_room_list_*.png`; `m01_admin_room_create_*.png`; `m01_admin_room_edit_*.png`; kết quả tại `luu_tru/kiem_thu/module_11/visual_qa/results.json` |
 | Trạng thái | Đã audit Foundation V2 Module 03; không redesign lại phần đã có bằng chứng PASS |
 | Lưu ý phạm vi | Quản lý cơ sở riêng và các thay đổi giao diện mới chỉ được mở khi có contract và baseline riêng |
+
+## POST-P6 — Admin Facilities
+
+Tên chặng chính thức là **POST-P6 — Admin Facilities**. Roadmap chưa định nghĩa P6K, vì vậy chặng này không dùng hoặc suy diễn nhãn P6K.
+
+### Boundary
+
+| Route | View | Render/action | Phạm vi được phép |
+|---|---|---|---|
+| `/quan-ly-co-so/` | `core.views_quan_tri.quan_ly_co_so` | `core/quan_ly_co_so.html` | GET Admin, query `q`, các số đếm phòng đã annotate |
+| `/quan-ly-co-so/tao/` | `core.views_quan_tri.tao_co_so` | `core/tao_co_so.html` và create POST | Giữ nguyên tên field, validation, CSRF, create và redirect |
+| `/quan-ly-co-so/<id>/` | `core.views_quan_tri.chi_tiet_co_so` | `core/chi_tiet_co_so.html` | GET Admin, hồ sơ cơ sở và danh sách phòng liên quan |
+| `/quan-ly-co-so/<id>/xu-ly/` | `core.views_quan_tri.xu_ly_co_so` | action-only POST | Giữ nguyên `xoa`, `hoat_dong`, `tam_ngung`, `dong_cua`, `cap_nhat` và side effect hiện có |
+
+Phần sở hữu giao diện chỉ gồm ba template trên, `static/css/admin_facilities_post_p6.css`, `static/js/admin_facilities_post_p6.js`, allowlist Foundation P5 và test/artifact riêng của chặng. Cả ba render context opt-in bằng `.ndt-f5`; chỉ detail nạp `.ndt-f5-dialog` qua asset P5. Foundation P5 không được nạp toàn website.
+
+### Loại trừ và contract đóng băng
+
+Policy, Audit Log, Public UI, shared sidebar/base shell và toàn bộ module P1–P6J nằm ngoài boundary. Không đổi URL, view contract, model, migration, query, quyền, CSRF, validation, POST payload, redirect hay nghiệp vụ; không sửa live database. `room_management.css` vẫn thuộc các consumer khác dù Admin Facilities ngừng nạp asset này.
+
+Create giữ các field `ten_co_so`, `dia_chi`, `quan`, `so_tang`, `so_phong`, `trang_thai`, `so_dien_thoai`, `email`, `nguoi_quan_ly`, `sdt_quan_ly`, `tien_ich_chung`, `mo_ta`. Update giữ `hanh_dong=cap_nhat` và các field mà action hiện có chấp nhận. Action trạng thái/xóa giữ `hanh_dong=hoat_dong|tam_ngung|dong_cua|xoa`.
+
+### Acceptance gate và kết luận
+
+Chặng chỉ PASS khi đồng thời đạt: contract route/view/template/form/action và quyền Admin; P5 allowlist/isolation; không còn inline style, Foundation V1, `room_management.css`, legacy dialog hoặc native confirmation trong ba template; list/create/detail cùng empty/validation/edit/dialog/action state được kiểm ở 1440, 1280, 768 và 390px; không overflow, control quá nhỏ, lỗi console/network, ảnh hỏng hoặc CSS rò; dialog đạt focus, Escape, backdrop, ARIA và chống submit lặp; `manage.py check`, migration dry-run và các test focused liên quan đều đạt trên database `test_ndt_motel` cô lập.
+
+Kết luận là **BLOCKED** nếu thiếu bất kỳ evidence bắt buộc nào, test có failure mới chưa phân loại bằng so sánh, hoặc cần sửa view/URL/model/migration/query/permission/nghiệp vụ ngoài boundary. Chỉ ghi **PASS** sau khi artifact AFTER mới chứa đủ lệnh, số pass/fail, database handshake, ảnh đã mở kiểm tra bằng mắt và Git delta riêng.
+
+Sau khi POST-P6 — Admin Facilities hoàn tất, bước kế tiếp chỉ được chọn từ `luu_tru/kiem_thu/post_p6_final_audit_20261009/debt_inventory.md`; roadmap không tự động mở hoặc triển khai scope tiếp theo.
+
+## POST-P6 — Admin Policies
+
+Tên chặng chính thức là **POST-P6 — Admin Policies**. Chặng được chọn từ debt inventory sau khi Admin Facilities đã PASS; không suy diễn nhãn P6K.
+
+### Nguồn chọn và boundary
+
+| Route | View | Render/action | Contract đóng băng |
+|---|---|---|---|
+| `/quan-ly-chinh-sach/` | `core.views_chinh_sach.quan_ly_chinh_sach` | `core/quan_ly_chinh_sach.html` | GET Admin; query `q`; thứ tự `-ngay_tao` |
+| `/quan-ly-chinh-sach/tao/` | `core.views_chinh_sach.tao_chinh_sach` | `core/tao_chinh_sach.html` và create POST | Giữ field, validation, CSRF, create, message và redirect |
+| `/quan-ly-chinh-sach/<id>/` | `core.views_chinh_sach.chi_tiet_chinh_sach` | `core/chi_tiet_chinh_sach.html` | GET Admin; 404 cho id không tồn tại |
+| `/quan-ly-chinh-sach/<id>/xu-ly/` | `core.views_chinh_sach.xu_ly_chinh_sach` | action-only | Giữ `bat`, `tat`, `xoa`, `cap_nhat`, message, redirect và side effect hiện có |
+
+Ba render context opt-in Foundation P5 bằng `.ndt-f5.ndt-admin-policies`; CSS nằm riêng tại `static/css/admin_policies_post_p6.css`. Chỉ detail nạp `.ndt-f5-dialog`, `foundation/p5-dialog.js` và `admin_policies_post_p6.js` để thay hai native confirmation của thao tác tắt/xóa. Foundation P5 không được nạp toàn site.
+
+### Loại trừ và quyền
+
+Public Support policy `/chinh-sach-ho-tro/`, template `core/chinh_sach_ho_tro.html`, Admin Audit Log, Public Discovery/Support, shared sidebar/base shell và P1–P6J nằm ngoài boundary. Guest chuyển tới đăng nhập; tenant chuyển về tài khoản; staff và superuser có quyền Admin. Không đổi URL, view, model, migration, query, permission, POST payload, CSRF, validation, redirect, message hoặc nghiệp vụ; không ghi live database.
+
+Create giữ `ten_chinh_sach`, `doi_tuong`, `doi_tuong_khac`, `loai_ho_tro`, `gia_tri_ho_tro`, `ngan_sach`, `so_luong_nguoi_duoc_ap_dung`, `ngay_bat_dau`, `ngay_ket_thuc`, `dieu_kien`, `trang_thai`, `mo_ta`. Update giữ `hanh_dong=cap_nhat` cùng các field trên; action trạng thái/xóa giữ `hanh_dong=bat|tat|xoa`.
+
+### Acceptance gate và trạng thái
+
+Chặng chỉ PASS khi đồng thời đạt route/view/template/form/action và quyền; P5 allowlist/isolation; không còn inline style hoặc native confirmation trong ba template; list/create/detail cùng empty/validation/edit/dialog/action được kiểm tại 1440, 1280, 768 và 390px; không overflow, control quá nhỏ, lỗi console/network, ảnh hỏng hoặc CSS rò; dialog đạt focus, Escape, backdrop, ARIA và chống submit lặp; `manage.py check`, migration dry-run và focused tests đạt trên `test_ndt_motel` cô lập; ảnh AFTER được mở kiểm tra bằng mắt; test DB được teardown và MySQL/live DB giữ nguyên.
+
+Trạng thái: **PASS — POST-P6 Admin Policies**. Ba render context đã P5-owned và cô lập; contract/permission/functional/static/migration/browser gates đều xanh; ảnh AFTER đã được mở kiểm tra bằng mắt; action chạy trên `test_ndt_motel` và test DB đã teardown. Sau checkpoint, hạng mục kế tiếp theo debt inventory là Admin Audit Log nhưng chưa được triển khai trong chặng này.
+
+## POST-P6 — Admin Audit Log
+
+Tên chặng chính thức là **POST-P6 — Admin Audit Log**. Chặng được chọn từ `post_p6_final_audit_20261009/debt_inventory.md` và checkpoint Admin Policies. Source xác nhận đúng hai màn Admin chỉ đọc; không có action endpoint. Matrix audit cũ ghi nhầm template detail là `core/chi_tiet_nhat_ky.html`; source thực tế render `core/chi_tiet_nhat_ky_thao_tac.html` và file tên ngắn không tồn tại.
+
+### Boundary và contract
+
+| Route | View | Render | Contract đóng băng |
+|---|---|---|---|
+| `/nhat-ky-thao-tac/` | `core.views_nhat_ky.nhat_ky_thao_tac` | `core/nhat_ky_thao_tac.html` | GET Admin; ordering `-thoi_diem`; 20/page; giữ `q`, `module`, `hanh_dong`, `nguoi_thuc_hien`, `tu_ngay`, `den_ngay`, thống kê và query string phân trang |
+| `/nhat-ky-thao-tac/<id>/` | `core.views_nhat_ky.chi_tiet_nhat_ky_thao_tac` | `core/chi_tiet_nhat_ky_thao_tac.html` | GET Admin; `select_related("nguoi_thuc_hien")`; context `log`; 404 cho id không tồn tại |
+
+Guest chuyển tới đăng nhập; authenticated non-Admin chuyển về `home` với message hiện có; staff và superuser được xem. Hai context là read-only: không POST, payload, CSRF form, validation/action state, mutation hoặc side effect. Không đổi URL, view, model, migration, query, permission, ordering, pagination hay database behavior.
+
+Hai template opt-in Foundation P5 qua `.ndt-f5.ndt-admin-audit-log`, chỉ nạp `foundation/p5.css` và `admin_audit_log_post_p6.css`. Không có dialog và không tạo module JS. List dùng table toàn chiều rộng trên desktop, card có nhãn trên tablet/mobile; detail nhóm metadata, nội dung và JSON trước–sau; empty/no-result, filter và pagination giữ đúng state source hỗ trợ.
+
+Admin Facilities, Admin Policies, Public Discovery/Support, shared sidebar/base shell, Smart Room access history, Django admin, audit-record producers và P1–P6J nằm ngoài boundary.
+
+### Gate và kết luận
+
+Snapshot BEFORE mới tại `luu_tru/ban_sao_luu/admin_audit_log_post_p6_20261010_before/` đạt 11/11 SHA-256. Dedicated contract/P5 cùng integration trực tiếp đạt 17/17; browser harness đạt 1/1 với list/detail tại 1440, 1280, 768, 390px và các state empty/no-result/filter/pagination/detail-data; không overflow, console/network error, ảnh hỏng, control thiếu nhãn/nhỏ, dialog/JS ngoài contract hoặc CSS leakage. `manage.py check`, migration dry-run, compile và diff whitespace gate đều PASS; ảnh BEFORE/AFTER đại diện đã được mở kiểm tra; Django teardown `test_ndt_motel`; live `ndt_motel` không bị ghi.
+
+Trạng thái: **PASS — POST-P6 Admin Audit Log**. Hạng mục kế tiếp trong kế hoạch residual là **Public Discovery/Support**, nhưng chưa được mở hoặc triển khai trong chặng này.
+
+## POST-P6 — Admin Invoice Header Contrast Regression Hotfix
+
+**PASS.** Hai URL `/quan-ly-hoa-don/` và `/quan-ly-hoa-don/<id>/` bị regression do xung đột ownership/cascade giữa P5/P6D với rule `.invoice-page-header` trong `ui-system.css` và override màu legacy của invoice. Fix được scope trong namespace Admin Invoice; bằng chứng tại `luu_tru/kiem_thu/admin_invoice_header_contrast_hotfix_20261010/`. Kết luận Admin Audit Log giữ nguyên; Public Discovery/Support chưa được mở.
+
+## POST-P6 — Shared Release Hardening
+
+Boundary này được chủ dự án phê duyệt ngày 2026-10-12 sau khi `POST-P6 — Public Discovery/Support` đã PASS. Shared owner gồm base shell/navigation, shared fixed-help component, các CSS/JS dùng chung tương ứng và favicon/static media do base shell nạp. Các consumer nghiệp vụ đã PASS chỉ được dùng để kiểm tra regression; không redesign hoặc mở lại business logic của chúng.
+
+Phạm vi khóa gồm: navigation đúng Guest/Tenant/Admin và active route; sidebar/flyout đóng mở, keyboard và responsive; fixed-help không che nội dung/action/dialog/toast/pagination/mobile navigation; favicon và public shared media không tạo request lỗi; landmark, heading, accessible name/label, focus-visible, contrast và hit target của shared control; chỉ xử lý performance khi có bằng chứng request lỗi, request thừa, asset trùng hoặc render-blocking. Không đổi URL, model, migration, permission, private-media architecture hoặc nghiệp vụ; không sửa FaceProfile mutation-on-GET và không mở Account/Auth hardening.
+
+Acceptance matrix và artifact thuộc `luu_tru/kiem_thu/shared_release_hardening_post_p6_20261012/`. Ma trận tối thiểu bao phủ Guest `/`, Tenant `/tai-khoan/`, Admin `/dashboard-admin/` tại desktop 1440px và mobile 390px; thêm consumer có dialog/toast/pagination khi kiểm tra overlap. PASS yêu cầu role navigation không lộ link trái quyền, route active đúng, keyboard/focus/name đạt, không horizontal overflow/overlap/broken shared media/console error/network failure mới, không private leakage, focused và regression phù hợp đạt hoặc failure được phân loại bằng baseline, static gates đạt, ảnh browser được mở xem, test DB cô lập được teardown và live DB không bị ghi.
+
+Trạng thái: **PASS — SHARED RELEASE HARDENING**. Role navigation, active state, flyout/drawer keyboard-focus contract, skip link, fixed-help placement, shared media/static request và ma trận browser đại diện đều đạt; 30 ảnh cuối đã được mở kiểm tra bằng mắt; test database cô lập đã teardown và live database không bị ghi. Dừng tại checkpoint của boundary này; không tự mở boundary kế tiếp.
+
+## POST-P6 — Backlog Reconciliation and Roadmap Refresh
+
+Trạng thái: **PASS — documentation/reconciliation only (2026-10-12)**. Note phát triển ngày 10/10/2026 đã được đối chiếu lại với source, migration `0024`–`0027`, test và checkpoint mới hơn. Ma trận chuẩn hóa tại `luu_tru/kiem_thu/post_p6_backlog_reconciliation_20261012/backlog_matrix.md` là nguồn điều hướng hiện hành; note gốc và checkpoint lịch sử không bị sửa.
+
+- Tổng 55 target được giữ dấu vết: `21 DONE`, `9 PARTIAL`, `6 PENDING`, `4 DEFERRED`, `6 CONFLICT/NEEDS PRODUCT DECISION`, `9 DUPLICATE`.
+- `BILL-BUG-01` là `DONE`: backend parse và tính tiền điện, hóa đơn giữ snapshot đơn giá/chỉ số, test bao phủ `3250`, `3500`, `3600`, `4150`, dấu phân cách hàng nghìn, zero, số âm và giới hạn bất hợp lý.
+- Private Payment Evidence đã đóng ảnh chứng từ/đối soát thủ công; Residency Eligibility và Contract Appendix đã đóng phần điều kiện lưu trú, thu hồi quyền, cảnh báo gia hạn 2–5 ngày và lịch sử hợp đồng/người ở cùng. Không mở lại các boundary PASS này.
+- Tự động hóa chu kỳ hóa đơn, draft/bulk publish, import, reminder, webhook, đối soát nâng cao và báo cáo công nợ vẫn là backlog. Chu kỳ cấu hình theo hệ thống/loại phòng/hợp đồng cần quyết định sản phẩm trước khi triển khai.
+- Face ID/người ở cùng còn khoảng trống: tenant chưa có route tự xem lịch sử ra/vào; người ở cùng chưa có account/invitation/consent riêng; camera chưa có stop/toggle hoặc mirror preview và chỉ có mock browser, chưa có hardware E2E.
+
+### Boundary implementation kế tiếp được đề xuất — chưa phê duyệt
+
+**POST-P6 — Tenant Access Status & History Read Model** là đề xuất duy nhất. Root cause: `QuyenRaVao` và `LichSuRaVao` đã có provenance, thời hạn và dữ liệu lịch sử, nhưng các route list/detail hiện chỉ cho Admin; tenant chỉ thấy trạng thái Face ID/quyền rút gọn và không có lịch sử của chính mình.
+
+Boundary dự kiến chỉ thêm luồng đọc owner-scoped cho người thuê chính: route/view/template/navigation/test liên quan đến quyền hiện hành và lịch sử của chính tenant, filter/pagination, empty state và IDOR/permission gates. Không cho tenant xem ảnh sinh trắc học hoặc lịch sử người ở cùng; không thêm account/OTP/consent cho người ở cùng; không đổi FaceProfile mutation-on-GET; không thêm PIN/thẻ/QR; không sửa hardware recognition; không tự động hóa hóa đơn.
+
+Không dự kiến model hoặc migration. Nếu implementation chứng minh cần schema mới, boundary phải dừng để xin duyệt lại. Browser matrix dự kiến gồm Tenant owner/tenant khác/Guest/Admin regression, populated/empty/filter/pagination tại `1440x900` và `390x844`, keyboard/focus/accessibility, IDOR/private-media/network/console gates; dữ liệu mutation chỉ được tạo trong `test_ndt_motel` và phải teardown. Chưa có source implementation nào được mở trong lượt reconciliation này.
+
+## POST-P6 — Tenant Access Status & History Read Model
+
+Trạng thái: **PASS (2026-10-12)**. Boundary đã được phê duyệt sau Backlog Reconciliation và triển khai thành một read model tenant duy nhất tại `/tai-khoan/quyen-va-lich-su-ra-vao/`.
+
+### Contract đã triển khai
+
+- Route GET-only ánh xạ tới `core.views_smart_room.quyen_va_lich_su_ra_vao_cua_toi`; Guest chuyển tới đăng nhập, Admin chuyển về dashboard Admin, tài khoản tenant không có `NguoiThue` nhận 404.
+- Query bắt đầu từ `request.user -> NguoiThue` rồi khóa `QuyenRaVao.nguoi_thue` và `LichSuRaVao.nguoi_thue`. Không có detail endpoint nhận object ID; room options cũng chỉ lấy từ quyền/lịch sử của owner.
+- Một màn hiển thị quyền hiện tại/cũ, đánh giá hiệu lực qua service residency hiện hành, lịch sử vào/ra và bộ lọc phòng/trạng thái/sự kiện/nguồn/ngày; lịch sử phân trang 20 dòng.
+- Không hiển thị `ma_the`, ảnh/URL Face ID hoặc dữ liệu/lịch sử người ở cùng. Không POST, không mutation, không đổi Admin action, model, migration, FaceProfile, recognition/hardware hay billing.
+- Navigation được thêm tại tenant Smart Room flyout, tenant navigation và account quick links. Template opt-in Foundation P5 cùng `tenant_access_history_post_p6.css`; CSS không nạp toàn site.
+
+### Gate
+
+BEFORE snapshot và artifact nằm tại `luu_tru/ban_sao_luu/tenant_access_status_history_post_p6_20261012_before/` và `luu_tru/kiem_thu/tenant_access_status_history_post_p6_20261012/`. Focused test đạt 13/13; regression Residency/P6H/shared navigation đạt 50/50; browser matrix đạt 1/1 với 16 capture ở 1440x900 và 390x844. Test DB `test_ndt_motel` đã teardown; live `ndt_motel` chỉ được handshake đọc.
+
+## POST-P6 — Structured Access Decision Audit
+
+Trạng thái: **PASS (2026-10-12)**. Đây là boundary local tối ưu sau Tenant Access Status & History: phần tenant visibility của `AUDIT-01` đã đóng, nhưng kết quả truy cập vẫn bị suy luận từ prefix tự do trong `LichSuRaVao.ghi_chu`.
+
+- Migration `0028_lichsuravao_structured_result` thêm field lựa chọn có index `ket_qua`: `cho_phep`, `tu_choi`, `khong_xac_dinh`. Backfill chỉ phân loại bốn signature legacy đã biết; chuỗi mơ hồ giữ `khong_xac_dinh`, không đoán trạng thái.
+- Face terminal, simulator và ghi nhận thủ công đều ghi `ket_qua` trực tiếp. `ghi_chu` tiếp tục giữ diễn giải tương thích lịch sử, không còn là nguồn quyết định cho dashboard hoặc UI.
+- Dashboard metrics, Admin list/detail và Tenant read model đọc field cấu trúc. Admin và Tenant có filter kết quả; owner scoping, privacy, pagination và action Admin hiện hữu không đổi.
+- Không thêm route, không đổi Face recognition/threshold, quyền cửa, dữ liệu sinh trắc học, companion identity, phần cứng hoặc dịch vụ ngoài.
+
+Artifact tại `luu_tru/kiem_thu/structured_access_decision_audit_post_p6_20261012/`. Focused đạt 7/7; combined regression đạt 52/52; browser đạt 1/1 với 16 ảnh ở 1440x900 và 390x844; migration dry-run, compile, Django check và diff whitespace đều PASS. `AUDIT-01` hiện DONE.

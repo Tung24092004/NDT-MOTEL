@@ -7,5 +7,5 @@
     {% endif %}
 </div>
 <script>
-    window.NDT_NOTIFICATION_POLL_URL = "{% if request.user.is_authenticated %}{% if request.user.is_staff or request.user.is_superuser %}{% url 'kiem_tra_thong_bao_admin_moi' %}{% else %}{% url 'kiem_tra_thong_bao_cua_toi_moi' %}{% endif %}{% endif %}";
+    window.NDT_NOTIFICATION_POLL_URL = "{% if request.user.is_authenticated %}{% if request.user.is_staff or request.user.is_superuser %}{% url 'kiem_tra_thong_bao_admin_moi' %}{% elif la_cu_dan_o_cung_dang_luu_tru %}{% url 'resident_kiem_tra_thong_bao_moi' %}{% else %}{% url 'kiem_tra_thong_bao_cua_toi_moi' %}{% endif %}{% endif %}";
 </script>

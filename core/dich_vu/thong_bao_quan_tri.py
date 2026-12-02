@@ -3,7 +3,7 @@
 from django.contrib.auth.models import User
 from django.db.models import Q
 
-from core.models import ThongBao
+from core.dich_vu.thong_bao import create_notification
 
 from core.dich_vu.thong_bao_dat_phong import notify_admins
 
@@ -25,15 +25,13 @@ def notify_admin_event(*, reference, notification_type, title, text, url=""):
     )
     notifications = []
     for recipient in recipients:
-        notification, _ = ThongBao.objects.get_or_create(
-            nguoi_nhan_user=recipient,
-            ma_tham_chieu=f"{reference}:{recipient.pk}",
-            defaults={
-                "loai": notification_type,
-                "tieu_de": title,
-                "noi_dung": text,
-                "url_lien_ket": url,
-            },
+        notification, _ = create_notification(
+            recipient=recipient,
+            reference=f"{reference}:{recipient.pk}",
+            notice_type=notification_type,
+            title=title,
+            text=text,
+            url=url,
         )
         notifications.append(notification)
     return notifications

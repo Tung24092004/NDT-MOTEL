@@ -43,7 +43,11 @@ class AdminInvoiceAttemptConcurrencyTests(TenantInvoiceAttemptConcurrencyTests):
                 client = Client()
                 client.force_login(User.objects.get(pk=admin_id))
                 barrier.wait()
-                data = {"hanh_dong": action, "phuong_thuc": "chuyen_khoan"}
+                data = {
+                    "hanh_dong": action, "phuong_thuc": "chuyen_khoan",
+                    "so_tien_thuc_nhan": str(self.invoice.tong_tien),
+                    "ma_giao_dich_thuc_nhan": f"RACE-{admin_id}",
+                }
                 if attempt_id:
                     data["attempt_id"] = attempt_id
                 if action == "tu_choi_thanh_toan":

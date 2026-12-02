@@ -1,0 +1,32 @@
+{% extends "core/tenant_base.html" %}{% load static %}
+{% block title %}Tổng quan Smart Room - NDT MOTEL{% endblock %}
+{% block page_title %}Tổng quan Smart Room{% endblock %}
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/tenant_smart_room_overview.css' %}">{% endblock %}
+{% block tenant_content %}
+<main class="ndt-f5 ndt-f5-page tenant-smart-overview" data-tenant-smart-screen="overview">
+    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+        <header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><h1 class="ndt-f5-page-header__title">Tổng quan Smart Room</h1><p class="ndt-f5-page-header__description">Theo dõi quyền ra vào, Face ID và hoạt động truy cập.</p></div></header>
+        <section class="tenant-smart-overview__cards" aria-label="Tổng quan Smart Room">
+            <article class="ndt-f5-panel tenant-smart-overview__card {% if tenant_smart.effective %}tenant-smart-overview__card--ready{% else %}tenant-smart-overview__card--pending{% endif %}">
+                <div class="tenant-smart-overview__card-head"><span class="tenant-smart-overview__icon" aria-hidden="true">↔</span><h2>Quyền ra vào</h2></div>
+                {% if tenant_smart.effective %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang có hiệu lực</span><p>{% if tenant_smart.effective_rights|length > 1 %}{{ tenant_smart.effective_rights|length }} quyền hiện đủ điều kiện sử dụng.{% else %}Quyền hiện tại đủ điều kiện sử dụng.{% endif %}</p>
+                {% elif tenant_smart.right %}<span class="ndt-f5-badge ndt-f5-badge--pending">Không có hiệu lực hiện tại</span><p>{{ tenant_smart.evaluation.ly_do }}</p>
+                {% else %}<span class="ndt-f5-badge ndt-f5-badge--pending">Chưa có quyền</span><p>Chưa có quyền ra vào được ghi nhận.</p>{% endif %}
+                <a class="tenant-smart-overview__card-link" href="{% url 'tenant_smart_room_permissions' %}">Xem quyền ra vào</a>
+            </article>
+            <article class="ndt-f5-panel tenant-smart-overview__card {% if tenant_smart.face_status == 'Sẵn sàng sử dụng' %}tenant-smart-overview__card--ready{% elif tenant_smart.face_status == 'Đã bị vô hiệu hóa' %}tenant-smart-overview__card--unavailable{% else %}tenant-smart-overview__card--pending{% endif %}">
+                <div class="tenant-smart-overview__card-head"><span class="tenant-smart-overview__icon" aria-hidden="true">◉</span><h2>Face ID</h2></div>
+                {% if tenant_smart.face_status == 'Sẵn sàng sử dụng' %}<span class="ndt-f5-badge ndt-f5-badge--success">Sẵn sàng sử dụng</span>
+                {% elif tenant_smart.face_status == 'Đã bị vô hiệu hóa' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Không khả dụng</span>
+                {% else %}<span class="ndt-f5-badge ndt-f5-badge--pending">{{ tenant_smart.face_status }}</span>{% endif %}
+                <p>Trạng thái Face ID hiện tại.</p>
+            </article>
+            <article class="ndt-f5-panel tenant-smart-overview__card tenant-smart-overview__card--history">
+                <div class="tenant-smart-overview__card-head"><span class="tenant-smart-overview__icon" aria-hidden="true">◷</span><h2>Lịch sử ra vào</h2></div>
+                <strong class="tenant-smart-overview__count">{{ tong_lich_su }}</strong><span class="tenant-smart-overview__count-label">lượt đã ghi nhận</span>
+                <p>{% if tong_lich_su %}Các lượt ra vào của bạn được lưu để theo dõi.{% else %}Chưa có lượt ra vào được ghi nhận.{% endif %}</p>
+            </article>
+        </section>
+    </div>
+</main>
+{% endblock %}

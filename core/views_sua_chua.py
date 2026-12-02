@@ -4,6 +4,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.db.models import Q, Count, Exists, OuterRef
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from core.tien_ich import ghi_nhat_ky
 from core.models import (
     CoSo,
@@ -183,88 +184,122 @@ def xu_ly_sua_chua(request, id):
 
     yeu_cau = get_object_or_404(
         YeuCauSuaChua,
-        id=id
+        id=id,
     )
 
     if request.method != "POST":
         return redirect(
             "chi_tiet_sua_chua",
-            id=yeu_cau.id
-        )
-
-    trang_thai = request.POST.get(
-        "trang_thai",
-        ""
-    ).strip()
-
-    nguoi_xu_ly = request.POST.get(
-        "nguoi_xu_ly",
-        ""
-    ).strip()
-
-    chi_tiet_chi_phi = request.POST.get(
-        "chi_tiet_chi_phi",
-        ""
-    ).strip()
-
-    ghi_chu_admin = request.POST.get(
-        "ghi_chu_admin",
-        ""
-    ).strip()
-
-    trang_thai_hop_le = _lay_trang_thai_sua_chua_hop_le()
-
-    if trang_thai not in trang_thai_hop_le:
-        messages.error(
-            request,
-            "Trạng thái sửa chữa không hợp lệ."
-        )
-        return redirect(
-            "chi_tiet_sua_chua",
-            id=yeu_cau.id
-        )
-
-    if trang_thai == "dang_xu_ly" and not nguoi_xu_ly:
-        messages.error(
-            request,
-            "Khi chuyển sang Đang xử lý, vui lòng nhập người xử lý."
-        )
-        return redirect(
-            "chi_tiet_sua_chua",
-            id=yeu_cau.id
-        )
-
-    raw_chi_phi = request.POST.get(
-        "chi_phi",
-        "0"
-    ).strip()
-
-    try:
-        chi_phi = Decimal(
-            raw_chi_phi or "0"
-        )
-    except (InvalidOperation, ValueError):
-        messages.error(
-            request,
-            "Chi phí không hợp lệ."
-        )
-        return redirect(
-            "chi_tiet_sua_chua",
-            id=yeu_cau.id
-        )
-
-    if chi_phi < 0:
-        messages.error(
-            request,
-            "Chi phí không được âm."
-        )
-        return redirect(
-            "chi_tiet_sua_chua",
-            id=yeu_cau.id
+            id=yeu_cau.id,
         )
 
     # =========================================================
-    # LƯU DỮ LIỆU CŨ ĐỂ GHI NHẬT KÝ
+    # FLOW TỐI GIẢN CHO ADMIN
+    #
+    # moi          -> dang_xu_ly
+    # dang_xu_ly   -> hoan_thanh
+    #
+    # Admin không cần tự chọn trạng thái.
+    # Người xử lý tự lấy từ tài khoản Admin hiện tại.
+    # =========================================================
+
+    hanh_dong = request.POST.get("hanh_dong", "").strip()
+
+    if hanh_dong == "bat_dau_xu_ly":
+        if yeu_cau.trang_thai != "moi":
+            messages.error(
+                request,
+                "Yêu cầu này không còn ở trạng thái chờ tiếp nhận.",
+            )
+            return redirect(
+                "chi_tiet_sua_chua",
+                id=yeu_cau.id,
+            )
+
+        trang_thai_moi = "dang_xu_ly"
+
+    elif hanh_dong == "hoan_tat":
+        if yeu_cau.trang_thai not in ("dang_xu_ly", "cho_thay_the"):
+            messages.error(
+                request,
+                "Yêu cầu này chưa ở trạng thái có thể hoàn tất.",
+            )
+            return redirect(
+                "chi_tiet_sua_chua",
+                id=yeu_cau.id,
+            )
+
+        trang_thai_moi = "hoan_thanh"
+
+    else:
+        messages.error(
+            request,
+            "Thao tác xử lý không hợp lệ.",
+        )
+        return redirect(
+            "chi_tiet_sua_chua",
+            id=yeu_cau.id,
+        )
+
+    # =========================================================
+    # NGƯỜI XỬ LÝ
+    #
+    # Khi bắt đầu:
+    # - tự lấy Admin đang đăng nhập.
+    #
+    # Khi hoàn tất:
+    # - giữ người đã xử lý trước đó;
+    # - fallback về Admin hiện tại nếu dữ liệu cũ chưa có.
+    # =========================================================
+
+    if hanh_dong == "bat_dau_xu_ly":
+        nguoi_xu_ly = (
+            request.user.get_full_name().strip()
+            or request.user.username
+        )
+    else:
+        nguoi_xu_ly = (
+            yeu_cau.nguoi_xu_ly
+            or request.user.get_full_name().strip()
+            or request.user.username
+        )
+
+    # =========================================================
+    # KẾT QUẢ XỬ LÝ
+    #
+    # Chỉ yêu cầu nhập khi hoàn tất.
+    # =========================================================
+
+    ket_qua_xu_ly = request.POST.get(
+        "ket_qua_xu_ly",
+        "",
+    ).strip()
+
+    if hanh_dong == "hoan_tat" and not ket_qua_xu_ly:
+        messages.error(
+            request,
+            "Vui lòng nhập kết quả xử lý trước khi hoàn tất.",
+        )
+        return redirect(
+            "chi_tiet_sua_chua",
+            id=yeu_cau.id,
+        )
+
+    # Khi mới bắt đầu xử lý, giữ ghi chú hiện có.
+    # Khi hoàn tất, lưu kết quả vào ghi_chu_admin để không cần
+    # thay model/migration và tenant có thể xem lại kết quả.
+    if hanh_dong == "hoan_tat":
+        ghi_chu_admin = ket_qua_xu_ly
+    else:
+        ghi_chu_admin = yeu_cau.ghi_chu_admin or ""
+
+    # Giữ nguyên dữ liệu chi phí cũ.
+    # Flow nhanh hiện tại không yêu cầu Admin nhập lại.
+    chi_phi = yeu_cau.chi_phi or Decimal("0")
+    chi_tiet_chi_phi = yeu_cau.chi_tiet_chi_phi or ""
+
+    # =========================================================
+    # LƯU SNAPSHOT CŨ CHO NHẬT KÝ
     # =========================================================
 
     du_lieu_cu = {
@@ -286,21 +321,31 @@ def xu_ly_sua_chua(request, id):
     }
 
     # =========================================================
-    # CẬP NHẬT YÊU CẦU SỬA CHỮA
+    # CHUYỂN TRẠNG THÁI QUA SERVICE CANONICAL
     # =========================================================
 
     try:
         yeu_cau = transition_repair_request(
-            actor=request.user, repair_id=yeu_cau.pk, target_status=trang_thai,
-            handler=nguoi_xu_ly, cost=chi_phi, cost_detail=chi_tiet_chi_phi,
+            actor=request.user,
+            repair_id=yeu_cau.pk,
+            target_status=trang_thai_moi,
+            handler=nguoi_xu_ly,
+            cost=chi_phi,
+            cost_detail=chi_tiet_chi_phi,
             admin_note=ghi_chu_admin,
         )
     except ValidationError as error:
-        messages.error(request, str(error))
-        return redirect("chi_tiet_sua_chua", id=yeu_cau.id)
+        messages.error(
+            request,
+            str(error),
+        )
+        return redirect(
+            "chi_tiet_sua_chua",
+            id=yeu_cau.id,
+        )
 
     # =========================================================
-    # DỮ LIỆU MỚI SAU KHI CẬP NHẬT
+    # SNAPSHOT MỚI CHO NHẬT KÝ
     # =========================================================
 
     du_lieu_moi = {
@@ -322,36 +367,57 @@ def xu_ly_sua_chua(request, id):
     }
 
     # =========================================================
-    # GHI NHẬT KÝ THAO TÁC
+    # NHẬT KÝ THAO TÁC
     # =========================================================
+
+    if hanh_dong == "bat_dau_xu_ly":
+        tieu_de_nhat_ky = (
+            f"Bắt đầu xử lý yêu cầu hỗ trợ #{yeu_cau.id}"
+        )
+        noi_dung_nhat_ky = (
+            f"Admin {request.user.username} bắt đầu xử lý "
+            f"yêu cầu hỗ trợ #{yeu_cau.id}."
+        )
+    else:
+        tieu_de_nhat_ky = (
+            f"Hoàn tất yêu cầu hỗ trợ #{yeu_cau.id}"
+        )
+        noi_dung_nhat_ky = (
+            f"Admin {request.user.username} hoàn tất "
+            f"yêu cầu hỗ trợ #{yeu_cau.id}."
+        )
 
     ghi_nhat_ky(
         request=request,
         hanh_dong="Cập nhật",
-        module="Sửa chữa",
+        module="Phản ánh & hỗ trợ",
         doi_tuong="YeuCauSuaChua",
         doi_tuong_id=yeu_cau.id,
-        tieu_de=f"Cập nhật yêu cầu sửa chữa #{yeu_cau.id}",
-        noi_dung=(
-            f"Admin {request.user.username} cập nhật yêu cầu "
-            f"sửa chữa #{yeu_cau.id} - {yeu_cau.tieu_de}. "
-            f"Trạng thái: {du_lieu_cu['trang_thai']} → "
-            f"{du_lieu_moi['trang_thai']}."
-        ),
+        tieu_de=tieu_de_nhat_ky,
+        noi_dung=noi_dung_nhat_ky,
         du_lieu_cu=du_lieu_cu,
         du_lieu_moi=du_lieu_moi,
     )
 
-    messages.success(
-        request,
-        "Đã cập nhật yêu cầu sửa chữa."
-    )
+    # =========================================================
+    # PHẢN HỒI UI
+    # =========================================================
+
+    if hanh_dong == "bat_dau_xu_ly":
+        messages.success(
+            request,
+            "Đã tiếp nhận và bắt đầu xử lý yêu cầu.",
+        )
+    else:
+        messages.success(
+            request,
+            "Đã hoàn tất yêu cầu hỗ trợ.",
+        )
 
     return redirect(
         "chi_tiet_sua_chua",
-        id=yeu_cau.id
+        id=yeu_cau.id,
     )
-
 
 def tao_sua_chua(request):
     if not request.user.is_authenticated:
@@ -597,7 +663,7 @@ def yeu_cau_sua_chua_cua_toi(request):
             "phong",
             "phong__co_so",
         )
-        .order_by("-ngay_tao")
+        .order_by("-ngay_tao", "-id")
     )
 
     trang_thai = request.GET.get(
@@ -612,12 +678,27 @@ def yeu_cau_sua_chua_cua_toi(request):
     else:
         trang_thai = ""
 
+    page_obj = Paginator(yeu_cau, 10).get_page(
+        request.GET.get("page")
+    )
+    pagination_range = page_obj.paginator.get_elided_page_range(
+        page_obj.number,
+        on_each_side=1,
+        on_ends=1,
+    )
+    query = request.GET.copy()
+    query.pop("page", None)
+
     return render(
         request,
         "core/yeu_cau_sua_chua_cua_toi.html",
         {
-            "yeu_cau": yeu_cau,
+            "yeu_cau": page_obj,
+            "page_obj": page_obj,
+            "pagination_range": pagination_range,
+            "query_string": query.urlencode(),
             "trang_thai": trang_thai,
+            "trang_thai_choices": YeuCauSuaChua.TRANG_THAI,
         }
     )
 
@@ -634,116 +715,80 @@ def tao_yeu_cau_sua_chua(request):
     if not nguoi_thue:
         messages.error(
             request,
-            "Không tìm thấy thông tin người thuê của tài khoản."
+            "Không tìm thấy thông tin người thuê của tài khoản.",
         )
         return redirect("tai_khoan")
 
-    phongs = _lay_phong_dang_thue_cua_nguoi_thue(
-        nguoi_thue
-    )
+    # Phòng được xác định tự động từ hợp đồng lưu trú hiện tại.
+    # Tenant không cần tự chọn phòng khi gửi yêu cầu hỗ trợ.
+    phongs = _lay_phong_dang_thue_cua_nguoi_thue(nguoi_thue)
+
+    so_phong = phongs.count()
+
+    if so_phong == 0:
+        messages.error(
+            request,
+            "Bạn chưa có phòng đang thuê để gửi phản ánh."
+        )
+        return redirect("yeu_cau_sua_chua_cua_toi")
+
+    # Luồng tenant hiện tại chỉ cần một phòng lưu trú chính.
+    # Nếu dữ liệu bất thường có nhiều phòng, không tự đoán phòng.
+    if so_phong > 1:
+        messages.error(
+            request,
+            "Không thể tự xác định phòng hiện tại. Vui lòng liên hệ quản lý để được hỗ trợ.",
+        )
+        return redirect("yeu_cau_sua_chua_cua_toi")
+
+    phong = phongs.first()
 
     repair_errors = {}
     submitted = {}
 
     if request.method == "POST":
+        noi_dung = request.POST.get("noi_dung", "").strip()
+
         submitted = {
-            "phong": request.POST.get("phong", "").strip(),
-            "tieu_de": request.POST.get("tieu_de", "").strip(),
-            "noi_dung": request.POST.get("noi_dung", "").strip(),
-            "loai_su_co": request.POST.get("loai_su_co", "").strip(),
-            "muc_do": request.POST.get("muc_do", "").strip(),
+            "noi_dung": noi_dung,
         }
-        phong_id = request.POST.get(
-            "phong",
-            ""
-        ).strip()
 
-        phong = phongs.filter(
-            id=phong_id
-        ).first()
-
-        if not phong:
-            repair_errors["phong"] = "Chọn phòng đang thuê hợp lệ."
+        if not noi_dung:
+            repair_errors["noi_dung"] = "Vui lòng nhập nội dung cần hỗ trợ."
             messages.error(
                 request,
-                "Phòng không hợp lệ hoặc bạn không có quyền gửi yêu cầu cho phòng này."
+                "Vui lòng mô tả vấn đề bạn cần hỗ trợ.",
             )
         else:
-            tieu_de = request.POST.get(
-                "tieu_de",
-                ""
-            ).strip()
-
-            noi_dung = request.POST.get(
-                "noi_dung",
-                ""
-            ).strip()
-
-            loai_su_co = request.POST.get(
-                "loai_su_co",
-                ""
-            ).strip()
-
-            muc_do = request.POST.get(
-                "muc_do",
-                ""
-            ).strip()
-
-            if not tieu_de or not noi_dung:
-                messages.error(
-                    request,
-                    "Vui lòng nhập tiêu đề và nội dung."
+            try:
+                create_repair_request(
+                    actor=request.user,
+                    tenant_id=nguoi_thue.pk,
+                    room_id=phong.pk,
+                    title="Yêu cầu hỗ trợ",
+                    content=noi_dung,
+                    issue_type="khac",
+                    priority="trung_binh",
+                    image=request.FILES.get("hinh_anh"),
                 )
-
-            elif loai_su_co not in _lay_loai_su_co_hop_le():
-                messages.error(
-                    request,
-                    "Loại sự cố không hợp lệ."
-                )
-
-            elif muc_do not in _lay_muc_do_hop_le():
-                messages.error(
-                    request,
-                    "Mức độ sự cố không hợp lệ."
-                )
-
+            except ValidationError as error:
+                messages.error(request, str(error))
             else:
-                try:
-                    create_repair_request(
-                        actor=request.user, tenant_id=nguoi_thue.pk, room_id=phong.pk,
-                        title=tieu_de, content=noi_dung, issue_type=loai_su_co,
-                        priority=muc_do, image=request.FILES.get("hinh_anh"),
-                    )
-                except ValidationError as error:
-                    repair_errors["phong"] = str(error)
-                    messages.error(request, str(error))
-                    return render(
-                        request, "core/tao_yeu_cau_sua_chua.html",
-                        {"phongs": phongs, "loai_su_co": YeuCauSuaChua.LOAI_SU_CO,
-                         "muc_do": YeuCauSuaChua.MUC_DO, "repair_errors": repair_errors,
-                         "submitted": submitted},
-                    )
-
                 messages.success(
                     request,
-                    "Đã gửi yêu cầu sửa chữa. Vui lòng chờ quản lý xử lý."
+                    "Đã gửi phản ánh thành công. Bạn có thể theo dõi trạng thái xử lý tại đây."
                 )
-
-                return redirect(
-                    "yeu_cau_sua_chua_cua_toi"
-                )
+                return redirect("yeu_cau_sua_chua_cua_toi")
 
     return render(
         request,
         "core/tao_yeu_cau_sua_chua.html",
         {
-            "phongs": phongs,
-            "loai_su_co": YeuCauSuaChua.LOAI_SU_CO,
-            "muc_do": YeuCauSuaChua.MUC_DO,
-        }
+            "phong": phong,
+            "repair_errors": repair_errors,
+            "submitted": submitted,
+        },
     )
-
-
 def chi_tiet_yeu_cau_sua_chua_cua_toi(request, id):
     if not request.user.is_authenticated:
         return redirect("dang_nhap")

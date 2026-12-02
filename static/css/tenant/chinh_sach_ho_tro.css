@@ -1,5 +1,880 @@
-.tenant-ui .policy-page{max-width:1120px;margin:0 auto;color:#18343b}.tenant-ui .policy-breadcrumb{display:flex;align-items:center;gap:9px;margin-bottom:16px;color:#718388;font-size:12px}.tenant-ui .policy-breadcrumb a{color:#08798a;text-decoration:none}.tenant-ui .policy-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:10px 0 24px;border-bottom:1px solid #d7e2e4}.tenant-ui .policy-eyebrow{display:block;margin-bottom:7px;color:#08798a;font-size:11px;font-weight:850;text-transform:uppercase}.tenant-ui .policy-header h1{margin:0;color:#16333a;font-size:34px;line-height:1.15}.tenant-ui .policy-header p{max-width:680px;margin:8px 0 0;color:#62767b;font-size:14px;line-height:1.65}.tenant-ui .policy-back{display:inline-flex;align-items:center;gap:7px;min-height:42px;color:#08798a;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}.tenant-ui .policy-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:42px;align-items:start;margin-top:30px}.tenant-ui .policy-index{position:sticky;top:22px;padding-right:24px;border-right:1px solid #dbe4e6}.tenant-ui .policy-index>span{display:block;color:#718388;font-size:10px;font-weight:800;text-transform:uppercase}.tenant-ui .policy-index>strong{display:block;margin:3px 0 14px;font-size:17px}.tenant-ui .policy-index nav{display:grid;border-top:1px solid #dbe4e6}.tenant-ui .policy-index nav a{display:grid;grid-template-columns:25px minmax(0,1fr);gap:8px;padding:11px 0;border-bottom:1px solid #e2e9ea;color:#304a50;font-size:12px;font-weight:700;line-height:1.45;text-decoration:none}.tenant-ui .policy-index nav a:hover{color:#08798a}.tenant-ui .policy-index nav a span{color:#8b999d;font-size:10px}.tenant-ui .policy-index>p{margin:18px 0 0;color:#718388;font-size:11px;line-height:1.6}.tenant-ui .policy-reading{min-width:0}.tenant-ui .policy-article{scroll-margin-top:20px;padding:0 0 38px;margin-bottom:38px;border-bottom:1px solid #ccdadd}.tenant-ui .policy-article:last-child{margin-bottom:0;border-bottom:0}.tenant-ui .policy-article-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}.tenant-ui .policy-group{display:block;margin-bottom:5px;color:#08798a;font-size:11px;font-weight:800;text-transform:uppercase}.tenant-ui .policy-article h2{max-width:650px;margin:0;color:#17343b;font-size:25px;line-height:1.3}.tenant-ui .policy-value{flex:0 0 auto;padding:6px 10px;border-radius:4px;background:#e8f5f3;color:#176b61;font-size:12px;font-weight:850}.tenant-ui .policy-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;margin:23px 0 0;padding:16px 0;border-top:1px solid #e0e8e9;border-bottom:1px solid #e0e8e9}.tenant-ui .policy-meta div{padding:8px 0}.tenant-ui .policy-meta dt{margin-bottom:3px;color:#7b8b8f;font-size:10px;font-weight:750;text-transform:uppercase}.tenant-ui .policy-meta dd{margin:0;color:#2d474d;font-size:13px;font-weight:700;overflow-wrap:anywhere}.tenant-ui .policy-status{color:#297252}.tenant-ui .policy-section{max-width:720px;margin-top:23px}.tenant-ui .policy-section h3{margin:0 0 8px;color:#213d43;font-size:15px}.tenant-ui .policy-copy{color:#465f65;font-size:14px;line-height:1.8}.tenant-ui .policy-copy p{margin:0 0 10px}.tenant-ui .policy-copy :is(ul,ol){padding-left:22px}.tenant-ui .policy-copy table{display:block;max-width:100%;overflow-x:auto}.tenant-ui .policy-conditions{padding:15px 17px;border-left:3px solid #e0ad49;background:#fffaf0}.tenant-ui .policy-conditions h3{color:#755012}.tenant-ui .policy-top{display:inline-flex;gap:6px;margin-top:16px;color:#08798a;font-size:11px;font-weight:750;text-decoration:none}.tenant-ui .policy-empty{margin-top:28px;padding:58px 20px;border-top:1px solid #dbe4e6;border-bottom:1px solid #dbe4e6;text-align:center}.tenant-ui .policy-empty>span{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 11px;border-radius:50%;background:#e8f5f3;color:#08798a;font-weight:850}.tenant-ui .policy-empty h2{margin:0 0 6px}.tenant-ui .policy-empty p{margin:0;color:#718388}
-@media(max-width:800px){.tenant-ui .policy-layout{grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}.tenant-ui .policy-index{position:static;min-width:0;max-width:100%;padding:14px 0;border-top:1px solid #dbe4e6;border-right:0;border-bottom:1px solid #dbe4e6;overflow:hidden}.tenant-ui .policy-index nav{display:flex;max-width:100%;gap:8px;padding-top:10px;overflow-x:auto;overflow-y:hidden;border-top:0;scroll-snap-type:x mandatory}.tenant-ui .policy-index nav a{flex:0 0 210px;padding:9px 10px;border:1px solid #dbe4e6;border-radius:4px;scroll-snap-align:start}.tenant-ui .policy-index>p{display:none}}
-@media(max-width:600px){.tenant-ui .policy-breadcrumb{margin-bottom:10px}.tenant-ui .policy-header{align-items:flex-start;padding:5px 0 18px}.tenant-ui .policy-header h1{font-size:27px}.tenant-ui .policy-header p{font-size:13px}.tenant-ui .policy-back{flex:0 0 auto;font-size:0}.tenant-ui .policy-back span{font-size:20px}.tenant-ui .policy-layout{margin-top:20px}.tenant-ui .policy-index{padding-top:10px}.tenant-ui .policy-index nav a{flex-basis:185px;font-size:11px}.tenant-ui .policy-article{padding-bottom:28px;margin-bottom:28px}.tenant-ui .policy-article-header{display:block}.tenant-ui .policy-article h2{font-size:21px}.tenant-ui .policy-value{display:inline-flex;margin-top:10px}.tenant-ui .policy-meta{grid-template-columns:1fr;margin-top:17px;padding:10px 0}.tenant-ui .policy-meta div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:7px 0}.tenant-ui .policy-meta dt{margin:0}.tenant-ui .policy-meta dd{font-size:12px}.tenant-ui .policy-section{margin-top:18px}.tenant-ui .policy-copy{font-size:14px;line-height:1.75}.tenant-ui .policy-conditions{padding:13px 14px}.tenant-ui .policy-top{min-height:36px;align-items:center}}
-.tenant-ui .policy-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:10px 0 24px;border-bottom:1px solid #d7e2e4}.tenant-ui .policy-intro h1{margin:0;color:#16333a;font-size:34px;line-height:1.15}.tenant-ui .policy-intro p{max-width:680px;margin:8px 0 0;color:#62767b;font-size:14px;line-height:1.65}
-@media(max-width:600px){.tenant-ui .policy-intro{align-items:flex-start;padding:5px 0 18px}.tenant-ui .policy-intro h1{font-size:27px}.tenant-ui .policy-intro p{font-size:13px}}
+/* =========================================================
+   NDT MOTEL — ƯU ĐÃI & CHÍNH SÁCH
+   Scope riêng cho trang chính sách người thuê.
+   ========================================================= */
+
+.tenant-ui .policy-page {
+    width: min(100%, 1280px);
+    margin: 0 auto;
+    color: #18343b;
+}
+
+body.ndt-premium-ui .site-main:has(.policy-page) {
+    background: #eff8f7;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.tenant-ui .policy-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 28px;
+    border: 1px solid #d2e7e3;
+    border-radius: 16px;
+    background: #e9f6f4;
+}
+
+.tenant-ui .policy-hero__content {
+    min-width: 0;
+}
+
+.tenant-ui .policy-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: #078b83;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+.tenant-ui .policy-hero h1 {
+    margin: 0;
+    color: #16333a;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.18;
+}
+
+.tenant-ui .policy-hero__content > p {
+    max-width: 720px;
+    margin: 10px 0 0;
+    color: #62767b;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.tenant-ui .policy-hero__status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    min-width: 280px;
+    padding: 15px 17px;
+    border: 1px solid #d8e9e2;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.tenant-ui .policy-hero__status-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 50%;
+    background: #2f8a5f;
+    box-shadow: 0 0 0 5px rgba(47, 138, 95, .10);
+}
+
+.tenant-ui .policy-hero__status strong,
+.tenant-ui .policy-hero__status span {
+    display: block;
+}
+
+.tenant-ui .policy-hero__status strong {
+    color: #21563e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-hero__status span {
+    margin-top: 3px;
+    color: #6d8078;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   SECTION HEADING
+   ========================================================= */
+
+.tenant-ui .policy-overview {
+    position: relative;
+    margin-top: 20px;
+    padding: 28px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #075b60 0%, #087a75 100%);
+}
+
+.tenant-ui .policy-overview::after {
+    position: absolute;
+    top: -54px;
+    right: -34px;
+    width: 190px;
+    height: 190px;
+    border: 24px solid rgb(255 255 255 / 7%);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.tenant-ui .policy-section-heading {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 20px;
+}
+
+.tenant-ui .policy-section-heading__eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: #08798a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+.tenant-ui .policy-section-heading h2 {
+    margin: 0;
+    color: #17343b;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tenant-ui .policy-section-heading p {
+    margin: 6px 0 0;
+    color: #6c7d82;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.tenant-ui .policy-overview .policy-section-heading__eyebrow {
+    color: rgb(255 255 255 / 72%);
+}
+
+.tenant-ui .policy-overview .policy-section-heading h2 {
+    color: #fff;
+}
+
+.tenant-ui .policy-overview .policy-section-heading p {
+    color: rgb(255 255 255 / 80%);
+}
+
+
+/* =========================================================
+   OVERVIEW CARDS
+   ========================================================= */
+
+.tenant-ui .policy-card-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.tenant-ui .policy-offer-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 280px;
+    padding: 20px;
+    border: 1px solid #dce5e7;
+    border-radius: 16px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 7px 22px rgba(24, 52, 59, .045);
+    transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+.tenant-ui .policy-offer-card:hover {
+    transform: translateY(-2px);
+    border-color: #b8d5d9;
+    box-shadow: 0 12px 30px rgba(24, 52, 59, .08);
+}
+
+.tenant-ui .policy-offer-card:focus-visible {
+    outline: 3px solid rgba(8, 121, 138, .18);
+    outline-offset: 3px;
+}
+
+.tenant-ui .policy-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tenant-ui .policy-card__audience {
+    color: #08798a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+}
+
+.tenant-ui .policy-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #edf8f2;
+    color: #26714f;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tenant-ui .policy-card__status::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.tenant-ui .policy-card__body {
+    flex: 1;
+    padding: 18px 0 20px;
+}
+
+.tenant-ui .policy-card__body::before {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 14px;
+    border-radius: 11px;
+    background: #e6f4f2;
+    color: #078b83;
+    content: "✦";
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.tenant-ui .policy-offer-card--sinh_vien .policy-card__body::before {
+    content: "A+";
+    font-size: 13px;
+}
+
+.tenant-ui .policy-offer-card--khach_thue_lau_dai .policy-card__body::before {
+    content: "↻";
+    font-size: 20px;
+}
+
+.tenant-ui .policy-card__body h3 {
+    margin: 0;
+    color: #17343b;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.tenant-ui .policy-card__value {
+    display: block;
+    margin-top: 14px;
+    color: #d96a20;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.tenant-ui .policy-card__body p {
+    margin: 12px 0 0;
+    color: #687b80;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tenant-ui .policy-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e6ecee;
+    color: #75868a;
+    font-size: 12px;
+}
+
+.tenant-ui .policy-card__footer strong {
+    color: #08798a;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   DETAILS
+   ========================================================= */
+
+.tenant-ui .policy-details {
+    padding: 34px 0 0;
+    border-top: 1px solid #dbe4e6;
+}
+
+.tenant-ui .policy-section-heading--details {
+    margin-bottom: 22px;
+}
+
+.tenant-ui .policy-detail-list {
+    display: grid;
+    gap: 20px;
+}
+
+.tenant-ui .policy-detail {
+    scroll-margin-top: 24px;
+    overflow: hidden;
+    border: 1px solid #dce5e7;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 22px rgba(24, 52, 59, .04);
+}
+
+.tenant-ui .policy-detail__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 24px 26px 22px;
+}
+
+.tenant-ui .policy-detail__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.tenant-ui .policy-detail__identity h3 {
+    margin: 0;
+    color: #17343b;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.tenant-ui .policy-detail__benefit {
+    flex: 0 0 auto;
+    min-width: 140px;
+    text-align: right;
+}
+
+.tenant-ui .policy-detail__benefit span,
+.tenant-ui .policy-detail__benefit strong {
+    display: block;
+}
+
+.tenant-ui .policy-detail__benefit span {
+    margin-bottom: 5px;
+    color: #87969a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+}
+
+.tenant-ui .policy-detail__benefit strong {
+    color: #d96a20;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   POLICY FACTS
+   ========================================================= */
+
+.tenant-ui .policy-detail__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #e4eaec;
+    border-bottom: 1px solid #e4eaec;
+    background: #fafcfc;
+}
+
+.tenant-ui .policy-fact {
+    min-width: 0;
+    padding: 17px 20px;
+    border-right: 1px solid #e4eaec;
+}
+
+.tenant-ui .policy-fact:last-child {
+    border-right: 0;
+}
+
+.tenant-ui .policy-fact__label {
+    display: block;
+    margin-bottom: 5px;
+    color: #7a8b90;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.tenant-ui .policy-fact strong {
+    display: block;
+    color: #304a50;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   POLICY CONTENT
+   ========================================================= */
+
+.tenant-ui .policy-detail__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr);
+    gap: 24px;
+    padding: 24px 26px;
+}
+
+.tenant-ui .policy-copy-block {
+    min-width: 0;
+}
+
+.tenant-ui .policy-copy-block__label {
+    display: block;
+    margin-bottom: 9px;
+    color: #40585e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-copy {
+    color: #536b70;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.tenant-ui .policy-copy p {
+    margin: 0 0 10px;
+}
+
+.tenant-ui .policy-copy p:last-child {
+    margin-bottom: 0;
+}
+
+.tenant-ui .policy-copy ul,
+.tenant-ui .policy-copy ol {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.tenant-ui .policy-copy table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.tenant-ui .policy-condition-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    align-self: start;
+    padding: 17px;
+    border: 1px solid #f0dfb7;
+    border-radius: 13px;
+    background: #fffaf0;
+}
+
+.tenant-ui .policy-condition-block__icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 50%;
+    background: #f6e8c4;
+    color: #8b631d;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.tenant-ui .policy-condition-block h4 {
+    margin: 2px 0 7px;
+    color: #6f511d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-condition-block .policy-copy {
+    color: #755f38;
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   DETAIL FOOTER
+   ========================================================= */
+
+.tenant-ui .policy-detail__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 13px 26px;
+    border-top: 1px solid #e5ebed;
+    background: #fbfcfc;
+    color: #819095;
+    font-size: 11px;
+}
+
+.tenant-ui .policy-detail__active {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #297252;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-detail__active > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+
+/* =========================================================
+   HELP CENTER BRIDGE
+   ========================================================= */
+
+.tenant-ui .policy-help-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 15px;
+    align-items: center;
+    margin-top: 24px;
+    padding: 19px 22px;
+    border: 1px solid #cbe4e0;
+    border-radius: 14px;
+    background: #e9f6f4;
+}
+
+.tenant-ui .policy-help-note__icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #075b60;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.tenant-ui .policy-help-note__icon svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tenant-ui .policy-help-note strong {
+    display: block;
+    color: #28454c;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-help-note p {
+    margin: 3px 0 0;
+    color: #6d7f84;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tenant-ui .policy-help-note__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #075b60;
+    border-radius: 10px;
+    background: #075b60;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tenant-ui .policy-help-note__link:hover {
+    border-color: #064c50;
+    background: #064c50;
+    color: #fff;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.tenant-ui .policy-empty {
+    margin-top: 30px;
+    padding: 72px 24px;
+    border: 1px solid #dce5e7;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+}
+
+.tenant-ui .policy-empty__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 13px;
+    border-radius: 50%;
+    background: #e8f5f3;
+    color: #08798a;
+    font-weight: 800;
+}
+
+.tenant-ui .policy-empty h2 {
+    margin: 0;
+    color: #17343b;
+    font-size: 21px;
+}
+
+.tenant-ui .policy-empty p {
+    max-width: 520px;
+    margin: 7px auto 0;
+    color: #718388;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+    .tenant-ui .policy-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tenant-ui .policy-detail__content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 800px) {
+    .tenant-ui .policy-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .tenant-ui .policy-hero__status {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .tenant-ui .policy-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tenant-ui .policy-offer-card {
+        min-height: 0;
+    }
+
+    .tenant-ui .policy-detail__facts {
+        grid-template-columns: 1fr;
+    }
+
+    .tenant-ui .policy-fact {
+        border-top: 1px solid #e4eaec;
+        border-right: 0;
+    }
+
+    .tenant-ui .policy-fact:first-child {
+        border-top: 0;
+    }
+
+    .tenant-ui .policy-help-note {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .tenant-ui .policy-help-note__link {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .tenant-ui .policy-hero {
+        padding: 22px 18px;
+    }
+
+    .tenant-ui .policy-hero h1 {
+        font-size: 28px;
+    }
+
+    .tenant-ui .policy-overview {
+        padding: 22px 18px;
+    }
+
+    .tenant-ui .policy-section-heading h2 {
+        font-size: 21px;
+    }
+
+    .tenant-ui .policy-offer-card {
+        padding: 17px;
+    }
+
+    .tenant-ui .policy-card__value {
+        font-size: 25px;
+    }
+
+    .tenant-ui .policy-detail__header {
+        display: block;
+        padding: 20px 18px;
+    }
+
+    .tenant-ui .policy-detail__benefit {
+        margin: 12px 0 0;
+        text-align: left;
+    }
+
+    .tenant-ui .policy-detail__content {
+        gap: 18px;
+        padding: 20px 18px;
+    }
+
+    .tenant-ui .policy-detail__footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+        padding: 13px 18px;
+    }
+
+    .tenant-ui .policy-help-note {
+        padding: 17px;
+    }
+}
+
+.tenant-ui .policy-details[hidden] {
+    display: none;
+}
+
+html:has(.policy-dialog[open]) {
+    overflow: hidden;
+}
+
+.tenant-ui .policy-dialog {
+    width: min(780px, calc(100% - 24px));
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #d5e7e7;
+    border-radius: 18px;
+    background: #fff;
+    color: #17343b;
+    box-shadow: 0 20px 70px rgb(10 43 48 / 28%);
+}
+
+.tenant-ui .policy-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.tenant-ui .policy-dialog::backdrop {
+    background: rgb(10 34 42 / 56%);
+}
+
+.tenant-ui .policy-dialog__toolbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px clamp(14px, 4vw, 26px);
+    background: #075a60;
+    color: #fff;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-dialog__toolbar button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgb(255 255 255 / 60%);
+    background: transparent;
+    color: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.tenant-ui .policy-dialog__toolbar button:hover {
+    background: rgb(255 255 255 / 14%);
+}
+
+.tenant-ui .policy-dialog__toolbar button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.tenant-ui .policy-dialog__content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+}
+
+.tenant-ui .policy-dialog__content:focus-visible {
+    outline: 2px solid #08798a;
+    outline-offset: -2px;
+}
+
+.tenant-ui .policy-dialog .policy-detail {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.tenant-ui .policy-dialog .policy-detail__benefit {
+    min-width: 0;
+    max-width: 46%;
+}
+
+.tenant-ui .policy-dialog .policy-detail__content {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tenant-ui .policy-dialog .policy-fact strong,
+.tenant-ui .policy-dialog .policy-condition-block .policy-copy {
+    font-size: .875rem;
+}
+
+@media (max-width: 600px) {
+    .tenant-ui .policy-dialog .policy-detail__benefit {
+        max-width: none;
+    }
+}

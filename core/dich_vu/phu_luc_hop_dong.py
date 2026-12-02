@@ -1,12 +1,17 @@
 """Snapshot bat bien va phu luc hop dong."""
-from datetime import timedelta
+from calendar import monthrange
+from collections import defaultdict
+from datetime import date, timedelta
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from core.booking_identifiers import normalize_cccd
 from core.models import (
     BanChupHopDong,
     BanChupNguoiOCungHopDong,
+    ChuyenGiaoNguoiThueChinh,
+    NguoiOCungPhong,
     PhuLucHopDong,
 )
 
@@ -153,18 +158,29 @@ def ghi_nhan_thay_doi_cu_tru(
     allowed = {"them_sau_ky", "roi_sau_ky", "tu_choi", "yeu_cau_bo_sung"}
     if event not in allowed:
         raise ValidationError("Loai thay doi cu tru khong hop le.")
-    today = timezone.localdate()
-    code = ma_tham_chieu or f"PL-CT-{resident.hop_dong_id}-{resident.pk}-{event}-{today:%Y%m%d}"
+    effective_date = (
+        resident.ngay_vao if event == "them_sau_ky"
+        else resident.ngay_ra if event == "roi_sau_ky"
+        else timezone.localdate()
+    )
+    code = ma_tham_chieu or f"PL-CT-{resident.hop_dong_id}-{resident.pk}-{event}-{effective_date:%Y%m%d}"
     appendix, _ = PhuLucHopDong.objects.get_or_create(
         ma_phu_luc=code,
         defaults={
             "hop_dong": resident.hop_dong,
             "loai": "thay_doi_cu_tru",
             "trang_thai": "da_duyet",
-            "ngay_hieu_luc": today,
+            "ngay_hieu_luc": effective_date,
             "noi_dung": reason or event,
             "ly_do": reason,
-            "du_lieu_snapshot": {"resident_id": resident.pk, "event": event},
+            "du_lieu_snapshot": {
+                "resident_id": resident.pk,
+                "event": event,
+                "ho_ten": resident.ho_ten,
+                "cccd": resident.cccd,
+                "quan_he": resident.quan_he,
+                "phong": resident.hop_dong.dat_phong.phong.so_phong,
+            },
             "nguoi_tao": actor,
             "nguoi_duyet": actor,
             "ngay_duyet": timezone.now(),
@@ -185,9 +201,142 @@ def ghi_nhan_thay_doi_cu_tru(
             "trang_thai_xac_minh": (
                 "admin_xac_minh" if resident.da_xac_minh_boi_admin else resident.trang_thai
             ),
-            "ngay_hieu_luc": today,
+            "ngay_hieu_luc": effective_date,
             "nguon": "ho_so_nguoi_o_cung",
             "ghi_chu": reason,
         },
     )
     return appendix, snapshot, created
+
+
+def _ma_nguoi_cu_tru(value, *, label):
+    key = normalize_cccd(value)
+    if not key.isdigit() or len(key) not in (9, 12):
+        raise ValidationError(
+            f"Không đủ CCCD hợp lệ để xác định duy nhất {label}."
+        )
+    return key
+
+
+def _giao_ky(start, end, period_start, period_end):
+    return start <= period_end and end >= period_start
+
+
+def so_nguoi_tinh_nuoc_ky(hop_dong, thang, nam):
+    """Count unique actual residents intersecting one calendar month.
+
+    The function is read-only and fails closed when immutable history cannot
+    identify people or contains a broken primary-tenant handover chain.
+    """
+    try:
+        period_start = date(int(nam), int(thang), 1)
+        period_end = date(int(nam), int(thang), monthrange(int(nam), int(thang))[1])
+    except (TypeError, ValueError):
+        raise ValidationError("Kỳ tính số người sử dụng nước không hợp lệ.") from None
+
+    active_start = max(period_start, hop_dong.ngay_bat_dau)
+    active_end = min(period_end, hop_dong.ngay_ket_thuc)
+    if active_start > active_end:
+        return 0
+
+    people = set()
+    transfers = list(
+        ChuyenGiaoNguoiThueChinh.objects.filter(hop_dong=hop_dong)
+        .select_related("nguoi_thue_cu", "nguoi_thue_moi")
+        .order_by("thoi_diem_chuyen_giao", "pk")
+    )
+    current_tenant = transfers[0].nguoi_thue_cu if transfers else hop_dong.dat_phong.nguoi_thue
+    original_key = _ma_nguoi_cu_tru(current_tenant.cccd, label="người thuê chính")
+    snapshot = getattr(hop_dong, "ban_chup_goc", None)
+    snapshot_cccd = ((snapshot.du_lieu or {}).get("nguoi_thue") or {}).get("cccd") if snapshot else ""
+    if snapshot_cccd and _ma_nguoi_cu_tru(snapshot_cccd, label="người thuê chính trong bản chụp") != original_key:
+        raise ValidationError("Lịch sử người thuê chính mâu thuẫn với bản chụp hợp đồng.")
+
+    role_start = hop_dong.ngay_bat_dau
+    for handover in transfers:
+        if handover.nguoi_thue_cu_id != current_tenant.pk:
+            raise ValidationError("Chuỗi chuyển giao người thuê chính không liên tục.")
+        transfer_day = timezone.localtime(handover.thoi_diem_chuyen_giao).date()
+        if transfer_day < role_start or transfer_day > hop_dong.ngay_ket_thuc:
+            raise ValidationError("Ngày chuyển giao người thuê chính nằm ngoài hợp đồng.")
+        if _giao_ky(role_start, transfer_day, active_start, active_end):
+            people.add(_ma_nguoi_cu_tru(current_tenant.cccd, label="người thuê chính"))
+        current_tenant = handover.nguoi_thue_moi
+        role_start = transfer_day
+    if current_tenant.pk != hop_dong.dat_phong.nguoi_thue_id:
+        raise ValidationError("Người thuê chính hiện tại không khớp lịch sử chuyển giao.")
+    if _giao_ky(role_start, hop_dong.ngay_ket_thuc, active_start, active_end):
+        people.add(_ma_nguoi_cu_tru(current_tenant.cccd, label="người thuê chính"))
+
+    snapshots = list(
+        BanChupNguoiOCungHopDong.objects.filter(hop_dong=hop_dong)
+        .filter(loai_su_kien__in=(
+            "co_mat_khi_ky", "them_sau_ky", "roi_sau_ky",
+            "legacy_khong_xac_dinh",
+        ))
+        .order_by("ngay_hieu_luc", "pk")
+    )
+    snapshot_events = defaultdict(list)
+    for item in snapshots:
+        if item.loai_su_kien == "legacy_khong_xac_dinh":
+            raise ValidationError(
+                "Lịch sử người ở cùng legacy không xác định, không thể tính nước an toàn."
+            )
+        key = _ma_nguoi_cu_tru(item.cccd, label="người ở cùng trong bản chụp")
+        snapshot_events[key].append((item.ngay_hieu_luc, item.pk, item.loai_su_kien))
+
+    row_keys = set()
+    open_row_keys = set()
+    residents = list(
+        NguoiOCungPhong.objects.filter(hop_dong=hop_dong)
+        .select_related("identity")
+        .order_by("ngay_vao", "pk")
+    )
+    for resident in residents:
+        if resident.trang_thai in ("cho_bo_sung", "cho_xac_minh", "tu_choi"):
+            continue
+        if resident.trang_thai == "da_roi" and resident.ngay_ra is None:
+            raise ValidationError("Lịch sử người ở cùng đã rời nhưng thiếu ngày rời.")
+        if resident.trang_thai == "dang_o" and resident.ngay_ra is not None:
+            raise ValidationError("Lịch sử người ở cùng đang ở nhưng có ngày rời.")
+        key = _ma_nguoi_cu_tru(
+            resident.identity.cccd or resident.cccd,
+            label="người ở cùng",
+        )
+        row_keys.add(key)
+        stay_end = resident.ngay_ra or hop_dong.ngay_ket_thuc
+        if stay_end < resident.ngay_vao:
+            raise ValidationError("Khoảng cư trú người ở cùng không hợp lệ.")
+        if resident.ngay_ra is None:
+            open_row_keys.add(key)
+        if _giao_ky(resident.ngay_vao, stay_end, active_start, active_end):
+            people.add(key)
+
+    for key in open_row_keys:
+        events = snapshot_events.get(key, [])
+        if events and events[-1][2] == "roi_sau_ky":
+            raise ValidationError(
+                "Lịch sử người ở cùng đã có sự kiện rời nhưng bản ghi cũ bị mở lại."
+            )
+
+    for key, events in snapshot_events.items():
+        if key in row_keys:
+            continue
+        opened = None
+        intervals = []
+        for event_date, _event_id, event in events:
+            if event in ("co_mat_khi_ky", "them_sau_ky"):
+                if opened is not None:
+                    raise ValidationError("Lịch sử vào ở của người ở cùng bị trùng hoặc mâu thuẫn.")
+                opened = event_date
+            elif event == "roi_sau_ky":
+                if opened is None or event_date < opened:
+                    raise ValidationError("Lịch sử rời phòng của người ở cùng không có lần vào hợp lệ.")
+                intervals.append((opened, event_date))
+                opened = None
+        if opened is not None:
+            intervals.append((opened, hop_dong.ngay_ket_thuc))
+        if any(_giao_ky(start, end, active_start, active_end) for start, end in intervals):
+            people.add(key)
+
+    return len(people)

@@ -43,7 +43,18 @@ class RenewalTests(baseline.BusinessFixture):
         self.post(views.gui_yeu_cau_gia_han, self.hd, data)
         self.assertEqual(YeuCauGiaHanHopDong.objects.count(), 1)
         self.assertEqual(self.effects(), effects)
-        self.assertEqual(ThongBao.objects.get().nguoi_thue, self.tenant)
+        self.assertEqual(
+            ThongBao.objects.get(ma_tham_chieu=f"GH_{renewal.id}_GUI").nguoi_thue,
+            self.tenant,
+        )
+        admin_notice = ThongBao.objects.get(
+            nguoi_nhan_user=self.admin,
+            ma_tham_chieu=f"RENEWAL_REQUEST:{renewal.id}:SUBMITTED:{self.admin.pk}",
+        )
+        self.assertEqual(
+            admin_notice.url_lien_ket,
+            reverse("chi_tiet_hop_dong", args=[self.hd.pk]),
+        )
 
     def test_guest_admin_and_wrong_owner_blocked(self):
         self.client.post(reverse('gui_yeu_cau_gia_han', args=[self.hd.pk]), {'so_thang_gia_han': '2'})

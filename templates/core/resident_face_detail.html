@@ -1,0 +1,233 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+
+{% block title %}Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Face ID{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">
+{% endblock %}
+
+{% block tenant_content %}
+<main
+    class="ndt-f5 ndt-f5-page ndt-smart-room-management ndt-tenant-access-read-model tenant-face-detail"
+    data-smart-screen="face-detail"
+>
+    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+
+        <header class="ndt-f5-page-header">
+            <div>
+                <h1 class="ndt-f5-page-header__title">Face ID</h1>
+                <p>Đăng ký hoặc cập nhật khuôn mặt của chính bạn để Smart Room nhận diện.</p>
+            </div>
+        </header>
+
+        <section
+            class="ndt-f5-panel tenant-face-summary"
+            aria-label="Trạng thái Face ID"
+        >
+            <div class="tenant-face-summary__intro">
+                {% if fp.anh_dai_dien %}
+                    <img
+                        class="smart-profile-photo"
+                        src="{% url 'face_profile_image' fp.id %}"
+                        alt="Ảnh Face ID hiện tại"
+                    >
+                {% else %}
+                    <span
+                        class="smart-profile-photo smart-avatar"
+                        aria-hidden="true"
+                    >
+                        ID
+                    </span>
+                {% endif %}
+
+                <div>
+                    <p class="tenant-face-summary__eyebrow">
+                        CƯ DÂN Ở CÙNG ĐÃ XÁC MINH
+                    </p>
+
+                    <h2>{{ fp.nguoi_o_cung.ho_ten }}</h2>
+
+                    <p class="tenant-face-summary__identity">
+                        Người ở cùng{% if phong %} &middot; {{ phong.so_phong }}{% endif %}
+                    </p>
+
+                    <p>
+                        Face ID giúp hệ thống nhận diện khuôn mặt của bạn khi sử dụng
+                        các chức năng Smart Room.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tenant-face-summary__state">
+                {% if fp.trang_thai == 'da_xac_thuc' %}
+                    <span class="ndt-f5-badge ndt-f5-badge--success">
+                        Đã đăng ký Face ID
+                    </span>
+                {% elif fp.trang_thai == 'bi_vo_hieu' %}
+                    <span class="ndt-f5-badge ndt-f5-badge--danger">
+                        Không khả dụng
+                    </span>
+                {% else %}
+                    <span class="ndt-f5-badge ndt-f5-badge--pending">
+                        Chưa đăng ký Face ID
+                    </span>
+                {% endif %}
+            </div>
+
+            <dl class="tenant-face-summary__facts">
+                <div>
+                    <dt>Phòng hiện tại</dt>
+                    <dd>
+                        {% if phong %}
+                            {{ phong.so_phong }}
+                            <small>{{ phong.co_so.ten_co_so }}</small>
+                        {% else %}
+                            Chưa xác định
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Face ID</dt>
+                    <dd>
+                        {{ fp.get_trang_thai_display }}
+                        <small>
+                            Cập nhật {{ fp.ngay_cap_nhat|date:'d/m/Y H:i' }}
+                        </small>
+                    </dd>
+                </div>
+            </dl>
+
+            <p class="tenant-face-summary__message">
+                {% if fp.trang_thai == 'da_xac_thuc' %}
+                    ✓ Đã đăng ký Face ID.
+                {% elif fp.trang_thai == 'bi_vo_hieu' %}
+                    Face ID hiện không khả dụng.
+                {% else %}
+                    Bạn chưa đăng ký Face ID.
+                {% endif %}
+            </p>
+        </section>
+
+        {% if fp.trang_thai != 'da_xac_thuc' and fp.trang_thai != 'bi_vo_hieu' %}
+            <details
+                class="tenant-face-guidance"
+                id="face-action"
+            >
+                <summary class="ndt-f5-button ndt-f5-button--primary">
+                    Đăng ký Face ID
+                </summary>
+
+                <section
+                    class="tenant-face-enrollment"
+                    aria-label="Đăng ký Face ID"
+                >
+                    {% csrf_token %}
+
+                    <div class="tenant-face-guidance__consent">
+                        <label class="smart-choice">
+                            <input
+                                type="checkbox"
+                                data-face-consent
+                                value="1"
+                                aria-describedby="resident-face-consent-hint"
+                            >
+
+                            <span>
+                                <strong>
+                                    Tôi đồng ý sử dụng dữ liệu khuôn mặt để đăng ký Face ID
+                                </strong>
+                            </span>
+                        </label>
+
+                        <p id="resident-face-consent-hint">
+                            Xác nhận này được ghi nhận khi bạn hoàn tất đăng ký Face ID.
+                        </p>
+                    </div>
+
+                    <div
+                        class="smart-camera tenant-face-enrollment__camera"
+                        data-smart-camera
+                        data-camera-toggle-mode
+                        data-camera-state="idle"
+                        data-mode="enroll"
+                        data-endpoint="{% url 'face_id_dang_ky' fp.id %}"
+                    >
+                        <div class="smart-camera__viewport">
+                            <div
+                                class="smart-camera__placeholder"
+                                data-camera-placeholder
+                            >
+                                <strong>
+                                    Đặt một khuôn mặt rõ ràng ở giữa khung hình
+                                </strong>
+
+                                <p>
+                                    Đảm bảo đủ sáng và không che khuất khuôn mặt.
+                                </p>
+                            </div>
+
+                            <video
+                                id="face-enrollment-preview"
+                                class="smart-camera__preview"
+                                playsinline
+                                muted
+                                hidden
+                                aria-label="Bản xem trước camera Face ID"
+                            ></video>
+
+                            <canvas></canvas>
+                        </div>
+
+                        <div class="smart-camera__controls">
+                            <p
+                                id="face-enrollment-camera-status"
+                                class="smart-camera__status"
+                                data-camera-status
+                                role="status"
+                                aria-live="polite"
+                            >
+                                Camera chưa được mở.
+                            </p>
+
+                            <div class="ndt-f5-actions">
+                                <button
+                                    class="ndt-f5-button ndt-f5-button--secondary"
+                                    type="button"
+                                    data-camera-start
+                                    data-start-label="Mở camera"
+                                    data-stop-label="Tắt camera"
+                                    data-busy-label="Đang mở…"
+                                    aria-controls="face-enrollment-preview"
+                                    aria-describedby="face-enrollment-camera-status"
+                                    disabled
+                                >
+                                    Mở camera
+                                </button>
+
+                                <button
+                                    class="ndt-f5-button ndt-f5-button--primary"
+                                    type="button"
+                                    data-camera-submit
+                                    data-busy-label="Đang xử lý…"
+                                    aria-describedby="face-enrollment-camera-status"
+                                    disabled
+                                >
+                                    Chụp và đăng ký Face ID
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </details>
+        {% endif %}
+
+    </div>
+</main>
+
+<script src="{% static 'js/smart_room_p6h.js' %}" defer></script>
+{% endblock %}

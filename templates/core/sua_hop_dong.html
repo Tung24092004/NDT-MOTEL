@@ -1,24 +1,193 @@
-{% extends "core/base.html" %}{% load static bo_loc %}
-{% block title %}Sửa hợp đồng - NDT MOTEL{% endblock %}{% block page_title %}Sửa hợp đồng{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/contract_management.css' %}">{% endblock %}
+{% extends "core/base.html" %}
+{% load static bo_loc %}
+{% block title %}Sửa hợp đồng - NDT MOTEL{% endblock %}
+{% block page_title %}Sửa hợp đồng{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/contract_management.css' %}">
+{% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-contract-management ndt-f5-page" data-contract-screen="admin-edit"><div class="ndt-f5-container ndt-f5-container--form contract-stack">
-<header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><h1 class="ndt-f5-page-header__title">Sửa hợp đồng {{ hop_dong.so_hop_dong }}</h1><p class="ndt-f5-page-header__description">Cập nhật các trường được phép sửa; thời hạn và trạng thái vẫn do workflow backend quản lý.</p></div><div class="ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'chi_tiet_hop_dong' hop_dong.id %}">Về chi tiết</a></div></header>
-<div class="contract-layout contract-layout--form">
-<aside class="ndt-f5-panel contract-side"><h2 class="contract-section-title">Thông tin cố định</h2><div>{% include 'core/partials/contract_status_badge.html' with contract=hop_dong %}</div><dl class="contract-facts contract-facts--stack"><div><dt>Người thuê</dt><dd>{{ nguoi_thue.ho_ten }}</dd></div><div><dt>Phòng</dt><dd>{{ phong.so_phong }} · {{ phong.co_so.ten_co_so|default:'NDT MOTEL' }}</dd></div><div><dt>Thời hạn</dt><dd>{{ hop_dong.ngay_bat_dau|date:'d/m/Y' }} – {{ hop_dong.ngay_ket_thuc|date:'d/m/Y' }}</dd></div><div><dt>Số tháng thuê</dt><dd>{{ so_thang_thue|default:'—' }}</dd></div></dl></aside>
-<form class="contract-main" method="post" action="{% url 'sua_hop_dong' hop_dong.id %}" data-contract-confirm data-dialog-title="Lưu thay đổi hợp đồng" data-dialog-message="Hệ thống sẽ lưu các trường được phép sửa và ghi nhật ký quản trị." data-dialog-confirm-label="Lưu thay đổi">{% csrf_token %}
-<section class="ndt-f5-form-section"><h2 class="ndt-f5-form-section__title">Tài chính và lưu trú</h2><div class="ndt-f5-form-grid">
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="so_hop_dong">Số hợp đồng</label><input class="ndt-f5-control" id="so_hop_dong" value="{{ hop_dong.so_hop_dong }}" readonly></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="tien_coc">Tiền cọc <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" type="number" id="tien_coc" name="tien_coc" min="0" step="1000" value="{{ request.POST.tien_coc|default:hop_dong.tien_coc }}" required></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="tien_thue_thang">Tiền thuê hàng tháng <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" type="number" id="tien_thue_thang" name="tien_thue_thang" min="0" step="1000" value="{{ request.POST.tien_thue_thang|default:hop_dong.tien_thue_thang }}" required></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="ngay_thanh_toan_hang_thang">Ngày thanh toán <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" type="number" id="ngay_thanh_toan_hang_thang" name="ngay_thanh_toan_hang_thang" min="1" max="28" value="{{ request.POST.ngay_thanh_toan_hang_thang|default:hop_dong.ngay_thanh_toan_hang_thang }}" required></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="phuong_thuc_thanh_toan">Phương thức thanh toán</label><select class="ndt-f5-control" id="phuong_thuc_thanh_toan" name="phuong_thuc_thanh_toan"><option value="chuyen_khoan" {% if request.POST.phuong_thuc_thanh_toan == 'chuyen_khoan' or not request.POST and hop_dong.phuong_thuc_thanh_toan == 'chuyen_khoan' %}selected{% endif %}>Chuyển khoản</option><option value="tien_mat" {% if request.POST.phuong_thuc_thanh_toan == 'tien_mat' or not request.POST and hop_dong.phuong_thuc_thanh_toan == 'tien_mat' %}selected{% endif %}>Tiền mặt</option></select></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="so_nguoi_o">Số người ở <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" type="number" id="so_nguoi_o" name="so_nguoi_o" min="1" max="{{ phong.so_nguoi_toi_da }}" value="{{ request.POST.so_nguoi_o|default:hop_dong.so_nguoi_o }}" required aria-describedby="occupants-help"><p class="ndt-f5-help" id="occupants-help">Tối đa {{ phong.so_nguoi_toi_da }} người; không thấp hơn số người đang ở.</p></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="tien_phat_tre_han">Tiền phạt trễ hạn</label><input class="ndt-f5-control" type="number" id="tien_phat_tre_han" name="tien_phat_tre_han" min="0" step="1000" value="{{ request.POST.tien_phat_tre_han|default:hop_dong.tien_phat_tre_han }}"></div>
-<label class="ndt-f5-choice contract-check"><input type="checkbox" id="cho_phep_ghep" name="cho_phep_ghep" {% if request.method == 'POST' and request.POST.cho_phep_ghep or request.method != 'POST' and hop_dong.cho_phep_ghep %}checked{% endif %}><span>Cho phép đăng ký ở ghép khi phòng còn chỗ</span></label>
-</div></section>
-<section class="ndt-f5-form-section"><h2 class="ndt-f5-form-section__title">Điều khoản và ghi chú</h2><div class="ndt-f5-form-grid"><div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="dieu_khoan">Điều khoản</label><textarea class="ndt-f5-control" id="dieu_khoan" name="dieu_khoan" rows="6">{% if request.method == 'POST' %}{{ request.POST.dieu_khoan }}{% else %}{{ hop_dong.dieu_khoan }}{% endif %}</textarea></div><div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="ghi_chu">Ghi chú</label><textarea class="ndt-f5-control" id="ghi_chu" name="ghi_chu" rows="4">{% if request.method == 'POST' %}{{ request.POST.ghi_chu }}{% else %}{{ hop_dong.ghi_chu }}{% endif %}</textarea></div></div></section>
-<div class="contract-form-actions"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'chi_tiet_hop_dong' hop_dong.id %}">Hủy</a><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thay đổi</button></div>
-</form></div></div></main>
-{% include 'core/foundation/p5_dialog_root.html' %}<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script><script src="{% static 'js/contract_management.js' %}" defer></script>
+<main class="ndt-f5 ndt-contract-management ndt-f5-page" data-contract-screen="admin-edit">
+<div class="ndt-f5-container ndt-f5-container--full contract-edit-stack">
+
+  <header class="contract-edit-header">
+    <div class="contract-edit-header__content">
+      <span class="contract-edit-eyebrow">Chỉnh sửa hợp đồng</span>
+      <h1>Sửa hợp đồng {{ hop_dong.so_hop_dong }}</h1>
+      <p>Chỉ cập nhật các thông tin được phép sửa. Thời hạn và trạng thái hợp đồng vẫn được quản lý theo quy trình hệ thống.</p>
+    </div>
+    <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'chi_tiet_hop_dong' hop_dong.id %}">Về chi tiết</a>
+  </header>
+
+  <section class="contract-edit-summary" aria-labelledby="contract-edit-summary-title">
+    <div class="contract-edit-summary__heading">
+      <div>
+        <span class="contract-edit-eyebrow">Thông tin cố định</span>
+        <h2 id="contract-edit-summary-title">Thông tin hợp đồng</h2>
+      </div>
+      <div class="contract-edit-summary__status">
+        {% include 'core/partials/contract_status_badge.html' with contract=hop_dong %}
+      </div>
+    </div>
+
+    <div class="contract-edit-summary__grid">
+      <div>
+        <span>Người thuê</span>
+        <strong>{{ nguoi_thue.ho_ten }}</strong>
+      </div>
+      <div>
+        <span>Phòng / cơ sở</span>
+        <strong>Phòng {{ phong.so_phong }}</strong>
+        <small>{{ phong.co_so.ten_co_so|default:'NDT MOTEL' }}</small>
+      </div>
+      <div>
+        <span>Thời hạn</span>
+        <strong>{{ hop_dong.ngay_bat_dau|date:'d/m/Y' }} → {{ hop_dong.ngay_ket_thuc|date:'d/m/Y' }}</strong>
+      </div>
+      <div>
+        <span>Số tháng thuê</span>
+        <strong>{{ so_thang_thue|default:'—' }}{% if so_thang_thue %} tháng{% endif %}</strong>
+      </div>
+    </div>
+  </section>
+
+  <form class="contract-edit-form"
+        method="post"
+        action="{% url 'sua_hop_dong' hop_dong.id %}"
+        data-contract-confirm
+        data-dialog-title="Lưu thay đổi hợp đồng"
+        data-dialog-message="Hệ thống sẽ lưu các trường được phép sửa và ghi nhật ký quản trị."
+        data-dialog-confirm-label="Lưu thay đổi">
+    {% csrf_token %}
+
+    <section class="contract-edit-section" aria-labelledby="contract-edit-finance-title">
+      <div class="contract-edit-section__heading">
+        <div>
+          <span class="contract-edit-eyebrow">Thông tin chỉnh sửa</span>
+          <h2 id="contract-edit-finance-title">Tài chính &amp; lưu trú</h2>
+          <p>Điều chỉnh các thông tin vận hành của hợp đồng. Các trường có dấu * là bắt buộc.</p>
+        </div>
+      </div>
+
+      <div class="contract-edit-fields">
+        <div class="ndt-f5-field contract-edit-field contract-edit-field--readonly">
+          <label class="ndt-f5-label" for="so_hop_dong">Số hợp đồng</label>
+          <input class="ndt-f5-control" id="so_hop_dong" value="{{ hop_dong.so_hop_dong }}" readonly>
+          <p class="ndt-f5-help">Mã hợp đồng không thay đổi sau khi tạo.</p>
+        </div>
+
+        <div class="ndt-f5-field contract-edit-field">
+          <label class="ndt-f5-label" for="tien_thue_thang">Tiền thuê hàng tháng <span class="ndt-f5-required">*</span></label>
+          <div class="contract-edit-input-unit">
+            <input class="ndt-f5-control" type="number" id="tien_thue_thang" name="tien_thue_thang" min="0" step="1000" value="{{ request.POST.tien_thue_thang|default:hop_dong.tien_thue_thang }}" required>
+            <span>VNĐ</span>
+          </div>
+        </div>
+
+        <div class="ndt-f5-field contract-edit-field">
+          <label class="ndt-f5-label" for="tien_coc">Tiền cọc <span class="ndt-f5-required">*</span></label>
+          <div class="contract-edit-input-unit">
+            <input class="ndt-f5-control" type="number" id="tien_coc" name="tien_coc" min="0" step="1000" value="{{ request.POST.tien_coc|default:hop_dong.tien_coc }}" required>
+            <span>VNĐ</span>
+          </div>
+        </div>
+
+        <div class="ndt-f5-field contract-edit-field">
+          <label class="ndt-f5-label" for="ngay_thanh_toan_hang_thang">Ngày thanh toán hằng tháng <span class="ndt-f5-required">*</span></label>
+          <input class="ndt-f5-control" type="number" id="ngay_thanh_toan_hang_thang" name="ngay_thanh_toan_hang_thang" min="1" max="28" value="{{ request.POST.ngay_thanh_toan_hang_thang|default:hop_dong.ngay_thanh_toan_hang_thang }}" required>
+          <p class="ndt-f5-help">Chọn từ ngày 1 đến ngày 28.</p>
+        </div>
+
+        <div class="ndt-f5-field contract-edit-field">
+          <label class="ndt-f5-label" for="phuong_thuc_thanh_toan">Phương thức thanh toán</label>
+          <select class="ndt-f5-control" id="phuong_thuc_thanh_toan" name="phuong_thuc_thanh_toan">
+            <option value="chuyen_khoan" {% if request.POST.phuong_thuc_thanh_toan == 'chuyen_khoan' or not request.POST and hop_dong.phuong_thuc_thanh_toan == 'chuyen_khoan' %}selected{% endif %}>Chuyển khoản</option>
+            <option value="tien_mat" {% if request.POST.phuong_thuc_thanh_toan == 'tien_mat' or not request.POST and hop_dong.phuong_thuc_thanh_toan == 'tien_mat' %}selected{% endif %}>Tiền mặt</option>
+          </select>
+        </div>
+
+        <div class="ndt-f5-field contract-edit-field">
+          <label class="ndt-f5-label" for="so_nguoi_o">Số người ở <span class="ndt-f5-required">*</span></label>
+          <input class="ndt-f5-control" type="number" id="so_nguoi_o" name="so_nguoi_o" min="1" max="{{ phong.so_nguoi_toi_da }}" value="{{ request.POST.so_nguoi_o|default:hop_dong.so_nguoi_o }}" required aria-describedby="occupants-help">
+          <p class="ndt-f5-help" id="occupants-help">Tối đa {{ phong.so_nguoi_toi_da }} người; không thấp hơn số người đang ở.</p>
+        </div>
+
+        <div class="ndt-f5-field contract-edit-field">
+          <label class="ndt-f5-label" for="tien_phat_tre_han">Tiền phạt trễ hạn</label>
+          <div class="contract-edit-input-unit">
+            <input class="ndt-f5-control" type="number" id="tien_phat_tre_han" name="tien_phat_tre_han" min="0" step="1000" value="{{ request.POST.tien_phat_tre_han|default:hop_dong.tien_phat_tre_han }}">
+            <span>VNĐ</span>
+          </div>
+        </div>
+
+        <label class="ndt-f5-choice contract-edit-sharing">
+          <input type="checkbox" id="cho_phep_ghep" name="cho_phep_ghep" {% if request.method == 'POST' and request.POST.cho_phep_ghep or request.method != 'POST' and hop_dong.cho_phep_ghep %}checked{% endif %}>
+          <span>
+            <strong>Cho phép đăng ký ở ghép</strong>
+            <small>Người thuê có thể tiếp nhận yêu cầu ở ghép khi phòng vẫn còn chỗ.</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="contract-edit-section" aria-labelledby="contract-edit-notes-title">
+      <div class="contract-edit-section__heading">
+        <div>
+          <span class="contract-edit-eyebrow">Nội dung bổ sung</span>
+          <h2 id="contract-edit-notes-title">Điều khoản &amp; ghi chú</h2>
+          <p>Điều khoản và ghi chú được thu gọn; chỉ mở khi cần xem hoặc chỉnh sửa.</p>
+        </div>
+      </div>
+
+      <div class="contract-edit-textareas">
+        <details class="contract-edit-extra contract-edit-extra--terms">
+          <summary>
+            <span class="contract-edit-extra__title">
+              <strong>Điều khoản hợp đồng</strong>
+              <small>Nội dung điều khoản áp dụng cho hợp đồng.</small>
+            </span>
+            <span class="contract-edit-extra__toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="contract-edit-extra__body">
+            <label class="ndt-f5-label" for="dieu_khoan">Điều khoản</label>
+            <textarea class="ndt-f5-control" id="dieu_khoan" name="dieu_khoan" rows="12">{% if request.method == 'POST' %}{{ request.POST.dieu_khoan }}{% else %}{{ hop_dong.dieu_khoan }}{% endif %}</textarea>
+          </div>
+        </details>
+
+        <details class="contract-edit-extra contract-edit-extra--note">
+          <summary>
+            <span class="contract-edit-extra__title">
+              <strong>Ghi chú quản trị</strong>
+              <small>Thông tin nội bộ; chỉ mở khi cần xem hoặc cập nhật.</small>
+            </span>
+            <span class="contract-edit-extra__toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="contract-edit-extra__body">
+            <label class="ndt-f5-label" for="ghi_chu">Ghi chú</label>
+            <textarea class="ndt-f5-control" id="ghi_chu" name="ghi_chu" rows="6">{% if request.method == 'POST' %}{{ request.POST.ghi_chu }}{% else %}{{ hop_dong.ghi_chu }}{% endif %}</textarea>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <div class="contract-edit-actions">
+      <div class="contract-edit-actions__note">
+        <strong>Kiểm tra trước khi lưu</strong>
+        <span>Thay đổi sẽ được ghi nhận vào nhật ký quản trị.</span>
+      </div>
+      <div class="contract-edit-actions__buttons">
+        <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'chi_tiet_hop_dong' hop_dong.id %}">Hủy</a>
+        <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thay đổi</button>
+      </div>
+    </div>
+  </form>
+
+</div>
+</main>
+
+{% include 'core/foundation/p5_dialog_root.html' %}
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+<script src="{% static 'js/contract_management.js' %}" defer></script>
 {% endblock %}

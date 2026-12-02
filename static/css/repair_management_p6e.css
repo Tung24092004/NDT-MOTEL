@@ -1,7 +1,447 @@
 /* P6E Repair Management. All rules stay inside the opt-in module root. */
+
 .ndt-f5.ndt-repair-management {
     min-width: 0;
     overflow-x: clip;
+}
+
+/* TENANT-FEEDBACK-UI-01 — tenant list only, aligned with admin dashboard tables. */
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] {
+    --feedback-teal-900: #075a60;
+    --feedback-teal-800: #08747a;
+    --feedback-ink: #163638;
+    --feedback-text: #536d70;
+    --feedback-muted: #829596;
+    --feedback-page: #f2f6f5;
+    --feedback-line: #dce7e5;
+    --feedback-success: #217d70;
+    --feedback-warning: #bd8534;
+    --feedback-danger: #b45f59;
+    --feedback-info: #4e8790;
+    min-height: 100vh;
+    padding: 18px clamp(18px, 2.6vw, 42px) 34px;
+    color: var(--feedback-text);
+    background: var(--feedback-page);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .ndt-f5-container--full {
+    width: min(100%, 1560px);
+    max-width: 1560px;
+    margin: 0 auto;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header {
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-eyebrow {
+    margin: 0 0 7px;
+    color: var(--feedback-teal-800);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .15em;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-page-header__title {
+    color: var(--feedback-ink);
+    font-size: clamp(30px, 2.2vw, 32px);
+    line-height: 1.12;
+    letter-spacing: -.03em;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-page-header__description {
+    margin: 9px 0 0;
+    color: var(--feedback-muted);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-button--primary {
+    min-height: 42px;
+    border-color: var(--ndt-f5-orange);
+    border-radius: 8px;
+    background: var(--ndt-f5-orange);
+    box-shadow: none;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table-card {
+    overflow: hidden;
+    border: 1px solid var(--feedback-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 14px 38px rgba(12, 57, 60, .065);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__subject {
+    width: 52%;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__date {
+    width: 17%;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__status-column {
+    width: 18%;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__action-column {
+    width: 13%;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table th {
+    padding: 13px 25px;
+    border: 0;
+    border-bottom: 1px solid var(--feedback-line);
+    background: #f8faf9;
+    color: var(--feedback-muted);
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: .08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td {
+    padding: 15px 25px;
+    border: 0;
+    border-bottom: 1px solid var(--feedback-line);
+    color: var(--feedback-text);
+    font-size: 14px;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table tbody tr:nth-child(even) {
+    background: #fbfdfc;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table tbody tr:hover {
+    background: #f8fbfa;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__title {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--feedback-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__description {
+    display: -webkit-box;
+    max-width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    color: #5b7376;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__description:first-child {
+    margin-top: 0;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__meta {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+    margin-top: 9px;
+    padding: 6px 10px;
+    border: 1px solid #d5e6e3;
+    border-radius: 8px;
+    color: #294e51;
+    background: #eef7f5;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__room {
+    color: #142f36;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__separator {
+    color: var(--feedback-teal-800);
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__property {
+    min-width: 0;
+    color: #294e51;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table time {
+    color: #60797b;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--feedback-text);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status i {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status--pending {
+    color: var(--feedback-warning);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status--processing {
+    color: var(--feedback-info);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status--success {
+    color: var(--feedback-success);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status--danger {
+    color: var(--feedback-danger);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-detail-link {
+    color: var(--feedback-teal-800);
+    font-size: 14px;
+    font-weight: 850;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-detail-link span {
+    margin-left: 4px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-detail-link:hover {
+    color: var(--feedback-teal-900);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-detail-link:focus-visible {
+    border-radius: 3px;
+    outline: 3px solid rgba(8, 116, 122, .2);
+    outline-offset: 4px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--feedback-line);
+    background: #fff;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination p {
+    margin: 0;
+    color: #60797b;
+    font-size: 13px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination nav a,
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination__current,
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination__ellipsis {
+    display: inline-flex;
+    min-width: 34px;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border: 1px solid var(--feedback-line);
+    border-radius: 8px;
+    color: var(--feedback-teal-800);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination__current {
+    border-color: var(--feedback-teal-800);
+    color: #fff;
+    background: var(--feedback-teal-800);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination__ellipsis {
+    min-width: auto;
+    border-color: transparent;
+    color: var(--feedback-muted);
+    background: transparent;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] > .ndt-f5-container > .ndt-f5-empty {
+    border: 1px dashed #c8dad7;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: none;
+}
+
+@media (max-width: 760px) {
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] {
+        padding: 16px 12px 24px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header {
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-eyebrow {
+        font-size: 11px;
+        letter-spacing: .1em;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-page-header__title {
+        font-size: 28px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-page-header__actions,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-header .ndt-f5-button {
+        width: 100%;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table-wrap {
+        overflow: visible;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table tbody {
+        width: 100%;
+        min-width: 0;
+        display: block;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table {
+        table-layout: auto;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table colgroup,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table thead {
+        display: none;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table tr {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 17px 18px;
+        border-bottom: 1px solid var(--feedback-line);
+        background: #fff;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td {
+        width: auto;
+        min-width: 0;
+        max-width: 100%;
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__title,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__description,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table__meta {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td:nth-child(1) {
+        grid-column: 1 / -1;
+        margin-bottom: 13px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td:nth-child(2) {
+        grid-column: 1 / -1;
+        margin-bottom: 10px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td:nth-child(3) {
+        grid-column: 1;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td:nth-child(4) {
+        grid-column: 2;
+        align-self: center;
+        justify-self: end;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table td::before {
+        display: none;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-table time,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-status,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-detail-link {
+        font-size: 13px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 18px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-list"] .tenant-feedback-pagination nav {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
 }
 
 .ndt-f5.ndt-repair-management .repair-kpis {
@@ -19,11 +459,33 @@
     background: var(--ndt-f5-surface);
 }
 
-.ndt-f5.ndt-repair-management .repair-kpi--pending { border-top-color: var(--ndt-f5-pending); }
-.ndt-f5.ndt-repair-management .repair-kpi--info { border-top-color: var(--ndt-f5-info); }
-.ndt-f5.ndt-repair-management .repair-kpi--success { border-top-color: var(--ndt-f5-success); }
-.ndt-f5.ndt-repair-management .repair-kpi span { display: block; color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); font-weight: 800; text-transform: uppercase; }
-.ndt-f5.ndt-repair-management .repair-kpi strong { display: block; margin-top: var(--ndt-f5-space-2); color: var(--ndt-f5-navy); font-size: 1.75rem; line-height: 1; }
+.ndt-f5.ndt-repair-management .repair-kpi--pending {
+    border-top-color: var(--ndt-f5-pending);
+}
+
+.ndt-f5.ndt-repair-management .repair-kpi--info {
+    border-top-color: var(--ndt-f5-info);
+}
+
+.ndt-f5.ndt-repair-management .repair-kpi--success {
+    border-top-color: var(--ndt-f5-success);
+}
+
+.ndt-f5.ndt-repair-management .repair-kpi span {
+    display: block;
+    color: var(--ndt-f5-text-muted);
+    font-size: var(--ndt-f5-text-xs);
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.ndt-f5.ndt-repair-management .repair-kpi strong {
+    display: block;
+    margin-top: var(--ndt-f5-space-2);
+    color: var(--ndt-f5-navy);
+    font-size: 1.75rem;
+    line-height: 1;
+}
 
 .ndt-f5.ndt-repair-management .repair-table-title,
 .ndt-f5.ndt-repair-management .repair-cell-title {
@@ -48,7 +510,9 @@
     flex-wrap: wrap;
 }
 
-.ndt-f5.ndt-repair-management .repair-inline-actions { justify-content: flex-end; }
+.ndt-f5.ndt-repair-management .repair-inline-actions {
+    justify-content: flex-end;
+}
 
 .ndt-f5.ndt-repair-management .repair-request-list {
     display: grid;
@@ -68,15 +532,44 @@
 }
 
 .ndt-f5.ndt-repair-management .repair-request-card--moi,
-.ndt-f5.ndt-repair-management .repair-request-card--cho_thay_the { border-left-color: var(--ndt-f5-pending); }
-.ndt-f5.ndt-repair-management .repair-request-card--dang_xu_ly { border-left-color: var(--ndt-f5-info); }
-.ndt-f5.ndt-repair-management .repair-request-card--hoan_thanh { border-left-color: var(--ndt-f5-success); }
-.ndt-f5.ndt-repair-management .repair-request-card--tu_choi { border-left-color: var(--ndt-f5-danger); }
+.ndt-f5.ndt-repair-management .repair-request-card--cho_thay_the {
+    border-left-color: var(--ndt-f5-pending);
+}
 
-.ndt-f5.ndt-repair-management .repair-request-card__content { min-width: 0; }
-.ndt-f5.ndt-repair-management .repair-request-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ndt-f5-space-4); }
-.ndt-f5.ndt-repair-management .repair-request-card h2 { margin: 0; color: var(--ndt-f5-navy); font-size: var(--ndt-f5-text-lg); line-height: 1.3; }
-.ndt-f5.ndt-repair-management .repair-request-card p { margin: var(--ndt-f5-space-2) 0 0; color: var(--ndt-f5-text-muted); }
+.ndt-f5.ndt-repair-management .repair-request-card--dang_xu_ly {
+    border-left-color: var(--ndt-f5-info);
+}
+
+.ndt-f5.ndt-repair-management .repair-request-card--hoan_thanh {
+    border-left-color: var(--ndt-f5-success);
+}
+
+.ndt-f5.ndt-repair-management .repair-request-card--tu_choi {
+    border-left-color: var(--ndt-f5-danger);
+}
+
+.ndt-f5.ndt-repair-management .repair-request-card__content {
+    min-width: 0;
+}
+
+.ndt-f5.ndt-repair-management .repair-request-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ndt-f5-space-4);
+}
+
+.ndt-f5.ndt-repair-management .repair-request-card h2 {
+    margin: 0;
+    color: var(--ndt-f5-navy);
+    font-size: var(--ndt-f5-text-lg);
+    line-height: 1.3;
+}
+
+.ndt-f5.ndt-repair-management .repair-request-card p {
+    margin: var(--ndt-f5-space-2) 0 0;
+    color: var(--ndt-f5-text-muted);
+}
 
 .ndt-f5.ndt-repair-management .repair-facts {
     display: grid;
@@ -85,11 +578,32 @@
     margin: var(--ndt-f5-space-5) 0 0;
 }
 
-.ndt-f5.ndt-repair-management .repair-facts--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ndt-f5.ndt-repair-management .repair-facts--stack { grid-template-columns: 1fr; }
-.ndt-f5.ndt-repair-management .repair-facts > div { min-width: 0; padding-top: var(--ndt-f5-space-3); border-top: 1px solid var(--ndt-f5-line); }
-.ndt-f5.ndt-repair-management .repair-facts dt { color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); font-weight: 800; }
-.ndt-f5.ndt-repair-management .repair-facts dd { margin: var(--ndt-f5-space-1) 0 0; color: var(--ndt-f5-text); font-weight: 700; overflow-wrap: anywhere; }
+.ndt-f5.ndt-repair-management .repair-facts--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ndt-f5.ndt-repair-management .repair-facts--stack {
+    grid-template-columns: 1fr;
+}
+
+.ndt-f5.ndt-repair-management .repair-facts > div {
+    min-width: 0;
+    padding-top: var(--ndt-f5-space-3);
+    border-top: 1px solid var(--ndt-f5-line);
+}
+
+.ndt-f5.ndt-repair-management .repair-facts dt {
+    color: var(--ndt-f5-text-muted);
+    font-size: var(--ndt-f5-text-xs);
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-repair-management .repair-facts dd {
+    margin: var(--ndt-f5-space-1) 0 0;
+    color: var(--ndt-f5-text);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
 
 .ndt-f5.ndt-repair-management .repair-detail-hero {
     display: grid;
@@ -105,12 +619,32 @@
 }
 
 .ndt-f5.ndt-repair-management .repair-detail-hero--moi,
-.ndt-f5.ndt-repair-management .repair-detail-hero--cho_thay_the { border-left-color: var(--ndt-f5-pending); }
-.ndt-f5.ndt-repair-management .repair-detail-hero--dang_xu_ly { border-left-color: var(--ndt-f5-info); }
-.ndt-f5.ndt-repair-management .repair-detail-hero--hoan_thanh { border-left-color: var(--ndt-f5-success); }
-.ndt-f5.ndt-repair-management .repair-detail-hero--tu_choi { border-left-color: var(--ndt-f5-danger); }
-.ndt-f5.ndt-repair-management .repair-detail-hero h2 { margin: 0; color: var(--ndt-f5-navy); font-size: var(--ndt-f5-text-xl); }
-.ndt-f5.ndt-repair-management .repair-detail-hero p { margin: var(--ndt-f5-space-2) 0 0; color: var(--ndt-f5-text-muted); }
+.ndt-f5.ndt-repair-management .repair-detail-hero--cho_thay_the {
+    border-left-color: var(--ndt-f5-pending);
+}
+
+.ndt-f5.ndt-repair-management .repair-detail-hero--dang_xu_ly {
+    border-left-color: var(--ndt-f5-info);
+}
+
+.ndt-f5.ndt-repair-management .repair-detail-hero--hoan_thanh {
+    border-left-color: var(--ndt-f5-success);
+}
+
+.ndt-f5.ndt-repair-management .repair-detail-hero--tu_choi {
+    border-left-color: var(--ndt-f5-danger);
+}
+
+.ndt-f5.ndt-repair-management .repair-detail-hero h2 {
+    margin: 0;
+    color: var(--ndt-f5-navy);
+    font-size: var(--ndt-f5-text-xl);
+}
+
+.ndt-f5.ndt-repair-management .repair-detail-hero p {
+    margin: var(--ndt-f5-space-2) 0 0;
+    color: var(--ndt-f5-text-muted);
+}
 
 .ndt-f5.ndt-repair-management .repair-detail-layout,
 .ndt-f5.ndt-repair-management .repair-form-layout {
@@ -134,15 +668,53 @@
     top: 92px;
 }
 
-.ndt-f5.ndt-repair-management .repair-section-heading { margin: 0 0 var(--ndt-f5-space-4); color: var(--ndt-f5-navy); font-size: var(--ndt-f5-text-lg); }
-.ndt-f5.ndt-repair-management .repair-prose { color: var(--ndt-f5-text); line-height: 1.75; overflow-wrap: anywhere; }
-.ndt-f5.ndt-repair-management .repair-prose p { margin: 0; }
-.ndt-f5.ndt-repair-management .repair-image { margin: var(--ndt-f5-space-5) 0 0; overflow: hidden; border: 1px solid var(--ndt-f5-line); border-radius: var(--ndt-f5-radius-md); background: var(--ndt-f5-surface-muted); }
-.ndt-f5.ndt-repair-management .repair-image img { display: block; width: 100%; max-height: 520px; object-fit: contain; }
+.ndt-f5.ndt-repair-management .repair-section-heading {
+    margin: 0 0 var(--ndt-f5-space-4);
+    color: var(--ndt-f5-navy);
+    font-size: var(--ndt-f5-text-lg);
+}
 
-.ndt-f5.ndt-repair-management .repair-callout { margin-top: var(--ndt-f5-space-4); padding: var(--ndt-f5-space-4); border-left: 4px solid var(--ndt-f5-info); border-radius: var(--ndt-f5-radius-sm); background: var(--ndt-f5-info-bg); }
-.ndt-f5.ndt-repair-management .repair-callout--warning { border-left-color: var(--ndt-f5-warning); background: var(--ndt-f5-warning-bg); }
-.ndt-f5.ndt-repair-management .repair-callout p { margin: var(--ndt-f5-space-1) 0 0; }
+.ndt-f5.ndt-repair-management .repair-prose {
+    color: var(--ndt-f5-text);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.ndt-f5.ndt-repair-management .repair-prose p {
+    margin: 0;
+}
+
+.ndt-f5.ndt-repair-management .repair-image {
+    margin: var(--ndt-f5-space-5) 0 0;
+    overflow: hidden;
+    border: 1px solid var(--ndt-f5-line);
+    border-radius: var(--ndt-f5-radius-md);
+    background: var(--ndt-f5-surface-muted);
+}
+
+.ndt-f5.ndt-repair-management .repair-image img {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+}
+
+.ndt-f5.ndt-repair-management .repair-callout {
+    margin-top: var(--ndt-f5-space-4);
+    padding: var(--ndt-f5-space-4);
+    border-left: 4px solid var(--ndt-f5-info);
+    border-radius: var(--ndt-f5-radius-sm);
+    background: var(--ndt-f5-info-bg);
+}
+
+.ndt-f5.ndt-repair-management .repair-callout--warning {
+    border-left-color: var(--ndt-f5-warning);
+    background: var(--ndt-f5-warning-bg);
+}
+
+.ndt-f5.ndt-repair-management .repair-callout p {
+    margin: var(--ndt-f5-space-1) 0 0;
+}
 
 .ndt-f5.ndt-repair-management .repair-progress {
     display: grid;
@@ -153,52 +725,338 @@
     list-style: none;
 }
 
-.ndt-f5.ndt-repair-management .repair-progress li { min-width: 0; padding: var(--ndt-f5-space-4); border: 1px solid var(--ndt-f5-line); border-radius: var(--ndt-f5-radius-md); background: var(--ndt-f5-surface-muted); color: var(--ndt-f5-text-muted); }
-.ndt-f5.ndt-repair-management .repair-progress li.is-active { border-color: var(--ndt-f5-navy); background: var(--ndt-f5-navy-soft); color: var(--ndt-f5-navy); }
-.ndt-f5.ndt-repair-management .repair-progress span { display: grid; width: 30px; height: 30px; place-items: center; margin-bottom: var(--ndt-f5-space-2); border-radius: 50%; background: var(--ndt-f5-surface); font-size: var(--ndt-f5-text-xs); font-weight: 900; }
+.ndt-f5.ndt-repair-management .repair-progress li {
+    min-width: 0;
+    padding: var(--ndt-f5-space-4);
+    border: 1px solid var(--ndt-f5-line);
+    border-radius: var(--ndt-f5-radius-md);
+    background: var(--ndt-f5-surface-muted);
+    color: var(--ndt-f5-text-muted);
+}
+
+.ndt-f5.ndt-repair-management .repair-progress li.is-active {
+    border-color: var(--ndt-f5-navy);
+    background: var(--ndt-f5-navy-soft);
+    color: var(--ndt-f5-navy);
+}
+
+.ndt-f5.ndt-repair-management .repair-progress span {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    margin-bottom: var(--ndt-f5-space-2);
+    border-radius: 50%;
+    background: var(--ndt-f5-surface);
+    font-size: var(--ndt-f5-text-xs);
+    font-weight: 900;
+}
+
 .ndt-f5.ndt-repair-management .repair-progress strong,
-.ndt-f5.ndt-repair-management .repair-progress small { display: block; }
-.ndt-f5.ndt-repair-management .repair-progress small { margin-top: var(--ndt-f5-space-1); }
+.ndt-f5.ndt-repair-management .repair-progress small {
+    display: block;
+}
 
-.ndt-f5.ndt-repair-management .repair-timeline { display: grid; }
-.ndt-f5.ndt-repair-management .repair-timeline__item { position: relative; padding: 0 0 var(--ndt-f5-space-5) var(--ndt-f5-space-6); }
-.ndt-f5.ndt-repair-management .repair-timeline__item::before { position: absolute; top: 10px; bottom: 0; left: 5px; width: 1px; background: var(--ndt-f5-line); content: ""; }
-.ndt-f5.ndt-repair-management .repair-timeline__item:last-child::before { display: none; }
-.ndt-f5.ndt-repair-management .repair-timeline__dot { position: absolute; top: 5px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--ndt-f5-orange); }
-.ndt-f5.ndt-repair-management .repair-timeline__item strong { display: block; color: var(--ndt-f5-navy); }
-.ndt-f5.ndt-repair-management .repair-timeline__item small { display: block; margin: var(--ndt-f5-space-1) 0; color: var(--ndt-f5-text-muted); }
+.ndt-f5.ndt-repair-management .repair-progress small {
+    margin-top: var(--ndt-f5-space-1);
+}
 
-.ndt-f5.ndt-repair-management .repair-form-actions { display: grid; gap: var(--ndt-f5-space-2); margin-top: var(--ndt-f5-space-5); }
-.ndt-f5.ndt-repair-management .repair-form-actions .ndt-f5-button { width: 100%; }
-.ndt-f5.ndt-repair-management .repair-checklist { margin: var(--ndt-f5-space-4) 0 0; padding-left: 1.25rem; color: var(--ndt-f5-text-muted); }
-.ndt-f5.ndt-repair-management .repair-checklist li + li { margin-top: var(--ndt-f5-space-2); }
-.ndt-f5.ndt-repair-management form[data-submitting="true"] { opacity: .82; }
+.ndt-f5.ndt-repair-management .repair-timeline {
+    display: grid;
+}
+
+.ndt-f5.ndt-repair-management .repair-timeline__item {
+    position: relative;
+    padding: 0 0 var(--ndt-f5-space-5) var(--ndt-f5-space-6);
+}
+
+.ndt-f5.ndt-repair-management .repair-timeline__item::before {
+    position: absolute;
+    top: 10px;
+    bottom: 0;
+    left: 5px;
+    width: 1px;
+    background: var(--ndt-f5-line);
+    content: "";
+}
+
+.ndt-f5.ndt-repair-management .repair-timeline__item:last-child::before {
+    display: none;
+}
+
+.ndt-f5.ndt-repair-management .repair-timeline__dot {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ndt-f5-orange);
+}
+
+.ndt-f5.ndt-repair-management .repair-timeline__item strong {
+    display: block;
+    color: var(--ndt-f5-navy);
+}
+
+.ndt-f5.ndt-repair-management .repair-timeline__item small {
+    display: block;
+    margin: var(--ndt-f5-space-1) 0;
+    color: var(--ndt-f5-text-muted);
+}
+
+.ndt-f5.ndt-repair-management .repair-form-actions {
+    display: grid;
+    gap: var(--ndt-f5-space-2);
+    margin-top: var(--ndt-f5-space-5);
+}
+
+.ndt-f5.ndt-repair-management .repair-form-actions .ndt-f5-button {
+    width: 100%;
+}
+
+.ndt-f5.ndt-repair-management .repair-checklist {
+    margin: var(--ndt-f5-space-4) 0 0;
+    padding-left: 1.25rem;
+    color: var(--ndt-f5-text-muted);
+}
+
+.ndt-f5.ndt-repair-management .repair-checklist li + li {
+    margin-top: var(--ndt-f5-space-2);
+}
+
+.ndt-f5.ndt-repair-management form[data-submitting="true"] {
+    opacity: .82;
+}
+
+
+/* =========================================================
+   TENANT CREATE — PHẢN ÁNH & HỖ TRỢ
+   Wide desktop layout
+   ========================================================= */
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-form-layout {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-form-main {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-form-section {
+    width: 100%;
+    padding: 32px 36px;
+    border: 1px solid var(--ndt-f5-line);
+    border-radius: var(--ndt-f5-radius-lg);
+    background: var(--ndt-f5-surface);
+    box-shadow: var(--ndt-f5-shadow);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-form-section__title {
+    margin: 0 0 26px;
+    color: var(--ndt-f5-navy);
+    font-size: var(--ndt-f5-text-lg);
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, .75fr);
+    gap: 26px 32px;
+    align-items: start;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field {
+    min-width: 0;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field:first-child {
+    grid-column: 1 / -1;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--ndt-f5-text);
+    font-weight: 700;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-current-room {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 88px;
+    padding: 18px 22px;
+    border: 1px solid var(--ndt-f5-line);
+    border-radius: var(--ndt-f5-radius-md);
+    background: var(--ndt-f5-surface-muted);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-current-room__content {
+    min-width: 0;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-current-room__label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ndt-f5-text-muted);
+    font-size: var(--ndt-f5-text-xs);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-current-room__value {
+    display: block;
+    color: var(--ndt-f5-navy);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-current-room__meta {
+    display: block;
+    margin-top: 4px;
+    color: var(--ndt-f5-text-muted);
+    font-size: var(--ndt-f5-text-sm);
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] textarea.ndt-f5-control {
+    width: 100%;
+    min-height: 190px;
+    resize: vertical;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] input[type="file"].ndt-f5-control {
+    width: 100%;
+    min-height: 46px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-form-actions .ndt-f5-button {
+    width: auto;
+    min-width: 170px;
+    padding-left: 28px;
+    padding-right: 28px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
 
 @media (max-width: 1000px) {
-    .ndt-f5.ndt-repair-management .repair-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ndt-f5.ndt-repair-management .repair-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .ndt-f5.ndt-repair-management .repair-detail-layout,
-    .ndt-f5.ndt-repair-management .repair-form-layout { grid-template-columns: 1fr; }
+    .ndt-f5.ndt-repair-management .repair-form-layout {
+        grid-template-columns: 1fr;
+    }
+
     .ndt-f5.ndt-repair-management .repair-detail-side,
-    .ndt-f5.ndt-repair-management .repair-form-side { position: static; }
+    .ndt-f5.ndt-repair-management .repair-form-side {
+        position: static;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field:first-child,
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field:nth-child(2),
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-field:nth-child(3) {
+        grid-column: 1;
+        grid-row: auto;
+    }
 }
 
 @media (max-width: 720px) {
     .ndt-f5.ndt-repair-management .repair-kpis,
     .ndt-f5.ndt-repair-management .repair-facts,
     .ndt-f5.ndt-repair-management .repair-facts--two,
-    .ndt-f5.ndt-repair-management .repair-progress { grid-template-columns: 1fr; }
+    .ndt-f5.ndt-repair-management .repair-progress {
+        grid-template-columns: 1fr;
+    }
+
     .ndt-f5.ndt-repair-management .repair-request-card,
-    .ndt-f5.ndt-repair-management .repair-detail-hero { grid-template-columns: 1fr; }
-    .ndt-f5.ndt-repair-management .repair-request-card__top { flex-direction: column; }
+    .ndt-f5.ndt-repair-management .repair-detail-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-f5.ndt-repair-management .repair-request-card__top {
+        flex-direction: column;
+    }
+
     .ndt-f5.ndt-repair-management .repair-inline-actions,
-    .ndt-f5.ndt-repair-management .repair-inline-actions .ndt-f5-button { width: 100%; }
-    .ndt-f5.ndt-repair-management .repair-inline-actions { justify-content: stretch; }
-    .ndt-f5.ndt-repair-management .repair-request-card { padding: var(--ndt-f5-space-5); }
+    .ndt-f5.ndt-repair-management .repair-inline-actions .ndt-f5-button {
+        width: 100%;
+    }
+
+    .ndt-f5.ndt-repair-management .repair-inline-actions {
+        justify-content: stretch;
+    }
+
+    .ndt-f5.ndt-repair-management .repair-request-card {
+        padding: var(--ndt-f5-space-5);
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .ndt-f5-form-section {
+        padding: 20px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-current-room {
+        min-height: auto;
+        padding: 16px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] textarea.ndt-f5-control {
+        min-height: 150px;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-form-actions {
+        justify-content: stretch;
+    }
+
+    .ndt-f5.ndt-repair-management[data-repair-screen="tenant-create"] .repair-form-actions .ndt-f5-button {
+        width: 100%;
+    }
 }
+
+
+/* =========================================================
+   PRINT
+   ========================================================= */
 
 @media print {
     .ndt-f5.ndt-repair-management .ndt-f5-page-header__actions,
     .ndt-f5.ndt-repair-management .ndt-f5-filter,
-    .ndt-f5.ndt-repair-management .repair-form-side { display: none; }
-    .ndt-f5.ndt-repair-management .repair-detail-layout { grid-template-columns: 1fr; }
+    .ndt-f5.ndt-repair-management .repair-form-side {
+        display: none;
+    }
+
+    .ndt-f5.ndt-repair-management .repair-detail-layout {
+        grid-template-columns: 1fr;
+    }
 }

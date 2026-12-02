@@ -42,6 +42,7 @@ def quan_ly_yeu_cau_nguoi_o_cung(request):
     requests = YeuCauNguoiOCung.objects.select_related(
         "hop_dong", "hop_dong__dat_phong", "hop_dong__dat_phong__phong",
         "hop_dong__dat_phong__phong__co_so", "nguoi_yeu_cau", "residency",
+        "nguon_yeu_cau_o_chung",
     ).order_by("-ngay_tao", "-pk")
     if query:
         from django.db.models import Q

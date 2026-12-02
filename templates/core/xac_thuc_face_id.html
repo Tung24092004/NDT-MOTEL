@@ -1,1 +1,691 @@
-{% extends "core/base.html" %}{% load static %}{% block title %}Terminal Face ID - NDT MOTEL{% endblock %}{% block page_title %}Terminal Face ID{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}{% block content %}<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="face-terminal"><div class="ndt-f5-container ndt-f5-container--readable ndt-f5-stack"><header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Smart Room / Terminal</p><h1 class="ndt-f5-page-header__title">Xác thực ra vào bằng Face ID</h1><p class="ndt-f5-page-header__description">Chọn phòng, chiều di chuyển và chụp ảnh trực tiếp để kiểm tra quyền.</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'smart_room_dashboard' %}">Tổng quan</a></div></header><section class="ndt-f5-panel smart-panel smart-stack"><div class="smart-form-grid"><div class="ndt-f5-field"><label class="ndt-f5-label" for="camera-room">Phòng</label><select class="ndt-f5-control" id="camera-room" data-camera-room><option value="">Chọn phòng</option>{% for p in phong_ds %}<option value="{{ p.id }}">{{ p.co_so.ten_co_so }} — Phòng {{ p.so_phong }}</option>{% endfor %}</select></div><fieldset class="ndt-f5-field"><legend class="ndt-f5-label">Sự kiện</legend><div class="smart-choice-row"><label class="smart-choice"><input type="radio" name="loai_su_kien" value="vao" checked><span><strong>Vào phòng</strong></span></label><label class="smart-choice"><input type="radio" name="loai_su_kien" value="ra"><span><strong>Ra khỏi phòng</strong></span></label></div></fieldset></div>{% csrf_token %}<div class="smart-camera" data-smart-camera data-camera-state="idle" data-mode="verify" data-endpoint="{% url 'face_id_xac_thuc' %}"><div class="smart-camera__viewport"><p class="smart-camera__placeholder" data-camera-placeholder>Mở camera để bắt đầu xác thực. Hình ảnh chỉ được gửi khi bạn chọn xác thực.</p><video id="face-terminal-preview" class="smart-camera__preview" playsinline muted hidden aria-label="Bản xem trước camera xác thực Face ID"></video><canvas></canvas></div><div class="smart-camera__controls"><p id="face-terminal-camera-status" class="smart-camera__status" data-camera-status role="status" aria-live="polite" aria-atomic="true">Camera chưa được mở.</p><div class="ndt-f5-actions"><button class="ndt-f5-button ndt-f5-button--secondary" type="button" data-camera-start data-start-label="Mở camera" data-restart-label="Mở lại camera" data-busy-label="Đang mở…" aria-controls="face-terminal-preview" aria-describedby="face-terminal-camera-status">Mở camera</button><button class="ndt-f5-button ndt-f5-button--secondary" type="button" data-camera-stop aria-controls="face-terminal-preview" aria-describedby="face-terminal-camera-status" hidden disabled>Dừng camera</button><button class="ndt-f5-button ndt-f5-button--primary" type="button" data-camera-submit data-busy-label="Đang xác thực…" aria-describedby="face-terminal-camera-status" disabled>Xác thực</button></div></div></div><div class="ndt-f5-alert smart-result" data-camera-result hidden role="status" aria-live="polite"></div></section><div class="ndt-f5-alert ndt-f5-alert--info">Mỗi lần xác thực đều ghi nhật ký cho cả kết quả cho phép và từ chối.</div></div></main><script src="{% static 'js/smart_room_p6h.js' %}" defer></script>{% endblock %}
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Xác thực Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Xác thực Face ID{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+
+<style>
+.ndt-f5.ndt-smart-room-management.face-terminal.ft-compact {
+    --ft-primary: #087975;
+    --ft-ink: #103642;
+    --ft-muted: #607986;
+    --ft-line: #d5e3e5;
+    width: 100%;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--ft-ink);
+}
+.ft-compact * { box-sizing: border-box; }
+.ft-compact [hidden] { display: none !important; }
+
+.ndt-f5.face-terminal.ft-compact .ft-container {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    max-width: none !important;
+    padding: 10px 16px !important;
+    margin: 0 auto;
+    background: transparent !important;
+}
+
+.ft-compact h1,
+.ft-compact h2,
+.ft-compact h3,
+.ft-compact p { margin: 0; }
+
+.ft-compact h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--ft-ink);
+}
+.ft-compact h2 {
+    font-size: 17px;
+    font-weight: 750;
+    color: var(--ft-ink);
+}
+.ft-compact .ft-muted {
+    color: var(--ft-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.ft-compact .ft-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ft-compact .ft-header p { margin-top: 4px; }
+
+/* Buttons */
+.ndt-f5.face-terminal.ft-compact .ndt-f5-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+.ndt-f5.face-terminal.ft-compact .ndt-f5-button {
+    min-height: 36px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.ndt-f5.face-terminal.ft-compact .ndt-f5-button--primary {
+    background: #087975 !important;
+    border-color: #087975 !important;
+    color: #fff !important;
+}
+.ndt-f5.face-terminal.ft-compact .ndt-f5-button--secondary {
+    background: #fff !important;
+    border: 1px solid #bfd5d8 !important;
+    color: #087975 !important;
+}
+.ndt-f5.face-terminal.ft-compact .ndt-f5-button:disabled {
+    background: #edf1f2 !important;
+    border-color: #d8e1e3 !important;
+    color: #647780 !important;
+    cursor: not-allowed;
+    opacity: 1 !important;
+}
+
+/* Safety note */
+.ft-compact .ft-warning {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid #e7d9bd;
+    border-radius: 7px;
+    background: #fffbf3;
+    color: #805b17;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.ft-compact .ft-warning-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* Room and direction */
+.ndt-f5.face-terminal.ft-compact .face-terminal__context {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: end;
+    gap: 16px;
+    padding: 13px 16px;
+    margin: 0;
+    background: #fff;
+    border: 1px solid var(--ft-line);
+    border-radius: 9px;
+    box-shadow: none;
+}
+.ft-compact .ndt-f5-field {
+    margin: 0;
+    min-width: 0;
+}
+.ft-compact .ndt-f5-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--ft-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+.ft-compact select.ndt-f5-control {
+    min-height: 42px;
+    width: 100%;
+    border: 1px solid #c9dadd;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 13px;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__direction {
+    grid-column: auto;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__choices {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    max-width: none;
+    gap: 8px;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__choices label {
+    min-height: 42px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    gap: 9px;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__choice-icon {
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    font-size: 15px;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__choice-title {
+    font-size: 13px;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__choice-check {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+}
+
+/* Main workspace */
+.ndt-f5.face-terminal.ft-compact .face-terminal__workspace {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: stretch;
+    gap: 12px;
+    margin: 0;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__camera-section,
+.ndt-f5.face-terminal.ft-compact .face-terminal__result-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--ft-line);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: none;
+}
+.ft-compact .ft-section-head,
+.ft-compact .ft-result-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 0 12px;
+}
+.ft-compact .ft-live-label {
+    color: var(--ft-primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Camera */
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: #fff !important;
+    color: var(--ft-ink);
+    overflow: visible;
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera__viewport {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: clamp(240px,35vh,330px);
+    min-height: 0 !important;
+    max-height: none;
+    aspect-ratio: auto !important;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #0c1722;
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain !important;
+    transform: scaleX(-1);
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera canvas {
+    display: none;
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: 100%;
+    padding: 18px;
+    text-align: center;
+}
+.ft-compact .smart-camera__placeholder svg {
+    width: 48px;
+    height: 48px;
+    fill: none;
+    stroke: #8cc9c8;
+    stroke-width: 1.5;
+}
+.ft-compact .smart-camera__placeholder strong {
+    color: #fff !important;
+    font-size: 14px;
+}
+.ft-compact .smart-camera__placeholder p {
+    color: #bed1db !important;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Camera controls */
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera__controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    background: #fff !important;
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera__status {
+    flex: none;
+    width: 100%;
+    min-height: 35px;
+    padding: 9px 11px;
+    margin: 0;
+    border: 1px solid #d5e3e5;
+    border-radius: 6px;
+    background: #f2f7f7;
+    color: #405c67 !important;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera__status[data-state="success"] {
+    color: #087454 !important;
+    border-color: #c9e6d7;
+    background: #edf8f2;
+}
+.ndt-f5.ndt-smart-room-management.ft-compact .smart-camera__status[data-state="error"] {
+    color: #a52828 !important;
+    border-color: #edcccc;
+    background: #fff2f2;
+}
+.ndt-f5.face-terminal.ft-compact .smart-camera__controls .ndt-f5-actions {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+}
+.ndt-f5.face-terminal.ft-compact .smart-camera__controls .ndt-f5-button {
+    flex: 1 1 0;
+}
+
+/* Verification result */
+.ndt-f5.face-terminal.ft-compact .face-terminal__result-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__result {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__result[data-state="initial"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7fafb;
+    border: 1px dashed #ccdcdf;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-initial] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-initial] .face-terminal__result-icon {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    background: #e2f0ee;
+    color: #087975;
+    font-size: 24px;
+    border-radius: 50%;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-initial] h3 {
+    font-size: 17px;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-initial] p {
+    max-width: 270px;
+    margin: 7px auto 0;
+    color: #607986;
+    font-size: 12px;
+    line-height: 1.7;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-content] {
+    display: grid;
+    grid-template-columns: 34px minmax(0,1fr);
+    align-items: start;
+    gap: 10px;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-title] {
+    font-size: 18px;
+    font-weight: 800;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-message] {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-details] {
+    display: grid;
+    gap: 0;
+    margin: 12px 0 0;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-details]:empty {
+    display: none;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-details] > div {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #dce7e7;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-details] dt {
+    color: #607986;
+    font-size: 12px;
+}
+.ndt-f5.face-terminal.ft-compact [data-result-details] dd {
+    margin: 0;
+    color: #103642;
+    font-size: 13px;
+    font-weight: 750;
+    text-align: right;
+}
+.ndt-f5.face-terminal.ft-compact .face-terminal__history {
+    align-self: flex-end;
+}
+.ft-compact :focus-visible {
+    outline: 2px solid #087975;
+    outline-offset: 3px;
+}
+
+@media (max-width: 950px) {
+    .ndt-f5.face-terminal.ft-compact .face-terminal__workspace {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .ndt-f5.face-terminal.ft-compact .face-terminal__result {
+        min-height: 180px;
+    }
+}
+@media (max-width: 650px) {
+    .ndt-f5.face-terminal.ft-compact .face-terminal__context {
+        grid-template-columns: minmax(0,1fr);
+        gap: 12px;
+    }
+    .ndt-f5.face-terminal.ft-compact .ft-container {
+        padding: 10px !important;
+    }
+    .ft-compact h1 { font-size: 23px; }
+}
+.ndt-f5.face-terminal.ft-compact .ft-warning {
+    background: #eef7f5 !important;
+    border: 1px solid #c5dfda !important;
+    border-left: 3px solid #087975 !important;
+    color: #285b59 !important;
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+.ft-compact .ft-warning-icon {
+    color: #087975 !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management face-terminal ft-compact"
+      data-smart-screen="face-terminal">
+
+<div class="ndt-f5-container ndt-f5-container--full ft-container">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="ft-header">
+        <div>
+            <h1>Xác thực Face ID</h1>
+            <p class="ft-muted">Nhận diện khuôn mặt và kiểm tra quyền ra vào tại phòng được chọn.</p>
+        </div>
+
+        <div class="ndt-f5-actions">
+            <a class="ndt-f5-button ndt-f5-button--secondary"
+               href="{% url 'smart_access_control' %}">
+                Kiểm tra điều kiện
+            </a>
+
+            <a class="ndt-f5-button ndt-f5-button--secondary"
+               href="{% url 'quan_ly_lich_su_ra_vao' %}">
+                Lịch sử ra vào
+            </a>
+        </div>
+    </header>
+
+    <!-- CẢNH BÁO AN TOÀN -->
+    
+
+    <!-- THÔNG TIN XÁC THỰC -->
+    <section class="ndt-f5-panel face-terminal__context"
+             aria-label="Thông tin xác thực">
+
+        <div class="ndt-f5-field">
+            <label class="ndt-f5-label" for="camera-room">
+                Phòng xác thực
+            </label>
+
+            <select class="ndt-f5-control" id="camera-room" data-camera-room>
+                <option value="">Chọn cơ sở và phòng</option>
+
+                {% for p in phong_ds %}
+                    <option value="{{ p.id }}">
+                        {{ p.co_so.ten_co_so }} — Phòng {{ p.so_phong }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <fieldset class="ndt-f5-field face-terminal__direction">
+
+            <legend class="ndt-f5-label">Chiều di chuyển</legend>
+
+            <div class="face-terminal__choices">
+
+                <label>
+                    <input type="radio" name="loai_su_kien" value="vao" checked>
+                    <span class="face-terminal__choice-icon" aria-hidden="true">↓</span>
+                    <span class="face-terminal__choice-copy">
+                        <span class="face-terminal__choice-title">Vào phòng</span>
+                    </span>
+                    <span class="face-terminal__choice-check" aria-hidden="true">✓</span>
+                </label>
+
+                <label>
+                    <input type="radio" name="loai_su_kien" value="ra">
+                    <span class="face-terminal__choice-icon" aria-hidden="true">↑</span>
+                    <span class="face-terminal__choice-copy">
+                        <span class="face-terminal__choice-title">Ra khỏi phòng</span>
+                    </span>
+                    <span class="face-terminal__choice-check" aria-hidden="true">✓</span>
+                </label>
+
+            </div>
+        </fieldset>
+
+    </section>
+
+    {% csrf_token %}
+
+    <!-- TRẠM XÁC THỰC -->
+    <div class="face-terminal__workspace">
+
+        <!-- CAMERA -->
+        <section class="face-terminal__camera-section"
+                 aria-label="Camera xác thực">
+
+            <header class="ft-section-head">
+                <h2>Camera nhận diện</h2>
+                <span class="ft-live-label">Face ID</span>
+            </header>
+
+            <div class="smart-camera"
+                 data-smart-camera
+                 data-camera-state="idle"
+                 data-mode="verify"
+                 data-endpoint="{% url 'face_id_xac_thuc' %}">
+
+                <div class="smart-camera__viewport">
+
+                    <div class="smart-camera__placeholder" data-camera-placeholder>
+
+                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M8 16h8l3-4h10l3 4h8v21H8z"/>
+                            <circle cx="24" cy="26" r="7"/>
+                        </svg>
+
+                        <strong>Mở camera để bắt đầu xác thực</strong>
+
+                        <p>
+                            Đặt khuôn mặt rõ ràng ở giữa khung hình.
+                            <br>
+                            Hình ảnh chỉ được gửi khi bạn chọn xác thực.
+                        </p>
+
+                    </div>
+
+                    <video id="face-terminal-preview"
+                           class="smart-camera__preview"
+                           playsinline muted hidden
+                           aria-label="Bản xem trước camera xác thực Face ID">
+                    </video>
+
+                    <canvas></canvas>
+
+                </div>
+
+                <div class="smart-camera__controls">
+
+                    <p id="face-terminal-camera-status"
+                       class="smart-camera__status"
+                       data-camera-status
+                       role="status"
+                       aria-live="polite"
+                       aria-atomic="true">
+                        Camera chưa được mở.
+                    </p>
+
+                    <div class="ndt-f5-actions">
+
+                        <button class="ndt-f5-button ndt-f5-button--secondary"
+                                type="button"
+                                data-camera-start
+                                data-start-label="Mở camera"
+                                data-restart-label="Mở lại camera"
+                                data-busy-label="Đang mở…"
+                                aria-controls="face-terminal-preview"
+                                aria-describedby="face-terminal-camera-status">
+                            Mở camera
+                        </button>
+
+                        <button class="ndt-f5-button ndt-f5-button--secondary"
+                                type="button"
+                                data-camera-stop
+                                aria-controls="face-terminal-preview"
+                                aria-describedby="face-terminal-camera-status"
+                                hidden disabled>
+                            Dừng camera
+                        </button>
+
+                        <button class="ndt-f5-button ndt-f5-button--primary"
+                                type="button"
+                                data-camera-submit
+                                data-busy-label="Đang xác thực…"
+                                aria-describedby="face-terminal-camera-status"
+                                disabled>
+                            Xác thực Face ID
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- KẾT QUẢ XÁC THỰC -->
+        <section class="ndt-f5-panel face-terminal__result-panel"
+                 aria-labelledby="terminal-result-heading">
+
+            <header class="ft-result-head">
+                <h2 id="terminal-result-heading">Kết quả xác thực</h2>
+                <p class="ft-muted">Kết quả nhận diện và kiểm tra quyền ra vào.</p>
+            </header>
+
+            <div class="face-terminal__result"
+                 data-camera-result
+                 data-terminal-result
+                 data-state="initial"
+                 role="status"
+                 aria-live="assertive"
+                 aria-atomic="true">
+
+                <!-- TRẠNG THÁI BAN ĐẦU -->
+                <div class="face-terminal__result-summary" data-result-initial>
+
+                    <span class="face-terminal__result-icon" aria-hidden="true">i</span>
+
+                    <div>
+                        <h3>Chưa có kết quả</h3>
+                        <p>
+                            Chọn phòng, mở camera và xác thực khuôn mặt để kiểm tra quyền ra vào.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- KẾT QUẢ TỪ HỆ THỐNG -->
+                <div class="face-terminal__result-summary"
+                     data-result-content hidden>
+
+                    <span class="face-terminal__result-icon"
+                          data-result-icon
+                          aria-hidden="true"></span>
+
+                    <div>
+                        <h3 data-result-title></h3>
+                        <p data-result-message hidden></p>
+                        <dl data-result-details></dl>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <a class="ndt-f5-button ndt-f5-button--secondary face-terminal__history"
+               href="{% url 'quan_ly_lich_su_ra_vao' %}">
+                Xem lịch sử ra vào →
+            </a>
+
+        </section>
+
+    </div>
+
+
+<div class="ft-warning" role="note">
+    <span class="ft-warning-icon" aria-hidden="true">ⓘ</span>
+    <span><strong>Hướng dẫn xác thực:</strong> Quan sát trực tiếp người trước camera, đảm bảo khuôn mặt rõ nét và không sử dụng ảnh hoặc video thay thế.</span>
+</div>
+</div>
+</main>
+
+<script src="{% static 'js/smart_room_p6h.js' %}" defer></script>
+
+{% endblock %}

@@ -1,6 +1,7 @@
 """Danh sach phong cong khai."""
 
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
@@ -15,7 +16,13 @@ from core.dich_vu.phong_cong_khai import (
 )
 from core.bieu_mau_dat_phong import RentalQuoteForm
 from core.dich_vu.dat_phong import room_is_bookable_for_rental
-from core.models import DatPhong, NguoiOCungPhong
+from core.models import DatPhong, NguoiOCungPhong, Phong
+
+
+def room_list_query(params):
+    """Carry public search state between the list and a room detail."""
+    keys = ("ngay_nhan_phong", "so_thang_thue", "q", "loai_phong", "gia_max", "page")
+    return urlencode([(key, params[key]) for key in keys if params.get(key)])
 
 
 def danh_sach_phong(request):
@@ -45,6 +52,13 @@ def danh_sach_phong(request):
             | Q(co_so__dia_chi__icontains=tu_khoa)
         )
 
+    loai_phong = request.GET.get("loai_phong", "").strip()
+    loai_phong_hop_le = {value for value, _label in Phong.LOAI_PHONG}
+    if loai_phong in loai_phong_hop_le:
+        phong = phong.filter(loai_phong=loai_phong)
+    else:
+        loai_phong = ""
+
     gia_max = request.GET.get("gia_max", "").strip()
     if gia_max:
         try:
@@ -54,9 +68,13 @@ def danh_sach_phong(request):
         except (InvalidOperation, ValueError, TypeError):
             pass
 
-    has_availability_query = (
-        'ngay_nhan_phong' in request.GET or 'so_thang_thue' in request.GET
-    )
+    # Availability is an optional refinement. Only validate/filter when the
+    # visitor supplied both parts of the rental period; a duration by itself
+    # must remain a normal browse/search instead of producing a misleading
+    # required-date error while showing unfiltered rooms.
+    requested_checkin = request.GET.get('ngay_nhan_phong', '').strip()
+    requested_months = request.GET.get('so_thang_thue', '').strip()
+    has_availability_query = bool(requested_checkin and requested_months)
     availability_form = RentalQuoteForm(request.GET if has_availability_query else None)
     availability_period = None
     availability_errors = None
@@ -134,7 +152,10 @@ def danh_sach_phong(request):
             "page_obj": page_obj,
             "tong_phong": paginator.count,
             "pagination_query": pagination_query,
+            "room_list_query": room_list_query(request.GET),
             "tu_khoa": tu_khoa,
+            "loai_phong": loai_phong,
+            "loai_phong_choices": Phong.LOAI_PHONG,
             "gia_max": gia_max,
             "availability_form": availability_form,
             "availability_errors": availability_errors,

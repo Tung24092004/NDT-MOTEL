@@ -1,86 +1,324 @@
 {% extends "core/base.html" %}
+
 {% load static bo_loc %}
 
 {% block title %}Chi tiết cơ sở - NDT MOTEL{% endblock %}
+
 {% block page_title %}Chi tiết cơ sở{% endblock %}
 
 {% block extra_css %}
+
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+
 <link rel="stylesheet" href="{% static 'css/admin_facilities_post_p6.css' %}">
+
 {% endblock %}
 
 {% block content %}
+
 <main class="ndt-f5 ndt-f5-page ndt-admin-facilities" data-facility-screen="detail">
+
     <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+
         <header class="ndt-f5-page-header">
+
             <div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Quản trị / Cơ sở / Chi tiết</p><h1 class="ndt-f5-page-header__title">{{ co_so.ten_co_so }}</h1><p class="ndt-f5-page-header__description">{{ co_so.dia_chi }}{% if co_so.quan %} · {{ co_so.quan }}{% endif %}</p></div>
+
             <div class="ndt-f5-page-header__actions ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_co_so' %}">Về danh sách</a></div>
+
         </header>
 
-        <section class="facility-overview" aria-labelledby="facility-overview-title">
-            <div><p class="ndt-f5-eyebrow">Trạng thái vận hành</p><h2 id="facility-overview-title">Tổng quan cơ sở</h2><p>Đối chiếu quy mô khai báo với số phòng đang được quản lý thực tế.</p></div>
-            {% if co_so.trang_thai == "hoat_dong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang hoạt động</span>{% elif co_so.trang_thai == "tam_ngung" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Tạm ngưng</span>{% elif co_so.trang_thai == "dong_cua" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Đóng cửa</span>{% else %}<span class="ndt-f5-badge">{{ co_so.get_trang_thai_display }}</span>{% endif %}
-        </section>
+                {# Tình hình phòng: thay cho các thẻ KPI cũ #}
 
-        <section class="facility-stat-grid" aria-label="Thống kê phòng theo cơ sở">
-            <article class="ndt-f5-panel facility-stat"><span>Tổng phòng</span><strong>{{ tong_phong }}</strong></article>
-            <article class="ndt-f5-panel facility-stat facility-stat--success"><span>Phòng trống</span><strong>{{ phong_trong }}</strong></article>
-            <article class="ndt-f5-panel facility-stat facility-stat--warning"><span>Đã đặt</span><strong>{{ phong_da_dat }}</strong></article>
-            <article class="ndt-f5-panel facility-stat facility-stat--info"><span>Đang thuê</span><strong>{{ phong_dang_thue }}</strong></article>
-            <article class="ndt-f5-panel facility-stat facility-stat--danger"><span>Bảo trì</span><strong>{{ phong_bao_tri }}</strong></article>
-        </section>
+        <section class="facility-command" aria-labelledby="facility-command-title">
 
-        <section class="facility-detail-grid" aria-label="Thông tin và thao tác cơ sở">
-            <article class="ndt-f5-panel facility-profile" aria-labelledby="facility-profile-title">
-                <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">Hồ sơ</p><h2 id="facility-profile-title">Thông tin vận hành</h2></div></div>
-                <dl class="facility-facts">
-                    <div><dt>Tên cơ sở</dt><dd>{{ co_so.ten_co_so }}</dd></div><div><dt>Địa chỉ</dt><dd>{{ co_so.dia_chi }}</dd></div><div><dt>Quận / khu vực</dt><dd>{{ co_so.quan|default:"Chưa cập nhật" }}</dd></div><div><dt>Số điện thoại</dt><dd>{{ co_so.so_dien_thoai|default:"Chưa cập nhật" }}</dd></div><div><dt>Email</dt><dd>{{ co_so.email|default:"Chưa cập nhật" }}</dd></div><div><dt>Người quản lý</dt><dd>{{ co_so.nguoi_quan_ly|default:"Chưa cập nhật" }}</dd></div><div><dt>SĐT quản lý</dt><dd>{{ co_so.sdt_quan_ly|default:"Chưa cập nhật" }}</dd></div><div><dt>Số tầng</dt><dd>{{ co_so.so_tang }}</dd></div><div><dt>Số phòng khai báo</dt><dd>{{ co_so.so_phong }}</dd></div><div class="facility-facts__full"><dt>Tiện ích chung</dt><dd>{{ co_so.tien_ich_chung|default:"Chưa cập nhật" }}</dd></div><div class="facility-facts__full"><dt>Mô tả</dt><dd>{{ co_so.mo_ta|default:"Chưa cập nhật" }}</dd></div>
-                </dl>
-            </article>
+            <div class="facility-command__heading">
 
-            <aside class="ndt-f5-panel facility-operations" aria-labelledby="facility-operations-title">
-                <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">Thao tác</p><h2 id="facility-operations-title">Trạng thái cơ sở</h2><p>Chọn trạng thái phù hợp với hoạt động thực tế.</p></div></div>
-                <div class="facility-operation-list">
-                    {% if co_so.trang_thai != "hoat_dong" %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="hoat_dong"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Đưa vào hoạt động</button></form>{% endif %}
-                    {% if co_so.trang_thai == "hoat_dong" %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}" data-facility-confirm data-dialog-title="Tạm ngưng cơ sở" data-dialog-message="Cơ sở sẽ chuyển sang trạng thái tạm ngưng. Các kiểm tra nghiệp vụ phía máy chủ vẫn được giữ nguyên." data-dialog-confirm-label="Tạm ngưng">{% csrf_token %}<input type="hidden" name="hanh_dong" value="tam_ngung"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Tạm ngưng cơ sở</button></form>{% endif %}
-                    {% if co_so.trang_thai != "dong_cua" %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}" data-facility-confirm data-dialog-title="Đóng cửa cơ sở" data-dialog-message="Cơ sở sẽ chuyển sang trạng thái đóng cửa. Dữ liệu phòng liên quan không bị xóa." data-dialog-confirm-label="Đóng cửa">{% csrf_token %}<input type="hidden" name="hanh_dong" value="dong_cua"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Đóng cửa cơ sở</button></form>{% endif %}
-                    {% if tong_phong == 0 %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}" data-facility-confirm data-dialog-title="Xóa cơ sở" data-dialog-message="Thao tác này xóa vĩnh viễn cơ sở khi không còn phòng liên quan." data-dialog-confirm-label="Xóa cơ sở">{% csrf_token %}<input type="hidden" name="hanh_dong" value="xoa"><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Xóa cơ sở</button></form>{% else %}<div class="ndt-f5-alert ndt-f5-alert--warning" role="status"><span class="ndt-f5-alert__mark" aria-hidden="true">!</span><p><strong>Chưa thể xóa cơ sở</strong>Cơ sở vẫn còn {{ tong_phong }} phòng liên quan.</p></div>{% endif %}
+                <div>
+
+                    <p class="facility-command__eyebrow">TÌNH HÌNH VẬN HÀNH</p>
+
+                    <h2 id="facility-command-title"><strong>{{ tong_phong }}</strong> phòng đang quản lý</h2>
+
+                    <p>Phân bổ trạng thái phòng tại cơ sở này</p>
+
                 </div>
-            </aside>
+
+                {% if co_so.trang_thai == "hoat_dong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang hoạt động</span>{% elif co_so.trang_thai == "tam_ngung" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Tạm ngưng</span>{% elif co_so.trang_thai == "dong_cua" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Đóng cửa</span>{% else %}<span class="ndt-f5-badge">{{ co_so.get_trang_thai_display }}</span>{% endif %}
+
+            </div>
+
+            <div class="facility-command__body">
+
+                {% if tong_phong %}
+
+                <div class="facility-command__track" role="img" aria-label="{{ phong_trong }} phòng trống, {{ phong_da_dat }} phòng đã đặt, {{ phong_dang_thue }} phòng đang thuê, {{ phong_bao_tri }} phòng bảo trì">
+
+                    <span class="facility-command__segment facility-command__segment--free" data-room-count="{{ phong_trong }}"></span>
+
+                    <span class="facility-command__segment facility-command__segment--reserved" data-room-count="{{ phong_da_dat }}"></span>
+
+                    <span class="facility-command__segment facility-command__segment--rented" data-room-count="{{ phong_dang_thue }}"></span>
+
+                    <span class="facility-command__segment facility-command__segment--maintenance" data-room-count="{{ phong_bao_tri }}"></span>
+
+                </div>
+
+                {% else %}<p class="facility-command__none">Cơ sở chưa có phòng để thống kê.</p>{% endif %}
+
+                <div class="facility-command__legend">
+
+                    <div><i class="facility-command__dot facility-command__dot--free" aria-hidden="true"></i><strong>{{ phong_trong }}</strong><span>Phòng trống</span></div>
+
+                    <div><i class="facility-command__dot facility-command__dot--reserved" aria-hidden="true"></i><strong>{{ phong_da_dat }}</strong><span>Đã đặt</span></div>
+
+                    <div><i class="facility-command__dot facility-command__dot--rented" aria-hidden="true"></i><strong>{{ phong_dang_thue }}</strong><span>Đang thuê</span></div>
+
+                    <div><i class="facility-command__dot facility-command__dot--maintenance" aria-hidden="true"></i><strong>{{ phong_bao_tri }}</strong><span>Bảo trì</span></div>
+
+                </div>
+
+            </div>
+
         </section>
+
+        <section class="facility-workspace" aria-label="Không gian quản lý cơ sở">
+
+            <div class="facility-workspace__tabs" role="tablist" aria-label="Khu vực quản lý">
+
+                <button type="button" class="facility-workspace__tab is-active" role="tab" id="facility-tab-rooms" aria-controls="facility-panel-rooms" aria-selected="true" data-facility-tab="rooms">Danh sách phòng &amp; hồ sơ</button>
+
+                <button type="button" class="facility-workspace__tab" role="tab" id="facility-tab-edit" aria-controls="facility-panel-edit" aria-selected="false" tabindex="-1" data-facility-tab="edit">Cập nhật thông tin</button>
+
+                <button type="button" class="facility-workspace__tab" role="tab" id="facility-tab-operations" aria-controls="facility-panel-operations" aria-selected="false" tabindex="-1" data-facility-tab="operations">Trạng thái &amp; thao tác</button>
+
+            </div>
+
+            <div class="facility-workspace__panel" role="tabpanel" id="facility-panel-rooms" aria-labelledby="facility-tab-rooms" data-facility-panel="rooms">
+<div class="facility-detail-content"><article class="ndt-f5-panel facility-profile" aria-labelledby="facility-profile-title">
+
+                <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">HỒ SƠ CƠ SỞ</p><h2 id="facility-profile-title">Thông tin cơ sở</h2></div><button type="button" class="ndt-f5-button ndt-f5-button--secondary" data-facility-open="edit">Chỉnh sửa hồ sơ</button></div>
+
+                <dl class="facility-facts">
+
+                    <div><dt>Tên cơ sở</dt><dd>{{ co_so.ten_co_so }}</dd></div><div><dt>Địa chỉ</dt><dd>{{ co_so.dia_chi }}</dd></div><div><dt>Quận / khu vực</dt><dd>{{ co_so.quan|default:"Chưa cập nhật" }}</dd></div><div><dt>Số điện thoại</dt><dd>{{ co_so.so_dien_thoai|default:"Chưa cập nhật" }}</dd></div><div><dt>Email</dt><dd>{{ co_so.email|default:"Chưa cập nhật" }}</dd></div><div><dt>Người quản lý</dt><dd>{{ co_so.nguoi_quan_ly|default:"Chưa cập nhật" }}</dd></div><div><dt>SĐT quản lý</dt><dd>{{ co_so.sdt_quan_ly|default:"Chưa cập nhật" }}</dd></div><div><dt>Số tầng</dt><dd>{{ co_so.so_tang }}</dd></div><div><dt>Số phòng khai báo</dt><dd>{{ co_so.so_phong }}</dd></div><div class="facility-facts__full"><dt>Tiện ích chung</dt><dd>{{ co_so.tien_ich_chung|default:"Chưa cập nhật" }}</dd></div><div class="facility-facts__full"><dt>Mô tả</dt><dd>{{ co_so.mo_ta|default:"Chưa cập nhật" }}</dd></div>
+
+                </dl>
+
+            </article><section class="ndt-f5-stack facility-room-section" aria-labelledby="facility-room-title">
+
+            <div class="facility-room-head"><div><p class="ndt-f5-eyebrow">DANH SÁCH PHÒNG</p><h2 id="facility-room-title">Phòng thuộc cơ sở <span class="facility-room-count">{{ tong_phong }}</span></h2><p>Tra cứu và theo dõi các phòng tại địa điểm này.</p></div><div class="facility-room-tools"><label class="facility-search-label" for="facility-room-search">Tìm phòng</label><input id="facility-room-search" type="search" class="ndt-f5-control" placeholder="Mã phòng hoặc tầng..." autocomplete="off"><label class="facility-search-label" for="facility-room-status">Trạng thái</label><select id="facility-room-status" class="ndt-f5-control"><option value="">Tất cả</option><option value="trong">Phòng trống</option><option value="da_dat">Đã đặt</option><option value="dang_thue">Đang thuê</option><option value="bao_tri">Bảo trì</option></select></div></div>
+
+            {% if phong %}
+
+            <div class="ndt-f5-table-wrap facility-room-table-wrap"><table class="ndt-f5-table facility-room-table"><thead><tr><th scope="col">Phòng</th><th scope="col">Tầng</th><th scope="col">Giá thuê</th><th scope="col">Diện tích</th><th scope="col">Trạng thái</th></tr></thead><tbody>{% for p in phong %}<tr data-room-status="{{ p.trang_thai }}" data-room-code="{{ p.so_phong }}" data-room-floor="{{ p.tang }}"><td data-label="Phòng"><strong>P{{ p.so_phong }}</strong></td><td data-label="Tầng">{{ p.tang }}</td><td data-label="Giá thuê"><strong>{{ p.gia_thue|vnd }} đ</strong></td><td data-label="Diện tích">{{ p.dien_tich|floatformat:0 }} m²</td><td data-label="Trạng thái">{% if p.trang_thai == "trong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Phòng trống</span>{% elif p.trang_thai == "da_dat" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Đã đặt</span>{% elif p.trang_thai == "dang_thue" %}<span class="ndt-f5-badge ndt-f5-badge--info">Đang thuê</span>{% elif p.trang_thai == "bao_tri" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Bảo trì</span>{% else %}<span class="ndt-f5-badge">{{ p.get_trang_thai_display }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div><div class="facility-room-footer"><span id="facility-room-result" role="status"></span><div class="facility-room-pagination"><button type="button" id="facility-room-prev" class="ndt-f5-button ndt-f5-button--secondary">Trước</button><span id="facility-room-page"></span><button type="button" id="facility-room-next" class="ndt-f5-button ndt-f5-button--secondary">Sau</button></div></div>
+
+            {% else %}
+
+            <div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">P</div><h2 class="ndt-f5-empty__title">Cơ sở chưa có phòng</h2><p class="ndt-f5-empty__description">Chưa có bản ghi phòng liên kết với cơ sở này.</p></div>
+
+            {% endif %}
+
+        </section></div>
+</div>
+<div class="facility-workspace__panel" role="tabpanel" id="facility-panel-edit" aria-labelledby="facility-tab-edit" data-facility-panel="edit" hidden>
 
         <section class="ndt-f5-form-section facility-edit" aria-labelledby="facility-edit-title">
-            <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">Chỉnh sửa</p><h2 id="facility-edit-title">Cập nhật thông tin cơ sở</h2><p>Form được hiển thị trực tiếp để thao tác quan trọng luôn dễ tìm.</p></div></div>
+
+            <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">Chỉnh sửa</p><h2 id="facility-edit-title">Cập nhật thông tin cơ sở</h2><p>Chỉ chỉnh sửa khi cần; lưu để cập nhật hồ sơ cơ sở.</p></div></div>
+
             <form class="facility-edit-form" method="post" action="{% url 'xu_ly_co_so' co_so.id %}">
+
                 {% csrf_token %}<input type="hidden" name="hanh_dong" value="cap_nhat">
+
                 <div class="ndt-f5-form-grid">
+
                     <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="ten_co_so">Tên cơ sở <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="ten_co_so" name="ten_co_so" value="{{ co_so.ten_co_so }}" required></div>
+
                     <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="dia_chi">Địa chỉ <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="dia_chi" name="dia_chi" value="{{ co_so.dia_chi }}" required></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="quan">Quận / khu vực <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="quan" name="quan" value="{{ co_so.quan }}" required></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_tang">Số tầng</label><input class="ndt-f5-control" id="so_tang" name="so_tang" type="number" min="1" step="1" value="{{ co_so.so_tang }}"></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_phong">Số phòng khai báo</label><input class="ndt-f5-control" id="so_phong" name="so_phong" type="number" min="0" step="1" value="{{ co_so.so_phong }}"></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_dien_thoai">Số điện thoại cơ sở</label><input class="ndt-f5-control" id="so_dien_thoai" name="so_dien_thoai" value="{{ co_so.so_dien_thoai }}"></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="email">Email</label><input class="ndt-f5-control" id="email" name="email" type="email" value="{{ co_so.email }}"></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="nguoi_quan_ly">Người quản lý</label><input class="ndt-f5-control" id="nguoi_quan_ly" name="nguoi_quan_ly" value="{{ co_so.nguoi_quan_ly }}"></div>
+
                     <div class="ndt-f5-field"><label class="ndt-f5-label" for="sdt_quan_ly">SĐT quản lý</label><input class="ndt-f5-control" id="sdt_quan_ly" name="sdt_quan_ly" value="{{ co_so.sdt_quan_ly }}"></div>
+
                     <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="tien_ich_chung">Tiện ích chung</label><textarea class="ndt-f5-control" id="tien_ich_chung" name="tien_ich_chung">{{ co_so.tien_ich_chung }}</textarea></div>
+
                     <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="mo_ta">Mô tả</label><textarea class="ndt-f5-control" id="mo_ta" name="mo_ta">{{ co_so.mo_ta }}</textarea></div>
+
                 </div>
+
                 <div class="facility-form-actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thông tin</button></div>
+
             </form>
+
         </section>
 
-        <section class="ndt-f5-stack facility-room-section" aria-labelledby="facility-room-title">
-            <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">Danh sách</p><h2 id="facility-room-title">Phòng thuộc cơ sở</h2><p>Đang quản lý {{ tong_phong }} phòng tại địa điểm này.</p></div></div>
-            {% if phong %}
-            <div class="ndt-f5-table-wrap facility-room-table-wrap"><table class="ndt-f5-table facility-room-table"><thead><tr><th scope="col">Phòng</th><th scope="col">Tầng</th><th scope="col">Giá thuê</th><th scope="col">Diện tích</th><th scope="col">Trạng thái</th></tr></thead><tbody>{% for p in phong %}<tr><td data-label="Phòng"><strong>P{{ p.so_phong }}</strong></td><td data-label="Tầng">{{ p.tang }}</td><td data-label="Giá thuê"><strong>{{ p.gia_thue|vnd }} đ</strong></td><td data-label="Diện tích">{{ p.dien_tich|floatformat:0 }} m²</td><td data-label="Trạng thái">{% if p.trang_thai == "trong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Phòng trống</span>{% elif p.trang_thai == "da_dat" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Đã đặt</span>{% elif p.trang_thai == "dang_thue" %}<span class="ndt-f5-badge ndt-f5-badge--info">Đang thuê</span>{% elif p.trang_thai == "bao_tri" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Bảo trì</span>{% else %}<span class="ndt-f5-badge">{{ p.get_trang_thai_display }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-            {% else %}
-            <div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">P</div><h2 class="ndt-f5-empty__title">Cơ sở chưa có phòng</h2><p class="ndt-f5-empty__description">Chưa có bản ghi phòng liên kết với cơ sở này.</p></div>
-            {% endif %}
+            </div>
+
+            <div class="facility-workspace__panel" role="tabpanel" id="facility-panel-operations" aria-labelledby="facility-tab-operations" data-facility-panel="operations" hidden>
+
+            <aside class="ndt-f5-panel facility-operations" aria-labelledby="facility-operations-title">
+
+                <div class="facility-section-heading"><div><p class="ndt-f5-eyebrow">Thao tác</p><h2 id="facility-operations-title">Trạng thái cơ sở</h2><p>Chọn trạng thái phù hợp với hoạt động thực tế.</p></div></div>
+
+                <div class="facility-operation-list">
+
+                    {% if co_so.trang_thai != "hoat_dong" %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="hoat_dong"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Đưa vào hoạt động</button></form>{% endif %}
+
+                    {% if co_so.trang_thai == "hoat_dong" %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}" data-facility-confirm data-dialog-title="Tạm ngưng cơ sở" data-dialog-message="Cơ sở sẽ chuyển sang trạng thái tạm ngưng. Các kiểm tra nghiệp vụ phía máy chủ vẫn được giữ nguyên." data-dialog-confirm-label="Tạm ngưng">{% csrf_token %}<input type="hidden" name="hanh_dong" value="tam_ngung"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Tạm ngưng cơ sở</button></form>{% endif %}
+
+                    {% if co_so.trang_thai != "dong_cua" %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}" data-facility-confirm data-dialog-title="Đóng cửa cơ sở" data-dialog-message="Cơ sở sẽ chuyển sang trạng thái đóng cửa. Dữ liệu phòng liên quan không bị xóa." data-dialog-confirm-label="Đóng cửa">{% csrf_token %}<input type="hidden" name="hanh_dong" value="dong_cua"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Đóng cửa cơ sở</button></form>{% endif %}
+
+                    {% if tong_phong == 0 %}<form method="post" action="{% url 'xu_ly_co_so' co_so.id %}" data-facility-confirm data-dialog-title="Xóa cơ sở" data-dialog-message="Thao tác này xóa vĩnh viễn cơ sở khi không còn phòng liên quan." data-dialog-confirm-label="Xóa cơ sở">{% csrf_token %}<input type="hidden" name="hanh_dong" value="xoa"><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Xóa cơ sở</button></form>{% else %}<div class="ndt-f5-alert ndt-f5-alert--warning" role="status"><span class="ndt-f5-alert__mark" aria-hidden="true">!</span><p><strong>Chưa thể xóa cơ sở</strong>Cơ sở vẫn còn {{ tong_phong }} phòng liên quan.</p></div>{% endif %}
+
+                </div>
+
+            </aside>
+
+            </div>
+
         </section>
+
     </div>
+
 </main>
+
 {% include 'core/foundation/p5_dialog_root.html' %}
+
 <script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+
 <script src="{% static 'js/admin_facilities_post_p6.js' %}" defer></script>
+
+<script>
+
+// Thiết lập độ dài các đoạn thống kê sau khi Django đã render dữ liệu.
+
+// Không dùng {{ ... }} trong thuộc tính style để tránh lỗi CSS trong VS Code.
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const root = document.querySelector('.facility-workspace');
+
+    if (!root) return;
+
+    const tabs = Array.from(root.querySelectorAll('[data-facility-tab]'));
+
+    const panels = Array.from(root.querySelectorAll('[data-facility-panel]'));
+
+    function activate(name, focusTab) {
+
+        tabs.forEach(function (tab) {
+
+            const selected = tab.dataset.facilityTab === name;
+
+            tab.classList.toggle('is-active', selected);
+
+            tab.setAttribute('aria-selected', String(selected));
+
+            tab.tabIndex = selected ? 0 : -1;
+
+            if (selected && focusTab) tab.focus();
+
+        });
+
+        panels.forEach(function (panel) {
+
+            panel.hidden = panel.dataset.facilityPanel !== name;
+
+        });
+
+    }
+
+    tabs.forEach(function (tab, index) {
+
+        tab.addEventListener('click', function () { activate(tab.dataset.facilityTab, false); });
+
+        tab.addEventListener('keydown', function (event) {
+
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+
+            event.preventDefault();
+
+            const offset = event.key === 'ArrowRight' ? 1 : -1;
+
+            activate(tabs[(index + offset + tabs.length) % tabs.length].dataset.facilityTab, true);
+
+        });
+
+    });
+
+    root.querySelectorAll('[data-facility-open]').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            activate(button.dataset.facilityOpen, true);
+
+            root.scrollIntoView({behavior: 'smooth', block: 'start'});
+
+        });
+
+    });
+
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.facility-command__segment[data-room-count]').forEach(function (segment) {
+
+        const count = Number(segment.dataset.roomCount);
+
+        segment.style.flexGrow = String(Number.isFinite(count) && count > 0 ? count : 0);
+
+        segment.style.flexShrink = '0';
+
+        segment.style.flexBasis = '0px';
+
+    });
+
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const table = document.querySelector('[data-facility-screen="detail"] .facility-room-table');
+    if (!table) return;
+    const rows = Array.from(table.querySelectorAll('tbody tr[data-room-status]'));
+    const search = document.getElementById('facility-room-search');
+    const status = document.getElementById('facility-room-status');
+    const result = document.getElementById('facility-room-result');
+    const pageLabel = document.getElementById('facility-room-page');
+    const prev = document.getElementById('facility-room-prev');
+    const next = document.getElementById('facility-room-next');
+    const pageSize = 10;
+    let page = 1;
+    function render() {
+        const q = search.value.trim().toLocaleLowerCase('vi');
+        const selected = status.value;
+        const matches = rows.filter(row => (!selected || row.dataset.roomStatus === selected) && (!q || ('p' + row.dataset.roomCode + ' ' + row.dataset.roomFloor).toLocaleLowerCase('vi').includes(q)));
+        const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
+        page = Math.min(page, totalPages);
+        const visible = new Set(matches.slice((page - 1) * pageSize, page * pageSize));
+        rows.forEach(row => { row.hidden = !visible.has(row); });
+        result.textContent = matches.length ? 'Hiển thị ' + ((page - 1) * pageSize + 1) + '–' + Math.min(page * pageSize, matches.length) + ' / ' + matches.length + ' phòng' : 'Không tìm thấy phòng phù hợp';
+        pageLabel.textContent = 'Trang ' + page + ' / ' + totalPages;
+        prev.disabled = page <= 1;
+        next.disabled = page >= totalPages;
+    }
+    search.addEventListener('input', () => { page = 1; render(); });
+    status.addEventListener('change', () => { page = 1; render(); });
+    prev.addEventListener('click', () => { if (page > 1) { page--; render(); } });
+    next.addEventListener('click', () => { page++; render(); });
+    render();
+});
+</script>
+
 {% endblock %}

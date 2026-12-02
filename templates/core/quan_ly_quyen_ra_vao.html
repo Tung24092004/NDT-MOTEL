@@ -1,1 +1,741 @@
-{% extends "core/base.html" %}{% load static %}{% block title %}Quyền ra vào - NDT MOTEL{% endblock %}{% block page_title %}Quyền ra vào{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}{% block content %}<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="permission-list"><div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack"><header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Smart Room / Kiểm soát truy cập</p><h1 class="ndt-f5-page-header__title">Quyền ra vào</h1><p class="ndt-f5-page-header__description">Theo dõi chủ thể, phòng, hiệu lực và trạng thái quyền truy cập.</p></div><div class="ndt-f5-page-header__actions ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'trang_xac_thuc_face_id' %}">Terminal</a><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_quyen_ra_vao' %}">Cấp quyền</a></div></header><form class="ndt-f5-filter smart-filter" method="get"><div class="ndt-f5-field"><label class="ndt-f5-label" for="trang_thai">Trạng thái</label><select class="ndt-f5-control" id="trang_thai" name="trang_thai"><option value="">Tất cả</option><option value="hoat_dong" {% if trang_thai_filter == 'hoat_dong' %}selected{% endif %}>Hoạt động</option><option value="tam_khoa" {% if trang_thai_filter == 'tam_khoa' %}selected{% endif %}>Tạm khóa</option><option value="het_han" {% if trang_thai_filter == 'het_han' %}selected{% endif %}>Hết hạn</option><option value="bi_thu_hoi" {% if trang_thai_filter == 'bi_thu_hoi' %}selected{% endif %}>Bị thu hồi</option></select></div><div class="smart-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lọc</button><a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quan_ly_quyen_ra_vao' %}">Đặt lại</a></div></form>{% if ds %}<div class="ndt-f5-table-wrap"><table class="ndt-f5-table"><thead><tr><th>Người được cấp</th><th>Phòng</th><th>Loại quyền</th><th>Hiệu lực</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{% for q in ds %}<tr><td data-label="Người được cấp"><strong>{% if q.nguoi_thue %}{{ q.nguoi_thue.ho_ten }}{% elif q.nguoi_o_cung %}{{ q.nguoi_o_cung.ho_ten }}{% else %}Chưa xác định{% endif %}</strong><span class="smart-table-note">{% if q.nguoi_thue %}Người thuê chính{% else %}Người ở cùng{% endif %}</span></td><td data-label="Phòng"><strong>Phòng {{ q.phong.so_phong }}</strong><span class="smart-table-note">{{ q.phong.co_so.ten_co_so }}</span></td><td data-label="Loại quyền">{{ q.get_loai_quyen_display }}</td><td data-label="Hiệu lực">{{ q.ngay_bat_dau|date:"d/m/Y" }}{% if q.ngay_ket_thuc %}<span class="smart-table-note">đến {{ q.ngay_ket_thuc|date:"d/m/Y" }}</span>{% endif %}</td><td data-label="Trạng thái"><span class="ndt-f5-badge {% if q.trang_thai == 'hoat_dong' %}ndt-f5-badge--success{% elif q.trang_thai == 'bi_thu_hoi' %}ndt-f5-badge--danger{% else %}ndt-f5-badge--pending{% endif %}">{{ q.get_trang_thai_display }}</span></td><td data-label="Thao tác"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_quyen_ra_vao' q.id %}">Chi tiết</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="ndt-f5-empty"><div class="ndt-f5-empty__icon">QR</div><h2 class="ndt-f5-empty__title">Chưa có quyền ra vào</h2><p class="ndt-f5-empty__description">Cấp quyền sau khi hồ sơ Face ID sẵn sàng.</p><div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_quyen_ra_vao' %}">Cấp quyền</a></div></div>{% endif %}</div></main>{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Quyền ra vào - NDT MOTEL{% endblock %}
+{% block page_title %}Quyền ra vào{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_access_permission.css' %}">
+
+<style>
+.permission-page.pl-compact[data-smart-screen="permission-list"] {
+    --pl-primary: #087975;
+    --pl-dark: #103642;
+    --pl-muted: #607986;
+    --pl-border: #d5e3e5;
+    --pl-soft: #eaf3f4;
+    padding: 12px 18px;
+    min-height: 0;
+    color: var(--pl-dark);
+    background: transparent !important;
+}
+
+.pl-compact *, .pl-compact *::before, .pl-compact *::after {
+    box-sizing: border-box;
+}
+
+.pl-compact .pl-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.pl-compact .pl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+}
+
+.pl-compact .pl-title {
+    margin: 0 0 5px;
+    color: var(--pl-dark) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.pl-compact .pl-description {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.pl-compact .pl-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pl-compact .pl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 14px;
+    border: 1px solid var(--pl-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--pl-primary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pl-compact .pl-button:hover {
+    background: var(--pl-soft);
+    border-color: #aacbd0;
+}
+
+.pl-compact .pl-button--primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff !important;
+}
+
+.pl-compact .pl-button--primary:hover {
+    background: #056460;
+    border-color: #056460;
+}
+
+.pl-compact .pl-panel {
+    min-width: 0;
+    padding: 18px 20px;
+    margin: 0;
+    border: 1px solid var(--pl-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(15,63,58,.04);
+}
+
+.pl-compact .pl-list-title {
+    display: block;
+    color: var(--pl-dark);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.pl-compact .pl-count {
+    color: var(--pl-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.pl-compact .pl-count strong {
+    color: var(--pl-primary);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+/* Bộ lọc đóng mở */
+
+.pl-compact .pl-filter {
+    margin: 0 0 15px;
+    padding: 0;
+}
+
+.pl-compact .pl-filter > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.pl-compact .pl-filter > summary::-webkit-details-marker {
+    display: none;
+}
+
+.pl-compact .pl-filter > summary::marker {
+    content: "";
+}
+
+.pl-compact .pl-filter-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.pl-compact .pl-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform .18s ease;
+}
+
+.pl-compact .pl-filter[open] .pl-chevron {
+    transform: rotate(180deg);
+}
+
+.pl-compact .pl-filter-box {
+    margin-top: 13px;
+    padding: 13px;
+    border: 1px solid var(--pl-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+
+.pl-compact .pl-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+}
+
+.pl-compact .pl-field {
+    min-width: 0;
+    margin: 0;
+}
+
+.pl-compact .pl-field label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--pl-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pl-compact .pl-field select {
+    width: 100%;
+    min-height: 39px;
+    padding: 8px 11px;
+    margin: 0;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--pl-dark);
+    font-size: 14px;
+}
+
+.pl-compact .pl-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Bảng dữ liệu */
+
+.pl-compact .pl-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    max-height: clamp(240px, calc(100dvh - 330px), 560px);
+    overflow: auto;
+    border: 1px solid var(--pl-border);
+    border-radius: 10px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+
+.pl-compact .pl-table {
+    display: table;
+    width: 100%;
+    min-width: 850px;
+    margin: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+}
+
+.pl-compact .pl-table thead { display: table-header-group; }
+.pl-compact .pl-table tbody { display: table-row-group; }
+.pl-compact .pl-table tr { display: table-row; }
+
+.pl-compact .pl-table thead th {
+    display: table-cell;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 13px 12px;
+    border-bottom: 1px solid #cddfe3;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: normal;
+}
+
+.pl-compact .pl-table tbody td {
+    display: table-cell;
+    padding: 11px 12px;
+    border-bottom: 1px solid #dce7e9;
+    background: transparent;
+    color: var(--pl-dark);
+    font-size: 14px;
+    line-height: 1.5;
+    vertical-align: middle;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.pl-compact .pl-table tbody tr { background: #fff; }
+.pl-compact .pl-table tbody tr:hover { background: #f1f8f8; }
+.pl-compact .pl-table tbody tr:last-child td { border-bottom: 0; }
+.pl-compact .pl-table td::before { display: none; content: none; }
+
+.pl-compact .pl-name {
+    display: block;
+    color: var(--pl-dark);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.pl-compact .pl-meta {
+    display: block;
+    margin-top: 4px;
+    color: #6a8490;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.pl-compact .pl-date {
+    display: block;
+    color: var(--pl-dark);
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Trạng thái */
+
+.pl-compact .pl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--pl-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.pl-compact .pl-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.pl-compact .pl-success { color: #087454; }
+.pl-compact .pl-warning { color: #a66b0a; }
+.pl-compact .pl-danger { color: #b42332; }
+.pl-compact .pl-neutral { color: #607986; }
+
+.pl-compact .pl-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--pl-primary);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pl-compact .pl-link:hover {
+    text-decoration: underline;
+}
+
+/* Phân trang */
+
+.pl-compact .pl-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 0 0;
+    margin: 0;
+}
+
+.pl-compact .pl-pagination-info {
+    color: var(--pl-muted);
+    font-size: 13px;
+}
+
+.pl-compact .pl-pages {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pl-compact .pl-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 33px;
+    min-height: 33px;
+    padding: 6px 10px;
+    border: 1px solid var(--pl-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--pl-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pl-compact a.pl-page:hover {
+    background: var(--pl-soft);
+}
+
+.pl-compact .pl-page.is-active {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+}
+
+.pl-compact .pl-page.is-disabled {
+    background: #f5f8f8;
+    color: #9aabb0;
+    cursor: default;
+}
+
+/* Không có dữ liệu */
+
+.pl-compact .pl-empty {
+    padding: 28px 16px;
+    border: 1px dashed var(--pl-border);
+    border-radius: 9px;
+    background: #f8fbfb;
+    text-align: center;
+}
+
+.pl-compact .pl-empty h3 {
+    margin: 0 0 7px;
+    color: var(--pl-dark);
+    font-size: 17px;
+}
+
+.pl-compact .pl-empty p {
+    margin: 0 0 13px;
+    color: var(--pl-muted);
+    font-size: 13px;
+}
+
+.pl-compact a:focus-visible,
+.pl-compact button:focus-visible,
+.pl-compact summary:focus-visible,
+.pl-compact .pl-table-wrap:focus-visible {
+    outline: 2px solid var(--pl-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .permission-page.pl-compact[data-smart-screen="permission-list"] {
+        padding: 12px;
+    }
+
+    .pl-compact .pl-title { font-size: 24px; }
+    .pl-compact .pl-panel { padding: 13px; }
+    .pl-compact .pl-form { grid-template-columns: 1fr; }
+    .pl-compact .pl-table-wrap { max-height: 55vh; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management permission-page pl-compact"
+      data-smart-screen="permission-list">
+
+    <div class="ndt-f5-container ndt-f5-container--full pl-container">
+
+        <header class="pl-header">
+            <div>
+                <h1 class="pl-title">Quyền ra vào</h1>
+                <p class="pl-description">
+                    Quản lý quyền sử dụng phòng của người thuê và người ở cùng.
+                </p>
+            </div>
+
+            <a class="pl-button pl-button--primary"
+               href="{% url 'tao_quyen_ra_vao' %}">
+                <svg class="pl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Cấp quyền
+            </a>
+        </header>
+
+        <section class="pl-panel" aria-labelledby="permission-list-title">
+
+            <details class="pl-filter" {% if trang_thai_filter %}open{% endif %}>
+                <summary>
+                    <span class="pl-list-title" id="permission-list-title">
+                        Danh sách quyền ra vào
+                    </span>
+
+                    <span class="pl-filter-right">
+                        <span class="pl-count">
+                            <strong>
+                                {% if page_obj %}
+                                    {{ page_obj.paginator.count }}
+                                {% else %}
+                                    {{ ds|length }}
+                                {% endif %}
+                            </strong>
+                            quyền
+                        </span>
+
+                        <span class="pl-button">
+                            <svg class="pl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M4 12h16M4 17h16"/>
+                                <circle cx="8" cy="7" r="2" fill="white"/>
+                                <circle cx="16" cy="12" r="2" fill="white"/>
+                                <circle cx="10" cy="17" r="2" fill="white"/>
+                            </svg>
+
+                            {% if trang_thai_filter %}
+                                Bộ lọc đang áp dụng
+                            {% else %}
+                                Bộ lọc trạng thái
+                            {% endif %}
+
+                            <svg class="pl-icon pl-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </span>
+                    </span>
+                </summary>
+
+                <div class="pl-filter-box">
+                    <form class="pl-form" method="get" aria-label="Bộ lọc quyền ra vào">
+
+                        <div class="ndt-f5-field pl-field">
+                            <label for="trang_thai">Trạng thái quyền</label>
+
+                            <select class="ndt-f5-control" id="trang_thai" name="trang_thai">
+                                <option value="">Tất cả trạng thái</option>
+
+                                <option value="hoat_dong" {% if trang_thai_filter == 'hoat_dong' %}selected{% endif %}>
+                                    Đang hoạt động
+                                </option>
+
+                                <option value="tam_khoa" {% if trang_thai_filter == 'tam_khoa' %}selected{% endif %}>
+                                    Tạm khóa
+                                </option>
+
+                                <option value="het_han" {% if trang_thai_filter == 'het_han' %}selected{% endif %}>
+                                    Hết hạn
+                                </option>
+
+                                <option value="bi_thu_hoi" {% if trang_thai_filter == 'bi_thu_hoi' %}selected{% endif %}>
+                                    Đã thu hồi
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="pl-actions">
+                            <a class="pl-button" href="{% url 'quan_ly_quyen_ra_vao' %}">
+                                Xóa bộ lọc
+                            </a>
+                            <button class="pl-button pl-button--primary" type="submit">
+                                Áp dụng
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </details>
+
+            {% if ds %}
+
+                <div class="pl-table-wrap" tabindex="0" role="region"
+                     aria-label="Bảng quyền ra vào">
+
+                    <table class="pl-table">
+
+                        <colgroup>
+                            <col style="width:24%">
+                            <col style="width:20%">
+                            <col style="width:17%">
+                            <col style="width:16%">
+                            <col style="width:15%">
+                            <col style="width:8%">
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Người được cấp</th>
+                                <th scope="col">Phòng / cơ sở</th>
+                                <th scope="col">Thời hạn</th>
+                                <th scope="col">Trạng thái quyền</th>
+                                <th scope="col">Hiệu lực hiện tại</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for q in ds %}
+                                <tr>
+
+                                    <td>
+                                        <strong class="pl-name">
+                                            {% if q.vai_tro_hien_thi == "Chủ thể chưa xác định" %}
+                                                Chủ thể chưa xác định
+                                            {% elif q.nguoi_thue %}
+                                                {{ q.nguoi_thue.ho_ten }}
+                                            {% elif q.nguoi_o_cung %}
+                                                {{ q.nguoi_o_cung.ho_ten }}
+                                            {% else %}
+                                                Chủ thể chưa xác định
+                                            {% endif %}
+                                        </strong>
+
+                                        {% if q.vai_tro_hien_thi != "Chủ thể chưa xác định" %}
+                                            <span class="pl-meta">{{ q.vai_tro_hien_thi }}</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <strong class="pl-name">
+                                            Phòng {{ q.phong.so_phong }}
+                                        </strong>
+
+                                        <span class="pl-meta">
+                                            {{ q.phong.co_so.ten_co_so }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pl-date">
+                                            {{ q.ngay_bat_dau|date:"d/m/Y" }}
+                                        </span>
+
+                                        <span class="pl-meta">
+                                            {% if q.ngay_ket_thuc %}
+                                                đến {{ q.ngay_ket_thuc|date:"d/m/Y" }}
+                                            {% else %}
+                                                Không giới hạn
+                                            {% endif %}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if q.trang_thai == 'hoat_dong' %}
+                                            <span class="pl-status pl-success">Đang hoạt động</span>
+                                        {% elif q.trang_thai == 'tam_khoa' %}
+                                            <span class="pl-status pl-warning">Tạm khóa</span>
+                                        {% elif q.trang_thai == 'het_han' %}
+                                            <span class="pl-status pl-neutral">Hết hạn</span>
+                                        {% elif q.trang_thai == 'bi_thu_hoi' %}
+                                            <span class="pl-status pl-danger">Đã thu hồi</span>
+                                        {% else %}
+                                            <span class="pl-status pl-neutral">
+                                                {{ q.get_trang_thai_display }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if q.hieu_luc_hien_tai %}
+                                            <span class="pl-status pl-success">Còn hiệu lực</span>
+                                        {% else %}
+                                            <span class="pl-status pl-neutral">Không có hiệu lực</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a class="pl-link"
+                                           href="{% url 'chi_tiet_quyen_ra_vao' q.id %}">
+                                            Chi tiết <span aria-hidden="true">→</span>
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                {% if page_obj %}
+                    <nav class="pl-pagination" aria-label="Phân trang quyền ra vào">
+
+                        <span class="pl-pagination-info">
+                            Đang xem {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                            / {{ page_obj.paginator.count }} kết quả
+                        </span>
+
+                        {% if page_obj.paginator.num_pages > 1 %}
+                            <div class="pl-pages">
+
+                                {% if page_obj.has_previous %}
+                                    <a class="pl-page"
+                                       href="?trang_thai={{ trang_thai_filter|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+                                        Trước
+                                    </a>
+                                {% else %}
+                                    <span class="pl-page is-disabled">Trước</span>
+                                {% endif %}
+
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if num == page_obj.number %}
+                                        <span class="pl-page is-active" aria-current="page">{{ num }}</span>
+                                    {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                                        <a class="pl-page"
+                                           href="?trang_thai={{ trang_thai_filter|urlencode }}&amp;page={{ num }}">
+                                            {{ num }}
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page_obj.has_next %}
+                                    <a class="pl-page"
+                                       href="?trang_thai={{ trang_thai_filter|urlencode }}&amp;page={{ page_obj.next_page_number }}">
+                                        Sau
+                                    </a>
+                                {% else %}
+                                    <span class="pl-page is-disabled">Sau</span>
+                                {% endif %}
+
+                            </div>
+                        {% endif %}
+
+                    </nav>
+                {% endif %}
+
+            {% else %}
+
+                <div class="pl-empty" role="status">
+                    <h3>Không có quyền ra vào phù hợp</h3>
+                    <p>Chưa có quyền nào phù hợp với trạng thái đang chọn.</p>
+
+                    <a class="pl-button" href="{% url 'quan_ly_quyen_ra_vao' %}">
+                        Xem tất cả
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+</main>
+{% endblock %}

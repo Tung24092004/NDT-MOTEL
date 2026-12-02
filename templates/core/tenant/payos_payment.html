@@ -1,0 +1,95 @@
+{% extends 'core/tenant_base.html' %}
+{% load bo_loc static %}
+{% block title %}{% if booking %}Thanh toán tiền cọc{% else %}Thanh toán hóa đơn{% endif %} - NDT MOTEL{% endblock %}
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/tenant/payos_checkout.css' %}?v=2">{% endblock %}
+{% block tenant_content %}
+<section class="payos-shell" data-payos-payment data-state="{{ state }}"{% if order %} data-status-url="{% url 'payos_status' order.order_code %}"{% endif %}>
+    <header class="payos-head">
+        <div><div class="payos-kicker">NDT MOTEL · THANH TOÁN</div>
+            <h1>{% if booking %}Thanh toán tiền cọc{% else %}Thanh toán hóa đơn{% endif %}</h1>
+            {% if booking %}<p>{{ booking.ma_hien_thi }} · Phòng {{ booking.phong.so_phong }} · {{ booking.phong.co_so.ten_co_so }}</p>
+            {% else %}<p>HĐ-{{ invoice.pk }} · Kỳ {{ invoice.thang }}/{{ invoice.nam }} · Phòng {{ invoice.hop_dong.dat_phong.phong.so_phong }}</p>{% endif %}
+        </div>
+        <a class="payos-button payos-button--quiet" href="{{ back_url }}">{% if booking %}Chi tiết đặt phòng{% else %}Chi tiết hóa đơn{% endif %}</a>
+    </header>
+    {% if support.error %}<p class="payos-warning" role="alert">{{ support.error }}</p>{% endif %}
+    {% if deposit.trang_thai == 'tu_choi' and deposit.ly_do_tu_choi %}<p class="payos-warning">{{ deposit.ly_do_tu_choi }}</p>{% endif %}
+    <div class="payos-grid">
+        <section class="payos-summary" aria-labelledby="payos-summary-title">
+            <h2 id="payos-summary-title">{% if booking %}Tiền cọc giữ phòng{% else %}Còn phải trả{% endif %}</h2>
+            <p class="payos-total"><span data-payos-due>{{ due|vnd }}</span> <small>đ</small></p>
+            {% if booking %}
+                <dl class="payos-facts"><div><dt>Hạn thanh toán</dt><dd>{{ booking.han_thanh_toan_coc|date:'d/m/Y · H:i'|default:'Chưa xác định' }}</dd></div></dl>
+                <ol class="payos-progress" aria-label="Tiến trình đặt phòng">
+                    <li class="is-done">Đặt phòng</li><li data-payos-progress aria-current="step">Tiền cọc</li><li>Hợp đồng</li>
+                </ol>
+            {% else %}
+                <dl class="payos-facts">
+                    <div><dt>Tổng hóa đơn</dt><dd>{{ invoice.tong_tien|vnd }} đ</dd></div>
+                    <div><dt>Đã ghi nhận</dt><dd data-payos-collected>{{ invoice.da_thu|vnd }} đ</dd></div>
+                    <div><dt>Hạn thanh toán</dt><dd>{{ invoice.han_thanh_toan|date:'d/m/Y' }}</dd></div>
+                </dl>
+                <details class="payos-expand"><summary>Chi tiết chi phí</summary>
+                    <table class="payos-breakdown"><tbody>
+                        <tr><th scope="row">Tiền phòng</th><td>{{ invoice.tien_phong|vnd }} đ</td></tr>
+                        <tr><th scope="row">Điện</th><td>{{ invoice.tien_dien|vnd }} đ</td></tr>
+                        <tr><th scope="row">Nước</th><td>{{ invoice.tien_nuoc|vnd }} đ</td></tr>
+                        <tr><th scope="row">Dịch vụ</th><td>{{ invoice.tien_dich_vu|vnd }} đ</td></tr>
+                        <tr><th scope="row">Phí khác</th><td>{{ invoice.phi_khac|vnd }} đ</td></tr>
+                    </tbody></table>
+                    <a href="{{ back_url }}">Xem điều chỉnh và bù trừ trên hóa đơn</a>
+                </details>
+                <details class="payos-expand"><summary>Lịch sử thanh toán</summary>
+                    <ul class="payos-history">{% for receipt in receipts %}<li><time>{{ receipt.thoi_diem_thuc_nhan|date:'d/m/Y H:i' }}</time><strong>{{ receipt.so_tien|vnd }} đ</strong></li>{% empty %}<li>Chưa có khoản thu được ghi nhận.</li>{% endfor %}</ul>
+                    <a href="{{ back_url }}#payment-history-title">Xem lịch sử và chứng từ hóa đơn</a>
+                </details>
+            {% endif %}
+        </section>
+
+        <section class="payos-panel" aria-labelledby="payos-method-title">
+            <div class="payos-panel-head"><h2 id="payos-method-title">Thanh toán QR</h2><span class="payos-badge" data-payos-label role="status"></span></div>
+            <div data-payos-qr {% if state != 'pending' %}hidden{% endif %}>
+                {% if order and state == 'pending' %}
+                <div class="payos-qr-row">
+                    <img src="{% url 'payos_qr' order.order_code %}" width="208" height="208" alt="Mã QR động payOS của khoản thanh toán">
+                    <div><div class="payos-kicker">{{ bank_name|default:'payOS' }}</div>
+                        <ol><li>Mở ứng dụng ngân hàng.</li><li>Quét mã và kiểm tra số tiền.</li><li>Chờ trang cập nhật xác nhận.</li></ol>
+                        {% if order.expires_at %}<p class="payos-meta">Hạn QR {{ order.expires_at|date:'d/m/Y · H:i' }}</p>{% endif %}
+                    </div>
+                </div>
+                <details class="payos-expand"><summary>Thông tin chuyển khoản đã xác minh</summary>
+                    <dl class="payos-facts"><div><dt>Ngân hàng</dt><dd>{{ bank_name|default:order.bank_bin }}</dd></div><div><dt>Chủ tài khoản</dt><dd>{{ order.account_name }}</dd></div><div><dt>Số tài khoản</dt><dd>{{ order.account_number }}</dd></div><div><dt>Nội dung chuyển khoản</dt><dd>{{ order.description }}</dd></div></dl>
+                </details>
+                {% endif %}
+            </div>
+            <div class="payos-result" data-payos-result {% if state == 'pending' %}hidden{% endif %}>
+                <h3 data-payos-result-title>{% if state == 'paid' %}Đã ghi nhận thanh toán{% elif state == 'partial' %}Đã nhận một phần{% elif state == 'late' %}Đã nhận khoản cọc đến muộn{% elif state == 'late_review' %}Giao dịch đến muộn đang chờ đối soát{% elif state == 'review' %}Đang chờ đối soát{% elif state == 'refunded' %}Đã hoàn tiền{% elif state == 'expired' %}Mã thanh toán đã hết hạn{% elif state == 'cancelled' %}Yêu cầu đã hủy{% elif state == 'creating' %}Đang tạo mã thanh toán{% elif enabled %}Tạo mã thanh toán payOS{% else %}QR payOS đang tạm tắt{% endif %}</h3>
+                <p data-payos-result-copy>{% if state == 'paid' and booking %}Theo dõi bước xử lý hợp đồng trong chi tiết đặt phòng.{% elif state == 'partial' %}Xem số dư và chờ đối soát trước khi chuyển thêm.{% elif state == 'late' %}Khoản tiền này cần được xử lý theo trạng thái đặt phòng hiện tại.{% elif state != 'ready' and state != 'paid' %}Nếu đã chuyển tiền, hãy mở mục hỗ trợ trước khi thực hiện giao dịch khác.{% elif state == 'ready' and not enabled %}Nếu bạn đã thanh toán hoặc cần phương thức khác, hãy mở mục hỗ trợ bên dưới.{% endif %}</p>
+                <dl class="payos-facts" data-payos-receipt {% if not event and not deposit.so_tien_thuc_nhan and not last_receipt %}hidden{% endif %}>
+                    <div><dt>Tiền thực nhận</dt><dd data-receipt-amount>{% if event %}{{ event.amount|vnd }} đ{% elif deposit.so_tien_thuc_nhan %}{{ deposit.so_tien_thuc_nhan|vnd }} đ{% elif last_receipt %}{{ last_receipt.so_tien|vnd }} đ{% endif %}</dd></div>
+                    <div><dt>Thời điểm nhận</dt><dd data-receipt-time>{% if event %}{{ event.received_at|date:'d/m/Y · H:i' }}{% elif deposit %}{{ deposit.thoi_diem_thuc_nhan|date:'d/m/Y · H:i' }}{% elif last_receipt %}{{ last_receipt.thoi_diem_thuc_nhan|date:'d/m/Y · H:i' }}{% endif %}</dd></div>
+                    <div><dt>Mã giao dịch</dt><dd data-receipt-reference>{% if event %}{{ event.bank_reference }}{% elif deposit %}{{ deposit.ma_giao_dich_ngan_hang_xac_nhan }}{% elif last_receipt %}{{ last_receipt.ma_giao_dich|default:'—' }}{% endif %}</dd></div>
+                </dl>
+                {% if can_start %}
+                    <form method="post" action="{{ start_url }}" data-payos-auto-start data-payos-auto-delay="{{ recovery_delay_ms|default:0 }}">
+    {% csrf_token %}
+    <p role="status" data-payos-preparing>
+        &#272;ang chu&#7849;n b&#7883; m&#227; QR thanh to&#225;n...
+    </p>
+        <button type="submit" class="payos-button">
+            Ti&#7871;p t&#7909;c thanh to&#225;n
+        </button>
+</form>
+                {% endif %}
+                <button type="button" class="payos-button payos-button--quiet" data-payos-recheck hidden>
+                    Kiểm tra lại trạng thái
+                </button>
+                <a class="payos-button payos-button--quiet" data-payos-next href="{{ back_url }}{% if invoice %}#payment-history-title{% endif %}" {% if state != 'paid' and state != 'partial' and state != 'late' %}hidden{% endif %}>{% if invoice %}Xem lịch sử thanh toán{% else %}Theo dõi đặt phòng{% endif %}</a>
+            </div>
+            <p class="payos-warning" data-payos-connection role="status" hidden></p>
+            {% include 'core/tenant/payos_support.html' %}
+        </section>
+    </div>
+</section>
+<script src="{% static 'js/tenant/payos_payment.js' %}?v=6" defer></script>
+{% endblock %}

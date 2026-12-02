@@ -50,6 +50,25 @@
     grid-column: span 2;
 }
 
+.ndt-f5.ndt-receivables-report .receivables-due-range {
+    display: grid;
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ndt-f5-space-3);
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.ndt-f5.ndt-receivables-report .receivables-due-range legend {
+    grid-column: 1 / -1;
+    padding: 0;
+    color: var(--ndt-f5-text-muted);
+    font-size: var(--ndt-f5-text-sm);
+    font-weight: 700;
+}
+
 .ndt-f5.ndt-receivables-report .receivables-filter__actions {
     display: flex;
     flex-wrap: wrap;
@@ -82,7 +101,7 @@
 }
 
 .ndt-f5.ndt-receivables-report .receivables-table td:last-child .ndt-f5-button {
-    width: 100%;
+    width: auto;
 }
 
 .ndt-f5.ndt-receivables-report .receivables-days--overdue,
@@ -117,8 +136,12 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .ndt-f5.ndt-receivables-report :is(.receivables-total, .receivables-filter__query) {
+    .ndt-f5.ndt-receivables-report :is(.receivables-total, .receivables-filter__query, .receivables-due-range) {
         grid-column: auto;
+    }
+
+    .ndt-f5.ndt-receivables-report .receivables-due-range {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .ndt-f5.ndt-receivables-report .receivables-result {

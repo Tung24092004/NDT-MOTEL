@@ -65,9 +65,86 @@
         activate(0, false);
     }
 
+    function initRoomSearch() {
+        const form = document.querySelector("[data-room-search]");
+        if (!form || form.dataset.enhanced === "true") {
+            return;
+        }
+
+        const duration = form.querySelector("[data-duration-select]");
+        const selectedDuration = duration ? duration.dataset.selected : "";
+        const price = null; // Formatting is now provided by shared money-input.js.
+
+        if (duration) {
+            const quickMonths = new Set([1, 2, 3, 6, 12]);
+            const quick = document.createElement("optgroup");
+            quick.label = "Lựa chọn nhanh";
+            const other = document.createElement("optgroup");
+            other.label = "Thời hạn khác";
+            for (let months = 1; months <= 36; months += 1) {
+                const option = new Option(months + " tháng", String(months), false, String(months) === selectedDuration);
+                (quickMonths.has(months) ? quick : other).appendChild(option);
+            }
+            duration.appendChild(quick);
+            duration.appendChild(other);
+        }
+
+        if (price) {
+            function digitsOnly(value) {
+                return value.replace(/\D/g, "");
+            }
+
+            function formatPrice() {
+                const raw = digitsOnly(price.value);
+                price.value = raw ? Number(raw).toLocaleString("vi-VN") + " ₫" : "";
+            }
+
+            price.addEventListener("focus", function () {
+                price.value = digitsOnly(price.value);
+            });
+            price.addEventListener("blur", formatPrice);
+            form.addEventListener("submit", function () {
+                price.value = digitsOnly(price.value);
+            });
+            formatPrice();
+        }
+
+        form.dataset.enhanced = "true";
+    }
+
+    function initHomeActionForms() {
+        document.querySelectorAll("[data-home-action-form]").forEach(function (form) {
+            if (form.dataset.enhanced === "true") {
+                return;
+            }
+
+            const select = form.querySelector("[data-home-action-select]");
+            if (!select) {
+                return;
+            }
+
+            form.addEventListener("submit", function (event) {
+                const target = select.value;
+                if (!target) {
+                    return;
+                }
+
+                event.preventDefault();
+                window.location.assign(target);
+            });
+            form.dataset.enhanced = "true";
+        });
+    }
+
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initHomeTools, {once: true});
+        document.addEventListener("DOMContentLoaded", function () {
+            initHomeTools();
+            initRoomSearch();
+            initHomeActionForms();
+        }, {once: true});
     } else {
         initHomeTools();
+        initRoomSearch();
+        initHomeActionForms();
     }
 }());

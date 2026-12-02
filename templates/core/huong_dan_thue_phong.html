@@ -1,71 +1,29 @@
 {% extends "core/base.html" %}
 {% load static %}
-
 {% block title %}Hướng dẫn thuê phòng - NDT MOTEL{% endblock %}
-
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
 <link rel="stylesheet" href="{% static 'css/foundation/typography.css' %}">
 <link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
 <link rel="stylesheet" href="{% static 'css/foundation/utilities.css' %}">
-<link rel="stylesheet" href="{% static 'css/huong_dan_thue_phong.css' %}?v=guide-v2">
+<link rel="stylesheet" href="{% static 'css/huong_dan_thue_phong.css' %}?v=guide-v3">
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/public_discovery_support_post_p6.css' %}?v=post-p6-public-1">
 {% endblock %}
-
 {% block content %}
-<main class="rental-guide ndt-foundation ndt-f5 ndt-public-discovery ndt-public-guide" data-public-context="rental-guide" aria-labelledby="rentalGuideTitle">
-    <div class="rental-guide__inner">
-        <section class="rental-guide__intro">
-            <div>
-                <p class="rental-guide__eyebrow">NDT MOTEL</p>
-                <h1 id="rentalGuideTitle">Hướng dẫn thuê phòng</h1>
-                <p>Đi theo từng bước từ lúc xem phòng, đăng ký tài khoản, đặt phòng, thanh toán tiền cọc đến khi hợp đồng có hiệu lực và bắt đầu lưu trú.</p>
-            </div>
-            <div class="rental-guide__actions">
-                <a class="ndt-button ndt-button--primary" href="{% url 'danh_sach_phong' %}">Xem phòng</a>
-                <a class="ndt-button ndt-button--secondary ndt-auth-open" href="{% url 'dang_ky' %}" data-auth-mode="register">Đăng ký</a>
-                <a class="ndt-button ndt-button--secondary ndt-auth-open" href="{% url 'dang_nhap' %}" data-auth-mode="login">Đăng nhập</a>
-            </div>
-        </section>
-
-        <ol class="rental-guide__steps">
-            <li>
-                <span>01</span>
-                <div>
-                    <h2>Xem phòng</h2>
-                    <p>Mở danh sách phòng công khai để xem giá thuê, sức chứa, tiện ích và tình trạng phòng đang có.</p>
-                </div>
-            </li>
-            <li>
-                <span>02</span>
-                <div>
-                    <h2>Đăng ký và đăng nhập</h2>
-                    <p>Tạo tài khoản NDT MOTEL, cập nhật thông tin cá nhân cần thiết và đăng nhập trước khi gửi yêu cầu đặt phòng.</p>
-                </div>
-            </li>
-            <li>
-                <span>03</span>
-                <div>
-                    <h2>Đặt phòng</h2>
-                    <p>Chọn phòng phù hợp, đồng ý điều khoản đặt phòng và theo dõi trạng thái xử lý trong khu vực tài khoản.</p>
-                </div>
-            </li>
-            <li>
-                <span>04</span>
-                <div>
-                    <h2>Thanh toán tiền cọc</h2>
-                    <p>Khi yêu cầu được tiếp nhận, thực hiện thanh toán tiền cọc theo hướng dẫn và báo đã thanh toán để quản trị viên xác nhận.</p>
-                </div>
-            </li>
-            <li>
-                <span>05</span>
-                <div>
-                    <h2>Hợp đồng và lưu trú</h2>
-                    <p>Sau khi tiền cọc được xác nhận, hợp đồng được lập theo quy trình. Người thuê có thể xem hóa đơn, gửi yêu cầu sửa chữa và sử dụng Smart Room theo quyền được cấp.</p>
-                </div>
-            </li>
-        </ol>
-    </div>
+<main class="rental-guide ndt-foundation ndt-f5 ndt-public-guide" aria-labelledby="rentalGuideTitle">
+ <div class="rental-guide__inner">
+  <section class="rental-guide__intro"><div><p class="rental-guide__eyebrow">TRUNG TÂM TRỢ GIÚP</p><h1 id="rentalGuideTitle">Hướng dẫn thuê phòng từ A–Z</h1><p>Hiểu rõ từng mốc: gửi yêu cầu chưa phải thuê thành công, báo cọc chưa phải đã xác nhận, và hợp đồng chỉ có hiệu lực sau khi được kích hoạt.</p></div><div class="rental-guide__actions"><a class="ndt-button ndt-button--primary" href="{% url 'danh_sach_phong' %}">Tìm phòng</a><a class="ndt-button ndt-button--secondary" href="{% url 'trung_tam_tro_giup' %}">Về Trung tâm trợ giúp</a></div></section>
+  <ol class="rental-guide__steps" aria-label="Quy trình thuê phòng">
+   <li><span>01</span><div><h2>Tìm phòng phù hợp</h2><p><strong>Bạn cần làm gì?</strong> Xem danh sách phòng, giá, tiện ích và tình trạng công khai.</p><p><strong>Tiếp theo:</strong> Mở thông tin phòng phù hợp để cân nhắc thuê.</p><a href="{% url 'danh_sach_phong' %}">Xem phòng</a></div></li>
+   <li><span>02</span><div><h2>Xem thông tin và chọn thời gian thuê</h2><p><strong>Bạn cần làm gì?</strong> Kiểm tra chi tiết phòng và chọn ngày nhận phòng cùng thời gian thuê khi cần.</p><p><strong>Tiếp theo:</strong> Đăng nhập trước khi gửi yêu cầu đặt phòng.</p><a href="{% url 'danh_sach_phong' %}">Tìm phòng theo nhu cầu</a></div></li>
+   <li><span>03</span><div><h2>Gửi yêu cầu đặt phòng</h2><p><strong>Bạn cần làm gì?</strong> Đăng nhập, hoàn thiện thông tin cần thiết và gửi yêu cầu cho phòng đã chọn.</p><p><strong>Ý nghĩa:</strong> Yêu cầu đang được xử lý, chưa phải là thuê phòng thành công.</p><a href="{% url 'dat_phong_cua_toi' %}">Theo dõi yêu cầu đặt phòng</a></div></li>
+   <li><span>04</span><div><h2>Gửi thông tin tiền cọc</h2><p><strong>Bạn cần làm gì?</strong> Thực hiện theo hướng dẫn cọc của yêu cầu và báo thông tin hoặc bằng chứng thanh toán.</p><p><strong>Tiếp theo:</strong> Hệ thống chuyển thông tin để quản trị viên kiểm tra.</p><a href="{% url 'dat_phong_cua_toi' %}">Xem yêu cầu của tôi</a></div></li>
+   <li><span>05</span><div><h2>Chờ xác nhận tiền cọc</h2><p><strong>Ý nghĩa:</strong> Báo đã thanh toán không đồng nghĩa tiền cọc đã được xác nhận.</p><p><strong>Tiếp theo:</strong> Quản trị viên xác nhận thực tế hoặc phản hồi khi thông tin chưa được chấp nhận.</p><a href="{% url 'dat_phong_cua_toi' %}">Kiểm tra trạng thái</a></div></li>
+   <li><span>06</span><div><h2>Xem dự thảo hợp đồng</h2><p><strong>Tiếp theo:</strong> Khi cọc đủ điều kiện và được xác nhận, hợp đồng được lập theo quy trình để bạn xem.</p><p><strong>Bạn cần làm gì?</strong> Đọc kỹ thông tin của phiên bản hiện tại.</p><a href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng của tôi</a></div></li>
+   <li><span>07</span><div><h2>Kiểm tra và xác nhận hợp đồng</h2><p><strong>Bạn cần làm gì?</strong> Xác nhận phiên bản hợp đồng hiện tại khi đã đồng ý.</p><p><strong>Ý nghĩa:</strong> Xác nhận của bạn chưa tự làm hợp đồng có hiệu lực.</p><a href="{% url 'hop_dong_cua_toi' %}">Mở hợp đồng</a></div></li>
+   <li><span>08</span><div><h2>Hợp đồng được kích hoạt</h2><p><strong>Tiếp theo:</strong> Quản trị viên kích hoạt sau bước xác nhận cần thiết.</p><p><strong>Ý nghĩa:</strong> Khi đó đặt phòng được duyệt, phòng chuyển sang đang thuê và hợp đồng có hiệu lực.</p><a href="{% url 'hop_dong_cua_toi' %}">Theo dõi hiệu lực hợp đồng</a></div></li>
+   <li><span>09</span><div><h2>Nhận phòng và bắt đầu lưu trú</h2><p><strong>Bạn có thể làm gì?</strong> Sử dụng các chức năng lưu trú, hóa đơn, sửa chữa và quyền phù hợp với hợp đồng hiệu lực.</p><p><strong>Tiếp theo:</strong> Theo dõi thông tin trong tài khoản của bạn.</p><a href="{% url 'tai_khoan' %}">Mở tài khoản</a></div></li>
+  </ol>
+ </div>
 </main>
 {% endblock %}

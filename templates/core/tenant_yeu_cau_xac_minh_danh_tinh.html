@@ -1,0 +1,12 @@
+{% extends "core/tenant_base.html" %}
+{% block title %}Yêu cầu xác minh danh tính người ở cùng{% endblock %}
+{% block page_title %}Xác minh danh tính{% endblock %}
+{% block tenant_content %}<main class="ndt-f5-page"><section class="ndt-f5-card" style="max-width: 48rem; margin: 2rem auto; padding: 2rem;">
+<h1>Liên kết tài khoản người ở cùng</h1>
+<p>Nhập mã do người thuê chính chia sẻ để liên kết tài khoản với hồ sơ lưu trú của bạn.</p>
+{% if linked %}<p role="status">Tài khoản của bạn đã được liên kết.</p>{% endif %}
+{% if pending %}<p role="status">Yêu cầu của bạn đang chờ xác minh.</p>{% endif %}
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% for claim in claims %}{% if claim.status != "pending" %}<p role="status">Yeu cau gui {{ claim.submitted_at }}: <strong>{{ claim.get_status_display }}</strong>. {{ claim.decision_reason }}</p>{% endif %}{% endfor %}
+{% if not linked %}<form method="post">{% csrf_token %}<label for="claim-code">Mã liên kết</label><br><input id="claim-code" name="code" type="text" required autocomplete="off" maxlength="43"><button type="submit">Liên kết tài khoản</button></form>{% endif %}
+<p><a href="{% url 'tai_khoan' %}">Quay lại tài khoản</a></p></section></main>{% endblock %}

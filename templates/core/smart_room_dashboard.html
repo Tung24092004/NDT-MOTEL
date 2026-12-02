@@ -1,11 +1,985 @@
-{% extends "core/base.html" %}{% load static %}
-{% block title %}Smart Room - NDT MOTEL{% endblock %}{% block page_title %}Smart Room{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Tổng quan Smart Room - NDT MOTEL{% endblock %}
+{% block page_title %}Tổng quan Smart Room{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_smart_room_overview.css' %}">
+
+<style>
+/* =========================================
+   NDT MOTEL - TỔNG QUAN SMART ROOM
+   ========================================= */
+
+.ndt-f5.smart-overview-compact[data-smart-screen="dashboard"] {
+    --sr-primary: #087975;
+    --sr-dark: #103642;
+    --sr-muted: #607986;
+    --sr-border: #d5e3e5;
+    --sr-soft: #eaf3f4;
+
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--sr-dark);
+}
+
+.smart-overview-compact *,
+.smart-overview-compact *::before,
+.smart-overview-compact *::after {
+    box-sizing: border-box;
+}
+
+.smart-overview-compact .sr-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+/* TIÊU ĐỀ TRANG */
+
+.smart-overview-compact .sr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+.smart-overview-compact .sr-title {
+    margin: 0 0 5px;
+    color: var(--sr-dark) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.smart-overview-compact .sr-description {
+    margin: 0;
+    color: var(--sr-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.smart-overview-compact .sr-icon {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* NÚT THAO TÁC */
+
+.smart-overview-compact .sr-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 14px;
+    border: 1px solid var(--sr-primary);
+    border-radius: 8px;
+    background: var(--sr-primary);
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.smart-overview-compact .sr-button:hover {
+    background: #056460;
+    border-color: #056460;
+}
+
+/* THỐNG KÊ THU GỌN */
+
+.smart-overview-compact .sr-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+}
+
+.smart-overview-compact .sr-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 90px;
+    padding: 14px 16px;
+    margin: 0;
+    border: 1px solid var(--sr-border);
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 63, 58, .025);
+}
+
+.smart-overview-compact .sr-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #e5f2ef;
+    color: var(--sr-primary);
+}
+
+.smart-overview-compact .sr-stat-icon .sr-icon {
+    width: 23px;
+    height: 23px;
+}
+
+.smart-overview-compact .sr-stat-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.smart-overview-compact .sr-stat-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--sr-muted);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.smart-overview-compact .sr-stat-value {
+    display: block;
+    color: var(--sr-primary);
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.smart-overview-compact .sr-stat--blue .sr-stat-icon {
+    background: #e8f2f7;
+    color: #286c8b;
+}
+
+.smart-overview-compact .sr-stat--blue .sr-stat-value {
+    color: #286c8b;
+}
+
+.smart-overview-compact .sr-stat--warning .sr-stat-icon {
+    background: #faf2e1;
+    color: #a66b0a;
+}
+
+.smart-overview-compact .sr-stat--warning .sr-stat-value {
+    color: #a66b0a;
+}
+
+.smart-overview-compact .sr-stat--danger .sr-stat-icon {
+    background: #fbecee;
+    color: #b42332;
+}
+
+.smart-overview-compact .sr-stat--danger .sr-stat-value {
+    color: #b42332;
+}
+
+/* KHUNG CHỨC NĂNG */
+
+.smart-overview-compact .sr-panel {
+    min-width: 0;
+    padding: 18px 20px;
+    margin: 0;
+    border: 1px solid var(--sr-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15, 63, 58, .04);
+}
+
+.smart-overview-compact .sr-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 15px;
+}
+
+.smart-overview-compact .sr-panel-title {
+    margin: 0 0 4px;
+    color: var(--sr-dark);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.smart-overview-compact .sr-panel-description {
+    margin: 0;
+    color: var(--sr-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* BẢNG CHỨC NĂNG */
+
+.smart-overview-compact .sr-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow: auto;
+    border: 1px solid var(--sr-border);
+    border-radius: 11px;
+    background: #fff;
+}
+
+.smart-overview-compact .sr-table {
+    display: table;
+    width: 100%;
+    min-width: 620px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: #fff;
+}
+
+.smart-overview-compact .sr-table thead {
+    display: table-header-group;
+}
+
+.smart-overview-compact .sr-table tbody {
+    display: table-row-group;
+}
+
+.smart-overview-compact .sr-table tr {
+    display: table-row;
+}
+
+.smart-overview-compact .sr-table th {
+    display: table-cell;
+    padding: 12px 15px;
+    border-bottom: 1px solid #cddfe3;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.smart-overview-compact .sr-table td {
+    display: table-cell;
+    padding: 12px 15px;
+    border-bottom: 1px solid #dce7e9;
+    background: transparent;
+    color: var(--sr-dark);
+    font-size: 14px;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+.smart-overview-compact .sr-table td::before {
+    display: none;
+    content: none;
+}
+
+.smart-overview-compact .sr-table tbody tr {
+    background: #fff;
+}
+
+.smart-overview-compact .sr-table tbody tr:hover {
+    background: #f1f8f8;
+}
+
+.smart-overview-compact .sr-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* TÊN CHỨC NĂNG */
+
+.smart-overview-compact .sr-function {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.smart-overview-compact .sr-function-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #e5f2ef;
+    color: var(--sr-primary);
+}
+
+.smart-overview-compact .sr-function-name {
+    color: var(--sr-dark);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.smart-overview-compact .sr-function-description {
+    color: var(--sr-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* THAO TÁC */
+
+.smart-overview-compact .sr-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--sr-primary);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.smart-overview-compact .sr-link:hover {
+    text-decoration: underline;
+}
+
+.smart-overview-compact .sr-link .sr-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.smart-overview-compact .sr-table th:last-child,
+.smart-overview-compact .sr-table td:last-child {
+    text-align: right;
+}
+
+.smart-overview-compact a:focus-visible,
+.smart-overview-compact .sr-table-wrap:focus-visible {
+    outline: 2px solid var(--sr-primary);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1250px) {
+    .smart-overview-compact .sr-stat {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .smart-overview-compact .sr-stat-icon {
+        width: 35px;
+        height: 35px;
+    }
+
+    .smart-overview-compact .sr-stat-label {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .smart-overview-compact .sr-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .ndt-f5.smart-overview-compact[data-smart-screen="dashboard"] {
+        padding: 12px;
+    }
+
+    .smart-overview-compact .sr-title {
+        font-size: 24px;
+    }
+
+    .smart-overview-compact .sr-panel {
+        padding: 12px;
+    }
+
+    .smart-overview-compact .sr-stat {
+        min-height: 76px;
+        padding: 10px;
+    }
+
+    .smart-overview-compact .sr-stat-icon {
+        display: none;
+    }
+
+    .smart-overview-compact .sr-stat-value {
+        font-size: 25px;
+    }
+
+    .smart-overview-compact .sr-table th,
+    .smart-overview-compact .sr-table td {
+        padding: 10px;
+    }
+}
+</style>
+
+{% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="dashboard"><div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-<header class="smart-hero"><div><p class="ndt-f5-breadcrumb">Vận hành / Smart Room</p><h1 class="ndt-f5-page-header__title">Trung tâm vận hành Smart Room</h1><p>Kiểm soát hồ sơ Face ID, quyền truy cập và lịch sử ra vào trên một không gian nhất quán.</p></div><div class="smart-hero__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_lich_su_ra_vao' %}">Lịch sử ra vào</a><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'trang_xac_thuc_face_id' %}">Mở terminal Face ID</a></div></header>
-<section class="smart-metrics" aria-label="Tóm tắt vận hành"><article class="ndt-f5-panel smart-metric"><span>Tổng phòng</span><strong>{{ tong_phong }}</strong></article><article class="ndt-f5-panel smart-metric"><span>Phòng đang ở</span><strong>{{ phong_dang_o }}</strong></article><article class="ndt-f5-panel smart-metric"><span>Người / sức chứa</span><strong>{{ tong_nguoi_dang_o }}/{{ tong_suc_chua }}</strong></article><article class="ndt-f5-panel smart-metric"><span>Face ID xác thực</span><strong>{{ face_da_xac_thuc }}</strong></article></section>
-<nav class="smart-shortcuts" aria-label="Chức năng Smart Room"><a class="ndt-f5-panel smart-shortcut" href="{% url 'quan_ly_face_profile' %}"><strong>Hồ sơ Face ID</strong><span class="smart-meta">{{ face_da_xac_thuc }}/{{ tong_face_profile }} đã xác thực</span></a><a class="ndt-f5-panel smart-shortcut" href="{% url 'quan_ly_quyen_ra_vao' %}"><strong>Quyền ra vào</strong><span class="smart-meta">{{ quyen_hoat_dong }} quyền hiệu lực</span></a><a class="ndt-f5-panel smart-shortcut" href="{% url 'quan_ly_lich_su_ra_vao' %}"><strong>Nhật ký truy cập</strong><span class="smart-meta">Đối chiếu mọi lượt ra vào</span></a><a class="ndt-f5-panel smart-shortcut" href="{% url 'trang_xac_thuc_face_id' %}"><strong>Terminal Face ID</strong><span class="smart-meta">Xác thực tại cửa phòng</span></a></nav>
-<section class="ndt-f5-stack" aria-labelledby="room-table-title"><div class="smart-section-head"><div><h2 id="room-table-title">Tình trạng phòng</h2><p>Sức chứa và khả năng tiếp nhận của từng phòng.</p></div></div><div class="ndt-f5-table-wrap"><table class="ndt-f5-table"><thead><tr><th>Phòng</th><th>Cơ sở</th><th>Tầng</th><th>Đang ở</th><th>Sức chứa</th><th>Trạng thái</th></tr></thead><tbody>{% for item in danh_sach_phong %}<tr><td data-label="Phòng"><strong>Phòng {{ item.phong.so_phong }}</strong></td><td data-label="Cơ sở">{{ item.phong.co_so.ten_co_so }}</td><td data-label="Tầng">{{ item.phong.tang }}</td><td data-label="Đang ở">{{ item.so_nguoi }} người</td><td data-label="Sức chứa">{{ item.suc_chua }} người</td><td data-label="Trạng thái">{% if item.trang_thai_suc_chua == 'day' %}<span class="ndt-f5-badge ndt-f5-badge--pending">Đã đầy</span>{% elif item.trang_thai_suc_chua == 'chua_cau_hinh' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Chưa cấu hình</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">{{ item.nhan_suc_chua }}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="6"><div class="ndt-f5-empty"><h2 class="ndt-f5-empty__title">Chưa có phòng để theo dõi</h2><p class="ndt-f5-empty__description">Dữ liệu sức chứa sẽ xuất hiện khi hệ thống có phòng.</p></div></td></tr>{% endfor %}</tbody></table></div></section>
-<section class="ndt-f5-stack" aria-labelledby="recent-access-title"><div class="smart-section-head"><div><h2 id="recent-access-title">Hoạt động ra vào gần đây</h2><p>Mười sự kiện mới nhất từ Face ID và ghi nhận thủ công.</p></div><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_lich_su_ra_vao' %}">Xem tất cả</a></div><div class="ndt-f5-table-wrap"><table class="ndt-f5-table"><thead><tr><th>Thời gian</th><th>Người</th><th>Phòng</th><th>Sự kiện</th><th>Nguồn</th><th>Kết quả</th></tr></thead><tbody>{% for item in lich_su_gan_day %}<tr><td data-label="Thời gian">{{ item.thoi_diem|date:"d/m/Y H:i:s" }}</td><td data-label="Người"><strong>{% if item.nguoi_thue %}{{ item.nguoi_thue.ho_ten }}{% elif item.nguoi_o_cung %}{{ item.nguoi_o_cung.ho_ten }}{% else %}Không xác định{% endif %}</strong></td><td data-label="Phòng">Phòng {{ item.phong.so_phong }}</td><td data-label="Sự kiện">{{ item.get_loai_su_kien_display }}</td><td data-label="Nguồn">{{ item.get_nguon_display }}</td><td data-label="Kết quả">{% if item.ket_qua == "cho_phep" %}<span class="ndt-f5-badge ndt-f5-badge--success">Cho phép</span>{% elif item.ket_qua == "tu_choi" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Từ chối</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">Không xác định</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="6"><div class="ndt-f5-empty"><h2 class="ndt-f5-empty__title">Chưa có lịch sử ra vào</h2><p class="ndt-f5-empty__description">Sự kiện mới sẽ được ghi nhận tại đây.</p></div></td></tr>{% endfor %}</tbody></table></div></section>
-</div></main>{% endblock %}
+
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management admin-smart-overview smart-overview-compact"
+      data-smart-screen="dashboard">
+
+    <div class="ndt-f5-container ndt-f5-container--full sr-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="sr-header">
+
+            <div>
+
+                <h1 class="sr-title">
+                    Tổng quan Smart Room
+                </h1>
+
+                <p class="sr-description">
+                    Theo dõi Face ID, quyền ra vào và hoạt động truy cập.
+                </p>
+
+            </div>
+
+            <a class="sr-button"
+               href="{% url 'trang_xac_thuc_face_id' %}">
+
+                <svg class="sr-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3
+                             M16 3h3a2 2 0 0 1 2 2v3
+                             M3 16v3a2 2 0 0 0 2 2h3
+                             M21 16v3a2 2 0 0 1-2 2h-3
+                             M9 10h.01M15 10h.01
+                             M9 15a5 5 0 0 0 6 0"/>
+
+                </svg>
+
+                Xác thực Face ID
+
+            </a>
+
+        </header>
+
+        <!-- THỐNG KÊ -->
+
+        <section class="sr-stats"
+                 aria-label="Thống kê Smart Room">
+
+            <!-- FACE ID ĐÃ XÁC THỰC -->
+
+            <article class="sr-stat">
+
+                <span class="sr-stat-icon">
+
+                    <svg class="sr-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="m8 12 3 3 5-6"/>
+
+                    </svg>
+
+                </span>
+
+                <div class="sr-stat-info">
+
+                    <span class="sr-stat-label">
+                        Face ID đã xác thực
+                    </span>
+
+                    <strong class="sr-stat-value">
+                        {{ face_da_xac_thuc }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <!-- QUYỀN RA VÀO -->
+
+            <article class="sr-stat sr-stat--blue">
+
+                <span class="sr-stat-icon">
+
+                    <svg class="sr-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <rect x="5" y="10"
+                              width="14" height="11" rx="2"/>
+
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3
+                                 M12 14v3"/>
+
+                    </svg>
+
+                </span>
+
+                <div class="sr-stat-info">
+
+                    <span class="sr-stat-label">
+                        Quyền ra vào hiệu lực
+                    </span>
+
+                    <strong class="sr-stat-value">
+                        {{ quyen_hieu_luc }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <!-- FACE ID CHƯA HOÀN TẤT -->
+
+            <article class="sr-stat sr-stat--warning">
+
+                <span class="sr-stat-icon">
+
+                    <svg class="sr-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M10.3 4.6 2.9 18a2 2 0 0 0
+                                 1.7 3h14.8a2 2 0 0 0
+                                 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0Z"/>
+
+                        <path d="M12 9v4M12 17h.01"/>
+
+                    </svg>
+
+                </span>
+
+                <div class="sr-stat-info">
+
+                    <span class="sr-stat-label">
+                        Face ID cần hoàn tất
+                    </span>
+
+                    <strong class="sr-stat-value">
+                        {{ face_chua_hoan_tat }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+            <!-- LƯỢT BỊ TỪ CHỐI -->
+
+            <article class="sr-stat {% if tu_choi_24_gio %}sr-stat--danger{% endif %}">
+
+                <span class="sr-stat-icon">
+
+                    <svg class="sr-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="m9 9 6 6m0-6-6 6"/>
+
+                    </svg>
+
+                </span>
+
+                <div class="sr-stat-info">
+
+                    <span class="sr-stat-label">
+                        Lượt từ chối trong 24 giờ
+                    </span>
+
+                    <strong class="sr-stat-value">
+                        {{ tu_choi_24_gio }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- DANH SÁCH CHỨC NĂNG -->
+
+        <section class="sr-panel"
+                 aria-labelledby="smart-manage-title">
+
+            <div class="sr-panel-heading">
+
+                <div>
+
+                    <h2 class="sr-panel-title"
+                        id="smart-manage-title">
+
+                        Quản lý ra vào &amp; Face ID
+
+                    </h2>
+
+                    <p class="sr-panel-description">
+                        Quản lý hồ sơ nhận diện và quyền truy cập phòng.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="sr-table-wrap"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Danh sách chức năng Smart Room">
+
+                <table class="sr-table">
+
+                    <colgroup>
+                        <col style="width:30%">
+                        <col style="width:49%">
+                        <col style="width:21%">
+                    </colgroup>
+
+                    <thead>
+
+                        <tr>
+                            <th scope="col">Chức năng</th>
+                            <th scope="col">Nội dung</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <!-- HỒ SƠ FACE ID -->
+
+                        <tr>
+
+                            <td>
+
+                                <div class="sr-function">
+
+                                    <span class="sr-function-icon">
+
+                                        <svg class="sr-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="8" r="4"/>
+                                            <path d="M4 21a8 8 0 0 1 16 0"/>
+
+                                        </svg>
+
+                                    </span>
+
+                                    <strong class="sr-function-name">
+                                        Hồ sơ Face ID
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="sr-function-description">
+                                    Quản lý hồ sơ khuôn mặt và trạng thái xác thực.
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a class="sr-link"
+                                   href="{% url 'quan_ly_face_profile' %}">
+
+                                    Quản lý hồ sơ
+
+                                    <svg class="sr-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- QUYỀN RA VÀO -->
+
+                        <tr>
+
+                            <td>
+
+                                <div class="sr-function">
+
+                                    <span class="sr-function-icon">
+
+                                        <svg class="sr-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <rect x="5" y="10"
+                                                  width="14" height="11" rx="2"/>
+
+                                            <path d="M8 10V7a4 4 0 0 1
+                                                     8 0v3M12 14v3"/>
+
+                                        </svg>
+
+                                    </span>
+
+                                    <strong class="sr-function-name">
+                                        Quyền ra vào
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="sr-function-description">
+                                    Quản lý quyền truy cập theo người, phòng và thời hạn.
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a class="sr-link"
+                                   href="{% url 'quan_ly_quyen_ra_vao' %}">
+
+                                    Quản lý quyền
+
+                                    <svg class="sr-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- KIỂM TRA QUYỀN -->
+
+                        <tr>
+
+                            <td>
+
+                                <div class="sr-function">
+
+                                    <span class="sr-function-icon">
+
+                                        <svg class="sr-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <path d="m12 3 8 3v6c0 5-8 9-8 9
+                                                     s-8-4-8-9V6z"/>
+
+                                            <path d="m9 12 2 2 4-4"/>
+
+                                        </svg>
+
+                                    </span>
+
+                                    <strong class="sr-function-name">
+                                        Kiểm tra quyền ra vào
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="sr-function-description">
+                                    Đối chiếu điều kiện sử dụng quyền tại từng phòng.
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a class="sr-link"
+                                   href="{% url 'smart_access_control' %}">
+
+                                    Kiểm tra quyền
+
+                                    <svg class="sr-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- XÁC THỰC FACE ID -->
+
+                        <tr>
+
+                            <td>
+
+                                <div class="sr-function">
+
+                                    <span class="sr-function-icon">
+
+                                        <svg class="sr-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <path d="M8 3H5a2 2 0 0 0-2 2v3
+                                                     M16 3h3a2 2 0 0 1 2 2v3
+                                                     M3 16v3a2 2 0 0 0 2 2h3
+                                                     M21 16v3a2 2 0 0 1-2 2h-3
+                                                     M9 10h.01M15 10h.01
+                                                     M9 15a5 5 0 0 0 6 0"/>
+
+                                        </svg>
+
+                                    </span>
+
+                                    <strong class="sr-function-name">
+                                        Xác thực Face ID
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="sr-function-description">
+                                    Nhận diện khuôn mặt và xác minh quyền ra vào bằng camera.
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a class="sr-link"
+                                   href="{% url 'trang_xac_thuc_face_id' %}">
+
+                                    Mở xác thực
+
+                                    <svg class="sr-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- LỊCH SỬ RA VÀO -->
+
+                        <tr>
+
+                            <td>
+
+                                <div class="sr-function">
+
+                                    <span class="sr-function-icon">
+
+                                        <svg class="sr-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path d="M12 7v5l3 2"/>
+
+                                        </svg>
+
+                                    </span>
+
+                                    <strong class="sr-function-name">
+                                        Lịch sử ra vào
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="sr-function-description">
+                                    Tra cứu thời gian, phương thức và kết quả ra vào.
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a class="sr-link"
+                                   href="{% url 'quan_ly_lich_su_ra_vao' %}">
+
+                                    Xem lịch sử
+
+                                    <svg class="sr-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+{% endblock %}

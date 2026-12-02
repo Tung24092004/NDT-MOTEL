@@ -10,17 +10,15 @@
     <div class="booking-room-copy">
         <div class="booking-room-title">
             <div>
-                <p class="booking-kicker">Thông tin phòng</p>
-                <h2>Phòng {{ phong.so_phong }}</h2>
+                <h2>{{ phong.so_phong }}</h2>
+                <p class="booking-room-address">{{ phong.co_so.ten_co_so }}</p>
             </div>
             <span class="ndt-f5-badge ndt-f5-badge--success">{{ phong.get_trang_thai_display }}</span>
         </div>
-        <p class="booking-room-address">{{ phong.co_so.ten_co_so }} · {{ phong.co_so.dia_chi }}</p>
         <dl class="booking-facts booking-room-facts">
-            <div><dt>Loại phòng</dt><dd>{{ phong.get_loai_phong_display }}</dd></div>
             <div><dt>Sức chứa</dt><dd>{{ phong.so_nguoi_toi_da }} người</dd></div>
-            <div><dt>Giá thuê</dt><dd class="booking-money">{{ phong.gia_thue|vnd }} VNĐ</dd></div>
-            <div><dt>Tiền cọc</dt><dd class="booking-money">{{ phong.tien_coc_mac_dinh|vnd }} VNĐ</dd></div>
+            <div><dt>Giá thuê / tháng</dt><dd class="booking-money">{{ phong.gia_thue|nghin_dong }} nghìn đồng</dd></div>
+            <div><dt>Tiền cọc</dt><dd class="booking-money">{{ phong.tien_coc_mac_dinh|nghin_dong }} nghìn đồng</dd></div>
         </dl>
     </div>
 </article>

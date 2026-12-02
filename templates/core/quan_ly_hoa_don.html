@@ -1,132 +1,1927 @@
+﻿
 {% extends "core/base.html" %}
 {% load static bo_loc %}
 
-{% block title %}Quản lý hóa đơn - NDT MOTEL{% endblock %}
-{% block page_title %}Quản lý hóa đơn{% endblock %}
+{% block title %}{% if monthly_review %}Kiểm tra hóa đơn trước khi gửi{% else %}Quản lý hóa đơn{% endif %} - NDT MOTEL{% endblock %}
+
+{% block page_title %}{% if monthly_review %}Kiểm tra hóa đơn trước khi gửi{% else %}Quản lý hóa đơn{% endif %}{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/typography.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
-    <link rel="stylesheet" href="{% static 'css/invoice_management.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-    <link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/typography.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_management.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}?v=outer-breadcrumb-grid-02">
+<link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}?v=admin-list-column-alignment-03">
+
+<style>
+    /* =========================================
+       NDT MOTEL - QUẢN LÝ HÓA ĐƠN
+       ========================================= */
+
+    .ndt-f5.invoice-management.invoice-compact-page {
+        --iv-primary: #087975;
+        --iv-dark: #103642;
+        --iv-muted: #607986;
+        --iv-border: #d5e3e5;
+        --iv-light: #eaf3f4;
+        --iv-warning: #a87629;
+        --iv-danger: #b83d3d;
+
+        padding: 12px 18px;
+        background: transparent;
+        color: var(--iv-dark);
+        min-height: 0;
+    }
+
+    .invoice-compact-page *,
+    .invoice-compact-page *::before,
+    .invoice-compact-page *::after {
+        box-sizing: border-box;
+    }
+
+    .invoice-compact-page .invoice-p6d-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0 auto;
+        background: transparent;
+    }
+
+    /* =========================================
+       TIÊU ĐỀ TRANG
+       ========================================= */
+
+    .invoice-compact-page .invoice-list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+    }
+
+    .invoice-compact-page .ndt-page-header__content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .invoice-compact-page .ndt-page-header__title {
+        margin: 0 0 5px;
+        color: var(--iv-dark);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .invoice-compact-page .ndt-page-header__subtitle {
+        margin: 0;
+        color: var(--iv-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .invoice-compact-page .invoice-page-actions {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .invoice-compact-page .invoice-page-actions form {
+        margin: 0;
+    }
+
+    .invoice-compact-page .iv-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================================
+       NÚT THAO TÁC
+       ========================================= */
+
+    .invoice-compact-page .iv-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 9px 14px;
+        border: 1px solid var(--iv-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--iv-primary);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .invoice-compact-page .iv-button:hover {
+        background: var(--iv-light);
+        border-color: #a9c9ce;
+    }
+
+    .invoice-compact-page .iv-button--primary {
+        border-color: var(--iv-primary);
+        background: var(--iv-primary);
+        color: #ffffff;
+    }
+
+    .invoice-compact-page .iv-button--primary:hover {
+        border-color: #056460;
+        background: #056460;
+        color: #ffffff;
+    }
+
+    .invoice-compact-page .iv-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    /* =========================================
+       THỐNG KÊ THU GỌN
+       ========================================= */
+
+    .invoice-compact-page .invoice-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .invoice-compact-page .invoice-stats .invoice-stat {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+        min-height: 69px;
+        padding: 13px 16px;
+        margin: 0;
+        border: 1px solid var(--iv-border);
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: 0 3px 10px rgba(15, 63, 58, .025);
+    }
+
+    .invoice-compact-page .invoice-stat__label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .invoice-compact-page .invoice-stat__icon {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: #e7f4f1;
+        color: #087975;
+    }
+
+    .invoice-compact-page .invoice-stat__icon .iv-icon {
+        width: 19px;
+        height: 19px;
+    }
+
+    .invoice-compact-page .invoice-stat__text {
+        color: #526e78;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .invoice-compact-page .invoice-stats .invoice-stat strong {
+        display: block;
+        margin: 0;
+        color: #087975;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .invoice-compact-page .invoice-stat--warning
+    .invoice-stat__icon {
+        background: #fff4e3;
+        color: #a87629;
+    }
+
+    .invoice-compact-page .invoice-stats
+    .invoice-stat--warning strong {
+        color: #a87629;
+    }
+
+    .invoice-compact-page .invoice-stat--info
+    .invoice-stat__icon {
+        background: #eaf3f7;
+        color: #457b86;
+    }
+
+    .invoice-compact-page .invoice-stats
+    .invoice-stat--info strong {
+        color: #457b86;
+    }
+
+    .invoice-compact-page .invoice-stat--danger
+    .invoice-stat__icon {
+        background: #fcecec;
+        color: #b83d3d;
+    }
+
+    .invoice-compact-page .invoice-stats
+    .invoice-stat--danger strong {
+        color: #b83d3d;
+    }
+
+    /* =========================================
+       ĐIỀU HƯỚNG TÀI CHÍNH
+       ========================================= */
+
+    .invoice-compact-page .invoice-utility-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .invoice-compact-page .invoice-utility-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 37px;
+        padding: 8px 13px;
+        border: 1px solid var(--iv-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--iv-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .invoice-compact-page .invoice-utility-links a:hover {
+        background: var(--iv-light);
+        border-color: #a9c9ce;
+    }
+
+    /* =========================================
+       KHUNG DANH SÁCH
+       ========================================= */
+
+    .invoice-compact-page .invoice-register {
+        min-width: 0;
+        padding: 17px 19px;
+        margin: 0;
+        border: 1px solid var(--iv-border);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgba(15, 63, 58, .045);
+    }
+
+    /* =========================================
+       BỘ LỌC ĐÓNG / MỞ
+       ========================================= */
+
+    .invoice-compact-page .iv-filter-details {
+        margin: 0 0 14px;
+        padding: 0;
+    }
+
+    .invoice-compact-page .iv-filter-details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .invoice-compact-page
+    .iv-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .invoice-compact-page
+    .iv-filter-details > summary::marker {
+        content: "";
+    }
+
+    .invoice-compact-page .iv-register-title {
+        display: block;
+        margin: 0 0 4px;
+        color: var(--iv-dark);
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .invoice-compact-page .iv-register-description {
+        display: block;
+        color: var(--iv-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .invoice-compact-page .iv-filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 13px;
+        border: 1px solid var(--iv-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--iv-primary);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .invoice-compact-page summary:hover .iv-filter-toggle,
+    .invoice-compact-page
+    .iv-filter-details[open] .iv-filter-toggle {
+        background: var(--iv-light);
+        border-color: #b7d0d5;
+    }
+
+    .invoice-compact-page .iv-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .18s ease;
+    }
+
+    .invoice-compact-page
+    .iv-filter-details[open] .iv-chevron {
+        transform: rotate(180deg);
+    }
+
+    .invoice-compact-page .iv-filter-active {
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: #dcefeb;
+        color: var(--iv-primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .invoice-compact-page .iv-filter-box {
+        margin-top: 13px;
+        padding: 13px;
+        border: 1px solid var(--iv-border);
+        border-radius: 9px;
+        background: #f4f8f8;
+    }
+
+    .invoice-compact-page .invoice-filter__form {
+        display: grid;
+        grid-template-columns:
+            minmax(220px, 1.6fr)
+            minmax(170px, 1fr)
+            auto;
+        align-items: end;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .invoice-compact-page .invoice-filter__form
+    .ndt-f5-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .invoice-compact-page .invoice-filter__form
+    .ndt-f5-label {
+        color: var(--iv-dark);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .invoice-compact-page .invoice-filter__form
+    .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--iv-dark);
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .invoice-compact-page .invoice-filter__form
+    .ndt-f5-control:focus {
+        border-color: var(--iv-primary);
+        outline: 2px solid rgba(8,121,117,.1);
+    }
+
+    .invoice-compact-page .invoice-filter__actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+    }
+
+    /* =========================================
+       PHÁT HÀNH HÓA ĐƠN HÀNG LOẠT
+       ========================================= */
+
+    .invoice-compact-page .invoice-bulk-bar:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 13px;
+        margin: 0 0 12px;
+        border: 1px solid #c6dfdb;
+        border-radius: 8px;
+        background: #edf7f5;
+        color: var(--iv-primary);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .invoice-compact-page .invoice-bulk-bar[hidden] {
+        display: none !important;
+    }
+
+    .invoice-compact-page
+    input[data-invoice-select] {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--iv-primary);
+        cursor: pointer;
+    }
+
+    .invoice-compact-page .invoice-table-section {
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* =========================================
+       BẢNG HÓA ĐƠN - DASHBOARD STYLE
+       ========================================= */
+
+    .invoice-compact-page .invoice-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        max-height: clamp(240px, calc(100dvh - 410px), 510px);
+        overflow: auto;
+        padding: 0;
+        margin: 0;
+        border: 1px solid var(--iv-border);
+        border-radius: 11px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #bed2d7 #f4f8f8;
+    }
+
+    .invoice-compact-page .invoice-table {
+        width: 100%;
+        min-width: 1000px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+        background: #ffffff;
+    }
+
+    .invoice-compact-page .invoice-table--monthly-review {
+        min-width: 1100px;
+    }
+
+    .invoice-compact-page .invoice-col--select {
+        width: 4%;
+    }
+
+    .invoice-compact-page .invoice-col--code {
+        width: 11%;
+    }
+
+    .invoice-compact-page .invoice-col--room {
+        width: 15%;
+    }
+
+    .invoice-compact-page .invoice-col--tenant {
+        width: 19%;
+    }
+
+    .invoice-compact-page .invoice-col--period {
+        width: 15%;
+    }
+
+    .invoice-compact-page .invoice-col--amount {
+        width: 15%;
+    }
+
+    .invoice-compact-page .invoice-col--status {
+        width: 14%;
+    }
+
+    .invoice-compact-page .invoice-col--actions {
+        width: 11%;
+    }
+
+    .invoice-compact-page .invoice-table thead {
+        display: table-header-group;
+    }
+
+    .invoice-compact-page .invoice-table tbody {
+        display: table-row-group;
+    }
+
+    .invoice-compact-page .invoice-table tr {
+        display: table-row;
+    }
+
+    .invoice-compact-page .invoice-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 13px 12px;
+        border-bottom: 1px solid #d1e0e3;
+        background: #eaf3f4;
+        color: #224e59;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .4px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .invoice-compact-page .invoice-table tbody td {
+        display: table-cell;
+        padding: 12px;
+        border-bottom: 1px solid #dce7e9;
+        background: transparent;
+        color: var(--iv-dark);
+        font-size: 14px;
+        line-height: 1.45;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .invoice-compact-page .invoice-table tbody tr {
+        background: #ffffff;
+    }
+
+    .invoice-compact-page .invoice-table tbody tr:hover,
+    .invoice-compact-page .invoice-table tbody tr:focus-within {
+        background: #f1f8f8;
+    }
+
+    .invoice-compact-page
+    .invoice-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .invoice-compact-page .invoice-table td::before {
+        display: none;
+        content: none;
+    }
+
+    /* =========================================
+       NỘI DUNG BẢNG
+       ========================================= */
+
+    .invoice-compact-page .invoice-code {
+        display: inline-block;
+        color: var(--iv-primary);
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .invoice-compact-page .invoice-code:hover {
+        text-decoration: underline;
+    }
+
+    .invoice-compact-page .invoice-table td strong {
+        color: var(--iv-dark);
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .invoice-compact-page .invoice-note {
+        display: block;
+        margin-top: 4px;
+        color: #6a8490;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .invoice-compact-page .invoice-table
+    .invoice-table__amount {
+        text-align: right;
+    }
+
+    .invoice-compact-page .invoice-table
+    .invoice-table__amount .invoice-money {
+        color: var(--iv-dark);
+        font-size: 15px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .invoice-compact-page .invoice-table
+    .invoice-table__status,
+    .invoice-compact-page .invoice-table
+    .invoice-table__actions {
+        text-align: left;
+    }
+
+    .invoice-compact-page .iv-unit {
+        display: block;
+        margin-top: 3px;
+        color: #607986;
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    /* =========================================
+       TRẠNG THÁI DẠNG CHẤM MÀU
+       ========================================= */
+
+    .invoice-compact-page .invoice-list-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--iv-muted);
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+        white-space: normal;
+    }
+
+    .invoice-compact-page .invoice-list-status::before {
+        display: block;
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .invoice-compact-page .invoice-list-status--paid {
+        color: #137e6d;
+        background: transparent;
+    }
+
+    .invoice-compact-page .invoice-list-status--unpaid {
+        color: #a87629;
+        background: transparent;
+    }
+
+    .invoice-compact-page .invoice-list-status--pending {
+        color: #427b98;
+        background: transparent;
+    }
+
+    .invoice-compact-page .invoice-list-status--overdue {
+        color: #b83d3d;
+        background: transparent;
+    }
+
+    /* =========================================
+       THAO TÁC CHI TIẾT
+       ========================================= */
+
+    .invoice-compact-page .invoice-detail-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--iv-primary);
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.5;
+        text-decoration: none;
+    }
+
+    .invoice-compact-page .invoice-detail-link:hover {
+        text-decoration: underline;
+    }
+
+    .invoice-compact-page .invoice-detail-link
+    .iv-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* =========================================
+       PHÂN TRANG
+       ========================================= */
+
+    .invoice-compact-page .iv-table-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 13px;
+        margin: 0;
+    }
+
+    .invoice-compact-page .iv-footer-note {
+        color: var(--iv-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .invoice-compact-page .invoice-pagination {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .invoice-compact-page .invoice-pagination a,
+    .invoice-compact-page .invoice-pagination span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        min-height: 32px;
+        padding: 6px 10px;
+        border: 1px solid var(--iv-border);
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--iv-primary);
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .invoice-compact-page .invoice-pagination a:hover {
+        background: var(--iv-light);
+    }
+
+    .invoice-compact-page .invoice-pagination
+    [aria-current="page"] {
+        border-color: var(--iv-primary);
+        background: var(--iv-primary);
+        color: #ffffff;
+    }
+
+    .invoice-compact-page .invoice-pagination
+    [aria-disabled="true"] {
+        color: #a2b5bd;
+        background: #f5f8f9;
+    }
+
+    .invoice-compact-page .invoice-pagination
+    .invoice-pagination__ellipsis {
+        border: 0;
+        background: transparent;
+        color: var(--iv-muted);
+    }
+
+    /* =========================================
+       TRẠNG THÁI RỖNG
+       ========================================= */
+
+    .invoice-compact-page .iv-empty {
+        padding: 30px 18px;
+        border: 1px solid var(--iv-border);
+        border-radius: 10px;
+        background: #f9fbfb;
+        text-align: center;
+    }
+
+    .invoice-compact-page .iv-empty-symbol {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        margin: 0 auto 12px;
+        border-radius: 10px;
+        background: var(--iv-light);
+        color: var(--iv-primary);
+    }
+
+    .invoice-compact-page .iv-empty-symbol .iv-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .invoice-compact-page .iv-empty h2 {
+        margin: 0 0 7px;
+        color: var(--iv-dark);
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .invoice-compact-page .iv-empty p {
+        margin: 0 0 12px;
+        color: var(--iv-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       FOCUS VÀ RESPONSIVE
+       ========================================= */
+
+    .invoice-compact-page a:focus-visible,
+    .invoice-compact-page button:focus-visible,
+    .invoice-compact-page summary:focus-visible,
+    .invoice-compact-page .invoice-table-wrap:focus-visible {
+        outline: 2px solid var(--iv-primary);
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 1250px) {
+        .invoice-compact-page .invoice-stat__icon {
+            display: none;
+        }
+
+        .invoice-compact-page
+        .invoice-stats .invoice-stat {
+            padding: 12px;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .ndt-f5.invoice-management.invoice-compact-page {
+            padding: 12px;
+        }
+
+        .invoice-compact-page .invoice-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .invoice-compact-page .invoice-register {
+            padding: 14px;
+        }
+
+        .invoice-compact-page .invoice-filter__form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .invoice-compact-page .invoice-filter__actions {
+            grid-column: 1 / -1;
+        }
+
+        .invoice-compact-page .invoice-table-wrap {
+            max-height: 55vh;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .invoice-compact-page .ndt-page-header__title {
+            font-size: 24px;
+        }
+
+        .invoice-compact-page .iv-register-title {
+            font-size: 18px;
+        }
+
+        .invoice-compact-page .invoice-register {
+            padding: 12px;
+        }
+
+        .invoice-compact-page
+        .invoice-stats .invoice-stat {
+            min-height: 64px;
+            padding: 10px;
+        }
+
+        .invoice-compact-page .invoice-stat__text {
+            font-size: 12px;
+        }
+
+        .invoice-compact-page
+        .invoice-stats .invoice-stat strong {
+            font-size: 24px;
+        }
+
+        .invoice-compact-page .invoice-filter__form {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .invoice-compact-page .invoice-utility-links a {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+    }
+</style>
+
 {% endblock %}
 
 {% block content %}
-<main class="ndt-foundation ndt-f5 ndt-invoice-management ndt-f5-page invoice-management" data-invoice-screen="admin-list">
-  <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
-    <header class="ndt-page-header ndt-f5-page-header invoice-page-header">
-        <div class="ndt-page-header__content ndt-f5-page-header__content">
-            <p class="ndt-breadcrumb">Quản trị / Hóa đơn</p>
-            <h1 class="ndt-page-header__title ndt-f5-page-header__title">Quản lý hóa đơn</h1>
-            <p class="ndt-page-header__subtitle ndt-f5-page-header__description">Theo dõi kỳ hóa đơn, phòng, người thuê, tổng tiền và trạng thái đối soát.</p>
-        </div>
-        <div class="ndt-page-header__actions ndt-f5-actions ndt-f5-page-header__actions">
-            <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'dashboard_admin' %}">Dashboard</a>
-            <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'doi_soat_ngoai_le_thanh_toan' %}">Đối soát ngoại lệ</a>
-            <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'bao_cao_cong_no' %}">Báo cáo công nợ</a>
-            <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chot_chi_so_dien_hang_loat' %}">Chốt chỉ số</a>
-            <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_hoa_don' %}">Tạo hóa đơn</a>
-        </div>
-    </header>
 
-    <section class="invoice-stats" aria-label="Thống kê hóa đơn">
-        <article class="ndt-f5-card invoice-stat"><span>Tổng hóa đơn</span><strong>{{ tong_hoa_don }}</strong></article>
-        <article class="ndt-f5-card invoice-stat invoice-stat--warning"><span>Chưa thanh toán</span><strong>{{ so_hoa_don_chua_thanh_toan }}</strong></article>
-        <article class="ndt-f5-card invoice-stat invoice-stat--info"><span>Chờ xác nhận</span><strong>{{ so_hoa_don_cho_xac_nhan }}</strong></article>
-        <article class="ndt-f5-card invoice-stat invoice-stat--success"><span>Đã thanh toán</span><strong>{{ so_hoa_don_da_thanh_toan }}</strong></article>
-        <article class="ndt-f5-card invoice-stat invoice-stat--danger"><span>Quá hạn</span><strong>{{ so_hoa_don_qua_han }}</strong></article>
-    </section>
+<main class="ndt-foundation ndt-f5 ndt-invoice-management ndt-f5-page invoice-management invoice-compact-page"
+      data-invoice-screen="admin-list">
 
-    <section class="ndt-f5-filter invoice-filter" aria-labelledby="invoice-filter-title">
-        <h2 class="ndt-filter-bar__title" id="invoice-filter-title">Tìm kiếm và lọc</h2>
-        <form class="ndt-filter-bar__form invoice-filter__form" method="get" action="{% url 'quan_ly_hoa_don' %}">
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="invoice-query">Từ khóa</label>
-                <input class="ndt-f5-control" id="invoice-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Hợp đồng, người thuê hoặc phòng">
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="invoice-status">Trạng thái</label>
-                <select class="ndt-f5-control" id="invoice-status" name="trang_thai">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="draft" {% if trang_thai == 'draft' %}selected{% endif %}>Bản nháp</option>
-                    <option value="chua_thanh_toan" {% if trang_thai == 'chua_thanh_toan' %}selected{% endif %}>Chưa thanh toán</option>
-                    <option value="cho_xac_nhan" {% if trang_thai == 'cho_xac_nhan' %}selected{% endif %}>Chờ xác nhận</option>
-                    <option value="da_thanh_toan" {% if trang_thai == 'da_thanh_toan' %}selected{% endif %}>Đã thanh toán</option>
-                    <option value="qua_han" {% if trang_thai == 'qua_han' %}selected{% endif %}>Quá hạn</option>
-                </select>
-            </div>
-            <div class="invoice-filter__actions">
-                <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Áp dụng</button>
-                {% if tu_khoa or trang_thai %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_hoa_don' %}">Đặt lại</a>{% endif %}
-            </div>
-        </form>
-    </section>
+    <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
 
-    <div class="invoice-result">
-        <div>
-            <h2>Danh sách hóa đơn</h2>
-            <p>{{ hoa_don|length }} bản ghi theo bộ lọc hiện tại</p>
-        </div>
+        <!-- =====================================
+             TIÊU ĐỀ VÀ THAO TÁC
+             ===================================== -->
+
+        <header class="ndt-page-header ndt-f5-page-header invoice-list-header">
+
+            <div class="ndt-page-header__content ndt-f5-page-header__content">
+
+                {% if monthly_review %}
+
+                    <h1 class="ndt-page-header__title ndt-f5-page-header__title">
+                        Kiểm tra hóa đơn trước khi gửi
+                    </h1>
+
+                    <p class="ndt-page-header__subtitle ndt-f5-page-header__description">
+                        Kiểm tra và chọn hóa đơn nháp cần phát hành.
+                    </p>
+
+                {% else %}
+
+                    <h1 class="ndt-page-header__title ndt-f5-page-header__title">
+                        Quản lý hóa đơn
+                    </h1>
+
+                    <p class="ndt-page-header__subtitle ndt-f5-page-header__description">
+                        Theo dõi khoản phải thu và trạng thái thanh toán.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="ndt-page-header__actions ndt-f5-actions ndt-f5-page-header__actions invoice-page-actions">
+
+                {% if monthly_review %}
+
+                    <a class="ndt-f5-button iv-button iv-button--primary"
+                       href="{% url 'quan_ly_hoa_don' %}?review=auto&amp;period={{ auto_review_period }}{% if review_co_so %}&amp;co_so={{ review_co_so|urlencode }}{% endif %}">
+
+                        <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 7v5h-5M4 17v-5h5"/>
+                            <path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/>
+                        </svg>
+
+                        Rà soát tự động
+
+                    </a>
+
+                {% else %}
+
+                    <form method="post"
+                          action="{% url 'quan_ly_hoa_don' %}?review=auto">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="auto_action"
+                               value="prepare">
+
+                        <button type="submit"
+                                class="ndt-f5-button iv-button iv-button--primary">
+
+                            <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+
+                            Lập hóa đơn tháng
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+        <!-- =====================================
+             THỐNG KÊ HÓA ĐƠN
+             ===================================== -->
+
+        <section class="invoice-stats"
+                 aria-label="Thống kê hóa đơn">
+
+            <article class="ndt-f5-card invoice-stat">
+
+                <div class="invoice-stat__label">
+
+                    <div class="invoice-stat__icon">
+
+                        <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="5" y="3" width="14" height="18" rx="2"/>
+                            <path d="M9 8h6M9 12h6M9 16h4"/>
+                        </svg>
+
+                    </div>
+
+                    <span class="invoice-stat__text">
+                        Tổng hóa đơn
+                    </span>
+
+                </div>
+
+                <strong>{{ tong_hoa_don }}</strong>
+
+            </article>
+
+            <article class="ndt-f5-card invoice-stat invoice-stat--warning">
+
+                <div class="invoice-stat__label">
+
+                    <div class="invoice-stat__icon">
+
+                        <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="3"/>
+                            <path d="M3 10h18M7 15h4"/>
+                        </svg>
+
+                    </div>
+
+                    <span class="invoice-stat__text">
+                        Chưa thanh toán
+                    </span>
+
+                </div>
+
+                <strong>
+                    {{ so_hoa_don_chua_thanh_toan }}
+                </strong>
+
+            </article>
+
+            <article class="ndt-f5-card invoice-stat invoice-stat--info">
+
+                <div class="invoice-stat__label">
+
+                    <div class="invoice-stat__icon">
+
+                        <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 7v5l3 2"/>
+                        </svg>
+
+                    </div>
+
+                    <span class="invoice-stat__text">
+                        Chờ xác nhận
+                    </span>
+
+                </div>
+
+                <strong>
+                    {{ so_hoa_don_cho_xac_nhan }}
+                </strong>
+
+            </article>
+
+            <article class="ndt-f5-card invoice-stat invoice-stat--danger">
+
+                <div class="invoice-stat__label">
+
+                    <div class="invoice-stat__icon">
+
+                        <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m12 3 9 16H3L12 3Z"/>
+                            <path d="M12 9v4M12 16h.01"/>
+                        </svg>
+
+                    </div>
+
+                    <span class="invoice-stat__text">
+                        Quá hạn
+                    </span>
+
+                </div>
+
+                <strong>
+                    {{ so_hoa_don_qua_han }}
+                </strong>
+
+            </article>
+
+        </section>
+
+        <!-- =====================================
+             ĐIỀU HƯỚNG TÀI CHÍNH
+             ===================================== -->
+
+        <nav class="invoice-utility-links"
+             aria-label="Điều hướng tài chính hóa đơn">
+
+            <a href="{% url 'bao_cao_cong_no' %}">
+
+                <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="3" width="14" height="18" rx="2"/>
+                    <path d="M9 8h6M9 12h6M9 16h3"/>
+                </svg>
+
+                Hóa đơn chưa thanh toán
+
+            </a>
+
+            <a href="{% url 'bao_cao_doanh_thu' %}">
+
+                <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 4v16h16M8 16v-4M12 16V8M16 16V5"/>
+                </svg>
+
+                Báo cáo doanh thu
+
+            </a>
+
+            <a href="{% url 'doi_soat_ngoai_le_thanh_toan' %}">
+
+                <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+
+                Thanh toán chờ xử lý
+
+            </a>
+
+        </nav>
+
+        <!-- =====================================
+             DANH SÁCH HÓA ĐƠN
+             ===================================== -->
+
+        <section class="ndt-f5-card invoice-register"
+                 aria-labelledby="invoice-register-title">
+
+            <!-- BỘ LỌC THU GỌN -->
+
+            <details class="iv-filter-details"
+                     {% if tu_khoa or trang_thai %}open{% endif %}>
+
+                <summary>
+
+                    <span>
+
+                        <span class="iv-register-title"
+                              id="invoice-register-title">
+
+                            Danh sách hóa đơn
+
+                        </span>
+
+                        <span class="iv-register-description">
+
+                            {% if hoa_don %}
+
+                                Hiển thị {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                                trong {{ page_obj.paginator.count }} hóa đơn
+
+                            {% else %}
+
+                                0 bản ghi theo bộ lọc hiện tại
+
+                            {% endif %}
+
+                        </span>
+
+                    </span>
+
+                    <span class="iv-filter-toggle">
+
+                        <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16"/>
+                            <circle cx="8" cy="7" r="2" fill="white"/>
+                            <circle cx="16" cy="12" r="2" fill="white"/>
+                            <circle cx="10" cy="17" r="2" fill="white"/>
+                        </svg>
+
+                        Bộ lọc
+
+                        {% if tu_khoa or trang_thai %}
+
+                        <span class="iv-filter-active">
+                            Đang lọc
+                        </span>
+
+                        {% endif %}
+
+                        <svg class="iv-icon iv-chevron"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m6 9 6 6 6-6"/>
+
+                        </svg>
+
+                    </span>
+
+                </summary>
+
+                <div class="iv-filter-box">
+
+                    <form class="ndt-filter-bar__form invoice-filter__form ndt-f5-filter"
+                          method="get"
+                          action="{% url 'quan_ly_hoa_don' %}">
+
+                        <div class="ndt-f5-field">
+
+                            <label class="ndt-f5-label"
+                                   for="invoice-query">
+
+                                Từ khóa
+
+                            </label>
+
+                            <input class="ndt-f5-control"
+                                   id="invoice-query"
+                                   type="search"
+                                   name="q"
+                                   value="{{ tu_khoa }}"
+                                   placeholder="Tìm theo hợp đồng, người thuê hoặc phòng">
+
+                        </div>
+
+                        <div class="ndt-f5-field">
+
+                            <label class="ndt-f5-label"
+                                   for="invoice-status">
+
+                                Trạng thái
+
+                            </label>
+
+                            <select class="ndt-f5-control"
+                                    id="invoice-status"
+                                    name="trang_thai">
+
+                                <option value="">
+                                    Tất cả trạng thái
+                                </option>
+
+                                <option value="draft"
+                                    {% if trang_thai == 'draft' %}selected{% endif %}>
+
+                                    Bản nháp
+
+                                </option>
+
+                                <option value="chua_thanh_toan"
+                                    {% if trang_thai == 'chua_thanh_toan' %}selected{% endif %}>
+
+                                    Chưa thanh toán
+
+                                </option>
+
+                                <option value="cho_xac_nhan"
+                                    {% if trang_thai == 'cho_xac_nhan' %}selected{% endif %}>
+
+                                    Chờ xác nhận
+
+                                </option>
+
+                                <option value="da_thanh_toan"
+                                    {% if trang_thai == 'da_thanh_toan' %}selected{% endif %}>
+
+                                    Đã thanh toán
+
+                                </option>
+
+                                <option value="qua_han"
+                                    {% if trang_thai == 'qua_han' %}selected{% endif %}>
+
+                                    Quá hạn
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        {% if monthly_review %}
+
+                            <input type="hidden"
+                                   name="review"
+                                   value="monthly">
+
+                            <input type="hidden"
+                                   name="thang"
+                                   value="{{ request.GET.thang }}">
+
+                            <input type="hidden"
+                                   name="nam"
+                                   value="{{ request.GET.nam }}">
+
+                            <input type="hidden"
+                                   name="co_so"
+                                   value="{{ review_co_so }}">
+
+                        {% endif %}
+
+                        <div class="invoice-filter__actions">
+
+                            {% if tu_khoa or trang_thai %}
+
+                            <a class="ndt-f5-button iv-button"
+                               href="{% url 'quan_ly_hoa_don' %}">
+
+                                Đặt lại
+
+                            </a>
+
+                            {% endif %}
+
+                            <button class="ndt-f5-button iv-button iv-button--primary invoice-filter__submit"
+                                    type="submit">
+
+                                <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="10.5" cy="10.5" r="6.5"/>
+                                    <path d="m16 16 4 4"/>
+                                </svg>
+
+                                Lọc hóa đơn
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- =================================
+                 BẢNG DỮ LIỆU
+                 ================================= -->
+
+            {% if hoa_don %}
+
+            {% if monthly_review %}
+
+            <form method="post"
+                  action="{% url 'phat_hanh_hoa_don_hang_loat' %}"
+                  data-invoice-bulk-form>
+
+                {% csrf_token %}
+
+            {% endif %}
+
+                <section class="invoice-table-section">
+
+                    <!-- PHÁT HÀNH HÀNG LOẠT -->
+
+                    {% if monthly_review %}
+
+                    <div class="invoice-bulk-bar"
+                         data-invoice-bulk-bar
+                         hidden
+                         aria-live="polite">
+
+                        <span data-invoice-selected-label>
+
+                            Đã chọn 0 hóa đơn
+
+                        </span>
+
+                        <button class="ndt-f5-button iv-button iv-button--primary"
+                                type="submit"
+                                data-invoice-bulk-submit
+                                disabled>
+
+                            Xác nhận &amp; gửi 0 hóa đơn
+
+                        </button>
+
+                    </div>
+
+                    {% endif %}
+
+                    <!-- TABLE -->
+
+                    <div class="ndt-f5-table-wrap invoice-table-wrap"
+                         role="region"
+                         aria-label="Bảng danh sách hóa đơn"
+                         tabindex="0">
+
+                        <table class="ndt-f5-table invoice-table{% if monthly_review %} invoice-table--monthly-review{% endif %}">
+
+                            <colgroup>
+
+                                {% if monthly_review %}
+                                    <col class="invoice-col--select">
+                                {% endif %}
+
+                                <col class="invoice-col--code">
+                                <col class="invoice-col--room">
+                                <col class="invoice-col--tenant">
+                                <col class="invoice-col--period">
+                                <col class="invoice-col--amount">
+                                <col class="invoice-col--status">
+                                <col class="invoice-col--actions">
+
+                            </colgroup>
+
+                            <thead>
+
+                                <tr>
+
+                                    {% if monthly_review %}
+
+                                    <th scope="col">
+
+                                        <span class="ndt-f5-sr-only">
+                                            Chọn phát hành
+                                        </span>
+
+                                    </th>
+
+                                    {% endif %}
+
+                                    <th scope="col">
+                                        Hóa đơn
+                                    </th>
+
+                                    <th scope="col">
+                                        Phòng
+                                    </th>
+
+                                    <th scope="col">
+                                        Người thuê
+                                    </th>
+
+                                    <th scope="col">
+                                        Kỳ / hạn
+                                    </th>
+
+                                    <th scope="col"
+                                        class="invoice-table__amount">
+
+                                        Tổng tiền
+
+                                        <span class="iv-unit">
+                                            (nghìn đồng)
+                                        </span>
+
+                                    </th>
+
+                                    <th scope="col"
+                                        class="invoice-table__status">
+
+                                        Trạng thái
+
+                                    </th>
+
+                                    <th scope="col"
+                                        class="invoice-table__actions">
+
+                                        Thao tác
+
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in hoa_don %}
+
+                                <tr>
+
+                                    {% if monthly_review %}
+
+                                    <td data-label="Chọn phát hành">
+
+                                        <input type="checkbox"
+                                               name="hoa_don_ids"
+                                               value="{{ item.id }}"
+                                               aria-label="Chọn HĐ-{{ item.id }} để gửi"
+                                               data-invoice-select>
+
+                                        <input type="hidden"
+                                               name="review_fingerprint_{{ item.id }}"
+                                               value="{{ item.review_fingerprint }}">
+
+                                    </td>
+
+                                    {% endif %}
+
+                                    <!-- HÓA ĐƠN -->
+
+                                    <td data-label="Hóa đơn">
+
+                                        <a class="invoice-code"
+                                           href="{% url 'chi_tiet_hoa_don' item.id %}">
+
+                                            HĐ-{{ item.id }}
+
+                                        </a>
+
+                                        <span class="invoice-note">
+
+                                            Tạo {{ item.ngay_tao|date:'d/m/Y' }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- PHÒNG -->
+
+                                    <td data-label="Phòng">
+
+                                        <strong>
+
+                                            Phòng {{ item.hop_dong.dat_phong.phong.so_phong }}
+
+                                        </strong>
+
+                                        <span class="invoice-note">
+
+                                            {{ item.hop_dong.dat_phong.phong.co_so.ten_co_so }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- NGƯỜI THUÊ -->
+
+                                    <td data-label="Người thuê">
+
+                                        <strong>
+
+                                            {{ item.nguoi_chiu_trach_nhiem.ho_ten }}
+
+                                        </strong>
+
+                                        <span class="invoice-note">
+
+                                            {{ item.hop_dong.so_hop_dong }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- KỲ VÀ HẠN THANH TOÁN -->
+
+                                    <td data-label="Kỳ / hạn">
+
+                                        <strong>
+
+                                            {{ item.thang|stringformat:'02d' }}/{{ item.nam }}
+
+                                        </strong>
+
+                                        <span class="invoice-note">
+
+                                            Hạn {{ item.han_thanh_toan|date:'d/m/Y'|default:'Chưa xác định' }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- TỔNG TIỀN -->
+
+                                    <td class="invoice-table__amount"
+                                        data-label="Tổng tiền (nghìn đồng)">
+
+                                        <strong class="invoice-money">
+
+                                            {{ item.tong_tien_hien_thi|nghin_dong }}
+
+                                        </strong>
+
+                                        {% if item.dieu_chinh_giam_da_ap_dung %}
+
+                                        <span class="invoice-note">
+
+                                            Giảm {{ item.dieu_chinh_giam_da_ap_dung|nghin_dong }}
+
+                                            · Còn {{ item.con_no|nghin_dong }}
+
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <!-- TRẠNG THÁI -->
+
+                                    <td class="invoice-table__status"
+                                        data-label="Trạng thái">
+
+                                        {% if item.trang_thai == 'draft' %}
+
+                                            <span class="invoice-list-status">
+                                                Bản nháp
+                                            </span>
+
+                                        {% elif item.trang_thai == 'da_thanh_toan' %}
+
+                                            <span class="invoice-list-status invoice-list-status--paid">
+                                                Đã thanh toán
+                                            </span>
+
+                                        {% elif item.trang_thai == 'qua_han' %}
+
+                                            <span class="invoice-list-status invoice-list-status--overdue">
+                                                Quá hạn
+                                            </span>
+
+                                        {% elif item.trang_thai == 'cho_xac_nhan' %}
+
+                                            <span class="invoice-list-status invoice-list-status--pending">
+                                                Chờ xác nhận
+                                            </span>
+
+                                        {% elif item.trang_thai == 'huy' %}
+
+                                            <span class="invoice-list-status">
+                                                Đã hủy
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="invoice-list-status invoice-list-status--unpaid">
+                                                Chưa thanh toán
+                                            </span>
+
+                                        {% endif %}
+
+                                        {% if item.demo_thanh_cong %}
+
+                                        <span class="invoice-note">
+
+                                            Mô phỏng thành công · chưa hạch toán
+
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <!-- THAO TÁC -->
+
+                                    <td class="invoice-table__actions"
+                                        data-label="Thao tác">
+
+                                        <a class="invoice-detail-link"
+                                           href="{% url 'chi_tiet_hoa_don' item.id %}">
+
+                                            {% if item.trang_thai == 'draft' %}
+
+                                                Kiểm tra &amp; phát hành
+
+                                            {% else %}
+
+                                                Chi tiết
+
+                                            {% endif %}
+
+                                            <svg class="iv-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                            </svg>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- =================================
+                         PHÂN TRANG
+                         ================================= -->
+
+                    <footer class="iv-table-footer">
+
+                        <span class="iv-footer-note">
+
+                            Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+
+                        </span>
+
+                        {% if page_obj.paginator.num_pages > 1 %}
+
+                        <nav class="invoice-pagination"
+                             aria-label="Phân trang hóa đơn">
+
+                            {% if page_obj.has_previous %}
+
+                                <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                                   aria-label="Trang trước">
+
+                                    <svg class="iv-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="m15 6-6 6 6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            {% else %}
+
+                                <span aria-disabled="true">
+
+                                    <svg class="iv-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="m15 6-6 6 6 6"/>
+
+                                    </svg>
+
+                                </span>
+
+                            {% endif %}
+
+                            {% for page_number in page_numbers %}
+
+                                {% if page_number == pagination_ellipsis %}
+
+                                    <span class="invoice-pagination__ellipsis">
+
+                                        {{ page_number }}
+
+                                    </span>
+
+                                {% elif page_number == page_obj.number %}
+
+                                    <span aria-current="page">
+
+                                        {{ page_number }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_number }}">
+
+                                        {{ page_number }}
+
+                                    </a>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+
+                                <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                                   aria-label="Trang sau">
+
+                                    <svg class="iv-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="m9 6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            {% else %}
+
+                                <span aria-disabled="true">
+
+                                    <svg class="iv-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="m9 6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </span>
+
+                            {% endif %}
+
+                        </nav>
+
+                        {% endif %}
+
+                    </footer>
+
+                </section>
+
+            {% if monthly_review %}
+
+            </form>
+
+            {% endif %}
+
+            {% else %}
+
+            <!-- =================================
+                 KHÔNG CÓ HÓA ĐƠN
+                 ================================= -->
+
+            <section class="iv-empty"
+                     role="status">
+
+                <div class="iv-empty-symbol">
+
+                    <svg class="iv-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="3" width="14" height="18" rx="2"/>
+                        <path d="M9 8h6M9 12h6M9 16h4"/>
+                    </svg>
+
+                </div>
+
+                <h2>Không có hóa đơn phù hợp</h2>
+
+                <p>
+                    Thay đổi bộ lọc hoặc lập hóa đơn cho kỳ thu cần quản lý.
+                </p>
+
+                {% if tu_khoa or trang_thai %}
+
+                <a class="ndt-f5-button iv-button"
+                   href="{% url 'quan_ly_hoa_don' %}">
+
+                    Xóa bộ lọc
+
+                </a>
+
+                {% endif %}
+
+            </section>
+
+            {% endif %}
+
+        </section>
+
     </div>
 
-    {% if hoa_don %}
-        <div class="ndt-f5-table-wrap invoice-table-wrap">
-            <table class="ndt-f5-table invoice-table">
-                <thead>
-                    <tr>
-                        <th>Hóa đơn</th>
-                        <th>Kỳ / hạn</th>
-                        <th>Phòng</th>
-                        <th>Người thuê</th>
-                        <th>Tổng tiền</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in hoa_don %}
-                        <tr>
-                            <td data-label="Hóa đơn">
-                                <a class="invoice-code" href="{% url 'chi_tiet_hoa_don' item.id %}">HĐ-{{ item.id }}</a>
-                                <span class="invoice-note">Tạo {{ item.ngay_tao|date:'d/m/Y' }}</span>
-                            </td>
-                            <td data-label="Kỳ / hạn">
-                                <strong>{{ item.thang|stringformat:'02d' }}/{{ item.nam }}</strong>
-                                <span class="invoice-note">Hạn {{ item.han_thanh_toan|date:'d/m/Y'|default:'Chưa xác định' }}</span>
-                            </td>
-                            <td data-label="Phòng">
-                                <strong>Phòng {{ item.hop_dong.dat_phong.phong.so_phong }}</strong>
-                                <span class="invoice-note">{{ item.hop_dong.dat_phong.phong.co_so.ten_co_so }}</span>
-                            </td>
-                            <td data-label="Người thuê">
-                                <strong>{{ item.hop_dong.dat_phong.nguoi_thue.ho_ten }}</strong>
-                                <span class="invoice-note">{{ item.hop_dong.so_hop_dong }}</span>
-                            </td>
-                            <td data-label="Tổng tiền"><strong class="invoice-money">{{ item.tong_tien_hien_thi|vnd }} VNĐ</strong></td>
-                            <td data-label="Trạng thái">
-                                {% if item.trang_thai == 'draft' %}<span class="ndt-f5-badge">Bản nháp</span>
-                                {% elif item.trang_thai == 'da_thanh_toan' %}<span class="ndt-f5-badge ndt-f5-badge--success">Đã thanh toán</span>
-                                {% elif item.trang_thai == 'qua_han' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Quá hạn</span>
-                                {% elif item.trang_thai == 'cho_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--pending">Chờ xác nhận</span>
-                                {% elif item.trang_thai == 'huy' %}<span class="ndt-f5-badge">Đã hủy</span>
-                                {% else %}<span class="ndt-f5-badge ndt-f5-badge--warning">Chưa thanh toán</span>{% endif %}
-                            </td>
-                            <td data-label="Thao tác"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_hoa_don' item.id %}">Xem chi tiết</a></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <section class="ndt-empty-state ndt-f5-empty" role="status">
-            <div class="ndt-empty-state__icon" aria-hidden="true">HĐ</div>
-            <h2 class="ndt-f5-empty__title">Chưa có hóa đơn phù hợp</h2>
-            <p class="ndt-f5-empty__description">Thử thay đổi bộ lọc hoặc tạo hóa đơn mới cho kỳ thu cần quản lý.</p>
-            <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_hoa_don' %}">Tạo hóa đơn</a>
-        </section>
-    {% endif %}
-  </div>
 </main>
+
+<script src="{% static 'js/invoice_management_p6d.js' %}" defer></script>
+
 {% endblock %}

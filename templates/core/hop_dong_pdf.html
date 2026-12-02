@@ -1,16 +1,15 @@
-{% load bo_loc %}
 
+{% load bo_loc %}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-
-    <title>Hợp đồng {{ hop_dong.so_hop_dong }}</title>
+    <title>Hợp đồng thuê phòng - {{ hop_dong.so_hop_dong }}</title>
 
     <style>
         @page {
-            size: A4;
-            margin: 20mm 18mm 20mm 18mm;
+            size: A4 portrait;
+            margin: 20mm 20mm 20mm 25mm;
         }
 
         * {
@@ -18,517 +17,546 @@
         }
 
         body {
-            font-family: DejaVu Sans, Arial, sans-serif;
-            font-size: 11pt;
-            line-height: 1.55;
-            color: #111;
             margin: 0;
             padding: 0;
+            font-family: "Times New Roman", "DejaVu Serif", serif;
+            font-size: 12pt;
+            line-height: 1.45;
+            color: #111111;
+            background: #ffffff;
         }
 
         .document {
             width: 100%;
         }
 
-        /* =====================================================
-           HEADER
-        ===================================================== */
-
-        .header {
+        /* Tiêu đề văn bản */
+        .national-header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18pt;
         }
 
-        .header .company {
-            font-size: 16pt;
+        .national-name {
+            margin: 0;
+            font-size: 12pt;
             font-weight: bold;
             text-transform: uppercase;
-            margin-bottom: 5px;
         }
 
-        .header .title {
+        .national-motto {
+            margin: 4pt 0 5pt;
+            font-size: 12pt;
+            font-weight: bold;
+        }
+
+        .national-line {
+            width: 90pt;
+            margin: 5pt auto 0;
+            border-top: 1px solid #111;
+        }
+
+        .document-header {
+            text-align: center;
+            margin-bottom: 16pt;
+        }
+
+        .document-header h1 {
+            margin: 0 0 6pt;
             font-size: 18pt;
+            line-height: 1.3;
             font-weight: bold;
             text-transform: uppercase;
-            margin-top: 12px;
-            margin-bottom: 5px;
         }
 
-        .header .subtitle {
+        .contract-number {
+            margin: 0;
+            font-size: 12pt;
+        }
+
+        .document-status {
+            margin: 5pt 0 0;
             font-size: 11pt;
             font-style: italic;
         }
 
-        .contract-number {
-            text-align: center;
-            margin-top: 8px;
-            font-weight: bold;
-        }
-
-        /* =====================================================
-           SECTION
-        ===================================================== */
-
+        /* Các mục nội dung */
         .section {
-            margin-top: 16px;
-            margin-bottom: 8px;
+            margin: 13pt 0 0;
         }
 
         .section-title {
-            font-weight: bold;
+            margin: 0 0 6pt;
             font-size: 12pt;
-            margin-bottom: 7px;
-        }
-
-        .section-title-center {
-            text-align: center;
             font-weight: bold;
-            font-size: 12pt;
-            margin-bottom: 8px;
+            line-height: 1.4;
+            text-transform: uppercase;
+            page-break-after: avoid;
+            break-after: avoid;
         }
-
-        /* =====================================================
-           TABLE
-        ===================================================== */
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .info-table td {
-            padding: 4px 6px;
-            vertical-align: top;
-        }
-
-        .info-table .label {
-            width: 35%;
-            font-weight: bold;
-        }
-
-        .detail-table {
-            margin-top: 5px;
-        }
-
-        .detail-table th,
-        .detail-table td {
-            border: 1px solid #444;
-            padding: 6px 7px;
-            vertical-align: top;
-        }
-
-        .detail-table th {
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .detail-table .label {
-            width: 40%;
-            font-weight: bold;
-        }
-
-        /* =====================================================
-           TEXT
-        ===================================================== */
 
         .paragraph {
+            margin: 5pt 0;
             text-align: justify;
-            margin: 7px 0;
+            orphans: 3;
+            widows: 3;
         }
 
-        .terms {
-            white-space: pre-line;
-            text-align: justify;
-            margin-top: 5px;
-        }
-
-        .note {
-            white-space: pre-line;
-            text-align: justify;
-            margin-top: 5px;
-        }
-
-        .money {
-            font-weight: bold;
-        }
-
-        /* =====================================================
-           SIGNATURE
-        ===================================================== */
-
-        .signature {
-            margin-top: 35px;
-        }
-
-        .signature-table td {
-            width: 50%;
-            text-align: center;
-            vertical-align: top;
-        }
-
-        .signature-title {
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .signature-space {
-            height: 85px;
-        }
-
-        /* =====================================================
-           FOOTER
-        ===================================================== */
-
-        .footer {
-            margin-top: 25px;
-            text-align: center;
-            font-size: 9pt;
+        .muted {
             color: #555;
-        }
-
-        .status {
-            font-weight: bold;
         }
 
         .empty {
             font-style: italic;
             color: #666;
         }
+
+        /* Bảng thông tin */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .info-table td {
+            padding: 3pt 0;
+            vertical-align: top;
+            font-size: 12pt;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .info-table .label {
+            width: 34%;
+            font-weight: normal;
+            padding-right: 8pt;
+        }
+
+        .info-table .value {
+            width: 66%;
+        }
+
+        .info-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Bảng thanh toán */
+        .detail-table {
+            margin: 6pt 0;
+        }
+
+        .detail-table thead {
+            display: table-header-group;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            padding: 6pt 8pt;
+            border: 0.7pt solid #555;
+            vertical-align: middle;
+            font-size: 12pt;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-table th {
+            background: #f0f0f0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .detail-table .label {
+            width: 55%;
+        }
+
+        .detail-table .amount {
+            text-align: right;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .detail-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Nội dung điều khoản */
+        .terms {
+            margin-top: 5pt;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+            overflow-wrap: anywhere;
+        }
+
+        .terms p {
+            margin: 5pt 0;
+            orphans: 3;
+            widows: 3;
+        }
+
+        .note {
+            margin-top: 5pt;
+            text-align: justify;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        /* Khu vực ký tên */
+        .signature {
+            margin-top: 20pt;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature-table td {
+            width: 50%;
+            padding: 0 8pt;
+            text-align: center;
+            vertical-align: top;
+        }
+
+        .signature-title {
+            margin: 0 0 3pt;
+            font-size: 12pt;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .signature-caption {
+            font-size: 11pt;
+            font-style: italic;
+        }
+
+        .signature-space {
+            height: 65pt;
+        }
+
+        .signature-name {
+            font-size: 12pt;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .signature-note {
+            margin-top: 12pt;
+            font-size: 10pt;
+            text-align: center;
+            font-style: italic;
+            color: #555;
+        }
+
+        /* Thông tin cuối văn bản */
+        .footer {
+            margin-top: 15pt;
+            padding-top: 7pt;
+            border-top: 0.5pt solid #aaa;
+            text-align: center;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #555;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
     </style>
 </head>
 
 <body>
 
+{% with nguoi_thue=hop_dong.dat_phong.nguoi_thue phong=hop_dong.dat_phong.phong %}
+
 <div class="document">
 
-    <!-- =====================================================
-         HEADER
-    ===================================================== -->
+    <!-- TIÊU ĐỀ VĂN BẢN -->
+    <header class="national-header">
 
-    <div class="header">
+        <p class="national-name">
+            CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+        </p>
 
-        <div class="company">
-            NDT MOTEL
-        </div>
+        <p class="national-motto">
+            Độc lập - Tự do - Hạnh phúc
+        </p>
 
-        <div>
-            HỆ THỐNG QUẢN LÝ PHÒNG TRỌ
-        </div>
+        <div class="national-line"></div>
 
-        <div class="title">
-            HỢP ĐỒNG THUÊ PHÒNG
-        </div>
+    </header>
 
-        <div class="subtitle">
-            Hợp đồng thuê phòng trọ
-        </div>
+    <header class="document-header">
 
-        <div class="contract-number">
-            Số hợp đồng:
-            {{ hop_dong.so_hop_dong }}
-        </div>
+        <h1>HỢP ĐỒNG THUÊ PHÒNG</h1>
 
-    </div>
+        <p class="contract-number">
+            Số: <strong>{{ hop_dong.so_hop_dong }}</strong>
+        </p>
 
+        <p class="document-status">
+            Trạng thái:
+            {{ hop_dong.get_trang_thai_display|default:hop_dong.trang_thai }}
+        </p>
 
-    <!-- =====================================================
-         PHẦN 1 - THÔNG TIN HỢP ĐỒNG
-    ===================================================== -->
+    </header>
 
-    <div class="section">
+    <!-- THÔNG TIN HỢP ĐỒNG -->
+    <section class="section">
 
-        <div class="section-title">
+        <h2 class="section-title">
             I. THÔNG TIN HỢP ĐỒNG
-        </div>
+        </h2>
 
         <table class="info-table">
 
             <tr>
-                <td class="label">
-                    Số hợp đồng:
-                </td>
-
-                <td>
-                    {{ hop_dong.so_hop_dong }}
+                <td class="label">Ngày lập hợp đồng:</td>
+                <td class="value">
+                    {{ hop_dong.ngay_tao|date:"d/m/Y" }}
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Trạng thái:
-                </td>
-
-                <td class="status">
-                    {% if hop_dong.trang_thai == "cho_hieu_luc" %}
-                        Chờ hiệu lực
-                    {% elif hop_dong.trang_thai == "dang_hieu_luc" %}
-                        Đang hiệu lực
-                    {% elif hop_dong.trang_thai == "sap_het_han" %}
-                        Sắp hết hạn
-                    {% elif hop_dong.trang_thai == "da_het_han" %}
-                        Đã hết hạn
-                    {% elif hop_dong.trang_thai == "da_huy" %}
-                        Đã thanh lý
-                    {% else %}
-                        {{ hop_dong.trang_thai }}
-                    {% endif %}
-                </td>
-            </tr>
-
-            <tr>
-                <td class="label">
-                    Ngày bắt đầu:
-                </td>
-
-                <td>
-                    {{ hop_dong.ngay_bat_dau|date:"d/m/Y" }}
-                </td>
-            </tr>
-
-            <tr>
-                <td class="label">
-                    Ngày kết thúc:
-                </td>
-
-                <td>
-                    {{ hop_dong.ngay_ket_thuc|date:"d/m/Y" }}
-                </td>
-            </tr>
-
-            <tr>
-                <td class="label">
-                    Ngày tạo hợp đồng:
-                </td>
-
-                <td>
-                    {{ hop_dong.ngay_tao|date:"d/m/Y H:i" }}
+                <td class="label">Ngày ký:</td>
+                <td class="value">
+                    {{ hop_dong.ngay_ky|date:"d/m/Y H:i"|default:"Chưa ký" }}
                 </td>
             </tr>
 
         </table>
 
-    </div>
+    </section>
 
+    <!-- THÔNG TIN CÁC BÊN -->
+    <section class="section">
 
-    <!-- =====================================================
-         PHẦN 2 - NGƯỜI THUÊ
-    ===================================================== -->
+        <h2 class="section-title">
+            II. THÔNG TIN CÁC BÊN
+        </h2>
 
-    <div class="section">
-
-        <div class="section-title">
-            II. THÔNG TIN NGƯỜI THUÊ
-        </div>
+        <p class="paragraph">
+            <strong>1. Bên cho thuê (Bên A)</strong>
+        </p>
 
         <table class="info-table">
 
             <tr>
-                <td class="label">
-                    Họ và tên:
-                </td>
+                <td class="label">Đơn vị quản lý:</td>
+                <td class="value"><strong>NDT MOTEL</strong></td>
+            </tr>
 
-                <td>
-                    {{ hop_dong.dat_phong.nguoi_thue.ho_ten }}
+            <tr>
+                <td class="label">Cơ sở:</td>
+                <td class="value">
+                    {{ phong.co_so.ten_co_so }}
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Số điện thoại:
-                </td>
-
-                <td>
-                    {{ hop_dong.dat_phong.nguoi_thue.so_dien_thoai }}
+                <td class="label">Địa chỉ cơ sở:</td>
+                <td class="value">
+                    {{ phong.co_so.dia_chi|default:"Chưa cập nhật" }}
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    CCCD:
+                <td class="label">Điện thoại liên hệ:</td>
+                <td class="value">
+                    {{ phong.co_so.so_dien_thoai|default:"Chưa cập nhật" }}
                 </td>
+            </tr>
 
-                <td>
-                    {{ hop_dong.dat_phong.nguoi_thue.cccd }}
+            {% if phong.co_so.email %}
+
+                <tr>
+                    <td class="label">Email:</td>
+                    <td class="value">{{ phong.co_so.email }}</td>
+                </tr>
+
+            {% endif %}
+
+        </table>
+
+        <p class="paragraph" style="margin-top:10pt">
+            <strong>2. Bên thuê (Bên B)</strong>
+        </p>
+
+        <table class="info-table">
+
+            <tr>
+                <td class="label">Họ và tên:</td>
+                <td class="value">
+                    <strong>{{ nguoi_thue.ho_ten }}</strong>
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Email:
+                <td class="label">Số CCCD:</td>
+                <td class="value">
+                    {{ nguoi_thue.cccd|default:"Chưa cập nhật" }}
                 </td>
+            </tr>
 
-                <td>
-                    {% if hop_dong.dat_phong.nguoi_thue.user.email %}
-                        {{ hop_dong.dat_phong.nguoi_thue.user.email }}
-                    {% else %}
-                        <span class="empty">
-                            Chưa cập nhật
-                        </span>
-                    {% endif %}
+            <tr>
+                <td class="label">Ngày sinh:</td>
+                <td class="value">
+                    {{ nguoi_thue.ngay_sinh|date:"d/m/Y"|default:"Chưa cập nhật" }}
+                </td>
+            </tr>
+
+            <tr>
+                <td class="label">Số điện thoại:</td>
+                <td class="value">
+                    {{ nguoi_thue.so_dien_thoai|default:"Chưa cập nhật" }}
+                </td>
+            </tr>
+
+            <tr>
+                <td class="label">Email:</td>
+                <td class="value">
+                    {{ nguoi_thue.user.email|default:"Chưa cập nhật" }}
                 </td>
             </tr>
 
         </table>
 
-    </div>
+    </section>
 
+    <!-- PHÒNG THUÊ -->
+    <section class="section">
 
-    <!-- =====================================================
-         PHẦN 3 - THÔNG TIN PHÒNG
-    ===================================================== -->
-
-    <div class="section">
-
-        <div class="section-title">
+        <h2 class="section-title">
             III. THÔNG TIN PHÒNG THUÊ
-        </div>
+        </h2>
 
         <table class="info-table">
 
             <tr>
-                <td class="label">
-                    Cơ sở:
-                </td>
-
-                <td>
-                    {{ hop_dong.dat_phong.phong.co_so.ten_co_so }}
+                <td class="label">Số phòng:</td>
+                <td class="value">
+                    <strong>{{ phong.so_phong }}</strong>
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Số phòng:
-                </td>
-
-                <td>
-                    {{ hop_dong.dat_phong.phong.so_phong }}
+                <td class="label">Cơ sở:</td>
+                <td class="value">
+                    {{ phong.co_so.ten_co_so }}
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Tầng:
-                </td>
+                <td class="label">Tầng:</td>
+                <td class="value">{{ phong.tang }}</td>
+            </tr>
 
-                <td>
-                    {{ hop_dong.dat_phong.phong.tang }}
+            <tr>
+                <td class="label">Loại phòng:</td>
+                <td class="value">
+                    {{ phong.get_loai_phong_display|default:phong.loai_phong }}
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Loại phòng:
-                </td>
+                <td class="label">Diện tích:</td>
+                <td class="value">{{ phong.dien_tich }} m²</td>
+            </tr>
 
-                <td>
-                    {{ hop_dong.dat_phong.phong.loai_phong }}
+            <tr>
+                <td class="label">Số người theo hợp đồng:</td>
+                <td class="value">{{ hop_dong.so_nguoi_o }} người</td>
+            </tr>
+
+        </table>
+
+    </section>
+
+    <!-- THỜI HẠN -->
+    <section class="section">
+
+        <h2 class="section-title">
+            IV. THỜI HẠN THUÊ
+        </h2>
+
+        <table class="info-table">
+
+            <tr>
+                <td class="label">Ngày bắt đầu:</td>
+                <td class="value">
+                    <strong>
+                        {{ hop_dong.ngay_bat_dau|date:"d/m/Y" }}
+                    </strong>
                 </td>
             </tr>
 
             <tr>
-                <td class="label">
-                    Diện tích:
-                </td>
-
-                <td>
-                    {{ hop_dong.dat_phong.phong.dien_tich }} m²
+                <td class="label">Ngày kết thúc:</td>
+                <td class="value">
+                    <strong>
+                        {{ hop_dong.ngay_ket_thuc|date:"d/m/Y" }}
+                    </strong>
                 </td>
             </tr>
 
         </table>
 
-    </div>
+        <p class="paragraph">
+            Trong thời gian hợp đồng còn hiệu lực, người thuê có
+            trách nhiệm sử dụng phòng đúng mục đích, tuân thủ các
+            quy định của NDT MOTEL và thực hiện đầy đủ các nghĩa
+            vụ thanh toán theo thỏa thuận.
+        </p>
 
+    </section>
 
-    <!-- =====================================================
-         PHẦN 4 - CHI PHÍ
-    ===================================================== -->
+    <!-- TÀI CHÍNH -->
+    <section class="section">
 
-    <div class="section">
-
-        <div class="section-title">
-            IV. THÔNG TIN THANH TOÁN
-        </div>
+        <h2 class="section-title">
+            V. TIỀN THUÊ, TIỀN CỌC VÀ THANH TOÁN
+        </h2>
 
         <table class="detail-table">
 
             <thead>
                 <tr>
-                    <th>
-                        Nội dung
-                    </th>
-
-                    <th>
-                        Giá trị
-                    </th>
+                    <th style="width:55%">Nội dung</th>
+                    <th style="width:45%">Giá trị thỏa thuận</th>
                 </tr>
             </thead>
 
             <tbody>
 
                 <tr>
-                    <td class="label">
-                        Tiền thuê phòng/tháng
-                    </td>
-
-                    <td class="money">
-                        {{ hop_dong.tien_thue_thang|vnd }}
+                    <td class="label">Tiền thuê phòng hằng tháng</td>
+                    <td class="amount">
+                        {{ hop_dong.tien_thue_thang|vnd }} VNĐ
                     </td>
                 </tr>
 
                 <tr>
-                    <td class="label">
-                        Tiền cọc
-                    </td>
-
-                    <td class="money">
-                        {{ hop_dong.tien_coc|vnd }}
+                    <td class="label">Tiền cọc theo hợp đồng</td>
+                    <td class="amount">
+                        {{ hop_dong.tien_coc|vnd }} VNĐ
                     </td>
                 </tr>
 
                 <tr>
-                    <td class="label">
-                        Ngày thanh toán hàng tháng
-                    </td>
-
+                    <td class="label">Ngày thanh toán hằng tháng</td>
                     <td>
                         Ngày {{ hop_dong.ngay_thanh_toan_hang_thang }}
+                        hằng tháng
                     </td>
                 </tr>
 
                 <tr>
-                    <td class="label">
-                        Phương thức thanh toán
-                    </td>
-
+                    <td class="label">Phương thức thanh toán</td>
                     <td>
-                        {% if hop_dong.phuong_thuc_thanh_toan == "tien_mat" %}
-                            Tiền mặt
-                        {% elif hop_dong.phuong_thuc_thanh_toan == "chuyen_khoan" %}
-                            Chuyển khoản
-                        {% else %}
-                            {{ hop_dong.phuong_thuc_thanh_toan }}
-                        {% endif %}
+                        {{ hop_dong.get_phuong_thuc_thanh_toan_display|default:hop_dong.phuong_thuc_thanh_toan }}
                     </td>
                 </tr>
 
                 <tr>
-                    <td class="label">
-                        Số người ở
-                    </td>
-
-                    <td>
-                        {{ hop_dong.so_nguoi_o }} người
-                    </td>
-                </tr>
-
-                <tr>
-                    <td class="label">
-                        Tiền phạt trễ hạn
-                    </td>
-
-                    <td class="money">
-                        {{ hop_dong.tien_phat_tre_han|vnd }}
+                    <td class="label">Tiền phạt trễ hạn</td>
+                    <td class="amount">
+                        {{ hop_dong.tien_phat_tre_han|vnd }} VNĐ
                     </td>
                 </tr>
 
@@ -536,173 +564,130 @@
 
         </table>
 
-    </div>
+    </section>
 
+    <!-- ĐIỀU KHOẢN ĐÃ LƯU -->
+    <section class="section">
 
-    <!-- =====================================================
-         PHẦN 5 - THỜI HẠN THUÊ
-    ===================================================== -->
-
-    <div class="section">
-
-        <div class="section-title">
-            V. THỜI HẠN THUÊ
-        </div>
-
-        <p class="paragraph">
-            Hợp đồng có hiệu lực từ ngày
-            <strong>
-                {{ hop_dong.ngay_bat_dau|date:"d/m/Y" }}
-            </strong>
-            đến ngày
-            <strong>
-                {{ hop_dong.ngay_ket_thuc|date:"d/m/Y" }}
-            </strong>.
-        </p>
-
-        <p class="paragraph">
-            Trong thời gian hợp đồng còn hiệu lực, người thuê có trách nhiệm
-            sử dụng phòng đúng mục đích, tuân thủ các quy định của NDT MOTEL
-            và thực hiện đầy đủ các nghĩa vụ thanh toán theo thỏa thuận.
-        </p>
-
-    </div>
-
-
-    <!-- =====================================================
-         PHẦN 6 - ĐIỀU KHOẢN
-    ===================================================== -->
-
-    <div class="section">
-
-        <div class="section-title">
+        <h2 class="section-title">
             VI. ĐIỀU KHOẢN HỢP ĐỒNG
-        </div>
+        </h2>
 
         {% if hop_dong.dieu_khoan %}
 
             <div class="terms">
-                {{ hop_dong.dieu_khoan }}
+                {{ hop_dong.dieu_khoan|linebreaks }}
             </div>
 
         {% else %}
 
-            <div class="terms">
-                Hai bên có trách nhiệm thực hiện đúng các nội dung
-                đã thỏa thuận trong hợp đồng và các quy định của
-                NDT MOTEL.
-            </div>
+            <p class="paragraph empty">
+                Chưa có nội dung điều khoản được lưu trong hợp đồng.
+            </p>
 
         {% endif %}
 
-    </div>
+    </section>
 
-
-    <!-- =====================================================
-         PHẦN 7 - GHI CHÚ
-    ===================================================== -->
-
+    <!-- GHI CHÚ -->
     {% if hop_dong.ghi_chu %}
 
-    <div class="section">
+        <section class="section">
 
-        <div class="section-title">
-            VII. GHI CHÚ
-        </div>
+            <h2 class="section-title">
+                VII. GHI CHÚ
+            </h2>
 
-        <div class="note">
-            {{ hop_dong.ghi_chu }}
-        </div>
+            <div class="note">
+                {{ hop_dong.ghi_chu|linebreaks }}
+            </div>
 
-    </div>
+        </section>
 
     {% endif %}
 
+    <!-- CAM KẾT -->
+    <section class="section">
 
-    <!-- =====================================================
-         CAM KẾT
-    ===================================================== -->
-
-    <div class="section">
-
-        <div class="section-title">
-            CAM KẾT
-        </div>
+        <h2 class="section-title">
+            CAM KẾT CỦA CÁC BÊN
+        </h2>
 
         <p class="paragraph">
             Hai bên xác nhận các thông tin trong hợp đồng là chính xác
-            và đồng ý thực hiện các quyền, nghĩa vụ theo nội dung hợp đồng.
+            và đồng ý thực hiện các quyền, nghĩa vụ theo nội dung
+            hợp đồng.
         </p>
 
         <p class="paragraph">
             Hợp đồng được lập và quản lý trên hệ thống NDT MOTEL.
         </p>
 
-    </div>
+    </section>
 
-
-    <!-- =====================================================
-         CHỮ KÝ
-    ===================================================== -->
-
-    <div class="signature">
+    <!-- KÝ TÊN -->
+    <section class="signature">
 
         <table class="signature-table">
 
             <tr>
 
                 <td>
-                    <div class="signature-title">
-                        BÊN CHO THUÊ
-                    </div>
 
-                    <div>
+                    <p class="signature-title">
+                        BÊN CHO THUÊ
+                    </p>
+
+                    <div class="signature-caption">
                         (Ký và ghi rõ họ tên)
                     </div>
 
                     <div class="signature-space"></div>
 
-                    <strong>
+                    <div class="signature-name">
                         NDT MOTEL
-                    </strong>
+                    </div>
+
                 </td>
 
-
                 <td>
-                    <div class="signature-title">
-                        BÊN THUÊ
-                    </div>
 
-                    <div>
+                    <p class="signature-title">
+                        BÊN THUÊ
+                    </p>
+
+                    <div class="signature-caption">
                         (Ký và ghi rõ họ tên)
                     </div>
 
                     <div class="signature-space"></div>
 
-                    <strong>
-                        {{ hop_dong.dat_phong.nguoi_thue.ho_ten }}
-                    </strong>
+                    <div class="signature-name">
+                        {{ nguoi_thue.ho_ten }}
+                    </div>
+
                 </td>
 
             </tr>
 
         </table>
 
-    </div>
+        <p class="signature-note">
+            Bản xuất từ hệ thống quản lý hợp đồng NDT MOTEL.
+            Khu vực ký tên không thay thế chữ ký thực tế.
+        </p>
 
+    </section>
 
-    <!-- =====================================================
-         FOOTER
-    ===================================================== -->
-
-    <div class="footer">
+    <footer class="footer">
         NDT MOTEL - Hệ thống quản lý phòng trọ
         <br>
-        Hợp đồng:
-        {{ hop_dong.so_hop_dong }}
-    </div>
+        Số hợp đồng: {{ hop_dong.so_hop_dong }}
+    </footer>
 
 </div>
+
+{% endwith %}
 
 </body>
 </html>

@@ -42,7 +42,7 @@ class CoTenantPrivateIdentityEvidenceWebTests(BusinessFixture):
         self.request_obj = self.create_request(
             contract=self.contract_obj, tenant=self.tenant, cccd="000000008881",
         )
-        self.detail_url = reverse("chi_tiet_hop_dong_cua_toi", args=[self.contract_obj.pk])
+        self.detail_url = reverse("nguoi_o_cung_cua_toi")
         self.upload_url = reverse("tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi", args=[self.request_obj.pk])
         self.client.force_login(self.user)
 

@@ -165,7 +165,7 @@ class InvoiceStage02CVisualAudit(StaticLiveServerTestCase):
                     client_width: document.documentElement.clientWidth,
                     scroll_width: document.documentElement.scrollWidth,
                     broken_images: [...document.images].filter(image => image.complete && image.naturalWidth === 0).length,
-                    invoice_count: document.querySelectorAll('.invoice-row').length,
+                    invoice_count: document.querySelectorAll('.tenant-invoice-card').length,
                     actions: buttons.map(element => ({
                         text: (element.innerText || element.getAttribute('aria-label') || '').trim(),
                         href: element.getAttribute('href'),

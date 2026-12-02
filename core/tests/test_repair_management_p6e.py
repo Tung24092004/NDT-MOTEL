@@ -1,4 +1,8 @@
+import os
+from mimetypes import guess_type
 from pathlib import Path
+from unittest import skipUnless
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.test import Client, SimpleTestCase
@@ -49,20 +53,25 @@ class RepairManagementP6EContractTests(SimpleTestCase):
                 "nguoi_thue", "phong", "tieu_de", "noi_dung", "loai_su_co",
                 "muc_do", "hinh_anh", "chi_phi", "chi_tiet_chi_phi", "ghi_chu_admin",
             ),
-            "tao_yeu_cau_sua_chua.html": (
-                "phong", "tieu_de", "noi_dung", "loai_su_co", "muc_do", "hinh_anh",
-            ),
-            "chi_tiet_sua_chua.html": (
-                "trang_thai", "nguoi_xu_ly", "chi_phi", "chi_tiet_chi_phi", "ghi_chu_admin",
-            ),
+            "tao_yeu_cau_sua_chua.html": ("noi_dung", "hinh_anh"),
+            "chi_tiet_sua_chua.html": ("hanh_dong", "ket_qua_xu_ly"),
         }
         for name, fields in expected.items():
             source = self.source(name)
             self.assertIn("{% csrf_token %}", source)
             for field in fields:
-                self.assertIn(f'name="{field}"', source, f"{name}: {field}")
+                self.assertTrue(f'name="{field}"' in source, f"{name}: missing {field}")
         for name in ("tao_sua_chua.html", "tao_yeu_cau_sua_chua.html"):
             self.assertIn('enctype="multipart/form-data"', self.source(name))
+        tenant = self.source("tao_yeu_cau_sua_chua.html")
+        for field in ("phong", "tieu_de", "loai_su_co", "muc_do"):
+            self.assertNotIn(f'name="{field}"', tenant)
+        self.assertRegex(tenant, r'<textarea\b[^>]*name="noi_dung"[^>]*\brequired\b')
+        update = self.source("chi_tiet_sua_chua.html")
+        self.assertEqual(update.count("action=\"{% url 'xu_ly_sua_chua' yeu_cau.id %}\""), 2)
+        for action in ("bat_dau_xu_ly", "hoan_tat"):
+            self.assertRegex(update, rf'<input\b[^>]*name="hanh_dong"[^>]*value="{action}"')
+        self.assertRegex(update, r'<textarea\b[^>]*name="ket_qua_xu_ly"[^>]*\brequired\b')
 
     def test_admin_update_uses_p5_dialog_and_module_js(self):
         source = self.source("chi_tiet_sua_chua.html")
@@ -126,6 +135,76 @@ class RepairManagementP6ERequestContractTests(BusinessFixture):
         response = self.client.get(reverse("xu_ly_sua_chua", args=[self.repair.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(list(YeuCauSuaChua.objects.values("id", "trang_thai", "nguoi_xu_ly", "chi_phi")), before)
+
+    @skipUnless(os.environ.get("NDT_REPAIR_PREVIEW_BROWSER_TESTS") == "1", "Opt-in browser acceptance")
+    def test_repair_previews_at_supported_viewports(self):
+        from django.contrib.staticfiles import finders
+        from playwright.sync_api import expect, sync_playwright
+
+        evidence = os.environ.get("NDT_UI_EVIDENCE_DIR")
+        viewports = ((1366, 768), (1440, 900), (1920, 1080), (768, 1024), (390, 844))
+        scenarios = []
+        for actor, list_name, detail_name, mode in (
+            (self.user, "yeu_cau_sua_chua_cua_toi", "chi_tiet_yeu_cau_sua_chua_cua_toi", "detail"),
+            (self.admin, "quan_ly_sua_chua", "chi_tiet_sua_chua", "drawer"),
+        ):
+            self.client.force_login(actor)
+            list_path = reverse(list_name)
+            detail_path = reverse(detail_name, args=[self.repair.pk])
+            listing = self.client.get(list_path, {"trang_thai": "moi"})
+            detail = self.client.get(detail_path)
+            self.assertEqual((listing.status_code, detail.status_code), (200, 200))
+            scenarios.append((list_path, detail_path, listing.content, detail.content, mode))
+
+        with sync_playwright() as playwright:
+            executable = os.environ.get("NDT_UI_CHROME")
+            browser = playwright.chromium.launch(executable_path=executable)
+            for list_path, detail_path, listing, detail, mode in scenarios:
+                for width, height in viewports:
+                    with self.subTest(mode=mode, width=width, height=height):
+                        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+                        detail_requests = []
+
+                        def route_request(route):
+                            url = urlsplit(route.request.url)
+                            if url.hostname != "testserver":
+                                route.abort()
+                            elif url.path == list_path:
+                                route.fulfill(body=listing, content_type="text/html; charset=utf-8")
+                            elif url.path == detail_path:
+                                detail_requests.append(url.path)
+                                route.fulfill(body=detail, content_type="text/html; charset=utf-8")
+                            elif url.path.startswith("/static/") and (asset := finders.find(url.path[8:])):
+                                route.fulfill(body=Path(asset).read_bytes(), content_type=guess_type(asset)[0])
+                            else:
+                                route.fulfill(status=404)
+
+                        page.route("**/*", route_request)
+                        page.goto(f"https://testserver{list_path}?trang_thai=moi")
+                        self.assertEqual(detail_requests, [])
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        link = page.get_by_role("link", name=self.repair.tieu_de, exact=True)
+                        link.focus()
+                        scroll = page.evaluate("scrollY")
+                        page.keyboard.press("Enter")
+                        dialog = page.get_by_role("dialog")
+                        expect(dialog.get_by_text(self.repair.noi_dung, exact=True)).to_be_visible()
+                        self.assertEqual(detail_requests, [detail_path])
+                        self.assertEqual(dialog.locator("form").count(), 0)
+                        box = dialog.bounding_box()
+                        self.assertAlmostEqual(box["width"], min(520, width) if mode == "drawer" else min(560, width - 24), delta=1)
+                        self.assertAlmostEqual(box["height"], height if mode == "drawer" else 600, delta=1)
+                        expect(dialog.get_by_role("link", name="Mở trang đầy đủ")).to_have_attribute("href", f"https://testserver{detail_path}")
+                        page.keyboard.press("Tab")
+                        self.assertTrue(dialog.evaluate("node => node.contains(document.activeElement)"))
+                        if evidence:
+                            page.screenshot(path=Path(evidence) / f"repair-{mode}-{width}x{height}.png")
+                        page.keyboard.press("Escape")
+                        expect(link).to_be_focused()
+                        self.assertEqual(page.evaluate("scrollY"), scroll)
+                        expect(page.locator('select[name="trang_thai"]')).to_have_value("moi")
+                        page.close()
+            browser.close()
 
     def test_repair_post_endpoints_reject_missing_csrf(self):
         client = Client(enforce_csrf_checks=True)

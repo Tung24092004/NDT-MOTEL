@@ -1,21 +1,42 @@
 """Nghiep vu tai khoan."""
+
 from django.shortcuts import render, get_object_or_404, redirect
+
+from django.http import Http404, JsonResponse
+
 from django.contrib.auth import (
     authenticate,
     login,
     logout,
     update_session_auth_hash,
 )
+
 from django.contrib import messages
+
+from django.contrib.auth.password_validation import validate_password
+
 from django.core.validators import validate_email
+
 from django.core.exceptions import ValidationError
+
 from django.utils import timezone
+
 from core.dich_vu.buoc_tiep_theo import lay_viec_tiep_theo
+
 from core.dich_vu.luu_tru import lay_hop_dong_luu_tru_hien_tai
+
+from core.dich_vu.phan_giai_danh_tinh_cu_dan import (
+    resolve_verified_resident_identity,
+    resolve_current_cotenant_residency,
+)
+
+from core.tien_ich import ghi_nhat_ky
+
 from core.models import (
     CoSo,
     Phong,
     HinhAnhPhong,
+    HoSoCCCD,
     NguoiThue,
     DatPhong,
     HopDong,
@@ -37,12 +58,22 @@ from core.models import (
     # Nhật ký thao tác
     NhatKyThaoTac,
 )
+from core.views_ho_so_cccd import cccd_da_kich_hoat
+
+
+def _render_change_password(request, password_errors=None):
+    return render(
+        request,
+        "core/doi_mat_khau.html",
+        {"password_errors": password_errors or {}},
+    )
 
 
 def doi_mat_khau(request):
     """
     Cho phép người dùng đổi mật khẩu tài khoản.
     """
+
     if not request.user.is_authenticated:
         return redirect("dang_nhap")
 
@@ -55,79 +86,49 @@ def doi_mat_khau(request):
         mat_khau_hien_tai = request.POST.get("mat_khau_hien_tai", "")
         mat_khau_moi = request.POST.get("mat_khau_moi", "")
         xac_nhan_mat_khau = request.POST.get("xac_nhan_mat_khau", "")
+        password_errors = {}
 
-        # Kiểm tra mật khẩu hiện tại
         if not request.user.check_password(mat_khau_hien_tai):
-            messages.error(
-                request,
-                "Mật khẩu hiện tại không chính xác."
-            )
-            return render(
-                request,
-                "core/doi_mat_khau.html"
-            )
+            password_errors["mat_khau_hien_tai"] = "Mật khẩu hiện tại không chính xác."
 
-        # Kiểm tra mật khẩu mới
         if not mat_khau_moi:
-            messages.error(
-                request,
-                "Vui lòng nhập mật khẩu mới."
-            )
-            return render(
-                request,
-                "core/doi_mat_khau.html"
-            )
+            password_errors["mat_khau_moi"] = "Vui lòng nhập mật khẩu mới."
+        elif request.user.check_password(mat_khau_moi):
+            password_errors["mat_khau_moi"] = "Mật khẩu mới phải khác mật khẩu hiện tại."
+        else:
+            try:
+                validate_password(mat_khau_moi, user=request.user)
+            except ValidationError as exc:
+                password_errors["mat_khau_moi"] = " ".join(exc.messages)
 
-        if len(mat_khau_moi) < 6:
-            messages.error(
-                request,
-                "Mật khẩu mới phải có ít nhất 6 ký tự."
-            )
-            return render(
-                request,
-                "core/doi_mat_khau.html"
-            )
+        if not xac_nhan_mat_khau:
+            password_errors["xac_nhan_mat_khau"] = "Vui lòng xác nhận mật khẩu mới."
+        elif mat_khau_moi != xac_nhan_mat_khau:
+            password_errors["xac_nhan_mat_khau"] = "Xác nhận mật khẩu không khớp."
 
-        # Không cho đặt lại đúng mật khẩu cũ
-        if request.user.check_password(mat_khau_moi):
-            messages.error(
-                request,
-                "Mật khẩu mới phải khác mật khẩu hiện tại."
-            )
-            return render(
-                request,
-                "core/doi_mat_khau.html"
-            )
+        if password_errors:
+            return _render_change_password(request, password_errors)
 
-        # Xác nhận mật khẩu
-        if mat_khau_moi != xac_nhan_mat_khau:
-            messages.error(
-                request,
-                "Mật khẩu xác nhận không khớp."
-            )
-            return render(
-                request,
-                "core/doi_mat_khau.html"
-            )
-
-        # Đổi mật khẩu
         request.user.set_password(mat_khau_moi)
         request.user.save()
-
-        # Giữ trạng thái đăng nhập sau khi đổi mật khẩu
         update_session_auth_hash(request, request.user)
 
-        messages.success(
+        ghi_nhat_ky(
             request,
-            "Đổi mật khẩu thành công."
+            hanh_dong="cap_nhat",
+            module="Tai khoan",
+            doi_tuong="User",
+            doi_tuong_id=request.user.pk,
+            tieu_de="Đổi mật khẩu tài khoản",
+            noi_dung="Người dùng đã đổi mật khẩu thành công.",
         )
 
+        messages.success(request, "Đổi mật khẩu thành công.")
+        if request.headers.get("X-Account-Panel") == "security":
+            return JsonResponse({"saved": True})
         return redirect("tai_khoan")
 
-    return render(
-        request,
-        "core/doi_mat_khau.html"
-    )
+    return _render_change_password(request)
 
 
 def cap_nhat_thong_tin(request):
@@ -215,8 +216,6 @@ def cap_nhat_thong_tin(request):
             )
 
         if email:
-            
-
             try:
                 validate_email(email)
             except ValidationError:
@@ -252,6 +251,8 @@ def cap_nhat_thong_tin(request):
             "Cập nhật thông tin cá nhân thành công."
         )
 
+        if request.headers.get("X-Account-Panel") == "profile":
+            return JsonResponse({"saved": True})
         return redirect("tai_khoan")
 
     return render(
@@ -282,10 +283,13 @@ def tai_khoan(request):
             "dashboard_admin"
         )
 
-    nguoi_thue = get_object_or_404(
-        NguoiThue,
-        tai_khoan=request.user
-    )
+    nguoi_thue = NguoiThue.objects.filter(tai_khoan=request.user).first()
+
+    if not nguoi_thue:
+        if resolve_verified_resident_identity(request.user).thanh_cong:
+            return redirect("luu_tru_cua_toi")
+
+        raise Http404("Không tìm thấy thông tin tài khoản người thuê.")
 
     # =====================================================
     # ĐẶT PHÒNG
@@ -340,7 +344,9 @@ def tai_khoan(request):
         )
     )
 
-    hop_dong_hien_tai = lay_hop_dong_luu_tru_hien_tai(nguoi_thue=nguoi_thue)
+    hop_dong_hien_tai = lay_hop_dong_luu_tru_hien_tai(
+        nguoi_thue=nguoi_thue
+    )
 
     so_hop_dong = (
         danh_sach_hop_dong
@@ -452,26 +458,75 @@ def tai_khoan(request):
     )
 
     # =====================================================
-    # PHÒNG HIỆN TẠI
+    # LƯU TRÚ HIỆN TẠI
     # =====================================================
 
     phong_hien_tai = None
+    luu_tru_hien_tai = None
+    vai_tro_luu_tru = None
+    ngay_bat_dau_luu_tru = None
+    ngay_ket_thuc_luu_tru = None
 
+    # Người thuê chính: ưu tiên hợp đồng lưu trú hiện tại.
     if hop_dong_hien_tai:
+        phong_hien_tai = hop_dong_hien_tai.dat_phong.phong
+        luu_tru_hien_tai = hop_dong_hien_tai
+        vai_tro_luu_tru = "Người thuê chính"
+        ngay_bat_dau_luu_tru = hop_dong_hien_tai.ngay_bat_dau
+        ngay_ket_thuc_luu_tru = hop_dong_hien_tai.ngay_ket_thuc
 
-        phong_hien_tai = (
-            hop_dong_hien_tai
-            .dat_phong
-            .phong
+    # Nếu không có hợp đồng chính, kiểm tra lưu trú Người ở cùng
+    # thông qua danh tính cư dân đã xác minh.
+    else:
+        ket_qua_luu_tru = resolve_current_cotenant_residency(
+            request.user
         )
+
+        if (
+            ket_qua_luu_tru.thanh_cong
+            and ket_qua_luu_tru.residency
+        ):
+            luu_tru_hien_tai = ket_qua_luu_tru.residency
+
+            phong_hien_tai = (
+                ket_qua_luu_tru.residency
+                .hop_dong
+                .dat_phong
+                .phong
+            )
+
+            vai_tro_luu_tru = "Người ở cùng"
+
+            ngay_bat_dau_luu_tru = (
+                ket_qua_luu_tru.residency
+                .ngay_vao
+            )
+
+            ngay_ket_thuc_luu_tru = (
+                ket_qua_luu_tru.residency
+                .hop_dong
+                .ngay_ket_thuc
+            )
 
     # =====================================================
     # CONTEXT
     # =====================================================
 
+    cccd_kich_hoat = cccd_da_kich_hoat()
+    ho_so_cccd = None
+    if cccd_kich_hoat:
+        ho_so_cccd = HoSoCCCD.objects.filter(nguoi_thue=nguoi_thue).first()
+
     context = {
 
         "nguoi_thue": nguoi_thue,
+        "cccd_da_kich_hoat": cccd_kich_hoat,
+        "ho_so_cccd": ho_so_cccd,
+        "cccd_da_bo_sung": bool(
+            ho_so_cccd
+            and ho_so_cccd.mat_truoc
+            and ho_so_cccd.mat_sau
+        ),
 
         # Đặt phòng
         "danh_sach_dat_phong": danh_sach_dat_phong,
@@ -483,8 +538,12 @@ def tai_khoan(request):
         "hop_dong_hien_tai": hop_dong_hien_tai,
         "so_hop_dong": so_hop_dong,
 
-        # Phòng
+        # Lưu trú hiện tại
         "phong_hien_tai": phong_hien_tai,
+        "luu_tru_hien_tai": luu_tru_hien_tai,
+        "vai_tro_luu_tru": vai_tro_luu_tru,
+        "ngay_bat_dau_luu_tru": ngay_bat_dau_luu_tru,
+        "ngay_ket_thuc_luu_tru": ngay_ket_thuc_luu_tru,
 
         # Hóa đơn
         "danh_sach_hoa_don": danh_sach_hoa_don,

@@ -1,5 +1,5 @@
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from django.conf import settings
@@ -8,16 +8,18 @@ from django.test import SimpleTestCase
 from django.urls import resolve, reverse
 
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
+from core.dich_vu.hoa_don import due_date_for_period
 from core.models import (
     DatPhong,
     HoaDon,
     HopDong,
+    NguoiOCungPhong,
     NguoiThue,
     NhatKyThaoTac,
     Phong,
     ThongBao,
 )
-from core.views_hoa_don import chot_chi_so_dien_hang_loat
+from core.views_hoa_don import chot_chi_so_dien_hang_loat, _kwh_dien_mo_phong
 
 
 class BulkMeterCloseSourceContractTests(SimpleTestCase):
@@ -38,6 +40,10 @@ class BulkMeterCloseSourceContractTests(SimpleTestCase):
         self.assertIn("css/bulk_meter_close_post_p6.css", template)
         self.assertIn("js/bulk_meter_close_post_p6.js", template)
         self.assertIn("{% csrf_token %}", template)
+        self.assertIn('<input type="hidden" name="action" value="confirm_create">', template)
+        self.assertNotIn('<button class="ndt-f5-button ndt-f5-button--primary" type="submit" name="action"', template)
+        self.assertNotIn('name="action" value="preview"', template)
+        self.assertIn("Tạo 0 bản nháp", template)
         self.assertNotIn("<style", template.lower())
         css = self.source("static/css/bulk_meter_close_post_p6.css")
         self.assertIn(".ndt-f5.ndt-bulk-meter-close", css)
@@ -49,11 +55,12 @@ class BulkMeterCloseRequestTests(BusinessFixture):
     target_year = 2026
 
     def setUp(self):
-        self.room.tien_dien_moi_so = Decimal("3500")
+        self.room.che_do_dien = "mo_phong_demo"
+        self.room.phi_dien_co_dinh = Decimal("150000")
         self.room.tien_nuoc_moi_khoi = Decimal("15000")
         self.room.phi_dich_vu = Decimal("100000")
         self.room.save(update_fields=[
-            "tien_dien_moi_so", "tien_nuoc_moi_khoi", "phi_dich_vu"
+            "che_do_dien", "phi_dien_co_dinh", "tien_nuoc_moi_khoi", "phi_dich_vu"
         ])
         self.contract_one = self.contract(
             start=date(2026, 1, 1),
@@ -61,6 +68,14 @@ class BulkMeterCloseRequestTests(BusinessFixture):
         )
         self.contract_one.so_nguoi_o = 2
         self.contract_one.save(update_fields=["so_nguoi_o"])
+        NguoiOCungPhong.objects.create(
+            hop_dong=self.contract_one,
+            ho_ten="Bulk historical occupant",
+            cccd="000000005099",
+            ngay_vao=date(2026, 1, 1),
+            trang_thai="dang_o",
+            da_xac_minh_boi_admin=True,
+        )
         self.previous = HoaDon.objects.create(
             hop_dong=self.contract_one,
             thang=9,
@@ -86,7 +101,8 @@ class BulkMeterCloseRequestTests(BusinessFixture):
             gia_thue=Decimal("3000000"),
             dien_tich=Decimal("30"),
             so_nguoi_toi_da=2,
-            tien_dien_moi_so=Decimal("4000"),
+            phi_dien_co_dinh=Decimal("80000"),
+            che_do_dien="mo_phong_demo",
             tien_nuoc_moi_khoi=Decimal("20000"),
             phi_dich_vu=Decimal("50000"),
             tien_coc_mac_dinh=Decimal("600000"),
@@ -114,14 +130,11 @@ class BulkMeterCloseRequestTests(BusinessFixture):
 
     def payload(self, **changes):
         payload = {
+            "action": "preview",
+            "co_so": str(self.facility.pk),
             "thang": str(self.target_month),
             "nam": str(self.target_year),
-            "han_thanh_toan": "2026-10-20",
             "hop_dong_ids": [str(self.contract_one.pk), str(self.contract_two.pk)],
-            f"chi_so_cu_{self.contract_one.pk}": "100",
-            f"chi_so_moi_{self.contract_one.pk}": "150",
-            f"chi_so_cu_{self.contract_two.pk}": "0",
-            f"chi_so_moi_{self.contract_two.pk}": "20",
         }
         payload.update(changes)
         return payload
@@ -161,57 +174,118 @@ class BulkMeterCloseRequestTests(BusinessFixture):
             before,
         )
 
-    def test_success_creates_exact_snapshots_notifications_and_audits(self):
+    def test_preview_is_read_only_and_uses_stable_simulated_electricity(self):
         self.login_admin()
         response = self.client.post(self.url(), self.payload())
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["xem_truoc"])
+        self.assertEqual(self.target_invoices().count(), 0)
+        plan = {item["hop_dong"].pk: item for item in response.context["ke_hoach_xem_truoc"]}
+        self.assertEqual(len(plan), 2)
+        kwh = _kwh_dien_mo_phong(self.room.pk, self.target_month, self.target_year)
+        self.assertEqual(plan[self.contract_one.pk]["kwh_dien"], kwh)
+        self.assertEqual(plan[self.contract_one.pk]["tien_dien"], kwh * Decimal("4"))
+        self.assertEqual(plan[self.contract_one.pk]["tien_nuoc"], Decimal("30000"))
+        self.assertEqual(
+            plan[self.contract_one.pk]["tong_tien"],
+            Decimal("2500000") + (kwh * Decimal("4")) + Decimal("30000") + Decimal("100000"),
+        )
+        self.assertEqual(ThongBao.objects.filter(loai="thanh_toan").count(), 0)
+
+    def test_due_dates_are_calculated_per_contract_not_taken_from_posted_value(self):
+        self.contract_one.ngay_thanh_toan_hang_thang = 3
+        self.contract_one.save(update_fields=["ngay_thanh_toan_hang_thang"])
+        self.contract_two.ngay_thanh_toan_hang_thang = 18
+        self.contract_two.save(update_fields=["ngay_thanh_toan_hang_thang"])
+        self.login_admin()
+
+        response = self.client.post(self.url(), self.payload(action="confirm_create"))
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(self.target_invoices().count(), 2)
 
         first = self.target_invoices().get(hop_dong=self.contract_one)
-        self.assertEqual(first.chi_so_dien_cu, Decimal("100"))
-        self.assertEqual(first.chi_so_dien_moi, Decimal("150"))
-        self.assertEqual(first.don_gia_dien, Decimal("3500"))
-        self.assertEqual(first.tien_dien, Decimal("175000"))
-        self.assertEqual(first.tien_nuoc, Decimal("30000"))
-        self.assertEqual(first.tien_dich_vu, Decimal("100000"))
-        self.assertEqual(first.tong_tien, Decimal("2805000"))
-        self.assertEqual(first.nguoi_lap, self.admin)
-
         second = self.target_invoices().get(hop_dong=self.contract_two)
-        self.assertEqual(second.tien_dien, Decimal("80000"))
-        self.assertEqual(second.tien_nuoc, Decimal("20000"))
-        self.assertEqual(second.tien_dich_vu, Decimal("50000"))
-        self.assertEqual(second.tong_tien, Decimal("3150000"))
-        self.assertEqual(ThongBao.objects.filter(loai="thanh_toan").count(), 2)
-        self.assertEqual(
-            NhatKyThaoTac.objects.filter(
-                module="Hóa đơn", hanh_dong="Tạo hàng loạt"
-            ).count(),
-            2,
-        )
+        self.assertEqual(first.han_thanh_toan, date(2026, 11, 3))
+        self.assertEqual(second.han_thanh_toan, date(2026, 11, 18))
 
     def test_unselected_contract_is_not_created(self):
         self.login_admin()
         payload = self.payload()
         payload["hop_dong_ids"] = [str(self.contract_one.pk)]
+        payload["action"] = "confirm_create"
         response = self.client.post(self.url(), payload)
         self.assertEqual(response.status_code, 302)
         self.assertTrue(self.target_invoices().filter(hop_dong=self.contract_one).exists())
         self.assertFalse(self.target_invoices().filter(hop_dong=self.contract_two).exists())
 
-    def test_invalid_second_row_rolls_back_entire_batch(self):
+    def test_created_draft_is_hidden_from_its_tenant(self):
         self.login_admin()
         response = self.client.post(
             self.url(),
-            self.payload(**{f"chi_so_moi_{self.contract_two.pk}": "-1"}),
+            self.payload(action="confirm_create", hop_dong_ids=[str(self.contract_one.pk)]),
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.target_invoices().count(), 0)
-        self.assertEqual(ThongBao.objects.filter(loai="thanh_toan").count(), 0)
+        self.assertEqual(response.status_code, 302)
+        invoice = self.target_invoices().get(hop_dong=self.contract_one)
+        self.assertEqual(invoice.trang_thai, "draft")
+        self.assertIsNone(invoice.ngay_phat_hanh)
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(reverse("hoa_don_cua_toi")), f"HĐ-{invoice.pk}")
+
+    def test_existing_draft_still_uses_the_legacy_publish_endpoint(self):
+        draft = HoaDon.objects.create(
+            hop_dong=self.contract_one, thang=8, nam=2026,
+            tien_phong=Decimal("2500000"), tien_dien=Decimal("0"),
+            tien_nuoc=Decimal("0"), tien_dich_vu=Decimal("0"), phi_khac=Decimal("0"),
+            han_thanh_toan=due_date_for_period(self.contract_one, date(2026, 8, 1)),
+            trang_thai="draft",
+        )
+        self.login_admin()
+        response = self.client.post(
+            reverse("phat_hanh_hoa_don_hang_loat"), {"hoa_don_ids": [str(draft.pk)]},
+        )
+        self.assertEqual(response.status_code, 302)
+        draft.refresh_from_db()
+        self.assertEqual(draft.trang_thai, "chua_thanh_toan")
+
+    def test_missing_fixed_fee_does_not_block_simulated_electricity(self):
+        self.second_room.phi_dien_co_dinh = None
+        self.second_room.save(update_fields=["phi_dien_co_dinh"])
+        self.login_admin()
+        response = self.client.post(
+            self.url(),
+            self.payload(action="confirm_create"),
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.target_invoices().count(), 2)
+
+    def test_simulated_kwh_is_stable_and_preserves_previous_reading(self):
+        first = _kwh_dien_mo_phong(self.room.pk, self.target_month, self.target_year)
+        second = _kwh_dien_mo_phong(self.room.pk, self.target_month, self.target_year)
+        self.assertEqual(first, second)
+        self.assertGreaterEqual(first, Decimal("50"))
+        self.assertLessEqual(first, Decimal("150"))
+
+        self.login_admin()
+        response = self.client.post(
+            self.url(),
+            self.payload(action="confirm_create", hop_dong_ids=[str(self.contract_one.pk)]),
+        )
+        self.assertEqual(response.status_code, 302)
+        invoice = self.target_invoices().get(hop_dong=self.contract_one)
+        self.assertIsNone(invoice.chi_so_dien_cu)
+        self.assertIsNone(invoice.chi_so_dien_moi)
+        self.assertEqual(invoice.kwh_tinh_tien, first)
+        self.assertEqual(invoice.nguon_dien, "mo_phong_demo")
+        self.assertEqual(invoice.don_gia_dien, Decimal("4"))
+        self.assertEqual(invoice.tien_dien, first * Decimal("4"))
+        self.assertEqual(invoice.tien_phong, Decimal("2500000"))
+        self.assertEqual(invoice.tien_nuoc, Decimal("30000"))
+        self.assertEqual(invoice.tien_dich_vu, Decimal("100000"))
         self.assertEqual(
-            NhatKyThaoTac.objects.filter(hanh_dong="Tạo hàng loạt").count(),
-            0,
+            invoice.tong_tien,
+            invoice.tien_phong + invoice.tien_dien + invoice.tien_nuoc + invoice.tien_dich_vu + invoice.phi_khac,
         )
+        self.previous.refresh_from_db()
+        self.assertEqual(self.previous.chi_so_dien_moi, Decimal("100"))
 
     def test_stale_duplicate_rolls_back_entire_batch(self):
         HoaDon.objects.create(
@@ -222,7 +296,7 @@ class BulkMeterCloseRequestTests(BusinessFixture):
             han_thanh_toan=date(2026, 10, 20),
         )
         self.login_admin()
-        response = self.client.post(self.url(), self.payload())
+        response = self.client.post(self.url(), self.payload(action="confirm_create"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.target_invoices().count(), 1)
         self.assertFalse(self.target_invoices().filter(hop_dong=self.contract_one).exists())
@@ -241,7 +315,7 @@ class BulkMeterCloseRequestTests(BusinessFixture):
         self.assertTrue(row.co_hoa_don_sau)
         self.assertFalse(row.co_the_chot)
 
-        response = self.client.post(self.url(), self.payload())
+        response = self.client.post(self.url(), self.payload(action="confirm_create"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.target_invoices().count(), 0)
 
@@ -249,9 +323,71 @@ class BulkMeterCloseRequestTests(BusinessFixture):
         self.contract_two.ngay_bat_dau = date(2026, 11, 1)
         self.contract_two.save(update_fields=["ngay_bat_dau"])
         self.login_admin()
-        response = self.client.post(self.url(), self.payload())
+        response = self.client.post(self.url(), self.payload(action="confirm_create"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.target_invoices().count(), 0)
+
+    def test_initial_partial_period_prorates_rent_and_keeps_other_charges(self):
+        self.contract_two.ngay_bat_dau = date(2026, 10, 10)
+        self.contract_two.save(update_fields=["ngay_bat_dau"])
+        self.login_admin()
+
+        response = self.client.get(self.url(), {"co_so": self.facility.pk, "thang": 10, "nam": 2026})
+        row = next(item for item in response.context["hop_dongs"] if item.pk == self.contract_two.pk)
+        self.assertTrue(row.co_the_chot)
+        self.assertTrue(row.la_ky_mot_phan)
+        self.assertEqual((row.ky_tinh_tu, row.ky_tinh_den, row.so_ngay_tinh), (date(2026, 10, 10), date(2026, 10, 31), 22))
+        self.assertEqual(row.tien_phong_du_kien, Decimal("2129032"))
+
+        response = self.client.post(self.url(), self.payload(
+            action="confirm_create", hop_dong_ids=[str(self.contract_two.pk)],
+        ))
+        self.assertEqual(response.status_code, 302)
+        invoice = self.target_invoices().get(hop_dong=self.contract_two)
+        self.assertEqual(invoice.tien_phong, Decimal("2129032"))
+        full_month_kwh = _kwh_dien_mo_phong(self.second_room.pk, 10, 2026)
+        exact_kwh = full_month_kwh * Decimal("22") / Decimal("31")
+        self.assertEqual(
+            invoice.kwh_tinh_tien,
+            exact_kwh.quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP),
+        )
+        self.assertEqual(
+            invoice.tien_dien,
+            (exact_kwh * Decimal("4")).quantize(Decimal("1"), rounding=ROUND_HALF_UP),
+        )
+        self.assertEqual(invoice.tien_nuoc, Decimal("20000"))
+        self.assertEqual(invoice.tien_dich_vu, Decimal("50000"))
+        self.assertIn("10/10/2026-31/10/2026 (22/31 ngày)", invoice.chi_tiet_phi)
+
+    def test_final_partial_period_prorates_rent_inclusively(self):
+        self.contract_two.ngay_bat_dau = date(2026, 9, 30)
+        self.contract_two.ngay_ket_thuc = date(2026, 12, 29)
+        self.contract_two.save(update_fields=["ngay_bat_dau", "ngay_ket_thuc"])
+        self.login_admin()
+        payload = self.payload(
+            action="confirm_create",
+            thang="12",
+            nam="2026",
+            hop_dong_ids=[str(self.contract_two.pk)],
+        )
+
+        response = self.client.post(self.url(), payload)
+        self.assertEqual(response.status_code, 302)
+        invoice = HoaDon.objects.get(hop_dong=self.contract_two, thang=12, nam=2026)
+        self.assertEqual(invoice.tien_phong, Decimal("2806452"))
+        self.assertIn("01/12/2026-29/12/2026 (29/31 ngày)", invoice.chi_tiet_phi)
+
+    def test_no_invoice_is_created_for_non_overlapping_partial_contract(self):
+        self.contract_two.ngay_bat_dau = date(2027, 1, 1)
+        self.contract_two.ngay_ket_thuc = date(2027, 3, 31)
+        self.contract_two.save(update_fields=["ngay_bat_dau", "ngay_ket_thuc"])
+        self.login_admin()
+        response = self.client.post(
+            self.url(),
+            self.payload(action="confirm_create", hop_dong_ids=[str(self.contract_two.pk)]),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.target_invoices().filter(hop_dong=self.contract_two).exists())
 
     def test_invalid_period_fails_closed_without_writes(self):
         self.login_admin()
@@ -267,7 +403,3 @@ class BulkMeterCloseRequestTests(BusinessFixture):
         self.assertEqual(NhatKyThaoTac.objects.count(), before_audits)
         self.assertEqual(self.target_invoices().count(), 0)
         self.assertEqual(ThongBao.objects.filter(loai="thanh_toan").count(), 0)
-        self.assertEqual(
-            NhatKyThaoTac.objects.filter(hanh_dong="Tạo hàng loạt").count(),
-            0,
-        )

@@ -1,0 +1,111 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+{% block title %}Lưu trú của tôi - NDT MOTEL{% endblock %}
+{% block page_title %}Lưu trú của tôi{% endblock %}
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/resident_my_residency.css' %}?v=resident-contract-access-02">{% endblock %}
+{% block tenant_content %}
+<main class="ndt-f5 ndt-f5-page resident-my-residency">
+  <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+    <header class="ndt-f5-page-header resident-my-residency__header">
+      <div class="ndt-f5-page-header__content">
+        <p class="ndt-f5-eyebrow">NDT MOTEL · THÔNG TIN CƯ TRÚ</p>
+        <h1 class="ndt-f5-page-header__title">Lưu trú của tôi</h1>
+        <p class="ndt-f5-page-header__description">Theo dõi thông tin phòng ở và các yêu cầu liên quan đến thời gian lưu trú của bạn.</p>
+      </div>
+    </header>
+    {% if is_current %}
+    <section class="ndt-f5-panel resident-my-residency__card" aria-label="Thông tin lưu trú hiện tại">
+      <div class="resident-my-residency__identity">
+        <div><p class="ndt-f5-eyebrow">THÔNG TIN CƯ TRÚ</p><h2>{{ residency.ho_ten }}</h2></div>
+        <span class="resident-my-residency__status resident-my-residency__status--success"><i aria-hidden="true"></i>Đang lưu trú</span>
+      </div>
+      <dl class="resident-my-residency__facts">
+        <div><dt>Họ và tên</dt><dd>{{ residency.ho_ten }}</dd></div>
+        <div><dt>Phòng</dt><dd>{{ hop_dong.dat_phong.phong.so_phong }}</dd></div>
+        <div><dt>Hợp đồng lưu trú</dt><dd>{{ hop_dong.so_hop_dong }}</dd></div>
+        <div><dt>Vai trò</dt><dd>Người ở cùng</dd></div>
+        <div><dt>Ngày vào ở</dt><dd>{{ residency.ngay_vao|date:'d/m/Y' }}</dd></div>
+        <div><dt>Hiệu lực đến</dt><dd>{{ hop_dong.ngay_ket_thuc|date:'d/m/Y' }}</dd></div>
+        <div><dt>Trạng thái</dt><dd><span class="resident-my-residency__status resident-my-residency__status--success"><i aria-hidden="true"></i>Đang lưu trú</span></dd></div>
+      </dl>
+      <nav class="resident-my-residency__actions" aria-label="Tiện ích lưu trú">
+        <a class="ndt-f5-button resident-my-residency__button" href="{% url 'resident_smart_room_face_id' %}">Đăng ký Face ID</a>
+        <a class="ndt-f5-button resident-my-residency__button resident-my-residency__button--secondary" href="{% url 'resident_smart_room_permissions' %}">Xem quyền ra vào</a>
+        <a class="ndt-f5-button resident-my-residency__button resident-my-residency__button--secondary" href="{% url 'doi_mat_khau_user' %}">Đổi mật khẩu</a>
+      </nav>
+    </section>
+
+    <section class="ndt-f5-panel resident-my-residency__leave" aria-labelledby="leave-request-title">
+      <div class="resident-my-residency__section-heading">
+        <p class="ndt-f5-eyebrow">RỜI PHÒNG</p>
+        <h2 id="leave-request-title">Yêu cầu rời phòng</h2>
+        <p>Gửi yêu cầu để quản lý xác nhận việc kết thúc lưu trú và thu hồi quyền ra vào của riêng bạn.</p>
+      </div>
+      {% if pending_leave_request %}
+      <div class="resident-my-residency__leave-action">
+        <div class="resident-my-residency__pending" role="status">
+          <strong><span class="resident-my-residency__status resident-my-residency__status--pending"><i aria-hidden="true"></i>Đang chờ xác nhận</span></strong>
+          <p>Yêu cầu gửi lúc {{ pending_leave_request.ngay_tao|date:'H:i, d/m/Y' }} đang được quản lý xem xét.</p>
+        </div>
+        <form method="post" action="{% url 'huy_yeu_cau_roi_luu_tru_cua_toi' pending_leave_request.pk %}">
+          {% csrf_token %}
+          <button class="ndt-f5-button resident-my-residency__button resident-my-residency__button--secondary" type="submit">Hủy yêu cầu</button>
+        </form>
+      </div>
+      {% else %}
+      <div class="resident-my-residency__leave-action">
+        <p class="resident-my-residency__leave-note">Hiện không có yêu cầu nào đang chờ xử lý.</p>
+        <form method="post" action="{% url 'tao_yeu_cau_roi_luu_tru_cua_toi' %}">
+          {% csrf_token %}
+          <button class="ndt-f5-button resident-my-residency__button" type="submit">Yêu cầu rời phòng</button>
+        </form>
+      </div>
+      {% endif %}
+    </section>
+    {% else %}
+    <section class="ndt-f5-empty resident-my-residency__empty" aria-live="polite"><h2 class="ndt-f5-empty__title">Hiện không có nơi ở đang hoạt động.</h2></section>
+    {% endif %}
+
+    {% if leave_requests %}
+    <section class="ndt-f5-panel resident-my-residency__history" aria-labelledby="leave-history-title">
+      <div class="resident-my-residency__section-heading">
+        <p class="ndt-f5-eyebrow">LỊCH SỬ</p>
+        <h2 id="leave-history-title">Yêu cầu rời phòng</h2>
+        <p>Các yêu cầu đã gửi và kết quả xử lý tương ứng.</p>
+      </div>
+      <div class="ndt-f5-table-wrap">
+        <table class="ndt-f5-table resident-my-residency__table">
+          <thead>
+            <tr><th>Thời điểm gửi</th><th>Trạng thái</th><th>Kết quả xử lý</th></tr>
+          </thead>
+          <tbody>
+            {% for leave_request in leave_requests %}
+            <tr>
+              <td data-label="Thời điểm gửi">{{ leave_request.ngay_tao|date:'H:i, d/m/Y' }}</td>
+              <td data-label="Trạng thái">
+                {% if leave_request.trang_thai == 'cho_xac_nhan' %}
+                <span class="resident-my-residency__status resident-my-residency__status--pending"><i aria-hidden="true"></i>{{ leave_request.get_trang_thai_display }}</span>
+                {% elif leave_request.trang_thai == 'da_xac_nhan' %}
+                <span class="resident-my-residency__status resident-my-residency__status--success"><i aria-hidden="true"></i>{{ leave_request.get_trang_thai_display }}</span>
+                {% elif leave_request.trang_thai == 'tu_choi' %}
+                <span class="resident-my-residency__status resident-my-residency__status--danger"><i aria-hidden="true"></i>{{ leave_request.get_trang_thai_display }}</span>
+                {% else %}
+                <span class="resident-my-residency__status resident-my-residency__status--neutral"><i aria-hidden="true"></i>{{ leave_request.get_trang_thai_display }}</span>
+                {% endif %}
+              </td>
+              <td data-label="Kết quả xử lý">
+                {% if leave_request.ly_do_xu_ly %}{{ leave_request.ly_do_xu_ly }}
+                {% elif leave_request.trang_thai == 'cho_xac_nhan' %}Đang chờ quản lý xác nhận.
+                {% elif leave_request.trang_thai == 'da_huy' %}Bạn đã hủy yêu cầu.
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

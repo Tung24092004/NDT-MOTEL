@@ -1,0 +1,22 @@
+.ndt-f5.tenant-smart-overview { --tenant-smart-muted: #617086; color: #172b43; }
+.ndt-f5.tenant-smart-overview .ndt-f5-page-header { padding-block: .25rem; }
+.ndt-f5.tenant-smart-overview .ndt-f5-page-header__description { max-width: 45rem; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__cards { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card { border-top: 3px solid var(--ndt-f5-line-strong); display: flex; flex-direction: column; min-height: 13.25rem; padding: 1.25rem; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--ready { border-top-color: var(--ndt-f5-success); }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--pending { border-top-color: var(--ndt-f5-pending); }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--unavailable { border-top-color: var(--ndt-f5-danger); }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--history { border-top-color: #2f7b93; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card-head { align-items: center; display: flex; gap: .75rem; margin-bottom: 1rem; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card-head h2 { font-size: 1.15rem; margin: 0; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__icon { align-items: center; background: #edf5f8; border-radius: .7rem; color: #216b83; display: inline-flex; flex: 0 0 2.5rem; font-size: 1.15rem; height: 2.5rem; justify-content: center; width: 2.5rem; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--ready .tenant-smart-overview__icon { background: #e3f3ed; color: #176447; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--pending .tenant-smart-overview__icon { background: #fff8e7; color: #aa7412; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card--unavailable .tenant-smart-overview__icon { background: #fff1f1; color: var(--ndt-f5-danger); }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card p { color: var(--tenant-smart-muted); font-size: .9rem; line-height: 1.5; margin: .75rem 0 0; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__count { font-size: 2.25rem; line-height: 1; margin-top: .2rem; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__count-label { color: var(--tenant-smart-muted); font-size: .875rem; margin-top: .35rem; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card-link { align-self: flex-start; color: #216b83; font-size: .9rem; font-weight: 700; margin-top: auto; padding-top: 1rem; text-decoration: none; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card-link:hover { text-decoration: underline; }
+.ndt-f5.tenant-smart-overview .tenant-smart-overview__card-link:focus-visible { border-radius: .25rem; outline: 2px solid #216b83; outline-offset: 3px; }
+@media (max-width: 1000px) { .ndt-f5.tenant-smart-overview .tenant-smart-overview__cards { grid-template-columns: 1fr; } .ndt-f5.tenant-smart-overview .tenant-smart-overview__card { min-height: 0; } }

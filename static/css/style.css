@@ -6311,7 +6311,7 @@ body.ndt-sidebar-collapsed .ndt-sidebar-collapse svg { transform: rotate(180deg)
 
 /* RESPONSIVE */
 @media (max-width: 900px) {
-    body.ndt-premium-ui { padding-left: 0; }
+    body.ndt-premium-ui { padding-left: 0 !important; }
     .ndt-sidebar { transform: translateX(-102%); width: min(280px, 86vw); }
     body.ndt-mobile-nav-open .ndt-sidebar { transform: translateX(0); }
     .ndt-shell-topbar { left: 0; padding: 0 16px; }
@@ -6477,7 +6477,7 @@ body.ndt-sidebar-collapsed .ndt-brand-emblem{width:50px;height:50px;flex-basis:5
 .ndt-member-name{margin-top:8px;font-size:13px;font-weight:760;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ndt-member-role,.ndt-guest-title span{margin-top:3px;font-size:9px!important;letter-spacing:.55px;color:rgba(255,255,255,.72)!important;text-transform:uppercase}
 .ndt-member-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ndt-sidebar-account,.ndt-sidebar-login,.ndt-sidebar-register,.ndt-sidebar-logout{height:41px;border-radius:999px;font-size:11.5px;font-weight:760}
+.ndt-sidebar-account,.ndt-sidebar-login,.ndt-sidebar-register,.ndt-sidebar-logout{height:41px;border-radius:999px}
 .ndt-sidebar-account,.ndt-sidebar-login{background:#00738a;color:#fff;border:1px solid rgba(255,255,255,.36)}
 .ndt-sidebar-logout,.ndt-sidebar-register{background:#00738a;color:#fff;border:1px solid rgba(255,255,255,.36)}
 .ndt-sidebar-account:hover,.ndt-sidebar-login:hover,.ndt-sidebar-logout:hover,.ndt-sidebar-register:hover{background:#00657a;color:#fff}
@@ -6504,6 +6504,10 @@ body.ndt-sidebar-collapsed .ndt-brand-emblem{width:50px;height:50px;flex-basis:5
 .ndt-premium-ui .footer-container{width:min(1480px,calc(100% - 58px))}
 body.ndt-sidebar-collapsed .ndt-flyout{left:calc(var(--ndt-sidebar-mini) + var(--ndt-active-overhang))}
 body.ndt-sidebar-collapsed .ndt-member-identity,body.ndt-sidebar-collapsed .ndt-member-actions,body.ndt-sidebar-collapsed .ndt-guest-title{display:none}
+
+/* Shared outer-page navigation shell.  A page may provide an inset token when
+   its content root has internal gutters; otherwise it aligns to its parent. */
+.ndt-page-breadcrumb-shell{box-sizing:border-box;width:100%;min-width:0;padding-inline:var(--ndt-page-breadcrumb-inline,0)}
 @media(max-height:760px) and (min-width:901px){.ndt-sidebar-brand{height:106px;flex-basis:106px}.ndt-shell-brand-mark.ndt-brand-emblem{width:64px;height:58px}.ndt-brand-emblem svg{width:64px;height:56px}.ndt-shell-brand-copy strong{font-size:17px}.ndt-shell-brand-copy small{font-size:7.5px}.ndt-sidebar-nav{padding-top:12px}.ndt-side-link,.ndt-side-link.is-open{min-height:51px;font-size:14.5px}.ndt-sidebar-bottom{padding-top:9px;padding-bottom:10px}.ndt-member-card{padding:8px 10px}.ndt-member-wordmark,.ndt-guest-title strong{font-size:16px!important}.ndt-member-name{margin-top:5px}}
 @media(max-width:1100px){.ndt-topbar-search{width:min(320px,30vw)}.ndt-topbar-copy{min-width:150px}}
 @media(max-width:900px){:root{--ndt-sidebar:290px;--ndt-active-overhang:0px}.ndt-sidebar-brand{height:116px;flex-basis:116px}.ndt-side-link{min-height:56px;font-size:15px}.ndt-side-link.is-open{width:100%;margin-right:0}.ndt-flyout{left:min(290px,86vw);width:min(470px,calc(100vw - min(290px,86vw) - 12px));border-radius:16px}.ndt-topbar-search{width:min(360px,45vw)}}
@@ -6607,6 +6611,8 @@ body.ndt-auth-opened{overflow:hidden}
 .ndt-auth-tabs{display:flex;gap:8px;margin-bottom:25px}.ndt-auth-tabs button{height:46px;padding:0 20px;border:1px solid transparent;border-radius:999px;background:#fff;color:#566b70;font-size:15px;cursor:pointer}.ndt-auth-tabs button.is-active{border-color:#087d91;color:#08758a;background:#fff}
 .ndt-auth-pane{display:none}.ndt-auth-pane.is-active{display:block}.ndt-auth-pane h2{margin:0 0 8px;font-size:30px;font-weight:620;letter-spacing:-.6px;color:#1a3338}.ndt-auth-pane>p{margin:0 0 24px;color:#667d82;font-size:14px}
 .ndt-auth-pane form{display:grid;gap:15px}.ndt-auth-pane label{display:grid;gap:7px;color:#435a5f;font-size:14px;font-weight:600}.ndt-auth-pane input{width:100%;height:52px;border:1px solid #c4d2d5!important;border-radius:13px!important;background:#fff!important;padding:0 14px!important;font-size:15px!important;outline:0}.ndt-auth-pane input:focus{border-color:#087d91!important;box-shadow:0 0 0 3px rgba(8,125,145,.10)!important}.ndt-auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ndt-auth-submit{height:52px;margin-top:3px;border:0;border-radius:13px;background:#00758a;color:#fff;font-size:16px;font-weight:760;cursor:pointer}.ndt-auth-submit:hover{background:#00677b}.ndt-auth-switch{display:block;margin:18px auto 0;border:0;background:transparent;color:#557177;font-size:14px;cursor:pointer}.ndt-auth-switch strong{color:#00758a}
+.ndt-auth-password{position:relative;display:block}.ndt-auth-password input{padding-right:68px!important}.ndt-auth-password button{position:absolute;right:8px;top:8px;height:36px;border:0;border-radius:9px;background:#edf5f6;color:#00758a;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.ndt-auth-submit:disabled{cursor:wait;opacity:.78}.ndt-auth-error-summary{margin:0 0 14px;padding:10px 12px;border:1px solid #f0b6b6;border-radius:8px;background:#fff4f4;color:#9d2020;font-size:.9rem;line-height:1.45}.ndt-auth-field-error{display:block;margin-top:5px;color:#a61d24;font-size:.79rem;line-height:1.35}.ndt-auth-dialog input[aria-invalid="true"]{border-color:#cf3942!important;box-shadow:0 0 0 2px rgba(207,57,66,.12)!important}
+.ndt-auth-success-summary{margin:0 0 14px;padding:10px 12px;border:1px solid #a9d9c2;border-radius:8px;background:#f1fbf5;color:#17643d;font-size:.9rem;line-height:1.45}
 @media(max-width:1100px){.ndt-topbar-search{width:min(430px,38vw)}.ndt-topbar-copy{min-width:150px}}
 @media(max-width:760px){.ndt-auth-dialog{padding:28px 20px 24px}.ndt-auth-grid{grid-template-columns:1fr}.ndt-auth-pane h2{font-size:25px}}
 @media (max-width: 900px) {

@@ -2,13 +2,14 @@
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.urls import reverse
 
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
 from core.dich_vu.yeu_cau_nguoi_o_cung import (
     approve_request, cancel_request, create_request, reject_request,
     request_supplement, resubmit_request,
 )
-from core.models import NguoiOCungPhong, PhuLucHopDong, ThongBao, YeuCauNguoiOCung
+from core.models import NguoiOCungPhong, PhuLucHopDong, QuyenRaVao, ThongBao, YeuCauNguoiOCung
 
 
 class RequestFoundationTests(BusinessFixture):
@@ -30,6 +31,14 @@ class RequestFoundationTests(BusinessFixture):
         self.assertEqual(first.pk, second.pk)
         self.assertEqual(YeuCauNguoiOCung.objects.count(), 1)
         self.assertFalse(NguoiOCungPhong.objects.exists())
+        notice = ThongBao.objects.get(
+            nguoi_nhan_user=self.admin,
+            ma_tham_chieu=f"COTENANT_REQUEST:{first.pk}:SUBMITTED:{self.admin.pk}",
+        )
+        self.assertEqual(
+            notice.url_lien_ket,
+            reverse("chi_tiet_yeu_cau_nguoi_o_cung", args=[first.pk]),
+        )
 
     def test_pending_lifecycle_revision_and_terminal_immutability(self):
         request = self.request(self.contract())
@@ -39,6 +48,10 @@ class RequestFoundationTests(BusinessFixture):
         resubmitted, changed = resubmit_request(request_id=request.pk, actor=self.user, expected_revision=2, ho_ten="Updated")
         self.assertTrue(changed)
         self.assertEqual((resubmitted.trang_thai, resubmitted.revision, resubmitted.ly_do), ("cho_xac_minh", 3, ""))
+        self.assertTrue(ThongBao.objects.filter(
+            nguoi_nhan_user=self.admin,
+            ma_tham_chieu=f"COTENANT_REQUEST:{request.pk}:RESUBMITTED:3:{self.admin.pk}",
+        ).exists())
         rejected, changed = reject_request(request_id=request.pk, actor=self.admin, expected_revision=3, reason="Khong du dieu kien")
         self.assertTrue(changed)
         self.assertEqual(rejected.trang_thai, "tu_choi")
@@ -75,6 +88,49 @@ class RequestFoundationTests(BusinessFixture):
         self.assertEqual(NguoiOCungPhong.objects.filter(pk=approved.residency_id).count(), 1)
         self.assertEqual(PhuLucHopDong.objects.filter(loai="thay_doi_cu_tru").count(), 1)
         self.assertEqual(ThongBao.objects.filter(ma_tham_chieu=f"COTENANT_REQUEST:{request.pk}:APPROVED").count(), 1)
+
+    def test_approval_snapshots_residency_change_and_grants_canonical_access(self):
+        contract = self.contract()
+        request = self.request(contract, "snapshot-and-access")
+        approved, changed = approve_request(
+            request_id=request.pk, actor=self.admin, expected_revision=1
+        )
+        self.assertTrue(changed)
+        appendix = PhuLucHopDong.objects.get(
+            hop_dong=contract, loai="thay_doi_cu_tru"
+        )
+        snapshot = appendix.thay_doi_nguoi_o_cung.get()
+        self.assertEqual(snapshot.ho_ten, approved.residency.ho_ten)
+        self.assertEqual(snapshot.ngay_hieu_luc, approved.residency.ngay_vao)
+        self.assertEqual(appendix.ngay_hieu_luc, approved.residency.ngay_vao)
+        access = QuyenRaVao.objects.get(nguoi_o_cung=approved.residency)
+        self.assertEqual(
+            (
+                access.hop_dong_id,
+                access.phong_id,
+                access.nguon_cap,
+                access.loai_quyen,
+                access.trang_thai,
+                access.ngay_bat_dau,
+                access.ngay_ket_thuc,
+                access.nguoi_tao_id,
+            ),
+            (
+                contract.pk,
+                contract.dat_phong.phong_id,
+                "duyet_ghep",
+                "nguoi_o_cung",
+                "hoat_dong",
+                approved.residency.ngay_vao,
+                contract.ngay_ket_thuc,
+                self.admin.pk,
+            ),
+        )
+        self.assertIsNotNone(access.active_access_key)
+        self.assertEqual(
+            QuyenRaVao.objects.filter(active_access_key=access.active_access_key).count(),
+            1,
+        )
 
     def test_two_admin_approvals_have_one_winner(self):
         request = self.request(self.contract(), "two-admins")

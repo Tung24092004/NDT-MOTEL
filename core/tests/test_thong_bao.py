@@ -40,7 +40,7 @@ class Phase6NotificationsToastsTests(Phase5BookingFixture):
         inbox = self.client.get(reverse("thong_bao_admin"))
         self.assertContains(inbox, notice.tieu_de)
         detail_url = reverse("chi_tiet_thong_bao_admin", args=[notice.pk])
-        self.assertContains(inbox, f'href="{detail_url}"')
+        self.assertContains(inbox, f'data-notification-fallback-url="{detail_url}"')
         self.assertEqual(inbox.context["so_thong_bao_admin_chua_doc"], 1)
         self.assertEqual(self.client.get(reverse("kiem_tra_thong_bao_admin_moi")).json()["so_chua_doc"], 1)
         object_url = reverse("chi_tiet_hoa_don", args=[invoice.pk])
@@ -75,7 +75,7 @@ class Phase6NotificationsToastsTests(Phase5BookingFixture):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("thong_bao_admin"))
         self.assertTemplateUsed(response, "core/base.html")
-        self.assertContains(response, "notification-inbox")
+        self.assertContains(response, "ndt-notification-feed")
         self.assertContains(response, "css/ui-system.css")
         self.assertContains(response, "Own inbox")
         self.assertNotContains(response, "Foreign inbox")
@@ -87,10 +87,36 @@ class Phase6NotificationsToastsTests(Phase5BookingFixture):
         self.assertContains(response, 'data-notification-badge hidden')
         self.assertEqual(self.client.get(reverse("kiem_tra_thong_bao_admin_moi")).json()["so_chua_doc"], 0)
 
+    def test_outbound_management_does_not_mix_private_admin_inbox(self):
+        outbound = ThongBao.objects.create(
+            nguoi_thue=self.tenant,
+            tieu_de="Outbound tenant notice",
+            noi_dung="Body",
+            loai="he_thong",
+        )
+        inbox = ThongBao.objects.create(
+            nguoi_nhan_user=self.admin,
+            tieu_de="Private admin inbox notice",
+            noi_dung="Body",
+            loai="he_thong",
+        )
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("quan_ly_thong_bao"))
+
+        self.assertEqual(list(response.context["thong_bao"]), [outbound])
+        self.assertEqual(response.context["tong_thong_bao"], 1)
+        self.assertEqual(
+            self.client.get(
+                reverse("chi_tiet_thong_bao", args=[inbox.pk])
+            ).status_code,
+            404,
+        )
+
     def test_empty_admin_inbox_has_styled_empty_state_and_zero_badge(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("thong_bao_admin"))
-        self.assertContains(response, 'class="ndt-f5-empty" role="status"')
+        self.assertContains(response, 'class="ndt-notification-feed__empty" role="status"')
         self.assertContains(response, 'data-notification-badge hidden')
         self.assertContains(response, reverse("kiem_tra_thong_bao_admin_moi"))
 
@@ -179,6 +205,48 @@ class Phase6NotificationsToastsTests(Phase5BookingFixture):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(notice.da_doc)
         self.assertContains(response, "Poll notice")
+
+    def test_open_notification_marks_read_and_redirects_to_related_object(self):
+        destination = reverse("dashboard_admin")
+        notice = ThongBao.objects.create(
+            nguoi_nhan_user=self.admin,
+            tieu_de="Open directly",
+            noi_dung="Body",
+            loai="he_thong",
+            url_lien_ket=destination,
+        )
+        self.client.force_login(self.admin)
+
+        response = self.client.post(reverse("mo_thong_bao", args=[notice.pk]))
+
+        self.assertRedirects(response, destination, fetch_redirect_response=False)
+        notice.refresh_from_db()
+        self.assertTrue(notice.da_doc)
+        self.assertIsNotNone(notice.ngay_doc)
+        self.assertTrue(
+            LichSuThongBao.objects.filter(
+                thong_bao=notice,
+                hanh_dong="doc",
+                nguoi_thuc_hien=self.admin,
+            ).exists()
+        )
+
+    def test_poll_payload_repairs_legacy_vietnamese_and_includes_panel_contract(self):
+        notice = ThongBao.objects.create(
+            nguoi_nhan_user=self.admin,
+            tieu_de="ThÃ´ng bÃ¡o má»›i",
+            noi_dung="YÃªu cáº§u Ä‘Ã£ Ä‘Æ°á»£c gá»­i.",
+            loai="he_thong",
+        )
+        self.client.force_login(self.admin)
+
+        payload = self.client.get(reverse("kiem_tra_thong_bao_admin_moi")).json()
+        item = payload["items"][0]
+
+        self.assertEqual(item["id"], notice.pk)
+        self.assertEqual(item["tieu_de"], "Thông báo mới")
+        self.assertFalse(item["da_doc"])
+        self.assertEqual(item["open_url"], reverse("mo_thong_bao", args=[notice.pk]))
 
     def test_empty_polling_payload_is_safe(self):
         self.client.force_login(self.admin)

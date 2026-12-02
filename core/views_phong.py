@@ -1,6 +1,7 @@
 """Nghiep vu phong."""
 from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, get_object_or_404, redirect
+from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db.models import Q
 from django.db import transaction
@@ -109,9 +110,15 @@ def quan_ly_phong(request):
         trang_thai="bao_tri"
     ).count()
 
+    # Mỗi trang hiển thị tối đa 10 phòng
+    paginator = Paginator(phong, 10)
+    trang_phong = paginator.get_page(request.GET.get("page"))
+
     context = {
 
-        "phong": phong,
+        "phong": trang_phong,
+        "trang_phong": trang_phong,
+        "tong_ket_qua": paginator.count,
 
         "tong_phong": tong_phong,
         "phong_trong": phong_trong,
@@ -335,6 +342,10 @@ def tao_phong(request):
             {
                 "co_so_list": co_so_list,
                 "loai_phong_choices": Phong.LOAI_PHONG,
+                "che_do_dien_choices": Phong.CHE_DO_DIEN,
+                "che_do_dien_selected": request.POST.get(
+                    "che_do_dien", "mo_phong_demo",
+                ),
             }
         )
 
@@ -392,6 +403,12 @@ def tao_phong(request):
     tien_dien_moi_so_raw = request.POST.get(
         "tien_dien_moi_so",
         ""
+    ).strip()
+
+    phi_dien_co_dinh_raw = request.POST.get("phi_dien_co_dinh", "").strip()
+
+    che_do_dien = request.POST.get(
+        "che_do_dien", "mo_phong_demo",
     ).strip()
 
     tien_nuoc_moi_khoi_raw = request.POST.get(
@@ -508,6 +525,10 @@ def tao_phong(request):
 
         return render_form()
 
+    if che_do_dien not in dict(Phong.CHE_DO_DIEN):
+        messages.error(request, "Chế độ điện không hợp lệ.")
+        return render_form()
+
     # =====================================================
     # KIỂM TRA TRƯỜNG BẮT BUỘC
     # =====================================================
@@ -578,6 +599,8 @@ def tao_phong(request):
             tien_dien_moi_so_raw or 0
         )
 
+        phi_dien_co_dinh = Decimal(phi_dien_co_dinh_raw) if phi_dien_co_dinh_raw else None
+
         tien_nuoc_moi_khoi = Decimal(
             tien_nuoc_moi_khoi_raw or 0
         )
@@ -641,6 +664,7 @@ def tao_phong(request):
     if (
         tien_coc_mac_dinh < 0
         or tien_dien_moi_so < 0
+        or (phi_dien_co_dinh is not None and phi_dien_co_dinh < 0)
         or tien_nuoc_moi_khoi < 0
         or phi_dich_vu < 0
     ):
@@ -650,6 +674,14 @@ def tao_phong(request):
             "Các khoản tiền và chi phí không được âm."
         )
 
+        return render_form()
+
+    if che_do_dien == "phi_co_dinh" and phi_dien_co_dinh is None:
+        messages.error(request, "Vui lòng nhập phí điện cố định.")
+        return render_form()
+
+    if che_do_dien == "cong_to_that" and tien_dien_moi_so <= 0:
+        messages.error(request, "Vui lòng nhập đơn giá điện công tơ lớn hơn 0.")
         return render_form()
 
     # =====================================================
@@ -690,6 +722,8 @@ def tao_phong(request):
             so_nguoi_toi_da=so_nguoi_toi_da,
             tien_coc_mac_dinh=tien_coc_mac_dinh,
             tien_dien_moi_so=tien_dien_moi_so,
+            phi_dien_co_dinh=phi_dien_co_dinh,
+            che_do_dien=che_do_dien,
             tien_nuoc_moi_khoi=tien_nuoc_moi_khoi,
             phi_dich_vu=phi_dich_vu,
             tien_ich=tien_ich,
@@ -895,6 +929,13 @@ def sua_phong(request, id):
             {
                 "phong": phong,
                 "cac_co_so": cac_co_so,
+                "che_do_dien_choices": Phong.CHE_DO_DIEN,
+                "che_do_dien_selected": request.POST.get(
+                    "che_do_dien", phong.che_do_dien,
+                ),
+                "tien_dien_moi_so_input": request.POST.get(
+                    "tien_dien_moi_so", str(phong.tien_dien_moi_so),
+                ),
                 "trang_thai_nghiep_vu":
                     phong.trang_thai_nghiep_vu(),
                 "so_nguoi_dang_o":
@@ -1013,11 +1054,6 @@ def sua_phong(request, id):
         ""
     ).strip()
 
-    tien_dien_moi_so_raw = request.POST.get(
-        "tien_dien_moi_so",
-        ""
-    ).strip()
-
     tien_nuoc_moi_khoi_raw = request.POST.get(
         "tien_nuoc_moi_khoi",
         ""
@@ -1032,6 +1068,18 @@ def sua_phong(request, id):
         "tien_coc_mac_dinh",
         ""
     ).strip()
+
+    phi_dien_co_dinh_posted = "phi_dien_co_dinh" in request.POST
+    phi_dien_co_dinh_raw = request.POST.get("phi_dien_co_dinh", "").strip()
+
+    che_do_dien_raw = request.POST.get("che_do_dien")
+    che_do_dien = (
+        phong.che_do_dien
+        if che_do_dien_raw is None
+        else che_do_dien_raw.strip()
+    )
+
+    tien_dien_moi_so_raw = request.POST.get("tien_dien_moi_so")
 
     trang_thai_yeu_cau = request.POST.get(
         "trang_thai",
@@ -1155,6 +1203,10 @@ def sua_phong(request, id):
 
         return render_form()
 
+    if che_do_dien not in dict(Phong.CHE_DO_DIEN):
+        messages.error(request, "Chế độ điện không hợp lệ.")
+        return render_form()
+
     # =====================================================
     # KIỂM TRA CÁC TRƯỜNG BẮT BUỘC
     # =====================================================
@@ -1217,8 +1269,19 @@ def sua_phong(request, id):
             so_nguoi_toi_da_raw
         )
 
-        tien_dien_moi_so = Decimal(
-            tien_dien_moi_so_raw or 0
+        tien_dien_moi_so = (
+            phong.tien_dien_moi_so
+            if tien_dien_moi_so_raw is None
+            else Decimal(tien_dien_moi_so_raw.strip() or 0)
+        )
+
+        phi_dien_co_dinh = (
+            phong.phi_dien_co_dinh
+            if not phi_dien_co_dinh_posted
+            else (
+                Decimal(phi_dien_co_dinh_raw)
+                if phi_dien_co_dinh_raw else None
+            )
         )
 
         tien_nuoc_moi_khoi = Decimal(
@@ -1289,13 +1352,20 @@ def sua_phong(request, id):
 
         return render_form()
 
+    if phi_dien_co_dinh is not None and phi_dien_co_dinh < 0:
+        messages.error(request, "Phí điện cố định không được nhỏ hơn 0.")
+        return render_form()
+
     if tien_dien_moi_so < 0:
+        messages.error(request, "Đơn giá điện công tơ không được nhỏ hơn 0.")
+        return render_form()
 
-        messages.error(
-            request,
-            "Tiền điện không được nhỏ hơn 0."
-        )
+    if che_do_dien == "phi_co_dinh" and phi_dien_co_dinh is None:
+        messages.error(request, "Vui lòng nhập phí điện cố định.")
+        return render_form()
 
+    if che_do_dien == "cong_to_that" and tien_dien_moi_so <= 0:
+        messages.error(request, "Vui lòng nhập đơn giá điện công tơ lớn hơn 0.")
         return render_form()
 
     if tien_nuoc_moi_khoi < 0:
@@ -1493,9 +1563,11 @@ def sua_phong(request, id):
             so_nguoi_toi_da
         )
 
-        phong.tien_dien_moi_so = (
-            tien_dien_moi_so
-        )
+        phong.phi_dien_co_dinh = phi_dien_co_dinh
+
+        phong.che_do_dien = che_do_dien
+
+        phong.tien_dien_moi_so = tien_dien_moi_so
 
         phong.tien_nuoc_moi_khoi = (
             tien_nuoc_moi_khoi

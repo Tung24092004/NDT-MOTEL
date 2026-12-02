@@ -4,11 +4,14 @@ from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from core.dich_vu.dat_phong import require_tenant
 from core.dich_vu.hop_dong import require_admin
 from core.dich_vu.luu_tru import queryset_hop_dong_luu_tru_hien_tai
+from core.dich_vu.thong_bao import create_notification
+from core.dich_vu.thong_bao_quan_tri import notify_admin_event
 from core.models import LichSuSuaChua, NguoiThue, Phong, YeuCauSuaChua
 
 
@@ -67,6 +70,25 @@ def create_repair_request(*, actor, tenant_id, room_id, title, content, issue_ty
         yeu_cau=repair, hanh_dong="tao", trang_thai_moi="moi",
         noi_dung="Tao yeu cau sua chua.", nguoi_thuc_hien=actor,
     )
+    tenant_url = reverse("chi_tiet_yeu_cau_sua_chua_cua_toi", args=[repair.pk])
+    if actor and (actor.is_staff or actor.is_superuser):
+        create_notification(
+            recipient=tenant,
+            reference=f"REPAIR:{repair.pk}:CREATED_BY_ADMIN",
+            notice_type="bao_tri",
+            priority="quan_trong" if priority in ("cao", "khan_cap") else "binh_thuong",
+            title="Yêu cầu sửa chữa mới",
+            text=f"Yêu cầu '{repair.tieu_de}' cho phòng {room.so_phong} đã được tạo.",
+            url=tenant_url,
+        )
+    else:
+        notify_admin_event(
+            reference=f"REPAIR:{repair.pk}:SUBMITTED",
+            notification_type="bao_tri",
+            title="Yêu cầu sửa chữa mới",
+            text=f"{tenant.ho_ten} đã gửi yêu cầu '{repair.tieu_de}' cho phòng {room.so_phong}.",
+            url=reverse("chi_tiet_sua_chua", args=[repair.pk]),
+        )
     return repair
 
 
@@ -100,5 +122,19 @@ def transition_repair_request(*, actor, repair_id, target_status, handler, cost,
         trang_thai_cu=old_status, trang_thai_moi=target_status,
         noi_dung="Chuyen trang thai sua chua: %s -> %s." % (old_status, target_status),
         nguoi_thuc_hien=actor,
+    )
+    create_notification(
+        recipient=repair.nguoi_thue,
+        reference=f"REPAIR:{repair.pk}:STATUS:{target_status}",
+        notice_type="bao_tri",
+        priority="quan_trong" if target_status == "tu_choi" else "binh_thuong",
+        title={
+            "dang_xu_ly": "Yêu cầu sửa chữa đang được xử lý",
+            "cho_thay_the": "Yêu cầu sửa chữa chờ thay thế",
+            "hoan_thanh": "Yêu cầu sửa chữa đã hoàn thành",
+            "tu_choi": "Yêu cầu sửa chữa bị từ chối",
+        }[target_status],
+        text=f"Yêu cầu '{repair.tieu_de}' của bạn đã chuyển sang trạng thái {repair.get_trang_thai_display()}.",
+        url=reverse("chi_tiet_yeu_cau_sua_chua_cua_toi", args=[repair.pk]),
     )
     return repair

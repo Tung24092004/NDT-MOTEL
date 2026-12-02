@@ -1,0 +1,18 @@
+{% extends "core/tenant_base.html" %}
+{% block title %}Lịch sử yêu cầu ở ghép - NDT MOTEL{% endblock %}
+{% block page_title %}Lịch sử yêu cầu ở ghép{% endblock %}
+{% block tenant_content %}
+<section class="ndt-f5-card">
+    <h1>Lịch sử yêu cầu ở ghép</h1>
+    <p>Chức năng ở ghép cũ đã ngừng tiếp nhận và xử lý yêu cầu. Các yêu cầu trước đây được giữ lại để tra cứu.</p>
+    <p><a href="{% url 'nguoi_o_cung_cua_toi' %}">Người ở cùng theo hợp đồng hiện tại</a></p>
+    <h2>Yêu cầu gửi đến phòng của bạn</h2>
+    {% for yc in yeu_cau_can_duyet %}
+    <p><a href="{% url 'chi_tiet_yeu_cau_ghep' yc.id %}">{{ yc.ho_ten }} — {{ yc.get_trang_thai_display }}</a></p>
+    {% empty %}<p>Không có yêu cầu.</p>{% endfor %}
+    <h2>Yêu cầu bạn đã gửi</h2>
+    {% for yc in yeu_cau_da_gui %}
+    <p><a href="{% url 'chi_tiet_yeu_cau_ghep' yc.id %}">{{ yc.ho_ten }} — {{ yc.get_trang_thai_display }}</a></p>
+    {% empty %}<p>Không có yêu cầu.</p>{% endfor %}
+</section>
+{% endblock %}

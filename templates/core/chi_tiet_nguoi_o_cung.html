@@ -1,24 +1,939 @@
-{% extends "core/base.html" %}{% load static %}
-{% block title %}{{ nguoi.ho_ten }} - NDT MOTEL{% endblock %}{% block page_title %}Chi tiết người cùng ở{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}{{ nguoi.ho_ten }} - NDT MOTEL{% endblock %}
+{% block page_title %}Chi tiết người cùng ở{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">
+
+<style>
+.ndt-community-management.rd-compact {
+    --rd-primary: #087975;
+    --rd-text: #103642;
+    --rd-muted: #607986;
+    --rd-border: #d5e3e5;
+    --rd-soft: #eaf3f4;
+    padding: 12px 18px !important;
+    background: transparent !important;
+    color: var(--rd-text);
+    min-height: 0;
+}
+.rd-compact * { box-sizing: border-box; }
+.rd-compact .rd-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+    max-width: none !important;
+    margin: 0;
+    padding: 0;
+}
+.rd-compact .rd-header,
+.rd-compact .rd-heading,
+.rd-compact .rd-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.rd-compact h1 {
+    margin: 0 0 5px;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--rd-text) !important;
+}
+.rd-compact h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--rd-text);
+}
+.rd-compact .rd-header p {
+    margin: 0;
+    color: var(--rd-muted);
+    font-size: 13px;
+}
+.rd-compact .rd-muted {
+    color: var(--rd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.rd-compact .rd-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid var(--rd-border);
+    border-radius: 7px;
+    background: white;
+    color: var(--rd-primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+.rd-compact .rd-button:hover { background: var(--rd-soft); }
+.rd-compact .rd-button--primary {
+    border-color: var(--rd-primary);
+    background: var(--rd-primary);
+    color: white !important;
+}
+.rd-compact .rd-button--primary:hover { background: #056460; }
+.rd-compact .rd-button--danger {
+    color: #b42332;
+    border-color: #e4b9be;
+}
+.rd-compact .rd-button--danger:hover { background: #fff3f4; }
+.rd-compact .rd-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Nhận diện hồ sơ */
+.rd-compact .rd-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px 19px;
+    border-radius: 10px;
+    background: linear-gradient(115deg,#08545e,#087975);
+    color: white;
+}
+.rd-compact .rd-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.rd-compact .rd-avatar {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.14);
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+}
+.rd-compact .rd-profile h2 {
+    margin: 0 0 5px;
+    color: white !important;
+    font-size: 21px;
+}
+.rd-compact .rd-profile p {
+    margin: 0;
+    color: #cce5e4;
+    font-size: 12px;
+}
+.rd-compact .rd-profile .ndt-f5-badge {
+    padding: 6px 10px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.12) !important;
+    color: white !important;
+    font-size: 12px;
+}
+
+/* Hai khung thông tin */
+.rd-compact .rd-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: stretch;
+    gap: 13px;
+}
+.rd-compact .rd-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--rd-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.rd-compact .rd-heading { margin-bottom: 12px; }
+.rd-compact .rd-facts {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    flex: 1;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--rd-border);
+    border-radius: 8px;
+}
+.rd-compact .rd-facts > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 9px 12px;
+    border-bottom: 1px solid #e1e9eb;
+}
+.rd-compact .rd-facts > div:nth-child(odd) {
+    border-right: 1px solid #e1e9eb;
+}
+.rd-compact .rd-facts > .rd-full {
+    grid-column: 1 / -1;
+    border-right: 0;
+}
+.rd-compact .rd-facts > div:last-child { border-bottom: 0; }
+.rd-compact .rd-facts dt {
+    color: var(--rd-muted);
+    font-size: 12px;
+}
+.rd-compact .rd-facts dd {
+    margin: 4px 0 0;
+    color: var(--rd-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.rd-compact .rd-note {
+    padding: 10px 12px;
+    margin-top: 10px;
+    border-radius: 7px;
+    background: #f5f9fa;
+    color: var(--rd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Trạng thái và sức chứa */
+.rd-compact .rd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--rd-muted);
+    font-size: 12px;
+    font-weight: 750;
+}
+.rd-compact .rd-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.rd-compact .rd-green { color: #087454 !important; }
+.rd-compact .rd-warning { color: #a66b0a !important; }
+.rd-compact .rd-danger { color: #b42332 !important; }
+.rd-compact .rd-capacity {
+    padding: 12px;
+    margin-top: 10px;
+    border: 1px solid #c9e0dd;
+    border-radius: 8px;
+    background: #f0f8f6;
+}
+.rd-compact .rd-capacity-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+.rd-compact .rd-capacity-head strong {
+    color: var(--rd-primary);
+    font-size: 24px;
+    font-weight: 800;
+}
+.rd-compact .rd-capacity-head span {
+    color: var(--rd-muted);
+    font-size: 12px;
+}
+.rd-compact .rd-track {
+    height: 7px;
+    margin: 9px 0;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #dcebea;
+}
+.rd-compact .rd-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    background: var(--rd-primary);
+}
+.rd-compact .rd-alert {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-left: 3px solid #c38b2c;
+    border-radius: 6px;
+    background: #fffaf0;
+    color: #956710;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* Thao tác quản trị */
+.rd-compact .rd-action-panel {
+    border-left: 3px solid var(--rd-primary);
+}
+.rd-compact .rd-action-panel .rd-heading { margin-bottom: 8px; }
+.rd-compact .rd-action-panel p { margin: 4px 0 8px; }
+.rd-compact .rd-action-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.rd-compact form { margin: 0; }
+
+/* Chỉnh sửa và nội dung bổ sung */
+.rd-compact .rd-details {
+    min-width: 0;
+    border: 1px solid var(--rd-border);
+    border-radius: 9px;
+    background: white;
+}
+.rd-compact .rd-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px;
+    color: var(--rd-primary);
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.rd-compact summary::-webkit-details-marker { display: none; }
+.rd-compact .rd-details > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.rd-compact .rd-details[open] > summary::after {
+    transform: rotate(225deg);
+}
+.rd-compact .rd-details-body {
+    padding: 13px 15px;
+    border-top: 1px solid var(--rd-border);
+}
+.rd-compact .rd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+}
+.rd-compact .rd-form-full { grid-column: 1 / -1; }
+.rd-compact .ndt-f5-field { min-width: 0; margin: 0; }
+.rd-compact .ndt-f5-label {
+    color: var(--rd-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.rd-compact .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: white;
+    color: var(--rd-text);
+    font-size: 13px;
+}
+.rd-compact textarea.ndt-f5-control {
+    min-height: 65px;
+    resize: vertical;
+}
+.rd-compact .rd-save {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--rd-border);
+}
+
+/* Danh sách cùng hợp đồng */
+.rd-compact .rd-members {
+    max-height: 260px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.rd-compact .rd-member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rd-border);
+}
+.rd-compact .rd-member:last-child { border-bottom: 0; }
+.rd-compact .rd-member .rd-avatar {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+    border-radius: 8px;
+    background: #e7f2f1;
+    color: var(--rd-primary);
+    font-size: 14px;
+}
+.rd-compact .rd-member strong {
+    display: block;
+    font-size: 13px;
+}
+.rd-compact :focus-visible {
+    outline: 2px solid var(--rd-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 800px) {
+    .rd-compact .rd-grid { grid-template-columns: 1fr; }
+    .rd-compact .rd-form-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+@media (max-width: 550px) {
+    .ndt-community-management.rd-compact { padding: 10px !important; }
+    .rd-compact h1 { font-size: 23px; }
+    .rd-compact .rd-panel { padding: 12px; }
+    .rd-compact .rd-form-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="ndt-f5 ndt-community-management"><div class="community" data-community-screen="resident-detail">
-{% url 'quan_ly_nguoi_o_cung' as residents_url %}{% include 'core/community/p6j_page_header.html' with breadcrumb='Quản trị / Người cùng ở / Chi tiết' title=nguoi.ho_ten subtitle='Cập nhật hồ sơ cư trú và xử lý trạng thái người cùng ở.' action_url=residents_url action_label='Về danh sách' %}
-<div class="community-detail-grid"><main class="community-main">
-<section class="ndt-f5-card"><div class="community-panel__head"><div><span class="community-eyebrow">Hồ sơ cư trú</span><h2>Thông tin hiện tại</h2></div>{% include 'core/partials/community_status_badge.html' with resident=nguoi %}</div><dl class="community-facts"><div><dt>Phòng</dt><dd>{{ phong.so_phong }} - {{ phong.co_so.ten_co_so }}</dd></div><div><dt>Hợp đồng</dt><dd>{{ hop_dong.so_hop_dong }}</dd></div><div><dt>Chủ hợp đồng</dt><dd>{{ hop_dong.dat_phong.nguoi_thue.ho_ten }}</dd></div><div><dt>Xác minh</dt><dd>{{ trang_thai_xac_minh }}</dd></div><div><dt>Lưu trú</dt><dd>{{ dang_luu_tru|yesno:'Đang lưu trú,Chưa đủ điều kiện' }}</dd></div><div><dt>Face ID</dt><dd>{% if face_profile %}{{ face_profile.get_trang_thai_display }}{% else %}Chưa có hồ sơ{% endif %}</dd></div><div><dt>Quyền ra vào</dt><dd>{% if quyen_ra_vao %}{{ quyen_ra_vao.get_trang_thai_display }}{% if not quyen_con_hieu_luc %} · không còn hiệu lực{% endif %}{% else %}Chưa cấp{% endif %}</dd></div><div><dt>Quan hệ</dt><dd>{{ nguoi.quan_he|default:'Chưa cập nhật' }}</dd></div><div><dt>Ngày vào</dt><dd>{{ nguoi.ngay_vao|date:'d/m/Y' }}</dd></div><div><dt>Ngày rời</dt><dd>{{ nguoi.ngay_ra|date:'d/m/Y'|default:'Chưa có' }}</dd></div><div><dt>Số điện thoại</dt><dd>{{ nguoi.so_dien_thoai|default:'Chưa cập nhật' }}</dd></div><div><dt>CCCD</dt><dd>{{ nguoi.cccd|default:'Chưa cập nhật' }}</dd></div></dl>{% if ly_do_chua_du_dieu_kien %}<div class="ndt-f5-alert ndt-f5-alert--warning">{{ ly_do_chua_du_dieu_kien }}</div>{% endif %}</section>
-<form class="ndt-f5-card community-form" method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">{% csrf_token %}<div><span class="community-eyebrow">Cập nhật hồ sơ</span><h2>Thông tin người cùng ở</h2></div><div class="community-form__grid">
-<div class="ndt-f5-field community-form__full"><label class="ndt-f5-label" for="resident-name">Họ và tên <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="resident-name" name="ho_ten" value="{{ nguoi.ho_ten }}" required></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-birth">Ngày sinh</label><input class="ndt-f5-control" id="resident-birth" type="date" name="ngay_sinh" value="{{ nguoi.ngay_sinh|date:'Y-m-d' }}"></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-gender">Giới tính</label><select class="ndt-f5-control" id="resident-gender" name="gioi_tinh"><option value="">Chưa cập nhật</option><option value="nam" {% if nguoi.gioi_tinh == 'nam' %}selected{% endif %}>Nam</option><option value="nu" {% if nguoi.gioi_tinh == 'nu' %}selected{% endif %}>Nữ</option><option value="khac" {% if nguoi.gioi_tinh == 'khac' %}selected{% endif %}>Khác</option></select></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-phone">Số điện thoại</label><input class="ndt-f5-control" id="resident-phone" type="tel" name="so_dien_thoai" value="{{ nguoi.so_dien_thoai }}"></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-id">CCCD</label><input class="ndt-f5-control" id="resident-id" name="cccd" value="{{ nguoi.cccd }}" maxlength="20"></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-relation">Quan hệ</label><input class="ndt-f5-control" id="resident-relation" name="quan_he" value="{{ nguoi.quan_he }}" maxlength="50"></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-status">Trạng thái</label><select class="ndt-f5-control" id="resident-status" name="trang_thai">{% for value, label in nguoi.TRANG_THAI %}<option value="{{ value }}" {% if nguoi.trang_thai == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="resident-end">Ngày rời</label><input class="ndt-f5-control" id="resident-end" type="date" name="ngay_ra" value="{{ nguoi.ngay_ra|date:'Y-m-d' }}"></div><div class="ndt-f5-field community-form__full"><label class="ndt-f5-label" for="resident-note">Ghi chú</label><textarea class="ndt-f5-control" id="resident-note" name="ghi_chu" rows="4">{{ nguoi.ghi_chu }}</textarea></div>
-</div><div class="community-form__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit" name="hanh_dong" value="cap_nhat">Lưu thay đổi</button></div></form>
-<section class="ndt-f5-card"><div class="community-panel__head"><div><h2>Người đang ở cùng hợp đồng</h2><p>Không bao gồm chủ hợp đồng</p></div></div>{% if danh_sach_nguoi_o %}<div class="community-mini-list">{% for n in danh_sach_nguoi_o %}<div class="community-mini-item"><strong>{{ n.ho_ten }}</strong><span>{{ n.quan_he|default:'Chưa rõ quan hệ' }} · vào {{ n.ngay_vao|date:'d/m/Y' }}</span></div>{% endfor %}</div>{% else %}<p class="community-muted">Không có người cùng ở đang hoạt động.</p>{% endif %}</section>
-</main><aside class="community-side">
-<section class="ndt-f5-card"><h2>Sức chứa phòng</h2><dl class="community-facts community-facts--stack"><div><dt>Đang ở</dt><dd>{{ so_nguoi_dang_o }}/{{ suc_chua }}</dd></div><div><dt>Còn lại</dt><dd>{{ so_cho_con_lai }} chỗ</dd></div></dl></section>
-<section class="ndt-f5-card"><h2>Thao tác trạng thái</h2><p class="community-muted">Admin chỉ xác minh sau khi đối chiếu giấy tờ gốc. Hệ thống không đối chiếu CCCD với cơ sở dữ liệu nhà nước.</p>{% if ly_do_khong_the_xac_minh and not nguoi.da_xac_minh_boi_admin %}<div class="ndt-f5-alert ndt-f5-alert--warning">Chưa thể xác minh: {{ ly_do_khong_the_xac_minh }}</div>{% endif %}<div class="community-action-stack">{% if not nguoi.da_xac_minh_boi_admin or nguoi.trang_thai == 'cho_bo_sung' or nguoi.trang_thai == 'cho_xac_minh' or nguoi.trang_thai == 'da_xac_minh' %}<form method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--primary" type="submit" name="hanh_dong" value="xac_minh" {% if not co_the_xac_minh %}disabled aria-disabled="true"{% endif %}>{% if co_the_xac_minh %}Admin xác minh{% else %}Chưa thể xác minh{% endif %}</button></form><form method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--secondary" type="submit" name="hanh_dong" value="cho_bo_sung">Yêu cầu bổ sung</button></form><form method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--danger" type="submit" name="hanh_dong" value="tu_choi">Từ chối hồ sơ</button></form>{% endif %}{% if nguoi.trang_thai == 'dang_o' and nguoi.da_xac_minh_boi_admin %}<form method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}" data-community-confirm data-confirm-title="Ghi nhận rời phòng" data-confirm-message="Quyền ra vào đang hoạt động của người này sẽ hết hạn.">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--secondary" type="submit" name="hanh_dong" value="roi_phong">Ghi nhận rời phòng</button></form>{% elif nguoi.trang_thai == 'da_roi' and nguoi.da_xac_minh_boi_admin %}<form method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}" data-community-confirm data-confirm-title="Khôi phục cư trú" data-confirm-message="Backend sẽ kiểm tra hợp đồng và sức chứa trước khi khôi phục.">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--secondary" type="submit" name="hanh_dong" value="quay_lai">Đánh dấu đang ở lại</button></form>{% endif %}<form method="post" action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}" data-community-confirm data-confirm-danger="true" data-confirm-title="Xóa hồ sơ người cùng ở" data-confirm-message="Hồ sơ và các quyền không thuộc legacy sẽ bị xóa theo backend hiện tại.">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--danger" type="submit" name="hanh_dong" value="xoa" data-confirm-danger="true">Xóa hồ sơ</button></form></div></section>
-</aside></div>
+<main class="ndt-f5 ndt-community-management ndt-f5-page rd-compact">
+
+<div class="community rd-container" data-community-screen="resident-detail">
+
+    {% url 'quan_ly_nguoi_o_cung' as residents_url %}
+
+    <!-- Tiêu đề -->
+    <header class="rd-header">
+        <div>
+            <h1>Chi tiết người cùng ở</h1>
+            <p>Hồ sơ cá nhân và tình trạng cư trú.</p>
+        </div>
+        <a class="rd-button" href="{{ residents_url }}">
+            ← Về danh sách
+        </a>
+    </header>
+
+    <!-- Nhận diện hồ sơ -->
+    <section class="rd-profile">
+        <div class="rd-person">
+            <span class="rd-avatar" aria-hidden="true">
+                {{ nguoi.ho_ten|first|upper }}
+            </span>
+            <div>
+                <h2>{{ nguoi.ho_ten }}</h2>
+                <p>
+                    Phòng {{ phong.so_phong }}
+                    · {{ phong.co_so.ten_co_so }}
+                    · {{ hop_dong.so_hop_dong }}
+                </p>
+            </div>
+        </div>
+
+        <div class="resident-status">
+            {% include 'core/partials/community_status_badge.html' with resident=nguoi %}
+        </div>
+    </section>
+
+    <!-- Thông tin chính -->
+    <div class="rd-grid">
+
+        <!-- Hồ sơ cá nhân -->
+        <section class="rd-panel">
+            <div class="rd-heading">
+                <h2>Thông tin cá nhân</h2>
+                <button class="rd-button"
+                        type="button"
+                        id="resident-edit-toggle"
+                        aria-controls="resident-edit-panel"
+                        aria-expanded="false">
+                    Chỉnh sửa
+                </button>
+            </div>
+
+            <dl class="rd-facts">
+                <div>
+                    <dt>Họ và tên</dt>
+                    <dd>{{ nguoi.ho_ten }}</dd>
+                </div>
+                <div>
+                    <dt>CCCD</dt>
+                    <dd>{{ nguoi.cccd|default:'Chưa cập nhật' }}</dd>
+                </div>
+                <div>
+                    <dt>Ngày sinh</dt>
+                    <dd>{{ nguoi.ngay_sinh|date:'d/m/Y'|default:'Chưa cập nhật' }}</dd>
+                </div>
+                <div>
+                    <dt>Giới tính</dt>
+                    <dd>{{ nguoi.get_gioi_tinh_display|default:'Chưa cập nhật' }}</dd>
+                </div>
+                <div>
+                    <dt>Số điện thoại</dt>
+                    <dd>{{ nguoi.so_dien_thoai|default:'Chưa cập nhật' }}</dd>
+                </div>
+                <div>
+                    <dt>Quan hệ với chủ hợp đồng</dt>
+                    <dd>{{ nguoi.quan_he|default:'Chưa cập nhật' }}</dd>
+                </div>
+                <div>
+                    <dt>Ngày vào</dt>
+                    <dd>{{ nguoi.ngay_vao|date:'d/m/Y' }}</dd>
+                </div>
+                <div>
+                    <dt>Ngày rời</dt>
+                    <dd>{{ nguoi.ngay_ra|date:'d/m/Y'|default:'Chưa có' }}</dd>
+                </div>
+            </dl>
+
+            {% if nguoi.ghi_chu %}
+                <div class="rd-note">
+                    <strong>Ghi chú:</strong>
+                    {{ nguoi.ghi_chu|linebreaksbr }}
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Điều kiện cư trú -->
+        <section class="rd-panel">
+            <div class="rd-heading">
+                <h2>Thông tin cư trú và ra vào</h2>
+            </div>
+
+            <dl class="rd-facts">
+                <div>
+                    <dt>Chủ hợp đồng</dt>
+                    <dd>{{ hop_dong.dat_phong.nguoi_thue.ho_ten }}</dd>
+                </div>
+                <div>
+                    <dt>Hợp đồng</dt>
+                    <dd>{{ hop_dong.so_hop_dong }}</dd>
+                </div>
+                <div>
+                    <dt>Xác minh danh tính</dt>
+                    <dd>
+                        <span class="rd-status {% if nguoi.da_xac_minh_boi_admin %}rd-green{% else %}rd-warning{% endif %}">
+                            {{ trang_thai_xac_minh }}
+                        </span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Điều kiện lưu trú</dt>
+                    <dd>
+                        <span class="rd-status {% if dang_luu_tru %}rd-green{% else %}rd-warning{% endif %}">
+                            {{ dang_luu_tru|yesno:'Đang lưu trú,Chưa đủ điều kiện' }}
+                        </span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Face ID</dt>
+                    <dd>
+                        {% if face_profile %}
+                            {{ face_profile.get_trang_thai_display }}
+                        {% else %}
+                            Chưa có hồ sơ
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Quyền ra vào</dt>
+                    <dd>
+                        {% if quyen_ra_vao %}
+                            {{ quyen_ra_vao.get_trang_thai_display }}
+                            {% if not quyen_con_hieu_luc %}
+                                <span class="rd-muted">· Không còn hiệu lực</span>
+                            {% endif %}
+                        {% else %}
+                            Chưa cấp
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            <!-- Sức chứa phòng -->
+            <div class="rd-capacity">
+                <div class="rd-capacity-head">
+                    <span>Sức chứa phòng</span>
+                    <strong>{{ so_nguoi_dang_o }}/{{ suc_chua }}</strong>
+                </div>
+
+                <div class="rd-track"
+                     role="progressbar"
+                     aria-label="Mức sử dụng sức chứa phòng"
+                     aria-valuemin="0"
+                     aria-valuemax="{{ suc_chua }}"
+                     aria-valuenow="{{ so_nguoi_dang_o }}">
+                    <span class="rd-fill"
+                          data-capacity-percent="{% widthratio so_nguoi_dang_o suc_chua 100 %}">
+                    </span>
+                </div>
+
+                <span class="rd-muted">
+                    Còn lại <strong>{{ so_cho_con_lai }} chỗ</strong>
+                </span>
+            </div>
+
+            {% if ly_do_chua_du_dieu_kien %}
+                <div class="rd-alert">
+                    {{ ly_do_chua_du_dieu_kien }}
+                </div>
+            {% endif %}
+        </section>
+
+    </div>
+
+    <!-- Thao tác quản trị -->
+    <section class="rd-panel rd-action-panel">
+
+        <div class="rd-heading">
+            <h2>Quản lý trạng thái cư trú</h2>
+        </div>
+
+        {% if not nguoi.da_xac_minh_boi_admin or nguoi.trang_thai == 'cho_bo_sung' or nguoi.trang_thai == 'cho_xac_minh' or nguoi.trang_thai == 'da_xac_minh' %}
+            <p class="rd-muted">
+                Chỉ xác minh sau khi đối chiếu giấy tờ gốc.
+                Hệ thống không đối chiếu CCCD với cơ sở dữ liệu nhà nước.
+            </p>
+        {% endif %}
+
+        {% if ly_do_khong_the_xac_minh and not nguoi.da_xac_minh_boi_admin %}
+            <div class="rd-alert">
+                Chưa thể xác minh: {{ ly_do_khong_the_xac_minh }}
+            </div>
+        {% endif %}
+
+        <div class="rd-action-buttons">
+
+            {% if not nguoi.da_xac_minh_boi_admin or nguoi.trang_thai == 'cho_bo_sung' or nguoi.trang_thai == 'cho_xac_minh' or nguoi.trang_thai == 'da_xac_minh' %}
+
+                <form method="post"
+                      action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">
+                    {% csrf_token %}
+                    <button class="rd-button rd-button--primary"
+                            type="submit"
+                            name="hanh_dong"
+                            value="xac_minh"
+                            {% if not co_the_xac_minh %}disabled aria-disabled="true"{% endif %}>
+                        {% if co_the_xac_minh %}
+                            Admin xác minh
+                        {% else %}
+                            Chưa thể xác minh
+                        {% endif %}
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">
+                    {% csrf_token %}
+                    <button class="rd-button"
+                            type="submit"
+                            name="hanh_dong"
+                            value="cho_bo_sung">
+                        Yêu cầu bổ sung
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">
+                    {% csrf_token %}
+                    <button class="rd-button rd-button--danger"
+                            type="submit"
+                            name="hanh_dong"
+                            value="tu_choi">
+                        Từ chối hồ sơ
+                    </button>
+                </form>
+
+            {% endif %}
+
+            {% if nguoi.trang_thai == 'dang_o' and nguoi.da_xac_minh_boi_admin %}
+
+                <form method="post"
+                      action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}"
+                      data-community-confirm
+                      data-confirm-title="Ghi nhận rời phòng"
+                      data-confirm-message="Quyền ra vào đang hoạt động của người này sẽ hết hạn.">
+
+                    {% csrf_token %}
+                    <button class="rd-button rd-button--primary"
+                            type="submit"
+                            name="hanh_dong"
+                            value="roi_phong">
+                        Ghi nhận rời phòng
+                    </button>
+                </form>
+
+            {% elif nguoi.trang_thai == 'da_roi' and nguoi.da_xac_minh_boi_admin %}
+
+                <form method="post"
+                      action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}"
+                      data-community-confirm
+                      data-confirm-title="Khôi phục cư trú"
+                      data-confirm-message="Backend sẽ kiểm tra hợp đồng và sức chứa trước khi khôi phục.">
+
+                    {% csrf_token %}
+                    <button class="rd-button rd-button--primary"
+                            type="submit"
+                            name="hanh_dong"
+                            value="quay_lai">
+                        Đánh dấu đang ở lại
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Xóa hồ sơ: thao tác riêng -->
+        <details class="rd-details" style="margin-top:12px">
+            <summary class="rd-danger">Xóa hồ sơ</summary>
+
+            <div class="rd-details-body">
+
+                <p class="rd-muted">
+                    Chỉ xóa khi đã kiểm tra đầy đủ hồ sơ và quyền ra vào liên quan.
+                </p>
+
+                <form method="post"
+                      action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}"
+                      data-community-confirm
+                      data-confirm-danger="true"
+                      data-confirm-title="Xóa hồ sơ người cùng ở"
+                      data-confirm-message="Hồ sơ và các quyền không thuộc legacy sẽ bị xóa theo backend hiện tại.">
+
+                    {% csrf_token %}
+                    <button class="rd-button rd-button--danger"
+                            type="submit"
+                            name="hanh_dong"
+                            value="xoa"
+                            data-confirm-danger="true">
+                        Xóa hồ sơ
+                    </button>
+                </form>
+
+            </div>
+        </details>
+
+    </section>
+
+    <!-- Biểu mẫu chỉnh sửa -->
+    <details class="rd-details" id="resident-edit-panel">
+        <summary>Cập nhật thông tin người cùng ở</summary>
+
+        <div class="rd-details-body">
+
+            <form method="post"
+                  class="community-form"
+                  action="{% url 'xu_ly_nguoi_o_cung' nguoi.id %}">
+
+                {% csrf_token %}
+
+                <div class="rd-form-grid">
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-name">
+                            Họ và tên *
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="resident-name"
+                               name="ho_ten"
+                               value="{{ nguoi.ho_ten }}"
+                               required>
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-birth">
+                            Ngày sinh
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="resident-birth"
+                               type="date"
+                               name="ngay_sinh"
+                               value="{{ nguoi.ngay_sinh|date:'Y-m-d' }}">
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-gender">
+                            Giới tính
+                        </label>
+                        <select class="ndt-f5-control"
+                                id="resident-gender"
+                                name="gioi_tinh">
+                            <option value="">Chưa cập nhật</option>
+                            <option value="nam" {% if nguoi.gioi_tinh == 'nam' %}selected{% endif %}>Nam</option>
+                            <option value="nu" {% if nguoi.gioi_tinh == 'nu' %}selected{% endif %}>Nữ</option>
+                            <option value="khac" {% if nguoi.gioi_tinh == 'khac' %}selected{% endif %}>Khác</option>
+                        </select>
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-phone">
+                            Số điện thoại
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="resident-phone"
+                               type="tel"
+                               name="so_dien_thoai"
+                               value="{{ nguoi.so_dien_thoai }}">
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-id">CCCD</label>
+                        <input class="ndt-f5-control"
+                               id="resident-id"
+                               name="cccd"
+                               value="{{ nguoi.cccd }}"
+                               maxlength="20">
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-relation">
+                            Quan hệ
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="resident-relation"
+                               name="quan_he"
+                               value="{{ nguoi.quan_he }}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-status">
+                            Trạng thái
+                        </label>
+                        <select class="ndt-f5-control"
+                                id="resident-status"
+                                name="trang_thai">
+                            {% for value, label in nguoi.TRANG_THAI %}
+                                <option value="{{ value }}"
+                                    {% if nguoi.trang_thai == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="resident-end">
+                            Ngày rời
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="resident-end"
+                               type="date"
+                               name="ngay_ra"
+                               value="{{ nguoi.ngay_ra|date:'Y-m-d' }}">
+                    </div>
+
+                    <div class="ndt-f5-field rd-form-full">
+                        <label class="ndt-f5-label" for="resident-note">
+                            Ghi chú
+                        </label>
+                        <textarea class="ndt-f5-control"
+                                  id="resident-note"
+                                  name="ghi_chu"
+                                  rows="3">{{ nguoi.ghi_chu }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="rd-save">
+                    <button class="rd-button rd-button--primary"
+                            type="submit"
+                            name="hanh_dong"
+                            value="cap_nhat">
+                        Lưu thay đổi
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </details>
+
+    <!-- Người đang ở cùng hợp đồng -->
+    <details class="rd-details">
+        <summary>
+            <span>Người đang ở cùng hợp đồng ({{ danh_sach_nguoi_o|length }})</span>
+        </summary>
+
+        <div class="rd-details-body">
+            <p class="rd-muted" style="margin:0 0 8px">
+                Không bao gồm chủ hợp đồng.
+            </p>
+
+            {% if danh_sach_nguoi_o %}
+                <div class="rd-members">
+                    {% for n in danh_sach_nguoi_o %}
+                        <div class="rd-member">
+                            <span class="rd-avatar" aria-hidden="true">
+                                {{ n.ho_ten|first|upper }}
+                            </span>
+                            <div>
+                                <strong>{{ n.ho_ten }}</strong>
+                                <span class="rd-muted">
+                                    {{ n.quan_he|default:'Chưa rõ quan hệ' }}
+                                    · Vào {{ n.ngay_vao|date:'d/m/Y' }}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="rd-muted">Không có người cùng ở đang hoạt động.</p>
+            {% endif %}
+        </div>
+    </details>
+
 </div>
-{% include 'core/foundation/p5_dialog_root.html' %}<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script><script src="{% static 'js/community_management_p6j.js' %}" defer></script>
-</div>
+
+{% include 'core/foundation/p5_dialog_root.html' %}
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+<script src="{% static 'js/community_management_p6j.js' %}" defer></script>
+
+<script>
+(function () {
+    var root = document.querySelector('.rd-compact');
+    if (!root) return;
+
+    root.querySelectorAll('[data-capacity-percent]').forEach(function (bar) {
+        var value = Number(bar.dataset.capacityPercent);
+        bar.style.width = (Number.isFinite(value)
+            ? Math.max(0, Math.min(100, value))
+            : 0) + '%';
+    });
+
+    var toggle = root.querySelector('#resident-edit-toggle');
+    var panel = root.querySelector('#resident-edit-panel');
+
+    if (toggle && panel) {
+        toggle.addEventListener('click', function () {
+            panel.open = !panel.open;
+
+            if (panel.open) {
+                panel.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest'
+                });
+            }
+        });
+
+        panel.addEventListener('toggle', function () {
+            toggle.setAttribute('aria-expanded', String(panel.open));
+            toggle.textContent = panel.open ? 'Thu gọn' : 'Chỉnh sửa';
+        });
+    }
+}());
+</script>
+
+</main>
 {% endblock %}

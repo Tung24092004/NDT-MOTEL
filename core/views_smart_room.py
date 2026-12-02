@@ -10,6 +10,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count, Exists, OuterRef
 from django.db import transaction
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_GET
@@ -46,11 +47,14 @@ from core.models import (
 )
 import base64
 import json
+import logging
 import os
 import mimetypes
 import re
+import threading
 from uuid import uuid4
 from django.conf import settings
+logger = logging.getLogger(__name__)
 FACE_YUNET_MODEL = os.path.join(
     settings.BASE_DIR,
     "models",
@@ -61,6 +65,18 @@ FACE_SFACE_MODEL = os.path.join(
     "models",
     "face_recognition_sface_2021dec.onnx"
 )
+FACE_MAX_IMAGE_BYTES = 5 * 1024 * 1024
+FACE_MAX_BASE64_CHARS = ((FACE_MAX_IMAGE_BYTES + 2) // 3) * 4
+FACE_MAX_PIXELS = 12_000_000
+FACE_MIN_WIDTH = 480
+FACE_MIN_HEIGHT = 360
+FACE_MIN_BRIGHTNESS = 35.0
+FACE_MAX_BRIGHTNESS = 225.0
+FACE_MIN_SHARPNESS = 22.0
+FACE_MIN_RATIO = 0.06
+FACE_MAX_RATIO = 0.65
+FACE_ALLOWED_MIME_TYPES = {"image/jpeg", "image/png"}
+_FACE_MODELS = threading.local()
 from core.dich_vu.phan_quyen import la_admin
 from core.dich_vu.luu_tru import (
     danh_gia_xac_minh_nguoi_o_cung,
@@ -69,6 +85,7 @@ from core.dich_vu.luu_tru import (
     du_dieu_kien_dang_ky_face_id,
     ly_do_nguoi_o_cung_chua_du_dieu_kien,
     nguoi_o_cung_du_dieu_kien,
+    nguoi_thue_dang_luu_tru,
     nguoi_thue_duoc_xac_thuc_cua,
     quyen_ra_vao_con_hieu_luc,
     thu_hoi_quyen_nguoi_o_cung,
@@ -78,686 +95,121 @@ from core.dich_vu.phu_luc_hop_dong import ghi_nhan_thay_doi_cu_tru
 from core.dich_vu.yeu_cau_nguoi_o_cung import (
     direct_admit, leave_residency, return_as_new_residency,
 )
-from core.dich_vu.quyen_ra_vao import grant_access, revoke_access
-from core.dich_vu.dong_y_sinh_trac_hoc import has_effective_consent
+from core.dich_vu.quyen_ra_vao import grant_access, revoke_access, suspend_access, restore_access
+from core.dich_vu.dong_y_sinh_trac_hoc import has_effective_consent, record_consent
+from core.dich_vu.phan_giai_danh_tinh_cu_dan import (
+    resolve_current_cotenant_residency,
+    resolve_verified_resident_identity,
+)
+from core.dich_vu.thong_bao import create_notification
 
 
 def smart_room_dashboard(request):
     if not request.user.is_authenticated:
         return redirect("dang_nhap")
-
     if not la_admin(request):
         return redirect("tai_khoan")
 
-    hom_nay = timezone.localdate()
-
-    # =====================================================
-    # THỐNG KÊ SMART ROOM
-    # =====================================================
-
-    tong_nguoi_o_cung = (
-        NguoiOCungPhong.objects
-        .filter(
-            trang_thai="dang_o"
-        )
-        .count()
+    face_counts = FaceProfile.objects.aggregate(
+        verified=Count("pk", filter=Q(trang_thai="da_xac_thuc")),
+        incomplete=Count("pk", filter=Q(trang_thai__in=("chua_co_anh", "co_anh"))),
     )
-
-    tong_face_profile = (
-        FaceProfile.objects
-        .count()
-    )
-
-    face_co_anh = (
-        FaceProfile.objects
-        .filter(
-            trang_thai__in=[
-                "co_anh",
-                "da_xac_thuc",
-            ]
-        )
-        .count()
-    )
-
-    face_da_xac_thuc = (
-        FaceProfile.objects
-        .filter(
-            trang_thai="da_xac_thuc"
-        )
-        .count()
-    )
-
-    face_chua_san_sang = (
-        FaceProfile.objects
-        .exclude(
-            trang_thai="da_xac_thuc"
-        )
-        .count()
-    )
-
-    # =====================================================
-    # QUYỀN RA VÀO THỰC SỰ CÒN HIỆU LỰC HÔM NAY
-    # =====================================================
-
-    quyen_hoat_dong = (
-        QuyenRaVao.objects
-        .filter(
-            trang_thai="hoat_dong",
-            ngay_bat_dau__lte=hom_nay,
-        )
-        .filter(
-            Q(ngay_ket_thuc__isnull=True)
-            | Q(ngay_ket_thuc__gte=hom_nay)
-        )
-        .count()
-    )
-
-    # =====================================================
-    # DANH SÁCH PHÒNG + SỨC CHỨA
-    # =====================================================
-
-    cac_phong = (
-        Phong.objects
-        .select_related("co_so")
-        .order_by(
-            "co_so__ten_co_so",
-            "tang",
-            "so_phong",
-        )
-    )
-
-    danh_sach_phong = []
-
-    tong_phong = 0
-    phong_dang_o = 0
-    phong_day = 0
-    phong_chua_cau_hinh_suc_chua = 0
-
-    tong_suc_chua = 0
-    tong_nguoi_dang_o = 0
-    tong_cho_con_lai = 0
-
-    for phong in cac_phong:
-
-        so_nguoi = phong.so_nguoi_dang_o
-        suc_chua = phong.so_nguoi_toi_da
-        cho_con_lai = phong.so_cho_con_lai
-
-        # =================================================
-        # ĐẢM BẢO SỐ LIỆU KHÔNG ÂM
-        # =================================================
-
-        so_nguoi = max(
-            so_nguoi or 0,
-            0
-        )
-
-        suc_chua = max(
-            suc_chua or 0,
-            0
-        )
-
-        cho_con_lai = max(
-            cho_con_lai or 0,
-            0
-        )
-
-        # =================================================
-        # TỔNG SỐ LIỆU
-        # =================================================
-
-        tong_phong += 1
-
-        tong_suc_chua += suc_chua
-        tong_nguoi_dang_o += so_nguoi
-        tong_cho_con_lai += cho_con_lai
-
-        if so_nguoi > 0:
-            phong_dang_o += 1
-
-        # =================================================
-        # TÍNH PHẦN TRĂM SỬ DỤNG SỨC CHỨA
-        # =================================================
-
-        if suc_chua > 0:
-            ty_le_suc_chua = int(
-                (so_nguoi / suc_chua) * 100
-            )
-        else:
-            ty_le_suc_chua = 0
-
-        ty_le_suc_chua = min(
-            max(
-                ty_le_suc_chua,
-                0
-            ),
-            100
-        )
-
-        # =================================================
-        # TRẠNG THÁI SỨC CHỨA
-        # =================================================
-
-        if suc_chua <= 0:
-            trang_thai_suc_chua = "chua_cau_hinh"
-            nhan_suc_chua = "Chưa cấu hình sức chứa"
-
-            phong_chua_cau_hinh_suc_chua += 1
-
-        elif so_nguoi >= suc_chua:
-            trang_thai_suc_chua = "day"
-            nhan_suc_chua = "Đã đầy"
-
-            phong_day += 1
-
-        elif so_nguoi > 0:
-            trang_thai_suc_chua = "dang_o"
-            nhan_suc_chua = (
-                f"Còn {cho_con_lai} chỗ"
-            )
-
-        else:
-            trang_thai_suc_chua = "trong"
-            nhan_suc_chua = (
-                f"Còn {cho_con_lai} chỗ"
-            )
-
-        # =================================================
-        # ĐƯA PHÒNG VÀO DANH SÁCH DASHBOARD
-        # =================================================
-
-        danh_sach_phong.append(
-            {
-                "phong": phong,
-
-                "so_nguoi": so_nguoi,
-                "suc_chua": suc_chua,
-                "cho_con_lai": cho_con_lai,
-
-                "ty_le_suc_chua": ty_le_suc_chua,
-
-                "trang_thai_suc_chua": (
-                    trang_thai_suc_chua
-                ),
-
-                "nhan_suc_chua": (
-                    nhan_suc_chua
-                ),
-            }
-        )
-
-    # =====================================================
-    # 10 SỰ KIỆN RA / VÀO GẦN NHẤT
-    # =====================================================
-
-    lich_su_gan_day = (
-        LichSuRaVao.objects
-        .select_related(
-            "phong__co_so",
-            "nguoi_thue",
-            "nguoi_o_cung",
-            "quyen_ra_vao",
-        )
-        .order_by(
-            "-thoi_diem"
-        )[:10]
-    )
-
-    # =====================================================
-    # THỐNG KÊ LƯỢT FACE ID GẦN ĐÂY
-    # =====================================================
-
-    face_id_cho_phep_gan_day = (
-        LichSuRaVao.objects
-        .filter(
-            nguon="camera",
-            ket_qua="cho_phep",
-        )
-        .count()
-    )
-
-    face_id_tu_choi_gan_day = (
-        LichSuRaVao.objects
-        .filter(
-            nguon="camera",
-            ket_qua="tu_choi",
-        )
-        .count()
-    )
-
-    # =====================================================
-    # CONTEXT DASHBOARD
-    # =====================================================
-
+    now = timezone.now()
     context = {
-        # Smart Room
-        "tong_nguoi_o_cung": tong_nguoi_o_cung,
-
-        "tong_face_profile": tong_face_profile,
-        "face_co_anh": face_co_anh,
-        "face_da_xac_thuc": face_da_xac_thuc,
-        "face_chua_san_sang": face_chua_san_sang,
-
-        "quyen_hoat_dong": quyen_hoat_dong,
-
-        # Phòng
-        "tong_phong": tong_phong,
-        "phong_dang_o": phong_dang_o,
-        "phong_day": phong_day,
-
-        "phong_chua_cau_hinh_suc_chua": (
-            phong_chua_cau_hinh_suc_chua
-        ),
-
-        "tong_suc_chua": tong_suc_chua,
-        "tong_nguoi_dang_o": tong_nguoi_dang_o,
-        "tong_cho_con_lai": tong_cho_con_lai,
-
-        # Danh sách phòng
-        "danh_sach_phong": danh_sach_phong,
-
-        # Lịch sử
-        "lich_su_gan_day": lich_su_gan_day,
-
-        # Face ID
-        "face_id_cho_phep_gan_day": (
-            face_id_cho_phep_gan_day
-        ),
-
-        "face_id_tu_choi_gan_day": (
-            face_id_tu_choi_gan_day
-        ),
+        "face_da_xac_thuc": face_counts["verified"],
+        "face_chua_hoan_tat": face_counts["incomplete"],
+        "quyen_hieu_luc": eligible_permissions(QuyenRaVao.objects.all()).count(),
+        "tu_choi_24_gio": LichSuRaVao.objects.filter(
+            ket_qua="tu_choi", thoi_diem__gte=now - timedelta(hours=24), thoi_diem__lte=now,
+        ).count(),
+        "lich_su_gan_day": LichSuRaVao.objects.select_related(
+            "phong__co_so", "nguoi_thue", "nguoi_o_cung"
+        ).order_by("-thoi_diem", "-id")[:10],
     }
-
-    return render(
-        request,
-        "core/smart_room_dashboard.html",
-        context
-    )
+    return render(request, "core/smart_room_dashboard.html", context)
 
 
 def smart_access_control(request):
+    """Read-only check of stored prerequisites; no camera recognition takes place."""
     if not request.user.is_authenticated:
         return redirect("dang_nhap")
-
     if not la_admin(request):
         return redirect("tai_khoan")
 
-    phong_ds = (
-        Phong.objects
-        .select_related("co_so")
-        .order_by(
-            "co_so__ten_co_so",
-            "tang",
-            "so_phong"
-        )
-    )
+    from core.dich_vu.luu_tru import queryset_hop_dong_luu_tru_hien_tai
 
-    nguoi_thue_ds = (
-        NguoiThue.objects
-        .order_by("ho_ten")
-    )
-
-    nguoi_o_cung_ds = (
-        NguoiOCungPhong.objects
-        .filter(trang_thai="dang_o")
-        .select_related("hop_dong__dat_phong__phong")
-        .order_by("ho_ten")
-    )
-
+    phong_ds = Phong.objects.select_related("co_so").order_by("co_so__ten_co_so", "tang", "so_phong")
+    nguoi_thue_ds = NguoiThue.objects.order_by("ho_ten")
+    nguoi_o_cung_ds = NguoiOCungPhong.objects.select_related("hop_dong__dat_phong__phong", "identity").order_by("ho_ten")
+    selected = {key: request.POST.get(key, "").strip() for key in ("phong", "chu_the", "nguoi_id")}
     ket_qua = None
-
+    error = ""
     if request.method == "POST":
-
-        phong_id = request.POST.get("phong", "").strip()
-        chu_the = request.POST.get("chu_the", "").strip()
-        nguoi_id = request.POST.get("nguoi_id", "").strip()
-
-        phong = Phong.objects.filter(id=phong_id).first()
-
-        if not phong:
-
-            ket_qua = {
-                "duoc_phep": False,
-                "tieu_de": "ACCESS DENIED",
-                "ly_do": "Không tìm thấy phòng cần kiểm tra.",
-                "phong": None,
-                "nguoi": None,
-                "face": False,
-                "quyen": False,
-                "dung_phong": False,
-            }
-
-        elif not chu_the or not nguoi_id:
-
-            ket_qua = {
-                "duoc_phep": False,
-                "tieu_de": "ACCESS DENIED",
-                "ly_do": "Vui lòng chọn đầy đủ phòng và người cần kiểm tra.",
-                "phong": phong,
-                "nguoi": None,
-                "face": False,
-                "quyen": False,
-                "dung_phong": False,
-            }
-
+        phong_id, role, person_id = selected["phong"], selected["chu_the"], selected["nguoi_id"]
+        phong = Phong.objects.filter(pk=phong_id).first() if phong_id.isdigit() else None
+        nguoi = None
+        if person_id.isdigit() and role == "nguoi_thue":
+            nguoi = NguoiThue.objects.filter(pk=person_id).first()
+        elif person_id.isdigit() and role == "nguoi_o_cung":
+            nguoi = NguoiOCungPhong.objects.select_related("hop_dong__dat_phong", "identity").filter(pk=person_id).first()
+        if not phong or not nguoi:
+            error = "Vui lòng chọn phòng, vai trò và người hợp lệ."
         else:
-
-            nguoi = None
-            nguoi_thue = None
-            nguoi_o_cung = None
-
-            # =====================================================
-            # NGƯỜI THUÊ CHÍNH
-            # =====================================================
-
-            if chu_the == "nguoi_thue":
-
-                nguoi_thue = (
-                    NguoiThue.objects
-                    .filter(id=nguoi_id)
-                    .first()
-                )
-
-                nguoi = nguoi_thue
-
-            # =====================================================
-            # NGƯỜI Ở CÙNG
-            # =====================================================
-
-            elif chu_the == "nguoi_o_cung":
-
-                nguoi_o_cung = (
-                    NguoiOCungPhong.objects
-                    .select_related(
-                        "hop_dong__dat_phong__phong"
-                    )
-                    .filter(
-                        id=nguoi_id,
-                        trang_thai="dang_o"
-                    )
-                    .first()
-                )
-
-                nguoi = nguoi_o_cung
-
-            # =====================================================
-            # KHÔNG TÌM THẤY NGƯỜI
-            # =====================================================
-
-            if not nguoi:
-
-                ket_qua = {
-                    "duoc_phep": False,
-                    "tieu_de": "ACCESS DENIED",
-                    "ly_do": (
-                        "Người được chọn không tồn tại "
-                        "hoặc không còn ở trong phòng."
-                    ),
-                    "phong": phong,
-                    "nguoi": None,
-                    "face": False,
-                    "quyen": False,
-                    "dung_phong": False,
-                }
-
+            if role == "nguoi_thue":
+                related = queryset_hop_dong_luu_tru_hien_tai(nguoi_thue=nguoi, phong=phong).exists()
+                rights = QuyenRaVao.objects.filter(phong=phong, nguoi_thue=nguoi)
+                profile = FaceProfile.objects.filter(nguoi_thue=nguoi).first()
             else:
+                related = bool(nguoi.hop_dong.dat_phong.phong_id == phong.pk and nguoi_o_cung_du_dieu_kien(nguoi))
+                rights = QuyenRaVao.objects.filter(phong=phong, nguoi_o_cung=nguoi)
+                profile = FaceProfile.objects.filter(danh_tinh_nguoi_o_cung_id=nguoi.identity_id).first() if nguoi.identity_id else None
 
-                # =================================================
-                # 1. KIỂM TRA FACE PROFILE
-                # =================================================
+            quyen = eligible_permissions(rights).order_by("-ngay_tao", "-pk").first()
+            candidate = quyen or rights.order_by("-ngay_tao", "-pk").first()
+            today = timezone.localdate()
+            if quyen:
+                right_reason = "Quyền ra vào phòng đang đủ điều kiện."
+            elif not candidate:
+                right_reason = "Chưa có quyền ra vào phòng này."
+            elif candidate.ngay_bat_dau > today:
+                right_reason = "Quyền ra vào chưa bắt đầu có hiệu lực."
+            elif candidate.ngay_ket_thuc and candidate.ngay_ket_thuc < today:
+                right_reason = "Quyền ra vào đã hết thời hạn."
+            elif candidate.trang_thai != "hoat_dong":
+                right_reason = "Quyền ra vào không ở trạng thái hoạt động."
+            else:
+                right_reason = "Quyền chưa đáp ứng điều kiện hợp đồng hoặc lưu trú."
 
-                if nguoi_thue:
+            feature = _face_feature_from_text(profile.face_encoding) if profile else None
+            face_ready = bool(profile and profile.trang_thai == "da_xac_thuc" and _face_feature_is_valid(feature))
+            if not profile:
+                face_reason = "Chưa có hồ sơ Face ID."
+            elif profile.trang_thai != "da_xac_thuc":
+                face_reason = "Hồ sơ Face ID chưa được xác thực hoặc đã bị vô hiệu."
+            elif not face_ready:
+                face_reason = "Hồ sơ Face ID chưa có dữ liệu đăng ký hợp lệ."
+            else:
+                face_reason = "Hồ sơ Face ID đã được xác thực và có dữ liệu đăng ký."
 
-                    face_profile = (
-                        FaceProfile.objects
-                        .filter(
-                            nguoi_thue=nguoi_thue
-                        )
-                        .first()
-                    )
+            consent = bool(profile and profile.dong_y_du_lieu_khuon_mat)
+            if role == "nguoi_o_cung":
+                consent = bool(consent and nguoi.identity_id and has_effective_consent(nguoi.identity))
+            consent_reason = ("Đã ghi nhận đồng ý xử lý dữ liệu khuôn mặt." if consent
+                              else "Chưa ghi nhận đầy đủ đồng ý xử lý dữ liệu khuôn mặt.")
+            conditions = [
+                {"title": "Quyền ra vào", "ok": bool(quyen), "reason": right_reason, "object": candidate, "kind": "permission"},
+                {"title": "Hồ sơ Face ID", "ok": face_ready, "reason": face_reason, "object": profile, "kind": "face"},
+                {"title": "Đồng ý dữ liệu", "ok": consent, "reason": consent_reason},
+                {"title": "Phòng & lưu trú", "ok": related, "reason": ("Người này đang có quan hệ lưu trú hợp lệ tại phòng." if related else "Chưa xác nhận được lưu trú hợp lệ tại phòng đã chọn.")},
+            ]
+            ket_qua = {"nguoi": nguoi, "phong": phong, "role": role, "conditions": conditions,
+                       "ready": all(item["ok"] for item in conditions)}
 
-                else:
-
-                    face_profile = (
-                        FaceProfile.objects
-                        .filter(
-                            nguoi_o_cung=nguoi_o_cung
-                        )
-                        .first()
-                    )
-
-                face_hop_le = bool(
-                    face_profile
-                    and face_profile.trang_thai == "da_xac_thuc"
-                    and face_profile.anh_dai_dien
-                )
-
-                # =================================================
-                # 2. KIỂM TRA QUYỀN RA VÀO
-                # =================================================
-
-                if nguoi_thue:
-
-                    quyen = (
-                        eligible_permissions(QuyenRaVao.objects.all())
-                        .filter(
-                            phong=phong,
-                            nguoi_thue=nguoi_thue
-                        )
-                        .order_by("-ngay_tao")
-                        .first()
-                    )
-
-                else:
-
-                    quyen = (
-                        eligible_permissions(QuyenRaVao.objects.all())
-                        .filter(
-                            phong=phong,
-                            nguoi_o_cung=nguoi_o_cung
-                        )
-                        .order_by("-ngay_tao")
-                        .first()
-                    )
-
-                hom_nay = timezone.localdate()
-
-                quyen_hop_le = False
-                ly_do_quyen = ""
-
-                if not quyen:
-
-                    ly_do_quyen = (
-                        "Người này chưa được cấp "
-                        "quyền ra vào phòng."
-                    )
-
-                elif quyen.trang_thai != "hoat_dong":
-
-                    ly_do_quyen = (
-                        "Quyền ra vào hiện đang ở trạng thái: "
-                        f"{quyen.get_trang_thai_display()}."
-                    )
-
-                elif quyen.ngay_bat_dau > hom_nay:
-
-                    ly_do_quyen = (
-                        "Quyền ra vào chưa bắt đầu "
-                        "có hiệu lực."
-                    )
-
-                elif (
-                    quyen.ngay_ket_thuc
-                    and quyen.ngay_ket_thuc < hom_nay
-                ):
-
-                    ly_do_quyen = (
-                        "Quyền ra vào đã hết thời hạn."
-                    )
-
-                else:
-
-                    quyen_hop_le = True
-
-                # =================================================
-                # 3. KIỂM TRA NGƯỜI CÓ THUỘC ĐÚNG PHÒNG
-                # =================================================
-
-                dung_phong = False
-
-                if nguoi_thue:
-
-                    # HopDong không có nguoi_thue trực tiếp.
-                    # Quan hệ đúng:
-                    # HopDong -> dat_phong -> nguoi_thue
-
-                    hop_dong = (
-                        HopDong.objects
-                        .filter(
-                            dat_phong__phong=phong,
-                            dat_phong__nguoi_thue=nguoi_thue,
-                            trang_thai__in=[
-                                "dang_hieu_luc",
-                                "sap_het_han",
-                            ],
-                        )
-                        .first()
-                    )
-
-                    dung_phong = bool(hop_dong)
-
-                elif nguoi_o_cung:
-
-                    hop_dong = nguoi_o_cung.hop_dong
-
-                    if hop_dong:
-
-                        dat_phong = getattr(
-                            hop_dong,
-                            "dat_phong",
-                            None
-                        )
-
-                        if dat_phong:
-
-                            dung_phong = (
-                                dat_phong.phong_id
-                                == phong.id
-                            )
-
-                # =================================================
-                # 4. QUYẾT ĐỊNH ACCESS
-                # =================================================
-
-                dung_phong = dung_phong and bool(quyen) and _quyen_co_hop_dong_hien_tai(quyen)
-                duoc_phep = (
-                    face_hop_le
-                    and quyen_hop_le
-                    and dung_phong
-                )
-
-                # =================================================
-                # ACCESS GRANTED
-                # =================================================
-
-                if duoc_phep:
-
-                    tieu_de = "ACCESS GRANTED"
-
-                    ly_do = (
-                        "Nhận diện khuôn mặt hợp lệ, "
-                        "quyền ra vào đang hoạt động "
-                        "và người dùng thuộc đúng phòng."
-                    )
-
-                    ghi_chu = (
-                        "Mô phỏng camera: "
-                        "Nhận diện thành công. "
-                        "Đủ điều kiện mở cửa."
-                    )
-
-                # =================================================
-                # ACCESS DENIED
-                # =================================================
-
-                else:
-
-                    tieu_de = "ACCESS DENIED"
-
-                    if not face_hop_le:
-
-                        ly_do = (
-                            "Face Profile chưa được xác thực "
-                            "hoặc chưa có ảnh hợp lệ."
-                        )
-
-                    elif not quyen_hop_le:
-
-                        ly_do = ly_do_quyen
-
-                    elif not dung_phong:
-
-                        ly_do = (
-                            "Người này không thuộc "
-                            "phòng được kiểm tra."
-                        )
-
-                    else:
-
-                        ly_do = (
-                            "Không đủ điều kiện truy cập."
-                        )
-
-                    ghi_chu = (
-                        "Mô phỏng camera: "
-                        "Truy cập bị từ chối."
-                    )
-
-                # =================================================
-                # 5. GHI LỊCH SỬ RA VÀO
-                # =================================================
-
-                LichSuRaVao.objects.create(
-                    quyen_ra_vao=quyen,
-                    phong=phong,
-                    nguoi_thue=nguoi_thue,
-                    nguoi_o_cung=nguoi_o_cung,
-                    ten_nguoi=nguoi.ho_ten,
-                    loai_su_kien="vao",
-                    nguon="camera",
-                    ket_qua=("cho_phep" if duoc_phep else "tu_choi"),
-                    thoi_diem=timezone.now(),
-                    ghi_chu=ghi_chu,
-                )
-
-                # =================================================
-                # 6. TRẢ KẾT QUẢ CHO TEMPLATE
-                # =================================================
-
-                ket_qua = {
-                    "duoc_phep": duoc_phep,
-                    "tieu_de": tieu_de,
-                    "ly_do": ly_do,
-                    "phong": phong,
-                    "nguoi": nguoi,
-                    "face": face_hop_le,
-                    "quyen": quyen_hop_le,
-                    "dung_phong": dung_phong,
-                    "face_profile": face_profile,
-                    "quyen_obj": quyen,
-                }
-
-    return render(
-        request,
-        "core/smart_access_control.html",
-        {
-            "phong_ds": phong_ds,
-            "nguoi_thue_ds": nguoi_thue_ds,
-            "nguoi_o_cung_ds": nguoi_o_cung_ds,
-            "ket_qua": ket_qua,
-        }
-    )
+    return render(request, "core/smart_access_control.html", {
+        "phong_ds": phong_ds, "nguoi_thue_ds": nguoi_thue_ds,
+        "nguoi_o_cung_ds": nguoi_o_cung_ds, "selected": selected,
+        "ket_qua": ket_qua, "error": error,
+    })
 
 
 def quan_ly_nguoi_o_cung(request):
@@ -1475,6 +927,12 @@ def xu_ly_nguoi_o_cung(request, id):
         messages.success(request, "Da cap nhat thong tin ho so.")
         return redirect("chi_tiet_nguoi_o_cung", id=nguoi.pk)
 
+    # Every supported lifecycle mutation has returned through the canonical
+    # service above. Do not let legacy fall-through reopen a departed row by
+    # clearing ``ngay_ra`` or overwrite an existing residency interval.
+    messages.error(request, "Thao tác cư trú không được hỗ trợ.")
+    return redirect("chi_tiet_nguoi_o_cung", id=nguoi.pk)
+
     if hanh_dong in ("xac_minh", "cho_bo_sung", "tu_choi"):
         trang_thai_cu = nguoi.trang_thai
         xac_minh_cu = nguoi.da_xac_minh_boi_admin
@@ -1971,6 +1429,10 @@ def xu_ly_nguoi_o_cung(request, id):
 
 
 def _face_load_models():
+    cached = getattr(_FACE_MODELS, "pair", None)
+    if cached is not None:
+        return cached
+
     if not os.path.exists(FACE_YUNET_MODEL):
         raise FileNotFoundError(
             f"Không tìm thấy YuNet model: {FACE_YUNET_MODEL}"
@@ -1995,7 +1457,10 @@ def _face_load_models():
         ""
     )
 
-    return detector, recognizer
+    # FaceDetectorYN is mutable because setInputSize changes detector state.
+    # Cache one pair per worker thread instead of sharing it across threads.
+    _FACE_MODELS.pair = (detector, recognizer)
+    return _FACE_MODELS.pair
 
 
 def _face_image_from_base64(data):
@@ -2003,10 +1468,30 @@ def _face_image_from_base64(data):
         return None
 
     try:
-        if "," in data:
-            data = data.split(",", 1)[1]
+        if len(data) > FACE_MAX_BASE64_CHARS + 64:
+            return None
 
-        image_bytes = base64.b64decode(data)
+        if "," in data:
+            header, data = data.split(",", 1)
+            match = re.fullmatch(
+                r"data:([a-z0-9.+-]+/[a-z0-9.+-]+);base64",
+                header,
+                flags=re.IGNORECASE,
+            )
+            if not match or match.group(1).lower() not in FACE_ALLOWED_MIME_TYPES:
+                return None
+
+        if len(data) > FACE_MAX_BASE64_CHARS:
+            return None
+
+        image_bytes = base64.b64decode(data, validate=True)
+        if not image_bytes or len(image_bytes) > FACE_MAX_IMAGE_BYTES:
+            return None
+
+        is_jpeg = image_bytes.startswith(b"\xff\xd8\xff")
+        is_png = image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+        if not (is_jpeg or is_png):
+            return None
 
         image_array = np.frombuffer(
             image_bytes,
@@ -2018,6 +1503,11 @@ def _face_image_from_base64(data):
             cv2.IMREAD_COLOR
         )
 
+        if image is None or len(image.shape) != 3 or image.shape[2] != 3:
+            return None
+        height, width = image.shape[:2]
+        if width <= 0 or height <= 0 or width * height > FACE_MAX_PIXELS:
+            return None
         return image
 
     except Exception:
@@ -2050,6 +1540,75 @@ def _face_detect(image, detector):
     return faces[0]
 
 
+def _face_input_quality(image):
+    """Validate camera input before model inference and return safe metrics."""
+    if image is None or len(image.shape) != 3 or image.shape[2] != 3:
+        raise ValueError("Khung hình camera không hợp lệ.")
+    height, width = image.shape[:2]
+    if width < FACE_MIN_WIDTH or height < FACE_MIN_HEIGHT:
+        raise ValueError(
+            "Độ phân giải camera quá thấp. Vui lòng dùng khung hình tối thiểu 480×360."
+        )
+    if width * height > FACE_MAX_PIXELS:
+        raise ValueError("Khung hình camera có kích thước pixel quá lớn.")
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    brightness = float(gray.mean())
+    if brightness < FACE_MIN_BRIGHTNESS:
+        raise ValueError("Khuôn hình quá tối. Vui lòng tăng ánh sáng phía trước khuôn mặt.")
+    if brightness > FACE_MAX_BRIGHTNESS:
+        raise ValueError("Khuôn hình quá sáng. Vui lòng tránh nguồn sáng chiếu trực tiếp.")
+    sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    if sharpness < FACE_MIN_SHARPNESS:
+        raise ValueError("Hình ảnh bị mờ. Vui lòng giữ camera ổn định và chụp lại.")
+    return {
+        "width": width,
+        "height": height,
+        "brightness": round(brightness, 1),
+        "sharpness": round(sharpness, 1),
+    }
+
+
+def _face_detect_with_quality(image, detector, quality):
+    """Require one well-sized, finite YuNet face and landmark result."""
+    face = _face_detect(image, detector)
+    if face is None:
+        raise ValueError(
+            "Không phát hiện được khuôn mặt. Hãy nhìn thẳng và đặt khuôn mặt ở giữa khung."
+        )
+    if len(face) < 14 or not np.isfinite(face).all():
+        raise ValueError("Dữ liệu khuôn mặt hoặc landmarks không hợp lệ.")
+    face_w, face_h = float(face[2]), float(face[3])
+    ratio = (face_w * face_h) / float(quality["width"] * quality["height"])
+    if ratio < FACE_MIN_RATIO:
+        raise ValueError("Khuôn mặt đang quá xa camera. Vui lòng tiến gần hơn.")
+    if ratio > FACE_MAX_RATIO:
+        raise ValueError("Khuôn mặt đang quá gần camera. Vui lòng lùi ra xa hơn.")
+    quality["face_ratio"] = round(ratio, 4)
+    return face
+
+
+def _face_prepare_frame(image_data):
+    """Decode and infer outside database locks; return immutable request facts."""
+    image = _face_image_from_base64(image_data)
+    if image is None:
+        raise ValueError("Không thể đọc ảnh JPEG/PNG hợp lệ từ camera.")
+    quality = _face_input_quality(image)
+    detector, recognizer = _face_load_models()
+    face = _face_detect_with_quality(image, detector, quality)
+    feature = _face_feature(image, face, recognizer)
+    if not _face_feature_is_valid(feature):
+        raise ValueError("Không thể tạo dữ liệu khuôn mặt hợp lệ. Vui lòng thử lại.")
+    encoded, buffer = cv2.imencode(".jpg", image)
+    if not encoded:
+        raise ValueError("Không thể tạo ảnh đăng ký từ camera.")
+    return {
+        "recognizer": recognizer,
+        "feature": feature.copy(),
+        "quality": dict(quality),
+        "jpeg": buffer.tobytes(),
+    }
+
+
 def _face_feature(image, face, recognizer):
     aligned = recognizer.alignCrop(
         image,
@@ -2061,6 +1620,16 @@ def _face_feature(image, face, recognizer):
     )
 
     return feature
+
+
+def _face_feature_is_valid(feature):
+    return bool(
+        isinstance(feature, np.ndarray)
+        and feature.dtype == np.float32
+        and feature.shape == (1, 128)
+        and np.isfinite(feature).all()
+        and np.any(feature)
+    )
 
 
 def _face_feature_to_text(feature):
@@ -2158,11 +1727,56 @@ def _smart_room_user_co_quyen_voi_face_profile(request, fp):
     if la_admin(request):
         return True
 
-    return bool(
+    if (
         fp.nguoi_thue_id
         and fp.nguoi_thue
         and fp.nguoi_thue.tai_khoan_id == request.user.id
+    ):
+        return True
+
+    if not fp.danh_tinh_nguoi_o_cung_id:
+        return False
+    resolved = resolve_current_cotenant_residency(request.user)
+    return bool(
+        resolved.thanh_cong
+        and resolved.danh_tinh.pk == fp.danh_tinh_nguoi_o_cung_id
     )
+
+
+def _tenant_smart_room_status(nguoi_thue, fp=None):
+    """Read-only presentation of the principal tenant's existing state."""
+    fp = fp or FaceProfile.objects.filter(nguoi_thue=nguoi_thue).first()
+    subject = fp or FaceProfile(nguoi_thue=nguoi_thue, loai_chu_the="nguoi_thue")
+    hop_dong = _smart_room_hop_dong_hop_le_cua_face_profile(subject)
+    rights = QuyenRaVao.objects.filter(nguoi_thue=nguoi_thue).select_related(
+        "phong__co_so", "hop_dong__dat_phong__phong", "nguoi_thue"
+    ).order_by("-ngay_tao", "-id")
+    effective_rights = list(eligible_permissions(rights))
+    effective = effective_rights[0] if effective_rights else None
+    right = effective or rights.first()
+    evaluation = danh_gia_quyen_ra_vao(right) if right else None
+    if fp and fp.trang_thai == "bi_vo_hieu":
+        face_status = "Đã bị vô hiệu hóa"
+    elif not fp or fp.trang_thai == "chua_co_anh" or not fp.anh_dai_dien:
+        face_status = "Chưa thiết lập Face ID"
+    elif not fp.dong_y_du_lieu_khuon_mat:
+        face_status = "Cần hoàn tất đồng ý dữ liệu"
+    elif fp.trang_thai == "da_xac_thuc" and _face_feature_is_valid(_face_feature_from_text(fp.face_encoding)):
+        face_status = "Sẵn sàng sử dụng" if effective else "Đã thiết lập, chưa có quyền ra vào hiệu lực"
+    else:
+        face_status = "Cần hoàn tất thiết lập Face ID"
+    action = None
+    if hop_dong and (not fp or fp.trang_thai != "bi_vo_hieu"):
+        if not fp or face_status == "Chưa thiết lập Face ID":
+            action = "Thiết lập Face ID"
+        elif not fp.dong_y_du_lieu_khuon_mat:
+            action = "Hoàn tất đồng ý và cập nhật Face ID"
+        else:
+            action = "Cập nhật Face ID"
+    return {"fp": fp, "hop_dong": hop_dong, "right": right,
+            "effective_rights": effective_rights,
+            "effective": bool(effective), "evaluation": evaluation,
+            "face_status": face_status, "action": action}
 
 
 def _face_profile_consent_from_post(request):
@@ -2181,6 +1795,19 @@ def _face_profile_apply_consent(fp):
 
 
 def _face_profile_has_consent(fp, request):
+    if fp.danh_tinh_nguoi_o_cung_id:
+        if has_effective_consent(fp.danh_tinh_nguoi_o_cung):
+            return True
+        if _face_profile_consent_from_post(request):
+            record_consent(
+                identity_id=fp.danh_tinh_nguoi_o_cung_id,
+                actor=request.user,
+                allow_self_recording=True,
+            )
+            _face_profile_apply_consent(fp)
+            return True
+        return False
+
     if fp.dong_y_du_lieu_khuon_mat:
         return True
 
@@ -2189,6 +1816,19 @@ def _face_profile_has_consent(fp, request):
         return True
 
     return False
+
+
+def _co_the_hoan_tat_dang_ky_face(dieu_kien_face, hop_dong):
+    """Allow the enrollment screen to collect the one missing consent step."""
+    if not hop_dong:
+        return False
+    return bool(
+        dieu_kien_face.du_dieu_kien
+        or dieu_kien_face.ly_do in {
+            "Chưa ghi nhận consent dữ liệu khuôn mặt.",
+            "Chưa có đồng ý sinh trắc học cá nhân còn hiệu lực.",
+        }
+    )
 
 
 def face_profile_image(request, id):
@@ -2272,12 +1912,17 @@ def _smart_room_dong_bo_quyen_sau_dang_ky(fp, hop_dong, request):
         )
 
 
-def nhan_dien_su_dung_phong(request):
+def _tenant_face_id_entry(request):
     if not request.user.is_authenticated:
         return redirect("dang_nhap")
 
     if la_admin(request):
         return redirect("quan_ly_face_profile")
+
+    # Người ở ghép có thể vẫn sở hữu hồ sơ NguoiThue từ lúc đăng ký tài khoản.
+    # Ưu tiên lưu trú ở cùng hiện tại để không rơi vào nhánh hợp đồng chính rỗng.
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("resident_smart_room_face_id")
 
     nguoi_thue = get_object_or_404(
         NguoiThue,
@@ -2328,6 +1973,55 @@ def nhan_dien_su_dung_phong(request):
     )
 
 
+def nhan_dien_su_dung_phong(request):
+    """Legacy Tenant Face ID entry retained for compatibility."""
+    return _tenant_face_id_entry(request)
+
+
+@require_GET
+def tenant_smart_room_face_id(request):
+    """Stable Tenant-only Face ID entry that resolves the caller's own profile."""
+    return _tenant_face_id_entry(request)
+
+
+@require_GET
+def resident_smart_room_face_id(request):
+    """Resolve the verified co-tenant's own Face ID profile through R05."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if la_admin(request):
+        return redirect("quan_ly_face_profile")
+
+    resolved = resolve_current_cotenant_residency(request.user)
+    if not resolved.thanh_cong:
+        identity = resolve_verified_resident_identity(request.user)
+        if identity.thanh_cong:
+            return render(request, "core/resident_face_unavailable.html", {
+                "ly_do_khong_du_dieu_kien": (
+                    "Bạn cần có một lưu trú ở cùng đang hiệu lực để quản lý Face ID."
+                ),
+            })
+        raise Http404("Không tìm thấy hồ sơ Face ID.")
+
+    with transaction.atomic():
+        fp, _ = FaceProfile.objects.get_or_create(
+            danh_tinh_nguoi_o_cung=resolved.danh_tinh,
+            defaults={
+                "nguoi_thue": None,
+                "nguoi_o_cung": resolved.residency,
+                "loai_chu_the": "nguoi_o_cung",
+                "anh_dai_dien": None,
+                "face_encoding": None,
+                "trang_thai": "chua_co_anh",
+                "ghi_chu": "Hồ sơ do cư dân ở cùng đã xác minh tự quản lý.",
+            },
+        )
+        if fp.nguoi_o_cung_id != resolved.residency.pk:
+            fp.nguoi_o_cung = resolved.residency
+            fp.save(update_fields=["nguoi_o_cung", "ngay_cap_nhat"])
+    return redirect("chi_tiet_face_profile", id=fp.id)
+
+
 def quan_ly_face_profile(request):
     if not request.user.is_authenticated:
         return redirect("dang_nhap")
@@ -2344,8 +2038,32 @@ def quan_ly_face_profile(request):
     if trang_thai:
         ds = ds.filter(trang_thai=trang_thai)
 
+    face_rows = []
+    for fp in ds:
+        current_residency = None
+        if fp.danh_tinh_nguoi_o_cung_id:
+            current_residency = (
+                fp.danh_tinh_nguoi_o_cung.lich_su_luu_tru
+                .filter(trang_thai="dang_o")
+                .select_related("hop_dong__dat_phong__phong__co_so")
+                .order_by("-ngay_vao", "-pk")
+                .first()
+            )
+        current_contract = _smart_room_hop_dong_hop_le_cua_face_profile(fp)
+        current_room = current_contract.dat_phong.phong if current_contract else None
+        fp.list_subject_name = (
+            fp.nguoi_thue.ho_ten if fp.nguoi_thue_id
+            else (current_residency.ho_ten if current_residency else "Người ở cùng")
+        )
+        fp.list_room = current_room
+        fp.list_consent_recorded = (
+            fp.dong_y_du_lieu_khuon_mat if fp.nguoi_thue_id
+            else has_effective_consent(fp.danh_tinh_nguoi_o_cung)
+        )
+        face_rows.append(fp)
+
     return render(request, "core/quan_ly_face_profile.html", {
-        "ds": ds,
+        "ds": face_rows,
         "trang_thai_filter": trang_thai,
     })
 
@@ -2402,30 +2120,62 @@ def chi_tiet_face_profile(request, id):
             ).first()
 
     dieu_kien_face = du_dieu_kien_dang_ky_face_id(fp, hop_dong)
-    chi_thieu_consent = bool(
-        fp.nguoi_thue_id
-        and hop_dong
-        and dieu_kien_face.ly_do == "Chưa ghi nhận consent dữ liệu khuôn mặt."
-    )
 
+    la_chu_ho_so = bool(
+        fp.nguoi_thue_id
+        and fp.nguoi_thue
+        and fp.nguoi_thue.tai_khoan_id == request.user.id
+    )
+    la_cu_dan_o_cung_chu_ho_so = bool(
+        fp.danh_tinh_nguoi_o_cung_id
+        and not la_admin(request)
+        and _smart_room_user_co_quyen_voi_face_profile(request, fp)
+    )
     context = {
         "fp": fp,
         "hop_dong": hop_dong,
         "phong": phong,
         "quyen_ra_vao": quyen_ra_vao,
         "la_admin_smart_room": la_admin(request),
-        "la_chu_ho_so": bool(
-            fp.nguoi_thue_id
-            and fp.nguoi_thue
-            and fp.nguoi_thue.tai_khoan_id == request.user.id
+        "la_chu_ho_so": la_chu_ho_so,
+        "la_cu_dan_o_cung_chu_ho_so": la_cu_dan_o_cung_chu_ho_so,
+        "co_the_dang_ky_face": _co_the_hoan_tat_dang_ky_face(
+            dieu_kien_face,
+            hop_dong,
         ),
-        "co_the_dang_ky_face": bool(dieu_kien_face.du_dieu_kien or chi_thieu_consent),
         "ly_do_khong_du_dieu_kien_face": dieu_kien_face.ly_do,
     }
 
+    if context["la_chu_ho_so"] and not context["la_admin_smart_room"]:
+        context["tenant_smart"] = _tenant_smart_room_status(fp.nguoi_thue, fp)
+        context["current_room_right"] = next(
+            (right for right in context["tenant_smart"]["effective_rights"]
+             if phong and right.phong_id == phong.pk and right.hop_dong_id == hop_dong.pk),
+            None,
+        )
+        return render(request, "core/tenant_face_detail.html", context)
+
+    if context["la_cu_dan_o_cung_chu_ho_so"]:
+        context["resident_has_consent"] = has_effective_consent(
+            fp.danh_tinh_nguoi_o_cung
+        )
+        return render(request, "core/resident_face_detail.html", context)
+
+    context.update({
+        "admin_subject_name": (
+            fp.nguoi_thue.ho_ten if fp.nguoi_thue_id
+            else (fp.nguoi_o_cung.ho_ten if fp.nguoi_o_cung_id else "Người ở cùng")
+        ),
+        "admin_consent_recorded": (
+            fp.dong_y_du_lieu_khuon_mat if fp.nguoi_thue_id
+            else has_effective_consent(fp.danh_tinh_nguoi_o_cung)
+        ),
+        "access_evaluation": danh_gia_quyen_ra_vao(quyen_ra_vao),
+    })
+
     return render(
         request,
-        "core/chi_tiet_face_profile.html",
+        "core/admin_chi_tiet_face_profile.html",
         context
     )
 
@@ -2631,6 +2381,54 @@ def face_id_dang_ky(request, id):
             status=405
         )
 
+    # Authorize with a read-only snapshot before spending CPU on inference.
+    # Every condition is checked again under the short write transaction.
+    preview_fp = (
+        FaceProfile.objects.select_related(
+            "nguoi_thue", "nguoi_thue__tai_khoan",
+            "danh_tinh_nguoi_o_cung",
+        ).filter(id=id).first()
+    )
+    if preview_fp is None:
+        return JsonResponse(
+            {"success": False, "message": "Không tìm thấy hồ sơ Face ID."},
+            status=404,
+        )
+    if not _smart_room_user_co_quyen_voi_face_profile(request, preview_fp):
+        return JsonResponse(
+            {"success": False, "message": "Bạn không có quyền đăng ký hồ sơ nhận diện này."},
+            status=403,
+        )
+    if preview_fp.trang_thai == "bi_vo_hieu":
+        return JsonResponse(
+            {"success": False, "message": "Hồ sơ nhận diện đang bị vô hiệu."},
+            status=403,
+        )
+    if not _smart_room_hop_dong_hop_le_cua_face_profile(preview_fp):
+        return JsonResponse(
+            {"success": False, "message": "Không xác định duy nhất hợp đồng đang hiệu lực."},
+            status=403,
+        )
+    image_data = request.POST.get("image", "").strip()
+    if not image_data:
+        return JsonResponse(
+            {"success": False, "message": "Không nhận được hình ảnh từ camera."},
+            status=400,
+        )
+    try:
+        prepared = _face_prepare_frame(image_data)
+    except ValueError as exc:
+        return JsonResponse(
+            {"success": False, "message": str(exc)},
+            status=400,
+        )
+    except Exception:
+        logger.exception("Face enrollment inference failed")
+        return JsonResponse(
+            {"success": False, "message": "Không thể xử lý Face ID lúc này."},
+            status=503,
+        )
+
     try:
         with transaction.atomic():
             fp = get_object_or_404(
@@ -2723,167 +2521,16 @@ def face_id_dang_ky(request, id):
 
             phong = hop_dong.dat_phong.phong
 
-            # -----------------------------------------------------
-            # 3. NHẬN VÀ ĐỌC FRAME
-            # -----------------------------------------------------
-
-            image_data = request.POST.get(
-                "image",
-                ""
-            ).strip()
-
-            if not image_data:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Không nhận được hình ảnh từ camera."
-                        )
-                    },
-                    status=400
-                )
-
-            image = _face_image_from_base64(image_data)
-
-            if image is None:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Không thể đọc hình ảnh từ camera."
-                        )
-                    },
-                    status=400
-                )
-
-            if len(image.shape) < 2:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": "Khung hình camera không hợp lệ."
-                    },
-                    status=400
-                )
-
-            height, width = image.shape[:2]
-
-            if width < 480 or height < 360:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Độ phân giải camera quá thấp. "
-                            "Vui lòng dùng khung hình tối thiểu 480×360."
-                        )
-                    },
-                    status=400
-                )
-
-            # -----------------------------------------------------
-            # 4. KIỂM TRA ÁNH SÁNG
-            # -----------------------------------------------------
-
-            gray = cv2.cvtColor(
-                image,
-                cv2.COLOR_BGR2GRAY
-            )
-
-            do_sang = float(gray.mean())
-
-            if do_sang < 45:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Khuôn hình quá tối. "
-                            "Vui lòng tăng ánh sáng phía trước khuôn mặt."
-                        ),
-                        "quality": {
-                            "brightness": round(do_sang, 1)
-                        },
-                    },
-                    status=400
-                )
-
-            if do_sang > 225:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Khuôn hình quá sáng. "
-                            "Vui lòng tránh nguồn sáng chiếu trực tiếp "
-                            "vào camera."
-                        ),
-                        "quality": {
-                            "brightness": round(do_sang, 1)
-                        },
-                    },
-                    status=400
-                )
-
-            # -----------------------------------------------------
-            # 5. DETECT + FEATURE
-            # -----------------------------------------------------
-
-            detector, recognizer = _face_load_models()
-
-            face = _face_detect(
-                image,
-                detector
-            )
-
-            if face is None:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Không phát hiện được khuôn mặt. "
-                            "Hãy nhìn thẳng, giữ khuôn mặt ở giữa "
-                            "khung và thử lại."
-                        )
-                    },
-                    status=400
-                )
-
-            # YuNet trả bbox ở 4 phần tử đầu.
-            try:
-                face_w = float(face[2])
-                face_h = float(face[3])
-                ty_le_khuon_mat = (
-                    (face_w * face_h)
-                    / float(width * height)
-                )
-            except Exception:
-                ty_le_khuon_mat = 0.0
-
-            if ty_le_khuon_mat and ty_le_khuon_mat < 0.06:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Khuôn mặt đang quá xa camera. "
-                            "Vui lòng tiến gần hơn một chút."
-                        ),
-                        "quality": {
-                            "face_ratio": round(
-                                ty_le_khuon_mat,
-                                4
-                            )
-                        },
-                    },
-                    status=400
-                )
-
-            feature = _face_feature(
-                image,
-                face,
-                recognizer
-            )
-
+            # Frame đã được decode, kiểm tra chất lượng và inference trước khi
+            # mở transaction. Trong khóa chỉ dùng snapshot bất biến và recheck
+            # các điều kiện nghiệp vụ có thể thay đổi.
+            feature = prepared["feature"]
+            recognizer = prepared["recognizer"]
+            quality = prepared["quality"]
             encoding_text = _face_feature_to_text(feature)
 
             # -----------------------------------------------------
-            # 6. CHỐNG DÙNG CÙNG MỘT KHUÔN MẶT CHO HỒ SƠ KHÁC
+            # 3. CHỐNG DÙNG CÙNG MỘT KHUÔN MẶT CHO HỒ SƠ KHÁC
             # -----------------------------------------------------
 
             FACE_THRESHOLD = 0.363
@@ -2903,7 +2550,7 @@ def face_id_dang_ky(request, id):
                     fp_khac.face_encoding
                 )
 
-                if saved_feature is None:
+                if not _face_feature_is_valid(saved_feature):
                     continue
 
                 score = _face_compare(
@@ -2925,27 +2572,11 @@ def face_id_dang_ky(request, id):
                     )
 
             # -----------------------------------------------------
-            # 7. LƯU ẢNH + ENCODING
+            # 4. LƯU ẢNH + ENCODING
             # -----------------------------------------------------
 
             trang_thai_cu = fp.trang_thai
             co_encoding_cu = bool(fp.face_encoding)
-
-            ret, buffer = cv2.imencode(
-                ".jpg",
-                image
-            )
-
-            if not ret:
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "message": (
-                            "Không thể tạo ảnh đăng ký từ camera."
-                        )
-                    },
-                    status=500
-                )
 
             from django.core.files.base import ContentFile
 
@@ -2954,47 +2585,58 @@ def face_id_dang_ky(request, id):
 
             fp.anh_dai_dien.save(
                 f"face_id_{fp.id}.jpg",
-                ContentFile(buffer.tobytes()),
+                ContentFile(prepared["jpeg"]),
                 save=False
             )
 
             fp.save()
 
             # -----------------------------------------------------
-            # 8. TỰ ĐỒNG BỘ QUYỀN ĐÚNG PHÒNG
+            # 5. TỰ ĐỒNG BỘ QUYỀN ĐÚNG PHÒNG
             # -----------------------------------------------------
 
-            quyen, quyen_moi = (
-                _smart_room_dong_bo_quyen_sau_dang_ky(
+            # Principal-tenant enrollment retains its established access sync.
+            # A co-tenant profile is identity-only: enrollment must not create,
+            # require, or modify a room-access permission.
+            if fp.danh_tinh_nguoi_o_cung_id:
+                quyen, quyen_moi = None, False
+            else:
+                quyen, quyen_moi = _smart_room_dong_bo_quyen_sau_dang_ky(
                     fp,
                     hop_dong,
-                    request
+                    request,
                 )
-            )
 
             # -----------------------------------------------------
-            # 9. THÔNG BÁO CHO NGƯỜI THUÊ CHÍNH
+            # 6. THÔNG BÁO CHO NGƯỜI THUÊ CHÍNH
             # -----------------------------------------------------
 
             thong_bao_moi = None
 
             if fp.nguoi_thue_id:
-                thong_bao_moi = ThongBao.objects.create(
-                    nguoi_thue=fp.nguoi_thue,
-                    tieu_de="Đăng ký nhận diện sử dụng phòng thành công",
-                    noi_dung=(
-                        f"Face ID của bạn đã được đăng ký cho "
-                        f"phòng {phong.so_phong}. "
-                        f"Quyền ra vào hiện ở trạng thái "
-                        f"{quyen.get_trang_thai_display()} và có hiệu lực "
-                        f"đến {quyen.ngay_ket_thuc.strftime('%d/%m/%Y') if quyen.ngay_ket_thuc else 'không giới hạn'}."
+                thong_bao_moi, _ = create_notification(
+                    recipient=fp.nguoi_thue,
+                    title=(
+                        "Cập nhật Face ID thành công" if co_encoding_cu
+                        else "Đăng ký nhận diện sử dụng phòng thành công"
                     ),
-                    loai="he_thong",
-                    muc_do="binh_thuong",
+                    text=(
+                        "Ảnh Face ID của bạn đã được cập nhật thành công."
+                        if co_encoding_cu else (
+                            f"Face ID của bạn đã được đăng ký cho "
+                            f"phòng {phong.so_phong}. "
+                            f"Quyền ra vào hiện ở trạng thái "
+                            f"{quyen.get_trang_thai_display()} và có hiệu lực "
+                            f"đến {quyen.ngay_ket_thuc.strftime('%d/%m/%Y') if quyen.ngay_ket_thuc else 'không giới hạn'}."
+                        )
+                    ),
+                    notice_type="he_thong",
+                    priority="binh_thuong",
+                    url=reverse("tenant_smart_room_face_id"),
                 )
 
             # -----------------------------------------------------
-            # 10. AUDIT
+            # 7. AUDIT
             # -----------------------------------------------------
 
             ghi_nhat_ky(
@@ -3016,7 +2658,11 @@ def face_id_dang_ky(request, id):
                     f"Face ID cho hồ sơ #{fp.id}; "
                     f"phòng {phong.so_phong}; "
                     f"hợp đồng {hop_dong.so_hop_dong}; "
-                    f"quyền ra vào #{quyen.id}."
+                    + (
+                        f"quyền ra vào #{quyen.id}."
+                        if quyen else
+                        "không thay đổi quyền ra vào."
+                    )
                 ),
                 du_lieu_cu={
                     "trang_thai": trang_thai_cu,
@@ -3026,18 +2672,16 @@ def face_id_dang_ky(request, id):
                     "trang_thai": fp.trang_thai,
                     "phong": phong.so_phong,
                     "hop_dong": hop_dong.so_hop_dong,
-                    "quyen_ra_vao_id": quyen.id,
+                    "quyen_ra_vao_id": quyen.id if quyen else None,
                     "quyen_moi": quyen_moi,
                     "thong_bao_id": (
                         thong_bao_moi.id
                         if thong_bao_moi
                         else None
                     ),
-                    "brightness": round(do_sang, 1),
-                    "face_ratio": round(
-                        ty_le_khuon_mat,
-                        4
-                    ),
+                    "brightness": quality["brightness"],
+                    "sharpness": quality["sharpness"],
+                    "face_ratio": quality["face_ratio"],
                 },
             )
 
@@ -3045,25 +2689,26 @@ def face_id_dang_ky(request, id):
                 {
                     "success": True,
                     "message": (
-                        "Đăng ký Face ID thành công. "
-                        "Quyền sử dụng phòng đã được đồng bộ."
+                        "Cập nhật ảnh Face ID thành công."
+                        if co_encoding_cu else
+                        (
+                            "Đăng ký Face ID thành công."
+                            if fp.danh_tinh_nguoi_o_cung_id else
+                            "Đăng ký Face ID thành công. Quyền sử dụng phòng đã được đồng bộ."
+                        )
                     ),
                     "face_profile_id": fp.id,
                     "status": fp.get_trang_thai_display(),
                     "phong": phong.so_phong,
                     "co_so": phong.co_so.ten_co_so,
                     "hop_dong": hop_dong.so_hop_dong,
-                    "quyen_id": quyen.id,
-                    "quyen_status": (
-                        quyen.get_trang_thai_display()
-                    ),
+                    "quyen_id": quyen.id if quyen else None,
+                    "quyen_status": quyen.get_trang_thai_display() if quyen else None,
                     "quyen_moi": quyen_moi,
                     "quality": {
-                        "brightness": round(do_sang, 1),
-                        "face_ratio": round(
-                            ty_le_khuon_mat,
-                            4
-                        ),
+                        "brightness": quality["brightness"],
+                        "sharpness": quality["sharpness"],
+                        "face_ratio": quality["face_ratio"],
                     },
                 }
             )
@@ -3077,22 +2722,22 @@ def face_id_dang_ky(request, id):
             status=404
         )
 
-    except ValueError as e:
+    except ValueError:
+        logger.warning("Face enrollment rejected invalid processing state")
         return JsonResponse(
             {
                 "success": False,
-                "message": str(e)
+                "message": "Dữ liệu khuôn mặt không hợp lệ. Vui lòng chụp lại."
             },
             status=400
         )
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Face enrollment request failed")
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    f"Lỗi xử lý Face ID: {str(e)}"
-                )
+                "message": "Không thể xử lý Face ID lúc này. Vui lòng thử lại."
             },
             status=500
         )
@@ -3187,7 +2832,7 @@ def face_id_xac_thuc(request):
         chi_tiet = f"{nhan} Face ID - {ly_do}"
 
         if score is not None:
-            chi_tiet += f" Độ tương đồng: {score:.4f}."
+            chi_tiet += f" Cosine similarity: {score:.4f}."
 
         return LichSuRaVao.objects.create(
             quyen_ra_vao=quyen,
@@ -3201,6 +2846,48 @@ def face_id_xac_thuc(request):
             thoi_diem=timezone.now(),
             ghi_chu=chi_tiet,
         )
+
+    @transaction.atomic
+    def ghi_quyet_dinh_cuoi(
+        *, permission, room, event_type, tenant, resident, person_name, score,
+    ):
+        """Lock canonical entitlement and record exactly one final decision."""
+        Phong.objects.select_for_update().get(pk=room.pk)
+        if permission and permission.hop_dong_id:
+            HopDong.objects.select_for_update().get(pk=permission.hop_dong_id)
+        locked = None
+        if permission:
+            locked = (
+                QuyenRaVao.objects.select_for_update()
+                .select_related("hop_dong", "phong", "nguoi_thue", "nguoi_o_cung")
+                .filter(pk=permission.pk, phong_id=room.pk)
+                .first()
+            )
+        subject_matches = bool(
+            locked
+            and locked.nguoi_thue_id == getattr(tenant, "pk", None)
+            and locked.nguoi_o_cung_id == getattr(resident, "pk", None)
+        )
+        allowed = bool(
+            subject_matches
+            and _quyen_co_hop_dong_hien_tai(locked)
+        )
+        ghi_log_face_id(
+            phong=room,
+            loai_su_kien=event_type,
+            ket_qua="cho_phep" if allowed else "tu_choi",
+            ly_do=(
+                "Khuôn mặt hợp lệ và quyền ra vào đang hoạt động."
+                if allowed else
+                "Đã nhận diện đúng người nhưng quyền ra vào không còn hợp lệ."
+            ),
+            quyen=locked if allowed else None,
+            nguoi_thue=tenant,
+            nguoi_o_cung=resident,
+            ten_nguoi=person_name,
+            score=score,
+        )
+        return locked, allowed
 
     try:
         image_data = request.POST.get(
@@ -3280,34 +2967,44 @@ def face_id_xac_thuc(request):
                 status=400
             )
 
-        detector, recognizer = _face_load_models()
-
-        face = _face_detect(
-            image,
-            detector
-        )
-
-        if face is None:
+        try:
+            quality = _face_input_quality(image)
+        except ValueError as exc:
             ghi_log_face_id(
                 phong=phong,
                 loai_su_kien=loai_su_kien,
                 ket_qua="tu_choi",
-                ly_do=(
-                    "Không phát hiện khuôn mặt trong khung hình."
-                ),
+                ly_do=str(exc),
             )
-
             return JsonResponse(
                 {
                     "success": False,
-                    "message": (
-                        "Không phát hiện khuôn mặt. "
-                        "Vui lòng đưa khuôn mặt vào giữa camera."
-                    ),
+                    "message": str(exc),
                     "phong": phong.so_phong,
                     "access": "denied",
                 },
-                status=400
+                status=400,
+            )
+
+        detector, recognizer = _face_load_models()
+
+        try:
+            face = _face_detect_with_quality(image, detector, quality)
+        except ValueError as exc:
+            ghi_log_face_id(
+                phong=phong,
+                loai_su_kien=loai_su_kien,
+                ket_qua="tu_choi",
+                ly_do=str(exc),
+            )
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": str(exc),
+                    "phong": phong.so_phong,
+                    "access": "denied",
+                },
+                status=400,
             )
 
         feature = _face_feature(
@@ -3315,6 +3012,22 @@ def face_id_xac_thuc(request):
             face,
             recognizer
         )
+
+        if not _face_feature_is_valid(feature):
+            ghi_log_face_id(
+                phong=phong,
+                loai_su_kien=loai_su_kien,
+                ket_qua="tu_choi",
+                ly_do="Không thể tạo dữ liệu khuôn mặt hợp lệ.",
+            )
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "Không thể tạo dữ liệu khuôn mặt hợp lệ. Vui lòng thử lại.",
+                    "access": "denied",
+                },
+                status=400,
+            )
 
         # =====================================================
         # CHỈ LẤY QUYỀN HỢP LỆ CỦA ĐÚNG PHÒNG
@@ -3450,7 +3163,7 @@ def face_id_xac_thuc(request):
                 fp.face_encoding
             )
 
-            if saved_feature is None:
+            if not _face_feature_is_valid(saved_feature):
                 continue
 
             score = _face_compare(
@@ -3543,20 +3256,17 @@ def face_id_xac_thuc(request):
         # TRƯỜNG HỢP QUYỀN BIẾN ĐỘNG TRONG LÚC XÁC THỰC
         # =====================================================
 
-        if not quyen or not _quyen_co_hop_dong_hien_tai(quyen):
-            ghi_log_face_id(
-                phong=phong,
-                loai_su_kien=loai_su_kien,
-                ket_qua="tu_choi",
-                ly_do=(
-                    "Đã nhận diện đúng người nhưng "
-                    "quyền ra vào không còn hợp lệ."
-                ),
-                nguoi_thue=nguoi_thue,
-                nguoi_o_cung=nguoi_o_cung,
-                ten_nguoi=ten_nguoi,
-                score=best_score,
-            )
+        quyen, duoc_phep = ghi_quyet_dinh_cuoi(
+            permission=quyen,
+            room=phong,
+            event_type=loai_su_kien,
+            tenant=nguoi_thue,
+            resident=nguoi_o_cung,
+            person_name=ten_nguoi,
+            score=best_score,
+        )
+
+        if not duoc_phep:
 
             return JsonResponse(
                 {
@@ -3573,26 +3283,6 @@ def face_id_xac_thuc(request):
                 },
                 status=403
             )
-
-        # =====================================================
-        # XÁC THỰC THÀNH CÔNG
-        # GHI LỊCH SỬ CHO PHÉP
-        # =====================================================
-
-        ghi_log_face_id(
-            phong=phong,
-            loai_su_kien=loai_su_kien,
-            ket_qua="cho_phep",
-            ly_do=(
-                "Khuôn mặt hợp lệ và quyền ra vào "
-                "đang hoạt động."
-            ),
-            quyen=quyen,
-            nguoi_thue=nguoi_thue,
-            nguoi_o_cung=nguoi_o_cung,
-            ten_nguoi=ten_nguoi,
-            score=best_score,
-        )
 
         hanh_dong = (
             "vào phòng"
@@ -3634,23 +3324,23 @@ def face_id_xac_thuc(request):
             status=404
         )
 
-    except ValueError as e:
+    except ValueError:
+        logger.warning("Face verification rejected invalid processing state")
         return JsonResponse(
             {
                 "success": False,
-                "message": str(e),
+                "message": "Dữ liệu khuôn mặt không hợp lệ. Vui lòng chụp lại.",
                 "access": "denied",
             },
             status=400
         )
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Face verification request failed")
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    f"Lỗi xử lý Face ID: {str(e)}"
-                ),
+                "message": "Không thể xử lý Face ID lúc này. Vui lòng thử lại.",
                 "access": "error",
             },
             status=500
@@ -3802,27 +3492,6 @@ def xu_ly_face_profile(request, id):
                     ])
                 fp.save(update_fields=update_fields)
 
-                so_quyen_thu_hoi = 0
-
-                if trang_thai_moi == "bi_vo_hieu":
-                    quyen_qs = QuyenRaVao.objects.filter(hop_dong__isnull=False, nguon_cap__in=KNOWN_PERMISSION_SOURCES).exclude(
-                        trang_thai="bi_thu_hoi"
-                    )
-
-                    if fp.nguoi_thue_id:
-                        quyen_qs = quyen_qs.filter(
-                            nguoi_thue_id=fp.nguoi_thue_id
-                        )
-                    else:
-                        quyen_qs = quyen_qs.filter(
-                            nguoi_o_cung_id=fp.nguoi_o_cung_id
-                        )
-
-                    so_quyen_thu_hoi = quyen_qs.update(
-                        trang_thai="bi_thu_hoi",
-                        ngay_ket_thuc=timezone.localdate(),
-                    )
-
                 ghi_nhat_ky(
                     request=request,
                     hanh_dong="Cập nhật trạng thái",
@@ -3836,8 +3505,7 @@ def xu_ly_face_profile(request, id):
                         f"Admin {request.user.username} cập nhật "
                         f"FaceProfile #{fp.id} từ "
                         f"{trang_thai_cu} sang "
-                        f"{fp.trang_thai}. "
-                        f"Thu hồi {so_quyen_thu_hoi} quyền."
+                        f"{fp.trang_thai}."
                     ),
                     du_lieu_cu={
                         "trang_thai": trang_thai_cu,
@@ -3846,9 +3514,6 @@ def xu_ly_face_profile(request, id):
                     du_lieu_moi={
                         "trang_thai": fp.trang_thai,
                         "ghi_chu": fp.ghi_chu,
-                        "so_quyen_thu_hoi": (
-                            so_quyen_thu_hoi
-                        ),
                     },
                 )
 
@@ -3858,6 +3523,10 @@ def xu_ly_face_profile(request, id):
                 )
 
         elif hanh_dong == "xoa":
+            if fp.trang_thai == "bi_vo_hieu":
+                messages.info(request, "Hồ sơ Face ID đã ở trạng thái vô hiệu.")
+                return redirect("chi_tiet_face_profile", id=fp.id)
+
             # Không xóa dữ liệu sinh trắc học/lịch sử liên kết.
             fp.trang_thai = "bi_vo_hieu"
 
@@ -3878,24 +3547,6 @@ def xu_ly_face_profile(request, id):
                 ]
             )
 
-            quyen_qs = QuyenRaVao.objects.filter(hop_dong__isnull=False, nguon_cap__in=KNOWN_PERMISSION_SOURCES).exclude(
-                trang_thai="bi_thu_hoi"
-            )
-
-            if fp.nguoi_thue_id:
-                quyen_qs = quyen_qs.filter(
-                    nguoi_thue_id=fp.nguoi_thue_id
-                )
-            else:
-                quyen_qs = quyen_qs.filter(
-                    nguoi_o_cung_id=fp.nguoi_o_cung_id
-                )
-
-            so_quyen_thu_hoi = quyen_qs.update(
-                trang_thai="bi_thu_hoi",
-                ngay_ket_thuc=timezone.localdate(),
-            )
-
             ghi_nhat_ky(
                 request=request,
                 hanh_dong="Vô hiệu",
@@ -3907,8 +3558,7 @@ def xu_ly_face_profile(request, id):
                 ),
                 noi_dung=(
                     f"Admin {request.user.username} vô hiệu "
-                    f"FaceProfile #{fp.id}; thu hồi "
-                    f"{so_quyen_thu_hoi} quyền ra vào."
+                    f"FaceProfile #{fp.id}."
                 ),
                 du_lieu_cu={
                     "trang_thai": trang_thai_cu,
@@ -3917,17 +3567,14 @@ def xu_ly_face_profile(request, id):
                 du_lieu_moi={
                     "trang_thai": fp.trang_thai,
                     "ghi_chu": fp.ghi_chu,
-                    "so_quyen_thu_hoi": (
-                        so_quyen_thu_hoi
-                    ),
                 },
             )
 
             messages.success(
                 request,
                 (
-                    "Đã vô hiệu hồ sơ và thu hồi quyền ra vào. "
-                    "Dữ liệu lịch sử được giữ nguyên."
+                    "Đã vô hiệu hồ sơ Face ID. "
+                    "Quyền ra vào và dữ liệu lịch sử được giữ nguyên."
                 )
             )
 
@@ -3944,12 +3591,193 @@ def xu_ly_face_profile(request, id):
 
 
 @require_GET
+def tenant_smart_room_overview(request):
+    """Tenant-only Smart Room summary; all state remains owner scoped and read only."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if la_admin(request):
+        return redirect("dashboard_admin")
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("luu_tru_cua_toi")
+
+    nguoi_thue = get_object_or_404(NguoiThue, tai_khoan=request.user)
+    tenant_smart = _tenant_smart_room_status(nguoi_thue)
+    tong_lich_su = LichSuRaVao.objects.filter(nguoi_thue=nguoi_thue).count()
+    return render(request, "core/tenant_smart_room_overview.html", {
+        "nguoi_thue": nguoi_thue,
+        "tenant_smart": tenant_smart,
+        "tong_lich_su": tong_lich_su,
+    })
+
+
+@require_GET
+def tenant_smart_room_permissions(request):
+    """Tenant-only, read-only presentation of the tenant's access rights."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if la_admin(request):
+        return redirect("dashboard_admin")
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("resident_smart_room_permissions")
+
+    nguoi_thue = get_object_or_404(NguoiThue, tai_khoan=request.user)
+    return render(request, "core/tenant_smart_room_permissions.html", {
+        "nguoi_thue": nguoi_thue,
+        "tenant_smart": _tenant_smart_room_status(nguoi_thue),
+        "permission_workspace": True,
+    })
+
+
+@require_GET
+def tenant_smart_room_history(request):
+    """Read only events attributed solely to the signed-in principal tenant."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if la_admin(request):
+        return redirect("dashboard_admin")
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("resident_smart_room_history")
+    tenant = get_object_or_404(NguoiThue, tai_khoan=request.user)
+    base = LichSuRaVao.objects.filter(
+        nguoi_thue=tenant, nguoi_o_cung__isnull=True,
+    ).select_related("phong__co_so").order_by("-thoi_diem", "-id")
+    events = base
+    filters = {key: request.GET.get(key, "").strip() for key in (
+        "phong", "loai", "nguon", "ket_qua", "tu_ngay", "den_ngay",
+    )}
+    if filters["phong"].isdigit():
+        events = events.filter(phong_id=filters["phong"])
+    else:
+        filters["phong"] = ""
+    for key, field, choices in (
+        ("loai", "loai_su_kien", LichSuRaVao.LOAI_SU_KIEN),
+        ("nguon", "nguon", LichSuRaVao.NGUON_DU_LIEU),
+        ("ket_qua", "ket_qua", LichSuRaVao.KET_QUA),
+    ):
+        if filters[key] in dict(choices):
+            events = events.filter(**{field: filters[key]})
+        else:
+            filters[key] = ""
+    for key, lookup in (("tu_ngay", "thoi_diem__gte"), ("den_ngay", "thoi_diem__lt")):
+        day = parse_date(filters[key])
+        filters[key] = day.isoformat() if day else ""
+        if day:
+            if key == "den_ngay":
+                day += timedelta(days=1)
+            events = events.filter(**{lookup: timezone.make_aware(
+                datetime.combine(day, time.min), timezone.get_current_timezone()
+            )})
+    page = Paginator(events, 10).get_page(request.GET.get("page"))
+    pagination_range = page.paginator.get_elided_page_range(
+        page.number, on_each_side=1, on_ends=1,
+    )
+    query = request.GET.copy()
+    query.pop("page", None)
+    rooms = Phong.objects.filter(
+        lich_su_ra_vao__nguoi_thue=tenant,
+        lich_su_ra_vao__nguoi_o_cung__isnull=True,
+    ).select_related("co_so").distinct().order_by("co_so__ten_co_so", "so_phong")
+    return render(request, "core/tenant_smart_room_history.html", {
+        "page_obj": page, "pagination_range": pagination_range,
+        "filters": filters, "rooms": rooms,
+        "total_history": base.count(), "query_string": query.urlencode(),
+    })
+
+
+@require_GET
+def resident_smart_room_permissions(request):
+    """Read-only access status for the one co-tenant residency resolved by R05."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if la_admin(request):
+        return redirect("dashboard_admin")
+
+    resolved = resolve_current_cotenant_residency(request.user)
+    if not resolved.thanh_cong:
+        raise Http404("Không tìm thấy quyền ra vào.")
+
+    rights = list(QuyenRaVao.objects.filter(
+        nguoi_o_cung=resolved.residency,
+    ).select_related("phong__co_so", "hop_dong__dat_phong__phong").order_by("-ngay_tao", "-id"))
+    effective_ids = set(eligible_permissions(
+        QuyenRaVao.objects.filter(pk__in=[right.pk for right in rights])
+    ).values_list("pk", flat=True))
+    effective_rights = [right for right in rights if right.pk in effective_ids]
+    other_rights = [right for right in rights if right.pk not in effective_ids]
+    for right in other_rights:
+        right.danh_gia_hieu_luc = danh_gia_quyen_ra_vao(right)
+
+    return render(request, "core/resident_smart_room_permissions.html", {
+        "effective_rights": effective_rights,
+        "other_rights": other_rights,
+        "total_rights": len(rights),
+    })
+
+
+@require_GET
+def resident_smart_room_history(request):
+    """Read-only events belonging to the one co-tenant residency resolved by R05."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if la_admin(request):
+        return redirect("dashboard_admin")
+
+    resolved = resolve_current_cotenant_residency(request.user)
+    if not resolved.thanh_cong:
+        raise Http404("Không tìm thấy lịch sử ra vào.")
+
+    base = LichSuRaVao.objects.filter(
+        nguoi_o_cung=resolved.residency,
+        nguoi_thue__isnull=True,
+    ).select_related("phong__co_so").order_by("-thoi_diem", "-id")
+    events = base
+    filters = {key: request.GET.get(key, "").strip() for key in (
+        "phong", "loai", "nguon", "ket_qua", "tu_ngay", "den_ngay",
+    )}
+    if filters["phong"].isdigit():
+        events = events.filter(phong_id=filters["phong"])
+    else:
+        filters["phong"] = ""
+    for key, field, choices in (
+        ("loai", "loai_su_kien", LichSuRaVao.LOAI_SU_KIEN),
+        ("nguon", "nguon", LichSuRaVao.NGUON_DU_LIEU),
+        ("ket_qua", "ket_qua", LichSuRaVao.KET_QUA),
+    ):
+        if filters[key] in dict(choices):
+            events = events.filter(**{field: filters[key]})
+        else:
+            filters[key] = ""
+    for key, lookup in (("tu_ngay", "thoi_diem__gte"), ("den_ngay", "thoi_diem__lt")):
+        day = parse_date(filters[key])
+        filters[key] = day.isoformat() if day else ""
+        if day:
+            if key == "den_ngay":
+                day += timedelta(days=1)
+            events = events.filter(**{lookup: timezone.make_aware(
+                datetime.combine(day, time.min), timezone.get_current_timezone()
+            )})
+    page = Paginator(events, 20).get_page(request.GET.get("page"))
+    query = request.GET.copy()
+    query.pop("page", None)
+    rooms = Phong.objects.filter(
+        lich_su_ra_vao__nguoi_o_cung=resolved.residency,
+        lich_su_ra_vao__nguoi_thue__isnull=True,
+    ).select_related("co_so").distinct().order_by("co_so__ten_co_so", "so_phong")
+    return render(request, "core/resident_smart_room_history.html", {
+        "page_obj": page, "filters": filters, "rooms": rooms,
+        "total_history": base.count(), "query_string": query.urlencode(),
+    })
+
+
+@require_GET
 def quyen_va_lich_su_ra_vao_cua_toi(request):
     """Read-only, owner-scoped access status and history for a principal tenant."""
     if not request.user.is_authenticated:
         return redirect("dang_nhap")
     if la_admin(request):
         return redirect("dashboard_admin")
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("resident_smart_room_permissions")
 
     nguoi_thue = get_object_or_404(NguoiThue, tai_khoan=request.user)
 
@@ -3965,7 +3793,7 @@ def quyen_va_lich_su_ra_vao_cua_toi(request):
     )
     lich_su_goc = (
         LichSuRaVao.objects
-        .filter(nguoi_thue=nguoi_thue)
+        .filter(nguoi_thue=nguoi_thue, nguoi_o_cung__isnull=True)
         .select_related("phong__co_so", "quyen_ra_vao")
         .order_by("-thoi_diem", "-id")
     )
@@ -4014,6 +3842,12 @@ def quyen_va_lich_su_ra_vao_cua_toi(request):
     for item in danh_sach_quyen:
         item.danh_gia_hieu_luc = danh_gia_quyen_ra_vao(item)
 
+    tenant_smart = _tenant_smart_room_status(nguoi_thue)
+    effective_ids = {item.pk for item in tenant_smart["effective_rights"]}
+    other_rights = [item for item in quyen_goc if item.pk not in effective_ids]
+    for item in other_rights:
+        item.danh_gia_hieu_luc = danh_gia_quyen_ra_vao(item)
+
     page_obj = Paginator(lich_su, 20).get_page(request.GET.get("page"))
     query_string = request.GET.copy()
     query_string.pop("page", None)
@@ -4021,8 +3855,7 @@ def quyen_va_lich_su_ra_vao_cua_toi(request):
     phong_ds = (
         Phong.objects
         .filter(
-            Q(quyen_ra_vao__nguoi_thue=nguoi_thue)
-            | Q(lich_su_ra_vao__nguoi_thue=nguoi_thue)
+            Q(lich_su_ra_vao__nguoi_thue=nguoi_thue, lich_su_ra_vao__nguoi_o_cung__isnull=True)
         )
         .select_related("co_so")
         .distinct()
@@ -4031,6 +3864,8 @@ def quyen_va_lich_su_ra_vao_cua_toi(request):
 
     return render(request, "core/quyen_va_lich_su_ra_vao_cua_toi.html", {
         "nguoi_thue": nguoi_thue,
+        "tenant_smart": tenant_smart,
+        "quyen_khac": other_rights,
         "danh_sach_quyen": danh_sach_quyen,
         "lich_su": page_obj.object_list,
         "page_obj": page_obj,
@@ -4059,16 +3894,29 @@ def quan_ly_quyen_ra_vao(request):
         "phong__co_so",
         "nguoi_thue",
         "nguoi_o_cung",
-    ).order_by("-ngay_tao")
+    ).annotate(hieu_luc_hien_tai=Exists(
+        eligible_permissions(QuyenRaVao.objects.filter(pk=OuterRef("pk")))
+    )).order_by("-ngay_tao")
 
     trang_thai = request.GET.get("trang_thai", "")
     if trang_thai:
         ds = ds.filter(trang_thai=trang_thai)
 
+    for quyen in ds:
+        quyen.vai_tro_hien_thi = _permission_subject_label(quyen)
+
     return render(request, "core/quan_ly_quyen_ra_vao.html", {
         "ds": ds,
         "trang_thai_filter": trang_thai,
     })
+
+
+def _permission_subject_label(quyen):
+    if quyen.nguoi_thue_id and not quyen.nguoi_o_cung_id and quyen.loai_quyen == "chu_phong":
+        return "Người thuê chính"
+    if quyen.nguoi_o_cung_id and not quyen.nguoi_thue_id and quyen.loai_quyen == "nguoi_o_cung":
+        return "Người ở cùng"
+    return "Chủ thể chưa xác định"
 
 
 def chi_tiet_quyen_ra_vao(request, id):
@@ -4085,10 +3933,20 @@ def chi_tiet_quyen_ra_vao(request, id):
         ),
         id=id
     )
+    quyen.vai_tro_hien_thi = _permission_subject_label(quyen)
+    quyen.hieu_luc_hien_tai = eligible_permissions(QuyenRaVao.objects.filter(pk=quyen.pk)).exists()
+    face_profile = None
+    if quyen.nguoi_thue_id and quyen.vai_tro_hien_thi == "Người thuê chính":
+        face_profile = FaceProfile.objects.filter(nguoi_thue_id=quyen.nguoi_thue_id).first()
+    elif quyen.nguoi_o_cung_id and quyen.vai_tro_hien_thi == "Người ở cùng" and quyen.nguoi_o_cung.identity_id:
+        face_profile = FaceProfile.objects.filter(danh_tinh_nguoi_o_cung_id=quyen.nguoi_o_cung.identity_id).first()
     lich_su = quyen.lich_su.select_related("phong").order_by("-thoi_diem")[:20]
     return render(request, "core/chi_tiet_quyen_ra_vao.html", {
         "quyen": quyen,
         "lich_su": lich_su,
+        "face_profile": face_profile,
+        "can_edit": bool(_smart_room_hop_dong_cua_quyen(quyen)),
+        "can_manage": bool(quyen.hop_dong_id and quyen.nguon_cap != "legacy_unknown"),
     })
 
 
@@ -4105,6 +3963,14 @@ def tao_quyen_ra_vao(request):
         phong_id = request.POST.get("phong", "").strip()
         nguoi_thue_id = request.POST.get("nguoi_thue", "").strip()
         nguoi_o_cung_id = request.POST.get("nguoi_o_cung", "").strip()
+        subject_ref = request.POST.get("nguoi_duoc_cap", "").strip()
+        if subject_ref:
+            subject_kind, separator, subject_id = subject_ref.partition(":")
+            if separator and subject_id.isdigit() and subject_kind in {"tenant", "resident"}:
+                nguoi_thue_id = subject_id if subject_kind == "tenant" else ""
+                nguoi_o_cung_id = subject_id if subject_kind == "resident" else ""
+            else:
+                nguoi_thue_id = nguoi_o_cung_id = ""
 
         ngay_bat_dau_str = request.POST.get(
             "ngay_bat_dau", ""
@@ -4114,15 +3980,9 @@ def tao_quyen_ra_vao(request):
             "ngay_ket_thuc", ""
         ).strip()
 
-        loai_quyen = request.POST.get(
-            "loai_quyen",
-            "chu_phong"
-        ).strip()
-
-        ma_the = request.POST.get(
-            "ma_the",
-            ""
-        ).strip()
+        # Role is derived from the canonical subject binding, never selected by UI.
+        loai_quyen = ""
+        ma_the = ""
 
         ghi_chu = request.POST.get(
             "ghi_chu",
@@ -4163,17 +4023,8 @@ def tao_quyen_ra_vao(request):
                     "hoặc người ở cùng."
                 )
 
-            # Kiểm tra loại quyền
-            elif loai_quyen not in dict(
-                QuyenRaVao.LOAI_QUYEN
-            ):
-
-                messages.error(
-                    request,
-                    "Loại quyền không hợp lệ."
-                )
-
             else:
+                loai_quyen = "chu_phong" if co_nguoi_thue else "nguoi_o_cung"
 
                 phong = get_object_or_404(
                     Phong.objects.select_for_update(),
@@ -4298,32 +4149,9 @@ def tao_quyen_ra_vao(request):
                                 "hợp đồng."
                             )
 
-                        # -----------------------------------------
-                        # 3.2. KIỂM TRA FACE ID
-                        # -----------------------------------------
-
                         else:
 
-                            face_profile = (
-                                FaceProfile.objects
-                                .filter(
-                                    nguoi_thue=nguoi_thue,
-                                    trang_thai="da_xac_thuc",
-                                )
-                                .first()
-                            )
-
-                            if not face_profile:
-
-                                messages.error(
-                                    request,
-                                    "Người thuê này chưa có "
-                                    "Face ID đã xác thực. "
-                                    "Hãy đăng ký Face ID trước "
-                                    "khi cấp quyền ra vào."
-                                )
-
-                            elif loai_quyen != "chu_phong":
+                            if loai_quyen != "chu_phong":
 
                                 messages.error(
                                     request,
@@ -4347,6 +4175,7 @@ def tao_quyen_ra_vao(request):
                                             "hoat_dong",
                                         ],
                                     )
+                                    .filter(Q(ngay_ket_thuc__isnull=True) | Q(ngay_ket_thuc__gte=timezone.localdate()))
                                     .exists()
                                 )
 
@@ -4361,18 +4190,23 @@ def tao_quyen_ra_vao(request):
 
                                 else:
 
-                                    grant_access(
-                                        contract_id=hop_dong.pk, tenant_id=nguoi_thue.pk,
-                                        source="thu_cong", actor=request.user,
-                                        start_date=ngay_bat_dau,
-                                        end_date=ngay_ket_thuc or hop_dong.ngay_ket_thuc,
-                                        card_code=ma_the, note=ghi_chu,
-                                    )
+                                    try:
+                                        grant_access(
+                                            contract_id=hop_dong.pk, tenant_id=nguoi_thue.pk,
+                                            source="thu_cong", actor=request.user,
+                                            start_date=ngay_bat_dau,
+                                            end_date=ngay_ket_thuc,
+                                            card_code=ma_the, note=ghi_chu,
+                                        )
+                                    except ValidationError as exc:
+                                        messages.error(request, " ".join(exc.messages))
+                                        return redirect("tao_quyen_ra_vao")
 
                                     messages.success(
                                         request,
-                                        "Đã cấp quyền ra vào "
-                                        "cho người thuê thành công."
+                                        "Đã cấp quyền ra vào cho người thuê thành công. "
+                                        "Quyền được cấp trước không đồng nghĩa đã có thể mở cửa bằng Face ID; "
+                                        "người dùng vẫn cần hoàn tất Face ID và đồng ý dữ liệu."
                                     )
 
                                     return redirect(
@@ -4477,31 +4311,11 @@ def tao_quyen_ra_vao(request):
 
                         else:
 
-                            face_profile = (
-                                FaceProfile.objects
-                                .filter(
-                                    nguoi_o_cung=nguoi_o_cung,
-                                    trang_thai="da_xac_thuc",
-                                )
-                                .first()
-                            )
-
-                            if not face_profile:
+                            if loai_quyen != "nguoi_o_cung":
 
                                 messages.error(
                                     request,
-                                    "Người ở cùng này chưa có "
-                                    "Face ID đã xác thực. "
-                                    "Hãy đăng ký Face ID trước "
-                                    "khi cấp quyền ra vào."
-                                )
-
-                            elif loai_quyen != "nguoi_o_cung":
-
-                                messages.error(
-                                    request,
-                                    "Người ở cùng phải sử dụng "
-                                    "loại quyền 'Người ở cùng'."
+                                    "Người ở cùng phải sử dụng loại quyền 'Người ở cùng'."
                                 )
 
                             else:
@@ -4520,6 +4334,7 @@ def tao_quyen_ra_vao(request):
                                             "hoat_dong",
                                         ],
                                     )
+                                    .filter(Q(ngay_ket_thuc__isnull=True) | Q(ngay_ket_thuc__gte=timezone.localdate()))
                                     .exists()
                                 )
 
@@ -4534,18 +4349,23 @@ def tao_quyen_ra_vao(request):
 
                                 else:
 
-                                    grant_access(
-                                        contract_id=hop_dong.pk, resident_id=nguoi_o_cung.pk,
-                                        source="thu_cong", actor=request.user,
-                                        start_date=ngay_bat_dau,
-                                        end_date=ngay_ket_thuc or hop_dong.ngay_ket_thuc,
-                                        card_code=ma_the, note=ghi_chu,
-                                    )
+                                    try:
+                                        grant_access(
+                                            contract_id=hop_dong.pk, resident_id=nguoi_o_cung.pk,
+                                            source="thu_cong", actor=request.user,
+                                            start_date=ngay_bat_dau,
+                                            end_date=ngay_ket_thuc,
+                                            card_code=ma_the, note=ghi_chu,
+                                        )
+                                    except ValidationError as exc:
+                                        messages.error(request, " ".join(exc.messages))
+                                        return redirect("tao_quyen_ra_vao")
 
                                     messages.success(
                                         request,
-                                        "Đã cấp quyền ra vào "
-                                        "cho người ở cùng thành công."
+                                        "Đã cấp quyền ra vào cho người ở cùng thành công. "
+                                        "Quyền được cấp trước không đồng nghĩa đã có thể mở cửa bằng Face ID; "
+                                        "người dùng vẫn cần hoàn tất Face ID và đồng ý dữ liệu."
                                     )
 
                                     return redirect(
@@ -4562,32 +4382,99 @@ def tao_quyen_ra_vao(request):
         .order_by("co_so", "so_phong")
     )
 
-    nguoi_thue_ds = (
-        NguoiThue.objects
-        .filter(
-            dang_hoat_dong=True
-        )
-        .order_by("ho_ten")
+    today = timezone.localdate()
+    current_contracts = list(HopDong.objects.select_related(
+        "dat_phong__phong__co_so", "dat_phong__nguoi_thue"
+    ).filter(
+        dat_phong__trang_thai="da_duyet",
+        trang_thai__in=("dang_hieu_luc", "sap_het_han"),
+        ngay_bat_dau__lte=today,
+        ngay_ket_thuc__gte=today,
+        dat_phong__nguoi_thue__dang_hoat_dong=True,
+    ).order_by("dat_phong__phong__co_so__ten_co_so", "dat_phong__phong__so_phong"))
+    residents = list(NguoiOCungPhong.objects.filter(trang_thai="dang_o").select_related(
+        "hop_dong__dat_phong__phong__co_so", "identity"
+    ).order_by("ho_ten"))
+    tenant_ids = {contract.dat_phong.nguoi_thue_id for contract in current_contracts}
+    identity_ids = {resident.identity_id for resident in residents if resident.identity_id}
+    profiles = FaceProfile.objects.filter(
+        Q(nguoi_thue_id__in=tenant_ids) | Q(danh_tinh_nguoi_o_cung_id__in=identity_ids)
     )
+    tenant_profiles = {profile.nguoi_thue_id: profile for profile in profiles if profile.nguoi_thue_id}
+    identity_profiles = {
+        profile.danh_tinh_nguoi_o_cung_id: profile
+        for profile in profiles if profile.danh_tinh_nguoi_o_cung_id
+    }
+    active_rights = QuyenRaVao.objects.filter(
+        nguon_cap__in=KNOWN_PERMISSION_SOURCES, trang_thai="hoat_dong",
+        ngay_bat_dau__lte=today,
+    ).filter(Q(ngay_ket_thuc__isnull=True) | Q(ngay_ket_thuc__gte=today))
+    active_tenants = {
+        (right.hop_dong_id, right.nguoi_thue_id)
+        for right in active_rights if right.nguoi_thue_id
+    }
+    active_residents = {
+        (right.hop_dong_id, right.nguoi_o_cung_id)
+        for right in active_rights if right.nguoi_o_cung_id
+    }
 
-    nguoi_o_cung_ds = (
-        NguoiOCungPhong.objects
-        .filter(
-            trang_thai="dang_o"
+    def readiness(profile, identity=None):
+        if not profile:
+            return "Chưa đăng ký", "Chưa ghi nhận"
+        face = "Bị vô hiệu" if profile.trang_thai == "bi_vo_hieu" else "Đã đăng ký"
+        consent = bool(profile.dong_y_du_lieu_khuon_mat)
+        if identity:
+            consent = consent and has_effective_consent(identity)
+        return face, "Đã ghi nhận" if consent else "Chưa ghi nhận"
+
+    grant_subjects = []
+    room_had_eligible_subject = set()
+    room_has_candidate = set()
+    for contract in current_contracts:
+        tenant = contract.dat_phong.nguoi_thue
+        if not nguoi_thue_dang_luu_tru(tenant, contract):
+            continue
+        room_had_eligible_subject.add(contract.dat_phong.phong_id)
+        if (contract.pk, tenant.pk) in active_tenants:
+            continue
+        face, consent = readiness(tenant_profiles.get(tenant.pk))
+        room_has_candidate.add(contract.dat_phong.phong_id)
+        grant_subjects.append({
+            "value": f"tenant:{tenant.pk}", "room_id": contract.dat_phong.phong_id,
+            "name": tenant.ho_ten, "role": "Người thuê chính", "room": contract.dat_phong.phong,
+            "start": contract.ngay_bat_dau, "end": contract.ngay_ket_thuc,
+            "face": face, "consent": consent,
+        })
+    for resident in residents:
+        if not nguoi_o_cung_du_dieu_kien(resident):
+            continue
+        contract = resident.hop_dong
+        room_had_eligible_subject.add(contract.dat_phong.phong_id)
+        if (contract.pk, resident.pk) in active_residents:
+            continue
+        face, consent = readiness(identity_profiles.get(resident.identity_id), resident.identity)
+        room_has_candidate.add(contract.dat_phong.phong_id)
+        grant_subjects.append({
+            "value": f"resident:{resident.pk}", "room_id": contract.dat_phong.phong_id,
+            "name": resident.ho_ten, "role": "Người ở cùng", "room": contract.dat_phong.phong,
+            "start": max(contract.ngay_bat_dau, resident.ngay_vao),
+            "end": min(contract.ngay_ket_thuc, resident.ngay_ra) if resident.ngay_ra else contract.ngay_ket_thuc,
+            "face": face, "consent": consent,
+        })
+    for room in phong_ds:
+        room.permission_empty_message = (
+            "Các thành viên đủ điều kiện của phòng đã có quyền ra vào đang hoạt động."
+            if room.pk in room_had_eligible_subject and room.pk not in room_has_candidate
+            else "Phòng này hiện không có người đủ điều kiện để cấp quyền."
         )
-        .select_related(
-            "hop_dong__dat_phong__phong"
-        )
-        .order_by("ho_ten")
-    )
 
     return render(
         request,
         "core/tao_quyen_ra_vao.html",
         {
             "phong_ds": phong_ds,
-            "nguoi_thue_ds": nguoi_thue_ds,
-            "nguoi_o_cung_ds": nguoi_o_cung_ds,
+            "grant_subjects": grant_subjects,
+            "today": today,
         }
     )
 
@@ -4606,10 +4493,12 @@ def xu_ly_quyen_ra_vao(request, id):
         )
 
     with transaction.atomic():
+        hanh_dong = request.POST.get("hanh_dong", "").strip()
+        queryset = QuyenRaVao.objects
+        if hanh_dong not in ("hoat_dong", "tam_khoa", "het_han", "bi_thu_hoi"):
+            queryset = queryset.select_for_update()
         quyen = get_object_or_404(
-            QuyenRaVao.objects
-            .select_for_update()
-            .select_related(
+            queryset.select_related(
                 "phong",
                 "phong__co_so",
                 "nguoi_thue",
@@ -4618,121 +4507,39 @@ def xu_ly_quyen_ra_vao(request, id):
             id=id
         )
 
-        hanh_dong = request.POST.get(
-            "hanh_dong",
-            ""
-        ).strip()
-
         if not quyen.hop_dong_id or quyen.nguon_cap == "legacy_unknown":
             messages.error(request, "Quyền legacy chưa có nguồn/hợp đồng; hãy cấp quyền mới sau kiểm tra.")
             return redirect("chi_tiet_quyen_ra_vao", id=quyen.pk)
 
         trang_thai_cu = quyen.trang_thai
         ngay_ket_thuc_cu = quyen.ngay_ket_thuc
-        ma_the_cu = quyen.ma_the
         ghi_chu_cu = quyen.ghi_chu
 
         hop_dong = _smart_room_hop_dong_cua_quyen(quyen)
 
-        if hanh_dong in [
-            "hoat_dong",
-            "tam_khoa",
-            "het_han",
-            "bi_thu_hoi",
-        ]:
-            if hanh_dong == "hoat_dong" and quyen.trang_thai != "hoat_dong":
-                messages.error(
-                    request,
-                    "Khong kich hoat lai ban ghi cu. Hay cap quyen moi qua luong canonical.",
-                )
-                return redirect("chi_tiet_quyen_ra_vao", id=quyen.id)
-            if hanh_dong in ("het_han", "bi_thu_hoi"):
-                revoke_access(permission_id=quyen.pk, status=hanh_dong)
-            if hanh_dong == "hoat_dong":
-                if not hop_dong:
-                    messages.error(
-                        request,
-                        (
-                            "Không thể kích hoạt quyền vì "
-                            "không còn hợp đồng hợp lệ."
-                        )
-                    )
-                    return redirect(
-                        "chi_tiet_quyen_ra_vao",
-                        id=quyen.id
-                    )
-
-                if (
-                    quyen.ngay_bat_dau
-                    < hop_dong.ngay_bat_dau
-                ):
-                    quyen.ngay_bat_dau = (
-                        hop_dong.ngay_bat_dau
-                    )
-
-                if (
-                    quyen.ngay_ket_thuc is None
-                    or quyen.ngay_ket_thuc
-                    > hop_dong.ngay_ket_thuc
-                ):
-                    quyen.ngay_ket_thuc = (
-                        hop_dong.ngay_ket_thuc
-                    )
-
-            quyen.trang_thai = hanh_dong
-
-            if hanh_dong in [
-                "het_han",
-                "bi_thu_hoi",
-            ]:
-                quyen.active_access_key = None
-                if (
-                    not quyen.ngay_ket_thuc
-                    or quyen.ngay_ket_thuc
-                    > timezone.localdate()
-                ):
-                    quyen.ngay_ket_thuc = (
-                        timezone.localdate()
-                    )
-
-            quyen.save()
-
+        if hanh_dong in ("hoat_dong", "tam_khoa", "het_han", "bi_thu_hoi"):
+            try:
+                if hanh_dong == "tam_khoa":
+                    quyen, changed = suspend_access(permission_id=quyen.pk)
+                elif hanh_dong == "hoat_dong":
+                    quyen, changed = restore_access(permission_id=quyen.pk)
+                else:
+                    quyen, changed = revoke_access(permission_id=quyen.pk, status=hanh_dong)
+            except ValidationError as exc:
+                messages.error(request, " ".join(exc.messages))
+                return redirect("chi_tiet_quyen_ra_vao", id=quyen.pk)
+            if not changed:
+                messages.info(request, "Trạng thái quyền không thay đổi.")
+                return redirect("chi_tiet_quyen_ra_vao", id=quyen.pk)
             ghi_nhat_ky(
-                request=request,
-                hanh_dong="Cập nhật trạng thái",
-                module="Smart Room",
-                doi_tuong="QuyenRaVao",
-                doi_tuong_id=quyen.id,
-                tieu_de=(
-                    f"Cập nhật quyền ra vào #{quyen.id}"
-                ),
-                noi_dung=(
-                    f"Admin {request.user.username} đổi "
-                    f"quyền #{quyen.id} từ {trang_thai_cu} "
-                    f"sang {quyen.trang_thai}."
-                ),
-                du_lieu_cu={
-                    "trang_thai": trang_thai_cu,
-                    "ngay_ket_thuc": (
-                        ngay_ket_thuc_cu.isoformat()
-                        if ngay_ket_thuc_cu
-                        else None
-                    ),
-                },
-                du_lieu_moi={
-                    "trang_thai": quyen.trang_thai,
-                    "ngay_ket_thuc": (
-                        quyen.ngay_ket_thuc.isoformat()
-                        if quyen.ngay_ket_thuc
-                        else None
-                    ),
-                },
+                request=request, hanh_dong="Cập nhật trạng thái", module="Smart Room",
+                doi_tuong="QuyenRaVao", doi_tuong_id=quyen.id,
+                tieu_de=f"Cập nhật quyền ra vào #{quyen.id}",
+                noi_dung=f"Admin {request.user.username} đổi quyền #{quyen.id} từ {trang_thai_cu} sang {quyen.trang_thai}.",
+                du_lieu_cu={"trang_thai": trang_thai_cu, "ngay_ket_thuc": ngay_ket_thuc_cu.isoformat() if ngay_ket_thuc_cu else None},
+                du_lieu_moi={"trang_thai": quyen.trang_thai, "ngay_ket_thuc": quyen.ngay_ket_thuc.isoformat() if quyen.ngay_ket_thuc else None},
             )
-
-            messages.success(
-                request,
-                "Đã cập nhật trạng thái quyền ra vào."
-            )
+            messages.success(request, "Đã cập nhật trạng thái quyền ra vào.")
 
         elif hanh_dong == "cap_nhat":
             if not hop_dong:
@@ -4774,6 +4581,9 @@ def xu_ly_quyen_ra_vao(request, id):
                     )
                 )
 
+            elif ngay_ket_thuc_moi < timezone.localdate():
+                messages.error(request, "Ngày kết thúc không thể là ngày đã qua.")
+
             elif ngay_ket_thuc_moi > hop_dong.ngay_ket_thuc:
                 messages.error(
                     request,
@@ -4783,14 +4593,15 @@ def xu_ly_quyen_ra_vao(request, id):
                     )
                 )
 
+            elif quyen.nguoi_o_cung_id and quyen.nguoi_o_cung.ngay_ra and ngay_ket_thuc_moi > quyen.nguoi_o_cung.ngay_ra:
+                messages.error(request, "Ngày kết thúc quyền không được sau ngày kết thúc lưu trú.")
+
             else:
                 quyen.ngay_ket_thuc = (
                     ngay_ket_thuc_moi
                 )
-                quyen.ma_the = request.POST.get(
-                    "ma_the",
-                    ""
-                ).strip()
+                if "ma_the" in request.POST:
+                    quyen.ma_the = request.POST["ma_the"].strip()
                 quyen.ghi_chu = request.POST.get(
                     "ghi_chu",
                     ""
@@ -4818,7 +4629,6 @@ def xu_ly_quyen_ra_vao(request, id):
                             if ngay_ket_thuc_cu
                             else None
                         ),
-                        "ma_the": ma_the_cu,
                         "ghi_chu": ghi_chu_cu,
                     },
                     du_lieu_moi={
@@ -4827,7 +4637,6 @@ def xu_ly_quyen_ra_vao(request, id):
                             if quyen.ngay_ket_thuc
                             else None
                         ),
-                        "ma_the": quyen.ma_the,
                         "ghi_chu": quyen.ghi_chu,
                     },
                 )
@@ -4839,9 +4648,10 @@ def xu_ly_quyen_ra_vao(request, id):
 
         elif hanh_dong == "xoa":
             # Thay hard-delete bằng thu hồi để giữ lịch sử.
-            revoke_access(permission_id=quyen.pk, status="bi_thu_hoi")
-            quyen.trang_thai = "bi_thu_hoi"
-            quyen.active_access_key = None
+            quyen, changed = revoke_access(permission_id=quyen.pk, status="bi_thu_hoi")
+            if not changed:
+                messages.info(request, "Quyền đã được đóng; trạng thái không thay đổi.")
+                return redirect("chi_tiet_quyen_ra_vao", id=quyen.pk)
 
             if (
                 not quyen.ngay_ket_thuc

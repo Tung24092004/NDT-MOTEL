@@ -5,9 +5,10 @@ from unittest.mock import patch
 
 from django.apps import apps
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, transaction
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TransactionTestCase
+from core.du_lieu_test.du_lieu_test_nghiep_vu import historical_migration_connection
+from unittest import TestCase as UnitTestCase
 from django.urls import reverse
 
 from core.dich_vu.phu_luc_hop_dong import (
@@ -17,8 +18,8 @@ from core.dich_vu.phu_luc_hop_dong import (
 )
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
 from core.du_lieu_test.du_lieu_test_dat_phong import Phase5BookingFixture
-from core.dich_vu.hop_dong import confirm_deposit_and_create_contract
-from core.dich_vu.tien_coc import report_paid
+from core.dich_vu.hop_dong import create_draft_contract
+from core.dich_vu.tien_coc import confirm_deposit, report_paid
 from core.models import (
     BanChupHopDong,
     BanChupNguoiOCungHopDong,
@@ -26,6 +27,7 @@ from core.models import (
     LichSuHopDong,
     LichSuRaVao,
     NhatKyThaoTac,
+    ChungTuThanhToan,
     PhuLucHopDong,
     QuyenRaVao,
     YeuCauGiaHanHopDong,
@@ -168,10 +170,22 @@ class ContractCreationSnapshotTests(Phase5BookingFixture):
             trang_thai_xac_minh="tu_choi",
         )
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction="SNAPSHOT-001")
+        payment.refresh_from_db()
+        booking.nguoi_di_cung_khai_bao.filter(
+            trang_thai_xac_minh="cho_xac_minh"
+        ).update(trang_thai_xac_minh="da_xac_minh")
 
-        contract = confirm_deposit_and_create_contract(
-            actor=self.admin, booking_id=booking.pk
+        ChungTuThanhToan.objects.create(
+            giao_dich_coc=payment, nguoi_tai_len=self.user,
+            anh="payment_evidence/snapshot-test.png", mime_type="image/png",
+            ma_doi_chieu=payment.ma_tham_chieu,
         )
+        confirm_deposit(
+            actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=payment.thoi_diem_user_bao_da_thanh_toan,
+            confirmed_bank_reference="BANK-SNAPSHOT-001",
+        )
+        contract, _ = create_draft_contract(actor=self.admin, booking_id=booking.pk)
         snapshots = BanChupNguoiOCungHopDong.objects.filter(
             hop_dong=contract, loai_su_kien="co_mat_khi_ky"
         )
@@ -207,7 +221,7 @@ class ContractAppendixRenewalTests(BusinessFixture):
         revoked = self.permission(
             ngay_ket_thuc=self.renewal.ngay_ket_thuc_cu,
             trang_thai="bi_thu_hoi",
-            nguon_cap="manual",
+            nguon_cap="thu_cong",
         )
         self.approve()
         appendix = PhuLucHopDong.objects.get(yeu_cau_gia_han=self.renewal)
@@ -217,7 +231,7 @@ class ContractAppendixRenewalTests(BusinessFixture):
         revoked.refresh_from_db()
         self.assertEqual(active.ngay_ket_thuc, self.renewal.ngay_ket_thuc_de_xuat)
         self.assertEqual(revoked.trang_thai, "bi_thu_hoi")
-        self.assertEqual(revoked.nguon_cap, "manual")
+        self.assertEqual(revoked.nguon_cap, "thu_cong")
         self.assertEqual(LichSuHopDong.objects.filter(hanh_dong="gia_han").count(), 1)
         self.assertEqual(NhatKyThaoTac.objects.count(), 1)
         self.approve()
@@ -293,19 +307,20 @@ class ContractAppendixMigrationTests(BusinessFixture):
         )
 
 
-class ContractAppendixSchemaMigrationTests(TransactionTestCase):
+class ContractAppendixSchemaMigrationTests(UnitTestCase):
     migrate_from = [("core", "0026_alter_nguoiocungphong_trang_thai")]
     migrate_to = [("core", "0027_phuluchopdong_banchupnguoiocunghopdong_and_more")]
 
     def test_migrates_cleanly_from_0026_to_0027(self):
-        executor = MigrationExecutor(connection)
-        executor.migrate(self.migrate_from)
-        old_apps = executor.loader.project_state(self.migrate_from).apps
-        self.assertIsNotNone(old_apps.get_model("core", "HopDong"))
+        with historical_migration_connection("test_ndt_motel_history_0027") as historical:
+            executor = MigrationExecutor(historical)
+            executor.migrate(self.migrate_from)
+            old_apps = executor.loader.project_state(self.migrate_from).apps
+            self.assertIsNotNone(old_apps.get_model("core", "HopDong"))
 
-        executor = MigrationExecutor(connection)
-        executor.migrate(self.migrate_to)
-        new_apps = executor.loader.project_state(self.migrate_to).apps
-        self.assertIsNotNone(new_apps.get_model("core", "PhuLucHopDong"))
-        self.assertIsNotNone(new_apps.get_model("core", "BanChupHopDong"))
-        self.assertIsNotNone(new_apps.get_model("core", "BanChupNguoiOCungHopDong"))
+            executor = MigrationExecutor(historical)
+            executor.migrate(self.migrate_to)
+            new_apps = executor.loader.project_state(self.migrate_to).apps
+            self.assertIsNotNone(new_apps.get_model("core", "PhuLucHopDong"))
+            self.assertIsNotNone(new_apps.get_model("core", "BanChupHopDong"))
+            self.assertIsNotNone(new_apps.get_model("core", "BanChupNguoiOCungHopDong"))

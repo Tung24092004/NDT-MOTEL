@@ -1,58 +1,1222 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
-{% block title %}Quản lý chính sách - NDT Motel{% endblock %}
-{% block page_title %}Quản lý chính sách{% endblock %}
+
+{% block title %}Quản lý ưu đãi - NDT Motel{% endblock %}
+{% block page_title %}Quản lý ưu đãi{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/admin_policies_post_p6.css' %}">
+
+<style>
+    /* =========================================
+       QUẢN LÝ ƯU ĐÃI - NDT MOTEL
+       ========================================= */
+
+    .ndt-admin-policies.policy-compact[data-policy-screen="list"] {
+        --policy-teal: #087975;
+        --policy-ink: #103642;
+        --policy-muted: #607986;
+        --policy-border: #d5e3e5;
+        --policy-light: #eaf3f4;
+
+        padding: 12px 18px;
+        min-height: 0;
+        color: var(--policy-ink);
+        background: transparent;
+    }
+
+    .policy-compact *,
+    .policy-compact *::before,
+    .policy-compact *::after {
+        box-sizing: border-box;
+    }
+
+    .ndt-admin-policies.policy-compact[data-policy-screen="list"]
+    .ndt-f5-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0 auto;
+    }
+
+    /* =========================================
+       TIÊU ĐỀ
+       ========================================= */
+
+    .policy-compact .policy-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+    }
+
+    .policy-compact .ndt-f5-page-header__content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .policy-compact .policy-page-header
+    .ndt-f5-page-header__title {
+        margin: 0 0 6px;
+        color: var(--policy-ink);
+        font-size: 28px;
+        line-height: 1.3;
+        font-weight: 800;
+    }
+
+    .policy-compact .policy-page-header
+    .ndt-f5-page-header__description {
+        margin: 0;
+        color: var(--policy-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .policy-compact .policy-page-header
+    .ndt-f5-page-header__actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .policy-compact .policy-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================================
+       NÚT THAO TÁC
+       ========================================= */
+
+    .policy-compact .policy-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 39px;
+        padding: 9px 14px;
+        border: 1px solid var(--policy-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--policy-teal);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        white-space: nowrap;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .policy-compact .policy-button:hover {
+        background: var(--policy-light);
+        border-color: #aacbd0;
+    }
+
+    .policy-compact .policy-button--primary {
+        color: #ffffff;
+        background: var(--policy-teal);
+        border-color: var(--policy-teal);
+    }
+
+    .policy-compact .policy-button--primary:hover {
+        color: #ffffff;
+        background: #056460;
+        border-color: #056460;
+    }
+
+    /* =========================================
+       KHUNG DANH SÁCH ƯU ĐÃI
+       ========================================= */
+
+    .policy-compact .policy-list {
+        display: block;
+        min-width: 0;
+        padding: 19px 20px;
+        margin: 0;
+        border: 1px solid var(--policy-border);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgba(15, 63, 58, .045);
+    }
+
+    .policy-compact .policy-list-title {
+        display: block;
+        margin: 0 0 5px;
+        color: var(--policy-ink);
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .policy-compact .policy-list-description {
+        display: block;
+        color: var(--policy-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       TÌM KIẾM ĐÓNG / MỞ
+       ========================================= */
+
+    .policy-compact .policy-filter-details {
+        margin: 0 0 16px;
+        padding: 0;
+    }
+
+    .policy-compact .policy-filter-details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .policy-compact
+    .policy-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .policy-compact
+    .policy-filter-details > summary::marker {
+        content: "";
+    }
+
+    .policy-compact .policy-summary-left {
+        min-width: 0;
+    }
+
+    .policy-compact .policy-summary-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .policy-compact .policy-result-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--policy-muted);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .policy-compact .policy-result-count strong {
+        color: var(--policy-teal);
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .policy-compact .policy-filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 39px;
+        padding: 8px 13px;
+        border: 1px solid var(--policy-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--policy-teal);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .policy-compact summary:hover .policy-filter-toggle,
+    .policy-compact
+    .policy-filter-details[open] .policy-filter-toggle {
+        background: var(--policy-light);
+        border-color: #b7d0d5;
+    }
+
+    .policy-compact .policy-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .18s ease;
+    }
+
+    .policy-compact
+    .policy-filter-details[open] .policy-chevron {
+        transform: rotate(180deg);
+    }
+
+    .policy-compact .policy-filter-active {
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: #dcefeb;
+        color: var(--policy-teal);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .policy-compact .policy-filter-box {
+        margin-top: 14px;
+        padding: 14px;
+        border: 1px solid var(--policy-border);
+        border-radius: 9px;
+        background: #f4f8f8;
+    }
+
+    .policy-compact .policy-filter {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .policy-compact .policy-filter__search {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .policy-compact .policy-filter .ndt-f5-label {
+        color: var(--policy-ink);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .policy-compact .policy-filter .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--policy-ink);
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .policy-compact .policy-filter
+    .ndt-f5-control:focus {
+        border-color: var(--policy-teal);
+        outline: 2px solid rgba(8,121,117,.1);
+    }
+
+    .policy-compact .policy-filter
+    .ndt-f5-filter__actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* =========================================
+       BẢNG ƯU ĐÃI - DASHBOARD STYLE
+       ========================================= */
+
+    .policy-compact .policy-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        max-height: min(500px, 62vh);
+        overflow: auto;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--policy-border);
+        border-radius: 12px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #bfd4d9 #f4f8f8;
+    }
+
+    .policy-compact .policy-table {
+        width: 100%;
+        min-width: 1000px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+        background: #ffffff;
+    }
+
+    .policy-compact .policy-col-name     { width: 27%; }
+    .policy-compact .policy-col-target   { width: 13%; }
+    .policy-compact .policy-col-type     { width: 14%; }
+    .policy-compact .policy-col-value    { width: 11%; }
+    .policy-compact .policy-col-date     { width: 13%; }
+    .policy-compact .policy-col-status   { width: 13%; }
+    .policy-compact .policy-col-action   { width: 9%; }
+
+    .policy-compact .policy-table thead {
+        display: table-header-group;
+    }
+
+    .policy-compact .policy-table tbody {
+        display: table-row-group;
+    }
+
+    .policy-compact .policy-table tr {
+        display: table-row;
+    }
+
+    .policy-compact .policy-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 15px 12px;
+        border-bottom: 1px solid #cddfe3;
+        background: #eaf3f4;
+        color: #224e59;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        text-align: left;
+        line-height: 1.4;
+        vertical-align: middle;
+    }
+
+    .policy-compact .policy-table tbody td {
+        display: table-cell;
+        padding: 15px 12px;
+        border-bottom: 1px solid #dce7e9;
+        background: transparent;
+        color: var(--policy-ink);
+        font-size: 14px;
+        line-height: 1.5;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .policy-compact .policy-table tbody tr {
+        background: #ffffff;
+        transition: background .15s;
+    }
+
+    .policy-compact .policy-table tbody tr:hover,
+    .policy-compact
+    .policy-table tbody tr:focus-within {
+        background: #f1f8f8;
+    }
+
+    .policy-compact
+    .policy-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .policy-compact .policy-table td::before {
+        display: none;
+        content: none;
+    }
+
+    /* =========================================
+       TÊN VÀ MÔ TẢ ƯU ĐÃI
+       ========================================= */
+
+    .policy-compact .policy-name {
+        display: block;
+        margin: 0;
+        color: var(--policy-ink);
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .policy-compact .policy-meta {
+        display: block;
+        margin-top: 5px;
+        color: #6a8490;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .policy-compact .policy-target {
+        color: #284b58;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .policy-compact .policy-type {
+        color: #526f7c;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    /* =========================================
+       MỨC GIẢM VÀ THỜI GIAN
+       ========================================= */
+
+    .policy-compact .policy-discount {
+        color: var(--policy-teal);
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .policy-compact .policy-date {
+        display: block;
+        color: var(--policy-ink);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .policy-compact .policy-date small {
+        display: block;
+        margin-top: 4px;
+        color: var(--policy-muted);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    /* =========================================
+       TRẠNG THÁI DẠNG CHẤM MÀU
+       ========================================= */
+
+    .policy-compact .policy-table .policy-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--policy-muted);
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+        white-space: normal;
+    }
+
+    .policy-compact .policy-status::before,
+    .policy-compact .policy-status::after {
+        display: none;
+        content: none;
+    }
+
+    .policy-compact .policy-status i {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border: 0;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .policy-compact
+    .policy-table .policy-status--active {
+        color: #137e6d;
+        background: transparent;
+    }
+
+    .policy-compact
+    .policy-table .policy-status--inactive {
+        color: #b83d3d;
+        background: transparent;
+    }
+
+    /* =========================================
+       THAO TÁC CHI TIẾT
+       ========================================= */
+
+    .policy-compact .policy-detail-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--policy-teal);
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .policy-compact .policy-detail-link:hover {
+        text-decoration: underline;
+    }
+
+    .policy-compact .policy-detail-link .policy-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* =========================================
+       CHÂN DANH SÁCH
+       ========================================= */
+
+    .policy-compact .policy-list-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 13px;
+        color: var(--policy-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       TRẠNG THÁI TRỐNG
+       ========================================= */
+
+    .policy-compact .policy-empty {
+        padding: 30px 18px;
+        border: 1px solid var(--policy-border);
+        border-radius: 10px;
+        background: #f8fbfb;
+        text-align: center;
+    }
+
+    .policy-compact .policy-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 10px;
+        background: var(--policy-light);
+        color: var(--policy-teal);
+    }
+
+    .policy-compact .policy-empty-icon .policy-icon {
+        width: 25px;
+        height: 25px;
+    }
+
+    .policy-compact .policy-empty h2 {
+        margin: 0 0 7px;
+        color: var(--policy-ink);
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .policy-compact .policy-empty p {
+        margin: 0 0 14px;
+        color: var(--policy-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       FOCUS VÀ RESPONSIVE
+       ========================================= */
+
+    .policy-compact a:focus-visible,
+    .policy-compact button:focus-visible,
+    .policy-compact summary:focus-visible,
+    .policy-compact .policy-table-wrap:focus-visible {
+        outline: 2px solid var(--policy-teal);
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 900px) {
+        .ndt-admin-policies.policy-compact[data-policy-screen="list"] {
+            padding: 12px;
+        }
+
+        .policy-compact .policy-list {
+            padding: 14px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .policy-compact .policy-page-header {
+            align-items: flex-start;
+        }
+
+        .policy-compact .policy-page-header
+        .ndt-f5-page-header__title {
+            font-size: 24px;
+        }
+
+        .policy-compact .policy-list-title {
+            font-size: 18px;
+        }
+
+        .policy-compact .policy-filter {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .policy-compact .policy-summary-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .policy-compact .policy-list {
+            padding: 12px;
+        }
+
+        .policy-compact .policy-table-wrap {
+            max-height: 55vh;
+        }
+    }
+</style>
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-admin-policies" data-policy-screen="list">
+
+<main class="ndt-f5 ndt-f5-page ndt-admin-policies policy-compact"
+      data-policy-screen="list">
+
     <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
+
+        <!-- =====================================
+             TIÊU ĐỀ VÀ THAO TÁC
+             ===================================== -->
+
+        <header class="ndt-f5-page-header policy-page-header">
+
             <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Quản trị / Chính sách hỗ trợ</p>
-                <h1 class="ndt-f5-page-header__title">Quản lý chính sách hỗ trợ</h1>
-                <p class="ndt-f5-page-header__description">Theo dõi ưu đãi, đối tượng áp dụng, thời hạn và trạng thái của từng chính sách.</p>
+
+                <h1 class="ndt-f5-page-header__title">
+                    Quản lý ưu đãi
+                </h1>
+
+                <p class="ndt-f5-page-header__description">
+                    Theo dõi và thiết lập ưu đãi dành cho người thuê.
+                </p>
+
             </div>
+
             <div class="ndt-f5-page-header__actions ndt-f5-actions">
-                <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'dashboard_admin' %}">Về tổng quan</a>
-                <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_chinh_sach' %}">Tạo chính sách</a>
+
+                <a class="ndt-f5-button policy-button"
+                   href="{% url 'dashboard_admin' %}">
+
+                    <svg class="policy-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+                        <path d="M19 12H5m7-7-7 7 7 7"/>
+                    </svg>
+
+                    Về tổng quan
+
+                </a>
+
+                <a class="ndt-f5-button policy-button policy-button--primary"
+                   href="{% url 'tao_chinh_sach' %}">
+
+                    <svg class="policy-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+
+                    Tạo ưu đãi
+
+                </a>
+
             </div>
+
         </header>
-        <section class="policy-summary" aria-label="Tổng quan danh sách">
-            <article class="ndt-f5-panel policy-summary__item"><span>Kết quả hiện tại</span><strong>{{ chinh_sach|length }}</strong><small>{% if tu_khoa %}Theo từ khóa đang lọc{% else %}Chính sách trong hệ thống{% endif %}</small></article>
-            <article class="ndt-f5-panel policy-summary__item policy-summary__item--accent"><span>Phạm vi</span><strong>Admin</strong><small>Quản lý nội dung và trạng thái</small></article>
-        </section>
-        <form class="ndt-f5-filter policy-filter" method="get" action="{% url 'quan_ly_chinh_sach' %}" aria-label="Tìm kiếm chính sách">
-            <div class="ndt-f5-field policy-filter__search"><label class="ndt-f5-label" for="policy-query">Tên, đối tượng khác hoặc mô tả</label><input class="ndt-f5-control" id="policy-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Ví dụ: sinh viên"></div>
-            <div class="ndt-f5-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Tìm kiếm</button>{% if tu_khoa %}<a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quan_ly_chinh_sach' %}">Xóa bộ lọc</a>{% endif %}</div>
-        </form>
-        <section class="ndt-f5-stack" aria-labelledby="policy-list-title">
-            <div class="policy-section-heading"><div><p class="ndt-f5-eyebrow">Danh sách</p><h2 id="policy-list-title">Chính sách hỗ trợ</h2><p>{% if tu_khoa %}Kết quả cho “{{ tu_khoa }}”{% else %}Sắp xếp theo thời điểm tạo mới nhất{% endif %}</p></div><span>{{ chinh_sach|length }} kết quả</span></div>
+
+        <!-- =====================================
+             DANH SÁCH ƯU ĐÃI
+             ===================================== -->
+
+        <section class="ndt-f5-card policy-list"
+                 aria-labelledby="policy-list-title">
+
+            <!-- TỔNG QUAN VÀ BỘ LỌC -->
+
+            <details class="policy-filter-details"
+                     {% if tu_khoa %}open{% endif %}>
+
+                <summary>
+
+                    <span class="policy-summary-left">
+
+                        <span class="policy-list-title"
+                              id="policy-list-title">
+
+                            Danh sách ưu đãi
+
+                        </span>
+
+                        <span class="policy-list-description">
+
+                            {% if tu_khoa %}
+
+                                Kết quả tìm kiếm cho “{{ tu_khoa }}”
+
+                            {% else %}
+
+                                Các chương trình ưu đãi hiện có trong hệ thống.
+
+                            {% endif %}
+
+                        </span>
+
+                    </span>
+
+                    <span class="policy-summary-right">
+
+                        <span class="policy-result-count">
+
+                            <strong>{{ chinh_sach|length }}</strong>
+
+                            {% if tu_khoa %}
+                                kết quả
+                            {% else %}
+                                ưu đãi
+                            {% endif %}
+
+                        </span>
+
+                        <span class="policy-filter-toggle">
+
+                            <svg class="policy-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <circle cx="10.5"
+                                        cy="10.5"
+                                        r="6.5"/>
+
+                                <path d="m16 16 4 4"/>
+
+                            </svg>
+
+                            Tìm kiếm
+
+                            {% if tu_khoa %}
+
+                                <span class="policy-filter-active">
+                                    Đang lọc
+                                </span>
+
+                            {% endif %}
+
+                            <svg class="policy-icon policy-chevron"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="m6 9 6 6 6-6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+                <!-- BIỂU MẪU TÌM KIẾM -->
+
+                <div class="policy-filter-box">
+
+                    <form class="ndt-f5-filter policy-filter"
+                          method="get"
+                          action="{% url 'quan_ly_chinh_sach' %}"
+                          aria-label="Tìm kiếm ưu đãi">
+
+                        <div class="ndt-f5-field policy-filter__search">
+
+                            <label class="ndt-f5-label"
+                                   for="policy-query">
+
+                                Tìm theo tên hoặc mô tả
+
+                            </label>
+
+                            <input class="ndt-f5-control"
+                                   id="policy-query"
+                                   type="search"
+                                   name="q"
+                                   value="{{ tu_khoa }}"
+                                   placeholder="Nhập tên ưu đãi, ví dụ: sinh viên">
+
+                        </div>
+
+                        <div class="ndt-f5-filter__actions">
+
+                            {% if tu_khoa %}
+
+                            <a class="policy-button"
+                               href="{% url 'quan_ly_chinh_sach' %}">
+
+                                Đặt lại
+
+                            </a>
+
+                            {% endif %}
+
+                            <button class="policy-button policy-button--primary"
+                                    type="submit">
+
+                                Tìm kiếm
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- =================================
+                 BẢNG DỮ LIỆU
+                 ================================= -->
+
             {% if chinh_sach %}
-            <div class="ndt-f5-table-wrap policy-table-wrap">
+
+            <div class="ndt-f5-table-wrap policy-table-wrap"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Bảng danh sách ưu đãi">
+
                 <table class="ndt-f5-table policy-table">
-                    <thead><tr><th scope="col">Chính sách</th><th scope="col">Đối tượng</th><th scope="col">Hình thức</th><th scope="col">Giá trị</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
-                    <tbody>
-                        {% for cs in chinh_sach %}
+
+                    <colgroup>
+
+                        <col class="policy-col-name">
+                        <col class="policy-col-target">
+                        <col class="policy-col-type">
+                        <col class="policy-col-value">
+                        <col class="policy-col-date">
+                        <col class="policy-col-status">
+                        <col class="policy-col-action">
+
+                    </colgroup>
+
+                    <thead>
+
                         <tr>
-                            <td data-label="Chính sách"><strong class="policy-name">{{ cs.ten_chinh_sach }}</strong><span class="policy-meta">{{ cs.mo_ta|default:"Chưa có mô tả"|truncatechars:80 }}</span></td>
-                            <td data-label="Đối tượng">{% if cs.doi_tuong == "khac" and cs.doi_tuong_khac %}{{ cs.doi_tuong_khac }}{% else %}{{ cs.get_doi_tuong_display }}{% endif %}</td>
-                            <td data-label="Hình thức"><span class="ndt-f5-badge ndt-f5-badge--info">{{ cs.get_loai_ho_tro_display }}</span></td>
-                            <td data-label="Giá trị"><strong>{% if cs.loai_ho_tro == "phan_tram" %}{{ cs.gia_tri_ho_tro|floatformat:0 }}%{% elif cs.loai_ho_tro == "so_tien" %}{{ cs.gia_tri_ho_tro|vnd }} đ{% else %}Miễn phí{% endif %}</strong></td>
-                            <td data-label="Thời gian"><span class="policy-date">{{ cs.ngay_bat_dau|date:"d/m/Y" }}<small>đến {{ cs.ngay_ket_thuc|date:"d/m/Y" }}</small></span></td>
-                            <td data-label="Trạng thái">{% if cs.trang_thai %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang áp dụng</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--neutral">Đã tắt</span>{% endif %}</td>
-                            <td data-label="Thao tác"><div class="ndt-f5-table__actions"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_chinh_sach' cs.id %}" aria-label="Xem chi tiết {{ cs.ten_chinh_sach }}">Xem chi tiết</a></div></td>
+
+                            <th scope="col">
+                                Ưu đãi
+                            </th>
+
+                            <th scope="col">
+                                Đối tượng
+                            </th>
+
+                            <th scope="col">
+                                Hình thức
+                            </th>
+
+                            <th scope="col">
+                                Mức giảm
+                            </th>
+
+                            <th scope="col">
+                                Thời gian
+                            </th>
+
+                            <th scope="col">
+                                Trạng thái
+                            </th>
+
+                            <th scope="col">
+                                Thao tác
+                            </th>
+
                         </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for cs in chinh_sach %}
+
+                        <tr>
+
+                            <!-- TÊN ƯU ĐÃI -->
+
+                            <td data-label="Ưu đãi">
+
+                                <strong class="policy-name">
+
+                                    {{ cs.ten_chinh_sach }}
+
+                                </strong>
+
+                                <span class="policy-meta"
+                                      title="{{ cs.mo_ta|default:'Chưa có mô tả' }}">
+
+                                    {{ cs.mo_ta|default:"Chưa có mô tả"|truncatechars:80 }}
+
+                                </span>
+
+                            </td>
+
+                            <!-- ĐỐI TƯỢNG ÁP DỤNG -->
+
+                            <td data-label="Đối tượng">
+
+                                <span class="policy-target">
+
+                                    {{ cs.get_doi_tuong_display }}
+
+                                </span>
+
+                            </td>
+
+                            <!-- HÌNH THỨC ƯU ĐÃI -->
+
+                            <td data-label="Hình thức">
+
+                                <span class="policy-type">
+
+                                    {% if cs.loai_ho_tro == "phan_tram" %}
+
+                                        Giảm theo phần trăm
+
+                                    {% elif cs.loai_ho_tro == "so_tien" %}
+
+                                        Giảm tiền cố định
+
+                                    {% else %}
+
+                                        Hình thức cũ
+
+                                    {% endif %}
+
+                                </span>
+
+                            </td>
+
+                            <!-- MỨC GIẢM -->
+
+                            <td data-label="Mức giảm">
+
+                                <strong class="policy-discount">
+
+                                    {% if cs.loai_ho_tro == "phan_tram" %}
+
+                                        {{ cs.gia_tri_ho_tro|floatformat:0 }}%
+
+                                    {% elif cs.loai_ho_tro == "so_tien" %}
+
+                                        {{ cs.gia_tri_ho_tro|vnd }} đ
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </strong>
+
+                            </td>
+
+                            <!-- THỜI GIAN ÁP DỤNG -->
+
+                            <td data-label="Thời gian">
+
+                                <span class="policy-date">
+
+                                    {{ cs.ngay_bat_dau|date:"d/m/Y" }}
+
+                                    <small>
+
+                                        đến {{ cs.ngay_ket_thuc|date:"d/m/Y" }}
+
+                                    </small>
+
+                                </span>
+
+                            </td>
+
+                            <!-- TRẠNG THÁI -->
+
+                            <td data-label="Trạng thái">
+
+                                {% if cs.trang_thai %}
+
+                                    <span class="policy-status policy-status--active">
+
+                                        <i aria-hidden="true"></i>
+
+                                        Đang áp dụng
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="policy-status policy-status--inactive">
+
+                                        <i aria-hidden="true"></i>
+
+                                        Đã tắt
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- THAO TÁC -->
+
+                            <td data-label="Thao tác">
+
+                                <a class="policy-detail-link"
+                                   href="{% url 'chi_tiet_chinh_sach' cs.id %}"
+                                   aria-label="Xem chi tiết {{ cs.ten_chinh_sach }}">
+
+                                    Chi tiết
+
+                                    <svg class="policy-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
                         {% endfor %}
+
                     </tbody>
+
                 </table>
+
             </div>
+
+            <!-- THÔNG TIN CUỐI BẢNG -->
+
+            <footer class="policy-list-footer">
+
+                <span>
+
+                    Hiển thị {{ chinh_sach|length }} ưu đãi
+
+                </span>
+
+                <span>
+
+                    Sắp xếp theo thời điểm tạo mới nhất
+
+                </span>
+
+            </footer>
+
             {% else %}
-            <div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">CS</div><h2 class="ndt-f5-empty__title">{% if tu_khoa %}Không tìm thấy chính sách phù hợp{% else %}Chưa có chính sách hỗ trợ{% endif %}</h2><p class="ndt-f5-empty__description">{% if tu_khoa %}Hãy thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh sách.{% else %}Tạo chính sách đầu tiên để quản lý ưu đãi dành cho người thuê.{% endif %}</p><div class="ndt-f5-empty__action">{% if tu_khoa %}<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_chinh_sach' %}">Xóa bộ lọc</a>{% else %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_chinh_sach' %}">Tạo chính sách</a>{% endif %}</div></div>
+
+            <!-- =================================
+                 TRẠNG THÁI TRỐNG
+                 ================================= -->
+
+            <div class="policy-empty" role="status">
+
+                <div class="policy-empty-icon">
+
+                    <svg class="policy-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M20 13 13 20a2 2 0 0 1-3 0L3 13V3h10l7 7a2 2 0 0 1 0 3Z"/>
+
+                        <circle cx="7.5"
+                                cy="7.5"
+                                r="1.5"/>
+
+                    </svg>
+
+                </div>
+
+                <h2>
+
+                    {% if tu_khoa %}
+
+                        Không tìm thấy ưu đãi phù hợp
+
+                    {% else %}
+
+                        Chưa có ưu đãi
+
+                    {% endif %}
+
+                </h2>
+
+                <p>
+
+                    {% if tu_khoa %}
+
+                        Thử từ khóa khác hoặc đặt lại bộ lọc.
+
+                    {% else %}
+
+                        Tạo chương trình ưu đãi đầu tiên dành cho người thuê.
+
+                    {% endif %}
+
+                </p>
+
+                {% if tu_khoa %}
+
+                    <a class="policy-button"
+                       href="{% url 'quan_ly_chinh_sach' %}">
+
+                        Xóa bộ lọc
+
+                    </a>
+
+                {% else %}
+
+                    <a class="policy-button policy-button--primary"
+                       href="{% url 'tao_chinh_sach' %}">
+
+                        Tạo ưu đãi
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
             {% endif %}
+
         </section>
+
     </div>
+
 </main>
+
 {% endblock %}

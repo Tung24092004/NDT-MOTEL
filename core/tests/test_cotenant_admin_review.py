@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.http import HttpResponseForbidden
 from django.db import close_old_connections
+from django.contrib.sessions.middleware import SessionMiddleware
 from django.test import Client, RequestFactory, TransactionTestCase, override_settings
 from django.urls import reverse
 
@@ -43,6 +44,12 @@ class CoTenantAdminReviewTests(BusinessFixture):
     def post_url(self, name, request):
         return reverse(name, args=[request.pk])
 
+    def view_request(self, path, data=None):
+        request = RequestFactory().get(path, data or {})
+        SessionMiddleware(lambda response_request: None).process_request(request)
+        request.user = self.admin
+        return request
+
     def test_non_admin_is_denied_and_queue_render_is_p5_structured(self):
         self.client.force_login(self.user)
         response = self.client.post(self.queue_url, {})
@@ -57,24 +64,29 @@ class CoTenantAdminReviewTests(BusinessFixture):
         self.assertEqual(response["Location"], reverse("tai_khoan"))
         request_obj.refresh_from_db()
         self.assertEqual(request_obj.trang_thai, "cho_xac_minh")
-        request = RequestFactory().get(self.queue_url, {"trang_thai": "cho_xac_minh"})
-        request.user = self.admin
+        request = self.view_request(self.queue_url, {"trang_thai": "cho_xac_minh"})
         response = quan_ly_yeu_cau_nguoi_o_cung(request)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"cotenant-request-queue", response.content)
 
     def test_detail_render_and_service_navigation_link(self):
         request_obj = self.request_obj()
-        view_request = RequestFactory().get(
+        view_request = self.view_request(
             self.post_url("chi_tiet_yeu_cau_nguoi_o_cung", request_obj)
         )
-        view_request.user = self.admin
         response = chi_tiet_yeu_cau_nguoi_o_cung(view_request, request_obj.pk)
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"cotenant-request-detail", response.content)
+        self.assertIn(b"data-cotenant-review", response.content)
         with open("templates/core/base.html", encoding="utf-8") as template_file:
             base_template = template_file.read()
-        self.assertEqual(base_template.count("quan_ly_yeu_cau_nguoi_o_cung"), 3)
+        self.assertIn(
+            "request.resolver_match.url_name == 'quan_ly_yeu_cau_nguoi_o_cung'",
+            base_template,
+        )
+        self.assertIn(
+            "href=\"{% url 'quan_ly_yeu_cau_nguoi_o_cung' %}\"",
+            base_template,
+        )
 
     def test_csrf_is_enforced(self):
         request = self.request_obj()
@@ -194,8 +206,7 @@ class CoTenantAdminReviewTests(BusinessFixture):
 
     def test_queue_filters_and_view_uses_shared_approval_service(self):
         request = self.request_obj()
-        view_request = RequestFactory().get(self.queue_url, {"trang_thai": "cho_xac_minh", "phong": self.contract_obj.dat_phong.phong_id})
-        view_request.user = self.admin
+        view_request = self.view_request(self.queue_url, {"trang_thai": "cho_xac_minh", "phong": self.contract_obj.dat_phong.phong_id})
         response = quan_ly_yeu_cau_nguoi_o_cung(view_request)
         self.assertEqual(response.status_code, 200)
         with patch("core.views_yeu_cau_nguoi_o_cung.approve_request", return_value=(request, False)) as service:

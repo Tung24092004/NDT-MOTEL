@@ -53,12 +53,12 @@ def permission_binding_is_valid(permission):
     return False  # No supported guest provenance workflow yet.
 
 
-def eligible_permissions(queryset):
+def eligible_permissions(queryset, *, status="hoat_dong"):
     """Filter before selecting a row, shared by camera and access simulation."""
     today = timezone.localdate()
     return queryset.filter(
         hop_dong__isnull=False, nguon_cap__in=KNOWN_PERMISSION_SOURCES,
-        trang_thai="hoat_dong", ngay_bat_dau__lte=today,
+        trang_thai=status, ngay_bat_dau__lte=today,
         phong_id=F("hop_dong__dat_phong__phong_id"),
         hop_dong__dat_phong__trang_thai="da_duyet",
         hop_dong__trang_thai__in=("dang_hieu_luc", "sap_het_han"),

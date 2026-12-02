@@ -1,79 +1,2079 @@
+
 {% extends "core/base.html" %}
 {% load static %}
+
 {% block title %}Nhật ký hệ thống - NDT MOTEL{% endblock %}
 {% block page_title %}Nhật ký hệ thống{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/admin_audit_log_post_p6.css' %}">
+
+<style>
+    /* =========================================
+       NDT MOTEL - NHẬT KÝ HỆ THỐNG
+       ========================================= */
+
+    .ndt-admin-audit-log.audit-compact[data-audit-screen="list"] {
+        --audit-primary: #087975;
+        --audit-dark: #103642;
+        --audit-ink: #173943;
+        --audit-muted: #607986;
+        --audit-border: #d5e3e5;
+        --audit-soft: #eaf3f4;
+        --audit-white: #ffffff;
+
+        min-height: 0;
+        padding: 12px 18px;
+        background: transparent;
+        color: var(--audit-ink);
+        font-size: 14px;
+    }
+
+    .audit-compact *,
+    .audit-compact *::before,
+    .audit-compact *::after {
+        box-sizing: border-box;
+    }
+
+    .ndt-admin-audit-log.audit-compact[data-audit-screen="list"]
+    .ndt-f5-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0 auto;
+        background: transparent;
+    }
+
+    /* =========================================
+       TIÊU ĐỀ TRANG
+       ========================================= */
+
+    .audit-compact .audit-page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ndt-admin-audit-log.audit-compact[data-audit-screen="list"]
+    .audit-page-title {
+        margin: 0 0 5px;
+        color: #103642 !important;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .ndt-admin-audit-log.audit-compact[data-audit-screen="list"]
+    .audit-page-description {
+        margin: 0;
+        color: #607986 !important;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .audit-compact .audit-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .audit-compact .audit-access-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 37px;
+        padding: 8px 12px;
+        border: 1px solid var(--audit-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: #087451;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       THỐNG KÊ THU GỌN
+       ========================================= */
+
+    .audit-compact .audit-compact-stats {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr)
+            minmax(0, 1fr)
+            minmax(0, 1.35fr);
+        gap: 12px;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .audit-compact .audit-metric {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+        min-height: 78px;
+        padding: 13px 15px;
+        margin: 0;
+        border: 1px solid var(--audit-border);
+        border-radius: 11px;
+        background: #ffffff;
+        box-shadow: 0 3px 12px rgba(15, 63, 58, .025);
+    }
+
+    .audit-compact .audit-metric-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .audit-compact .audit-metric-symbol {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: #e6f3ef;
+        color: var(--audit-primary);
+    }
+
+    .audit-compact .audit-metric-symbol .audit-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .audit-compact .audit-metric-name {
+        color: #526e78;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .audit-compact .audit-metric-value {
+        color: var(--audit-primary);
+        font-size: 28px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+
+    .audit-compact .audit-metric--today
+    .audit-metric-symbol {
+        background: #eaf3f7;
+        color: #376d80;
+    }
+
+    .audit-compact .audit-metric--today
+    .audit-metric-value {
+        color: #376d80;
+    }
+
+    .audit-compact .audit-metric--latest {
+        justify-content: flex-start;
+        gap: 13px;
+    }
+
+    .audit-compact .audit-metric-time {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .audit-compact .audit-metric-time strong {
+        color: var(--audit-dark);
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       KHUNG DANH SÁCH
+       ========================================= */
+
+    .audit-compact .audit-compact-list {
+        min-width: 0;
+        padding: 18px 20px;
+        margin: 0;
+        border: 1px solid var(--audit-border);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgba(15, 63, 58, .045);
+    }
+
+    .audit-compact .audit-list-heading {
+        display: block;
+        margin: 0 0 4px;
+        color: var(--audit-dark);
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .audit-compact .audit-list-description {
+        display: block;
+        color: var(--audit-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .audit-compact .audit-result-count {
+        color: var(--audit-muted);
+        font-size: 13px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       BỘ LỌC ĐÓNG / MỞ
+       ========================================= */
+
+    .audit-compact .audit-filter-details {
+        padding: 0;
+        margin: 0 0 15px;
+    }
+
+    .audit-compact .audit-filter-details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .audit-compact
+    .audit-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .audit-compact
+    .audit-filter-details > summary::marker {
+        content: "";
+    }
+
+    .audit-compact .audit-summary-left {
+        min-width: 0;
+    }
+
+    .audit-compact .audit-summary-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .audit-compact .audit-filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 39px;
+        padding: 8px 13px;
+        border: 1px solid var(--audit-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--audit-primary);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .audit-compact summary:hover .audit-filter-toggle,
+    .audit-compact
+    .audit-filter-details[open] .audit-filter-toggle {
+        border-color: #b7d0d5;
+        background: var(--audit-soft);
+    }
+
+    .audit-compact .audit-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .18s ease;
+    }
+
+    .audit-compact
+    .audit-filter-details[open] .audit-chevron {
+        transform: rotate(180deg);
+    }
+
+    .audit-compact .audit-filter-active {
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: #dcefeb;
+        color: var(--audit-primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .audit-compact .audit-filter-box {
+        padding: 14px;
+        margin-top: 14px;
+        border: 1px solid var(--audit-border);
+        border-radius: 9px;
+        background: #f4f8f8;
+    }
+
+    .audit-compact .audit-compact-filter {
+        display: block;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .audit-compact .audit-filter-grid {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1.5fr)
+            minmax(0, 1fr)
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+        align-items: end;
+        gap: 12px;
+        margin: 0;
+    }
+
+    .audit-compact .audit-search-field {
+        grid-column: span 2;
+    }
+
+    .audit-compact .audit-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .audit-compact .audit-field-label {
+        color: var(--audit-dark);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.4;
+    }
+
+    .audit-compact
+    .audit-compact-filter .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 11px;
+        margin: 0;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--audit-dark);
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .audit-compact
+    .audit-compact-filter .ndt-f5-control:focus {
+        border-color: var(--audit-primary);
+        outline: 2px solid rgba(8, 121, 117, .12);
+    }
+
+    .audit-compact .audit-filter-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+    }
+
+    /* =========================================
+       NÚT THAO TÁC
+       ========================================= */
+
+    .audit-compact .audit-compact-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 39px;
+        padding: 8px 13px;
+        border: 1px solid var(--audit-border);
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--audit-primary);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .audit-compact .audit-compact-button:hover {
+        border-color: #aacbd0;
+        background: var(--audit-soft);
+    }
+
+    .audit-compact .audit-compact-button--primary {
+        border-color: var(--audit-primary);
+        background: var(--audit-primary);
+        color: #ffffff;
+    }
+
+    .audit-compact .audit-compact-button--primary:hover {
+        border-color: #056460;
+        background: #056460;
+        color: #ffffff;
+    }
+
+    /* =========================================
+       BẢNG NHẬT KÝ - DASHBOARD STYLE
+       ========================================= */
+
+    .audit-compact .audit-table-scroll {
+        width: 100%;
+        max-width: 100%;
+        max-height: clamp(260px, calc(100dvh - 380px), 540px);
+        overflow: auto;
+        padding: 0;
+        margin: 0;
+        border: 1px solid var(--audit-border);
+        border-radius: 11px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #bfd4d9 #f4f8f8;
+    }
+
+    .ndt-admin-audit-log.audit-compact[data-audit-screen="list"]
+    .audit-compact-table {
+        width: 100%;
+        min-width: 1030px;
+        padding: 0;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+        background: #ffffff;
+    }
+
+    .audit-compact .audit-col-time    { width: 10%; }
+    .audit-compact .audit-col-actor   { width: 16%; }
+    .audit-compact .audit-col-action  { width: 12%; }
+    .audit-compact .audit-col-module  { width: 11%; }
+    .audit-compact .audit-col-object  { width: 12%; }
+    .audit-compact .audit-col-content { width: 30%; }
+    .audit-compact .audit-col-detail  { width: 9%; }
+
+    .audit-compact .audit-compact-table thead {
+        display: table-header-group;
+    }
+
+    .audit-compact .audit-compact-table tbody {
+        display: table-row-group;
+    }
+
+    .audit-compact .audit-compact-table tr {
+        display: table-row;
+    }
+
+    .audit-compact .audit-compact-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 13px 11px;
+        border-bottom: 1px solid #cddfe3;
+        background: #eaf3f4;
+        color: #224e59;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .35px;
+        text-transform: uppercase;
+        text-align: left;
+        line-height: 1.4;
+        vertical-align: middle;
+    }
+
+    .audit-compact .audit-compact-table tbody td {
+        display: table-cell;
+        padding: 13px 11px;
+        border-bottom: 1px solid #dce7e9;
+        background: transparent;
+        color: var(--audit-dark);
+        font-size: 14px;
+        line-height: 1.45;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .audit-compact .audit-compact-table tbody tr {
+        background: #ffffff;
+        transition: background .15s;
+    }
+
+    .audit-compact .audit-compact-table tbody tr:hover,
+    .audit-compact .audit-compact-table tbody tr:focus-within {
+        background: #f1f8f8;
+    }
+
+    .audit-compact
+    .audit-compact-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .audit-compact
+    .audit-compact-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    .audit-compact .audit-compact-table td::before {
+        display: none;
+        content: none;
+    }
+
+    /* =========================================
+       THỜI ĐIỂM
+       ========================================= */
+
+    .audit-compact .audit-time-date {
+        display: block;
+        color: var(--audit-dark);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .audit-compact .audit-secondary {
+        display: block;
+        margin-top: 4px;
+        color: var(--audit-muted);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.45;
+    }
+
+    /* =========================================
+       NGƯỜI THỰC HIỆN
+       ========================================= */
+
+    .audit-compact .audit-person {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .audit-compact .audit-person-avatar {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: #e5f1ef;
+        color: var(--audit-primary);
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .audit-compact .audit-person-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .audit-compact .audit-person-name {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        color: var(--audit-dark);
+        font-size: 14px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .audit-compact .audit-person-info small {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        margin-top: 4px;
+        color: var(--audit-muted);
+        font-size: 12px;
+        font-weight: 400;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       HÀNH ĐỘNG / MODULE / ĐỐI TƯỢNG
+       ========================================= */
+
+    .audit-compact .audit-action-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--audit-primary);
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.45;
+    }
+
+    .audit-compact .audit-action-label::before {
+        display: block;
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .audit-compact .audit-module-label {
+        color: #355965;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .audit-compact .audit-object-label {
+        color: var(--audit-dark);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    /* =========================================
+       NỘI DUNG NHẬT KÝ
+       ========================================= */
+
+    .audit-compact .audit-log-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        color: var(--audit-dark);
+        font-size: 14px;
+        font-weight: 750;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .audit-compact .audit-log-preview {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        margin-top: 4px;
+        color: var(--audit-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.45;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* =========================================
+       XEM CHI TIẾT
+       ========================================= */
+
+    .audit-compact .audit-view-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--audit-primary);
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .audit-compact .audit-view-link:hover {
+        text-decoration: underline;
+    }
+
+    .audit-compact .audit-view-link .audit-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* =========================================
+       PHÂN TRANG
+       ========================================= */
+
+    .audit-compact .audit-pagination {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 13px 0 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .audit-compact .audit-pagination[hidden] {
+        display: none !important;
+    }
+
+    .audit-compact .audit-pagination__summary {
+        color: var(--audit-muted);
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    .audit-compact .audit-pagination__buttons {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .audit-compact .audit-pagination__buttons a,
+    .audit-compact .audit-pagination__buttons button,
+    .audit-compact .audit-pagination__buttons span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 33px;
+        min-height: 33px;
+        padding: 6px 10px;
+        border: 1px solid var(--audit-border);
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--audit-primary);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.4;
+        text-decoration: none;
+    }
+
+    .audit-compact .audit-pagination__buttons button {
+        cursor: pointer;
+    }
+
+    .audit-compact .audit-pagination__buttons a:hover,
+    .audit-compact .audit-pagination__buttons button:hover {
+        background: var(--audit-soft);
+    }
+
+    .audit-compact .audit-pagination__buttons
+    .audit-pagination__current {
+        border-color: var(--audit-primary);
+        background: var(--audit-primary);
+        color: #ffffff;
+    }
+
+    .audit-compact .audit-pagination__buttons
+    .audit-pagination__disabled {
+        color: #9eb2ba;
+        background: #f5f8f9;
+        cursor: default;
+    }
+
+    /* =========================================
+       TRẠNG THÁI TRỐNG
+       ========================================= */
+
+    .audit-compact .audit-empty-state {
+        padding: 28px 18px;
+        border: 1px solid var(--audit-border);
+        border-radius: 10px;
+        background: #f8fbfb;
+        text-align: center;
+    }
+
+    .audit-compact .audit-empty-symbol {
+        display: grid;
+        place-items: center;
+        width: 45px;
+        height: 45px;
+        margin: 0 auto 12px;
+        border-radius: 10px;
+        background: var(--audit-soft);
+        color: var(--audit-primary);
+    }
+
+    .audit-compact .audit-empty-symbol .audit-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .audit-compact .audit-empty-state h2 {
+        margin: 0 0 7px;
+        color: var(--audit-dark);
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .audit-compact .audit-empty-state p {
+        margin: 0 0 13px;
+        color: var(--audit-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       FOCUS
+       ========================================= */
+
+    .audit-compact a:focus-visible,
+    .audit-compact button:focus-visible,
+    .audit-compact summary:focus-visible,
+    .audit-compact .audit-table-scroll:focus-visible {
+        outline: 2px solid var(--audit-primary);
+        outline-offset: 3px;
+    }
+
+    /* =========================================
+       RESPONSIVE
+       ========================================= */
+
+    @media (max-width: 1250px) {
+        .audit-compact .audit-metric {
+            padding: 12px;
+        }
+
+        .audit-compact .audit-metric-symbol {
+            display: none;
+        }
+
+        .audit-compact .audit-filter-actions {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 1000px) {
+        .ndt-admin-audit-log.audit-compact[data-audit-screen="list"] {
+            padding: 12px;
+        }
+
+        .audit-compact .audit-compact-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .audit-compact .audit-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .audit-compact .audit-compact-list {
+            padding: 14px;
+        }
+
+        .audit-compact .audit-table-scroll {
+            max-height: 58vh;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .ndt-admin-audit-log.audit-compact[data-audit-screen="list"]
+        .audit-page-title {
+            font-size: 24px;
+        }
+
+        .audit-compact .audit-compact-list {
+            padding: 12px;
+        }
+
+        .audit-compact .audit-metric {
+            min-height: 65px;
+            padding: 10px;
+        }
+
+        .audit-compact .audit-metric-name {
+            font-size: 12px;
+        }
+
+        .audit-compact .audit-metric-value {
+            font-size: 24px;
+        }
+
+        .audit-compact .audit-metric-time strong {
+            font-size: 14px;
+        }
+
+        .audit-compact .audit-filter-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .audit-compact .audit-search-field {
+            grid-column: auto;
+        }
+
+        .audit-compact .audit-summary-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .audit-compact .audit-pagination {
+            justify-content: center;
+        }
+    }
+</style>
+
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-admin-audit-log" data-audit-screen="list">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
-            <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Quản trị / Hệ thống / Nhật ký</p>
-                <h1 class="ndt-f5-page-header__title">Nhật ký hệ thống</h1>
-                <p class="ndt-f5-page-header__description">Đối chiếu thời gian, tác nhân, hành động và dữ liệu của các hoạt động quan trọng trong hệ thống.</p>
+
+<main class="ndt-f5 ndt-f5-page ndt-admin-audit-log audit-compact"
+      data-audit-screen="list">
+
+    <div class="ndt-f5-container ndt-f5-container--full">
+
+        <!-- =====================================
+             TIÊU ĐỀ TRANG
+             ===================================== -->
+
+        <header class="audit-page-heading">
+
+            <div>
+
+                <h1 class="audit-page-title">
+                    Nhật ký hệ thống
+                </h1>
+
+                <p class="audit-page-description">
+                    Theo dõi và tra cứu các thao tác trong hệ thống.
+                </p>
+
             </div>
-            <div class="audit-readonly" aria-label="Phạm vi truy cập"><span aria-hidden="true">✓</span> Chỉ đọc · Admin</div>
+
+            <span class="audit-access-label">
+
+                <svg class="audit-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <rect x="5" y="10"
+                          width="14" height="11" rx="2"/>
+
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    <path d="M12 14v3"/>
+
+                </svg>
+
+                Chỉ đọc · Admin
+
+            </span>
+
         </header>
 
-        <section class="audit-summary" aria-label="Tổng quan nhật ký">
-            <article class="ndt-f5-panel audit-summary__item"><span>Tổng nhật ký</span><strong>{{ tong_nhat_ky|default:"0" }}</strong><small>Toàn bộ bản ghi hệ thống</small></article>
-            <article class="ndt-f5-panel audit-summary__item audit-summary__item--today"><span>Hôm nay</span><strong>{{ nhat_ky_hom_nay|default:"0" }}</strong><small>Bản ghi trong ngày hiện tại</small></article>
-            <article class="ndt-f5-panel audit-summary__item audit-summary__item--actors"><span>Người thao tác</span><strong>{{ so_nguoi_thao_tac|default:"0" }}</strong><small>Tài khoản đã được ghi nhận</small></article>
-            <article class="ndt-f5-panel audit-summary__item audit-summary__item--latest"><span>Gần nhất</span><strong class="audit-summary__time">{% if nhat_ky_moi_nhat %}{{ nhat_ky_moi_nhat.thoi_diem|date:"d/m/Y H:i" }}{% else %}Chưa có{% endif %}</strong><small>Thời điểm phát sinh mới nhất</small></article>
+        <!-- =====================================
+             THỐNG KÊ NHẬT KÝ
+             ===================================== -->
+
+        <section class="audit-compact-stats"
+                 aria-label="Thống kê nhật ký hệ thống">
+
+            <!-- TỔNG NHẬT KÝ -->
+
+            <article class="audit-metric">
+
+                <div class="audit-metric-label">
+
+                    <span class="audit-metric-symbol">
+
+                        <svg class="audit-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="5" y="3"
+                                  width="14" height="18" rx="2"/>
+
+                            <path d="M9 8h6M9 12h6M9 16h4"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="audit-metric-name">
+                        Tổng nhật ký
+                    </span>
+
+                </div>
+
+                <strong class="audit-metric-value">
+
+                    {{ tong_nhat_ky|default:"0" }}
+
+                </strong>
+
+            </article>
+
+            <!-- NHẬT KÝ HÔM NAY -->
+
+            <article class="audit-metric audit-metric--today">
+
+                <div class="audit-metric-label">
+
+                    <span class="audit-metric-symbol">
+
+                        <svg class="audit-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="3" y="5"
+                                  width="18" height="16" rx="2"/>
+
+                            <path d="M16 3v4M8 3v4M3 10h18"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="audit-metric-name">
+                        Hôm nay
+                    </span>
+
+                </div>
+
+                <strong class="audit-metric-value">
+
+                    {{ nhat_ky_hom_nay|default:"0" }}
+
+                </strong>
+
+            </article>
+
+            <!-- NGƯỜI THAO TÁC -->
+
+            <article class="audit-metric">
+
+                <div class="audit-metric-label">
+
+                    <span class="audit-metric-symbol">
+
+                        <svg class="audit-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <circle cx="9" cy="8" r="3"/>
+                            <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
+                            <path d="M16 5a3 3 0 0 1 0 6"/>
+                            <path d="M18 14a5 5 0 0 1 3 4v2"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="audit-metric-name">
+                        Người thao tác
+                    </span>
+
+                </div>
+
+                <strong class="audit-metric-value">
+
+                    {{ so_nguoi_thao_tac|default:"0" }}
+
+                </strong>
+
+            </article>
+
+            <!-- HOẠT ĐỘNG GẦN NHẤT -->
+
+            <article class="audit-metric audit-metric--latest">
+
+                <span class="audit-metric-symbol">
+
+                    <svg class="audit-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+
+                    </svg>
+
+                </span>
+
+                <div class="audit-metric-time">
+
+                    <span class="audit-metric-name">
+                        Hoạt động gần nhất
+                    </span>
+
+                    <strong>
+
+                        {% if nhat_ky_moi_nhat %}
+
+                            {{ nhat_ky_moi_nhat.thoi_diem|date:"d/m/Y H:i" }}
+
+                        {% else %}
+
+                            Chưa có
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </article>
+
         </section>
 
-        <form class="ndt-f5-filter audit-filter" method="get" action="{% url 'nhat_ky_thao_tac' %}" aria-label="Bộ lọc nhật ký">
-            <div class="audit-filter__heading"><div><p class="ndt-f5-eyebrow">Tra cứu</p><h2>Bộ lọc nhật ký</h2></div><p>Chọn một hoặc nhiều điều kiện để thu hẹp kết quả.</p></div>
-            <div class="audit-filter__grid">
-                <div class="ndt-f5-field audit-filter__search"><label class="ndt-f5-label" for="audit-query">Tiêu đề, nội dung hoặc đối tượng</label><input class="ndt-f5-control" id="audit-query" type="search" name="q" value="{{ q|default:'' }}" placeholder="Ví dụ: cập nhật phòng"></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="audit-module">Module</label><select class="ndt-f5-control" id="audit-module" name="module"><option value="">Tất cả module</option>{% for item in modules %}<option value="{{ item }}"{% if module == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="audit-action">Hành động</label><select class="ndt-f5-control" id="audit-action" name="hanh_dong"><option value="">Tất cả hành động</option>{% for item in hanh_dongs %}<option value="{{ item }}"{% if hanh_dong == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="audit-actor">Người thực hiện</label><select class="ndt-f5-control" id="audit-actor" name="nguoi_thuc_hien"><option value="">Tất cả</option>{% for user in nguoi_thuc_hien_ds %}<option value="{{ user.id }}"{% if nguoi_thuc_hien_id == user.id|stringformat:"s" %} selected{% endif %}>{{ user.get_full_name|default:user.username }}</option>{% endfor %}</select></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="audit-from">Từ ngày</label><input class="ndt-f5-control" id="audit-from" type="date" name="tu_ngay" value="{{ tu_ngay|default:'' }}"></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="audit-to">Đến ngày</label><input class="ndt-f5-control" id="audit-to" type="date" name="den_ngay" value="{{ den_ngay|default:'' }}"></div>
-            </div>
-            <div class="ndt-f5-filter__actions audit-filter__actions"><a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'nhat_ky_thao_tac' %}">Xóa bộ lọc</a><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lọc nhật ký</button></div>
-        </form>
+        <!-- =====================================
+             DANH SÁCH NHẬT KÝ
+             ===================================== -->
 
-        <section class="ndt-f5-stack" aria-labelledby="audit-list-title">
-            <div class="audit-section-heading">
-                <div><p class="ndt-f5-eyebrow">Dòng thời gian</p><h2 id="audit-list-title">Lịch sử thao tác</h2><p>{% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}Kết quả theo điều kiện đang chọn{% else %}Sắp xếp theo thời điểm mới nhất{% endif %}</p></div>
-                {% if page_obj %}<span>{{ page_obj.paginator.count }} bản ghi</span>{% endif %}
-            </div>
+        <section class="audit-compact-list"
+                 aria-labelledby="audit-list-title">
+
+            <!-- =================================
+                 BỘ LỌC THU GỌN
+                 ================================= -->
+
+            <details class="audit-filter-details"
+                     {% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}open{% endif %}>
+
+                <summary>
+
+                    <span class="audit-summary-left">
+
+                        <span class="audit-list-heading"
+                              id="audit-list-title">
+
+                            Lịch sử thao tác
+
+                        </span>
+
+                        <span class="audit-list-description">
+
+                            {% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}
+
+                                Kết quả theo điều kiện đang chọn
+
+                            {% else %}
+
+                                Sắp xếp theo thời điểm mới nhất
+
+                            {% endif %}
+
+                        </span>
+
+                    </span>
+
+                    <span class="audit-summary-right">
+
+                        <span class="audit-result-count">
+
+                            {% if page_obj %}
+
+                                {{ page_obj.paginator.count }} bản ghi
+
+                            {% else %}
+
+                                {{ nhat_ky|length }} bản ghi
+
+                            {% endif %}
+
+                        </span>
+
+                        <span class="audit-filter-toggle">
+
+                            <svg class="audit-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M4 7h16M4 12h16M4 17h16"/>
+
+                                <circle cx="8" cy="7"
+                                        r="2" fill="white"/>
+
+                                <circle cx="16" cy="12"
+                                        r="2" fill="white"/>
+
+                                <circle cx="10" cy="17"
+                                        r="2" fill="white"/>
+
+                            </svg>
+
+                            Bộ lọc
+
+                            {% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}
+
+                                <span class="audit-filter-active">
+                                    Đang lọc
+                                </span>
+
+                            {% endif %}
+
+                            <svg class="audit-icon audit-chevron"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="m6 9 6 6 6-6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+                <!-- BIỂU MẪU BỘ LỌC -->
+
+                <div class="audit-filter-box">
+
+                    <form class="audit-compact-filter"
+                          method="get"
+                          action="{% url 'nhat_ky_thao_tac' %}"
+                          aria-label="Bộ lọc nhật ký">
+
+                        <div class="audit-filter-grid">
+
+                            <!-- TỪ KHÓA -->
+
+                            <div class="audit-field audit-search-field">
+
+                                <label class="audit-field-label"
+                                       for="audit-query">
+
+                                    Tiêu đề, nội dung hoặc đối tượng
+
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="audit-query"
+                                       type="search"
+                                       name="q"
+                                       value="{{ q|default:'' }}"
+                                       placeholder="Ví dụ: cập nhật phòng">
+
+                            </div>
+
+                            <!-- MODULE -->
+
+                            <div class="audit-field">
+
+                                <label class="audit-field-label"
+                                       for="audit-module">
+
+                                    Module
+
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="audit-module"
+                                        name="module">
+
+                                    <option value="">
+                                        Tất cả module
+                                    </option>
+
+                                    {% for item in modules %}
+
+                                        <option value="{{ item }}"
+                                            {% if module == item %}selected{% endif %}>
+
+                                            {{ item }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- HÀNH ĐỘNG -->
+
+                            <div class="audit-field">
+
+                                <label class="audit-field-label"
+                                       for="audit-action">
+
+                                    Hành động
+
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="audit-action"
+                                        name="hanh_dong">
+
+                                    <option value="">
+                                        Tất cả hành động
+                                    </option>
+
+                                    {% for item in hanh_dongs %}
+
+                                        <option value="{{ item }}"
+                                            {% if hanh_dong == item %}selected{% endif %}>
+
+                                            {{ item }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- NGƯỜI THỰC HIỆN -->
+
+                            <div class="audit-field">
+
+                                <label class="audit-field-label"
+                                       for="audit-actor">
+
+                                    Người thực hiện
+
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="audit-actor"
+                                        name="nguoi_thuc_hien">
+
+                                    <option value="">
+                                        Tất cả
+                                    </option>
+
+                                    {% for user in nguoi_thuc_hien_ds %}
+
+                                        <option value="{{ user.id }}"
+                                            {% if nguoi_thuc_hien_id == user.id|stringformat:"s" %}selected{% endif %}>
+
+                                            {{ user.get_full_name|default:user.username }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- TỪ NGÀY -->
+
+                            <div class="audit-field">
+
+                                <label class="audit-field-label"
+                                       for="audit-from">
+
+                                    Từ ngày
+
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="audit-from"
+                                       type="date"
+                                       name="tu_ngay"
+                                       value="{{ tu_ngay|default:'' }}">
+
+                            </div>
+
+                            <!-- ĐẾN NGÀY -->
+
+                            <div class="audit-field">
+
+                                <label class="audit-field-label"
+                                       for="audit-to">
+
+                                    Đến ngày
+
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="audit-to"
+                                       type="date"
+                                       name="den_ngay"
+                                       value="{{ den_ngay|default:'' }}">
+
+                            </div>
+
+                            <!-- THAO TÁC LỌC -->
+
+                            <div class="audit-filter-actions">
+
+                                <a class="audit-compact-button"
+                                   href="{% url 'nhat_ky_thao_tac' %}">
+
+                                    Đặt lại
+
+                                </a>
+
+                                <button class="audit-compact-button audit-compact-button--primary"
+                                        type="submit">
+
+                                    <svg class="audit-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <circle cx="10.5"
+                                                cy="10.5"
+                                                r="6.5"/>
+
+                                        <path d="m16 16 4 4"/>
+
+                                    </svg>
+
+                                    Lọc nhật ký
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- =================================
+                 BẢNG NHẬT KÝ
+                 ================================= -->
+
             {% if nhat_ky %}
-            <div class="ndt-f5-table-wrap audit-table-wrap">
-                <table class="ndt-f5-table audit-table">
-                    <thead><tr><th scope="col">Thời điểm</th><th scope="col">Người thực hiện</th><th scope="col">Hành động</th><th scope="col">Module</th><th scope="col">Đối tượng</th><th scope="col">Nội dung</th><th scope="col">IP</th><th scope="col">Thao tác</th></tr></thead>
-                    <tbody>
-                        {% for log in nhat_ky %}
+
+            <div class="audit-table-scroll"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Bảng lịch sử thao tác">
+
+                <table class="audit-compact-table"
+                       id="audit-log-table">
+
+                    <colgroup>
+
+                        <col class="audit-col-time">
+                        <col class="audit-col-actor">
+                        <col class="audit-col-action">
+                        <col class="audit-col-module">
+                        <col class="audit-col-object">
+                        <col class="audit-col-content">
+                        <col class="audit-col-detail">
+
+                    </colgroup>
+
+                    <thead>
+
                         <tr>
-                            <td data-label="Thời điểm"><strong class="audit-date">{{ log.thoi_diem|date:"d/m/Y" }}</strong><span class="audit-meta">{{ log.thoi_diem|date:"H:i:s" }}</span></td>
-                            <td data-label="Người thực hiện"><span class="audit-actor"><span class="audit-avatar" aria-hidden="true">{% if log.nguoi_thuc_hien %}{{ log.nguoi_thuc_hien.username|first|upper }}{% else %}HT{% endif %}</span><span><strong>{% if log.nguoi_thuc_hien %}{{ log.nguoi_thuc_hien.get_full_name|default:log.nguoi_thuc_hien.username }}{% else %}Hệ thống{% endif %}</strong><small>{% if log.nguoi_thuc_hien %}@{{ log.nguoi_thuc_hien.username }}{% else %}SYSTEM{% endif %}</small></span></span></td>
-                            <td data-label="Hành động"><span class="ndt-f5-badge ndt-f5-badge--info">{{ log.get_hanh_dong_display }}</span></td>
-                            <td data-label="Module"><strong>{{ log.module|default:"—" }}</strong></td>
-                            <td data-label="Đối tượng"><strong>{{ log.doi_tuong|default:"—" }}</strong>{% if log.doi_tuong_id %}<span class="audit-meta">ID: {{ log.doi_tuong_id }}</span>{% endif %}</td>
-                            <td data-label="Nội dung"><strong class="audit-event-title">{{ log.tieu_de|default:"Không có tiêu đề" }}</strong>{% if log.noi_dung %}<span class="audit-event-copy">{{ log.noi_dung|truncatechars:120 }}</span>{% endif %}</td>
-                            <td data-label="Địa chỉ IP"><code class="audit-ip">{{ log.dia_chi_ip|default:"—" }}</code></td>
-                            <td data-label="Thao tác"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_nhat_ky_thao_tac' log.id %}" aria-label="Xem chi tiết {{ log.tieu_de|default:'bản ghi nhật ký' }}">Chi tiết</a></td>
+
+                            <th scope="col">
+                                Thời điểm
+                            </th>
+
+                            <th scope="col">
+                                Người thực hiện
+                            </th>
+
+                            <th scope="col">
+                                Hành động
+                            </th>
+
+                            <th scope="col">
+                                Module
+                            </th>
+
+                            <th scope="col">
+                                Đối tượng
+                            </th>
+
+                            <th scope="col">
+                                Nội dung
+                            </th>
+
+                            <th scope="col">
+                                Thao tác
+                            </th>
+
                         </tr>
+
+                    </thead>
+
+                    <tbody id="audit-log-body">
+
+                        {% for log in nhat_ky %}
+
+                        <tr class="audit-log-row">
+
+                            <!-- THỜI ĐIỂM -->
+
+                            <td data-label="Thời điểm">
+
+                                <strong class="audit-time-date">
+
+                                    {{ log.thoi_diem|date:"d/m/Y" }}
+
+                                </strong>
+
+                                <span class="audit-secondary">
+
+                                    {{ log.thoi_diem|date:"H:i:s" }}
+
+                                </span>
+
+                            </td>
+
+                            <!-- NGƯỜI THỰC HIỆN -->
+
+                            <td data-label="Người thực hiện">
+
+                                <div class="audit-person">
+
+                                    <span class="audit-person-avatar"
+                                          aria-hidden="true">
+
+                                        {% if log.nguoi_thuc_hien %}
+
+                                            {{ log.nguoi_thuc_hien.username|first|upper }}
+
+                                        {% else %}
+
+                                            HT
+
+                                        {% endif %}
+
+                                    </span>
+
+                                    <div class="audit-person-info">
+
+                                        {% if log.nguoi_thuc_hien %}
+
+                                            <strong class="audit-person-name"
+                                                    title="{{ log.nguoi_thuc_hien.get_full_name|default:log.nguoi_thuc_hien.username }}">
+
+                                                {{ log.nguoi_thuc_hien.get_full_name|default:log.nguoi_thuc_hien.username }}
+
+                                            </strong>
+
+                                            <small title="@{{ log.nguoi_thuc_hien.username }}">
+
+                                                @{{ log.nguoi_thuc_hien.username }}
+
+                                            </small>
+
+                                        {% else %}
+
+                                            <strong class="audit-person-name">
+                                                Hệ thống
+                                            </strong>
+
+                                            <small>
+                                                SYSTEM
+                                            </small>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- HÀNH ĐỘNG -->
+
+                            <td data-label="Hành động">
+
+                                <span class="audit-action-label">
+
+                                    {{ log.get_hanh_dong_display }}
+
+                                </span>
+
+                            </td>
+
+                            <!-- MODULE -->
+
+                            <td data-label="Module">
+
+                                <strong class="audit-module-label">
+
+                                    {{ log.module|default:"—" }}
+
+                                </strong>
+
+                            </td>
+
+                            <!-- ĐỐI TƯỢNG -->
+
+                            <td data-label="Đối tượng">
+
+                                <strong class="audit-object-label">
+
+                                    {{ log.doi_tuong|default:"—" }}
+
+                                </strong>
+
+                                {% if log.doi_tuong_id %}
+
+                                    <span class="audit-secondary">
+
+                                        ID: {{ log.doi_tuong_id }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- NỘI DUNG -->
+
+                            <td data-label="Nội dung">
+
+                                <strong class="audit-log-title"
+                                        title="{{ log.tieu_de|default:'Không có tiêu đề' }}">
+
+                                    {{ log.tieu_de|default:"Không có tiêu đề" }}
+
+                                </strong>
+
+                                {% if log.noi_dung %}
+
+                                    <span class="audit-log-preview"
+                                          title="{{ log.noi_dung }}">
+
+                                        {{ log.noi_dung }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- XEM CHI TIẾT -->
+
+                            <td data-label="Thao tác">
+
+                                <a class="audit-view-link"
+                                   href="{% url 'chi_tiet_nhat_ky_thao_tac' log.id %}"
+                                   aria-label="Xem chi tiết nhật ký {{ log.id }}">
+
+                                    Chi tiết
+
+                                    <svg class="audit-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
                         {% endfor %}
+
                     </tbody>
+
                 </table>
+
             </div>
-            {% if page_obj and page_obj.paginator.num_pages > 1 %}
-            <nav class="ndt-f5-pagination audit-pagination" aria-label="Phân trang nhật ký">
-                {% if page_obj.has_previous %}<a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" aria-label="Trang trước">Trước</a>{% endif %}
-                <span class="audit-pagination__status">Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}<a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" aria-label="Trang sau">Sau</a>{% endif %}
+
+            <!-- =================================
+                 PHÂN TRANG DJANGO
+                 ================================= -->
+
+            {% if page_obj %}
+
+            <nav class="audit-pagination"
+                 aria-label="Phân trang nhật ký">
+
+                <div class="audit-pagination__summary">
+
+                    Hiển thị {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                    / {{ page_obj.paginator.count }} bản ghi
+
+                </div>
+
+                {% if page_obj.paginator.num_pages > 1 %}
+
+                <div class="audit-pagination__buttons">
+
+                    <!-- TRANG TRƯỚC -->
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                           aria-label="Trang trước">
+
+                            ← Trước
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="audit-pagination__disabled"
+                              aria-disabled="true">
+
+                            ← Trước
+
+                        </span>
+
+                    {% endif %}
+
+                    <!-- SỐ TRANG -->
+
+                    {% for n in page_obj.paginator.page_range %}
+
+                        {% if n == page_obj.number %}
+
+                            <span class="audit-pagination__current"
+                                  aria-current="page">
+
+                                {{ n }}
+
+                            </span>
+
+                        {% elif n == 1 or n == page_obj.paginator.num_pages %}
+
+                            <a href="?page={{ n }}{% if query_string %}&amp;{{ query_string }}{% endif %}">
+
+                                {{ n }}
+
+                            </a>
+
+                        {% elif n >= page_obj.number|add:"-2" and n <= page_obj.number|add:"2" %}
+
+                            <a href="?page={{ n }}{% if query_string %}&amp;{{ query_string }}{% endif %}">
+
+                                {{ n }}
+
+                            </a>
+
+                        {% elif n == page_obj.number|add:"-3" or n == page_obj.number|add:"3" %}
+
+                            <span aria-hidden="true">
+
+                                …
+
+                            </span>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    <!-- TRANG SAU -->
+
+                    {% if page_obj.has_next %}
+
+                        <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                           aria-label="Trang sau">
+
+                            Sau →
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="audit-pagination__disabled"
+                              aria-disabled="true">
+
+                            Sau →
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                {% endif %}
+
             </nav>
-            {% endif %}
+
             {% else %}
-            <div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">NK</div><h2 class="ndt-f5-empty__title">{% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}Không có kết quả phù hợp{% else %}Chưa có nhật ký hệ thống{% endif %}</h2><p class="ndt-f5-empty__description">{% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}Hãy điều chỉnh điều kiện hoặc xóa bộ lọc để xem toàn bộ dòng thời gian.{% else %}Các hoạt động quan trọng sẽ xuất hiện tại đây khi được hệ thống ghi nhận.{% endif %}</p>{% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}<div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'nhat_ky_thao_tac' %}">Xóa bộ lọc</a></div>{% endif %}</div>
+
+            <!-- PHÂN TRANG DỰ PHÒNG -->
+
+            <nav class="audit-pagination"
+                 id="audit-client-pagination"
+                 aria-label="Phân trang nhật ký"
+                 hidden>
+
+                <div class="audit-pagination__summary"
+                     id="audit-page-summary"></div>
+
+                <div class="audit-pagination__buttons"
+                     id="audit-page-buttons"></div>
+
+            </nav>
+
             {% endif %}
+
+            {% else %}
+
+            <!-- =================================
+                 TRẠNG THÁI TRỐNG
+                 ================================= -->
+
+            <div class="audit-empty-state"
+                 role="status">
+
+                <div class="audit-empty-symbol">
+
+                    <svg class="audit-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <rect x="5" y="3"
+                              width="14" height="18" rx="2"/>
+
+                        <path d="M9 8h6M9 12h6M9 16h4"/>
+
+                    </svg>
+
+                </div>
+
+                <h2>
+
+                    {% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}
+
+                        Không có kết quả phù hợp
+
+                    {% else %}
+
+                        Chưa có nhật ký hệ thống
+
+                    {% endif %}
+
+                </h2>
+
+                <p>
+
+                    {% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}
+
+                        Điều chỉnh điều kiện tìm kiếm hoặc đặt lại bộ lọc.
+
+                    {% else %}
+
+                        Các hoạt động quan trọng sẽ xuất hiện tại đây.
+
+                    {% endif %}
+
+                </p>
+
+                {% if q or module or hanh_dong or nguoi_thuc_hien_id or tu_ngay or den_ngay %}
+
+                    <a class="audit-compact-button"
+                       href="{% url 'nhat_ky_thao_tac' %}">
+
+                        Xóa bộ lọc
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
         </section>
+
     </div>
+
 </main>
+
+<!-- =========================================
+     PHÂN TRANG JAVASCRIPT DỰ PHÒNG
+     CHỈ CHẠY KHI VIEW KHÔNG CÓ PAGE_OBJ
+     ========================================= -->
+
+{% if not page_obj %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const rows = Array.from(
+        document.querySelectorAll(
+            "#audit-log-body .audit-log-row"
+        )
+    );
+
+    const pagination = document.getElementById(
+        "audit-client-pagination"
+    );
+
+    const summary = document.getElementById(
+        "audit-page-summary"
+    );
+
+    const buttons = document.getElementById(
+        "audit-page-buttons"
+    );
+
+    const tableScroll = document.querySelector(
+        ".audit-compact .audit-table-scroll"
+    );
+
+    if (!pagination || !summary || !buttons || !rows.length) {
+        return;
+    }
+
+    const pageSize = 10;
+    const total = rows.length;
+    const totalPages = Math.ceil(total / pageSize);
+
+    let currentPage = 1;
+
+    pagination.hidden = false;
+
+    function makeButton(label, page, active, disabled) {
+
+        if (disabled) {
+
+            const span = document.createElement("span");
+
+            span.className = "audit-pagination__disabled";
+            span.textContent = label;
+
+            span.setAttribute("aria-disabled", "true");
+
+            return span;
+        }
+
+        if (active) {
+
+            const span = document.createElement("span");
+
+            span.className = "audit-pagination__current";
+
+            span.setAttribute("aria-current", "page");
+
+            span.textContent = label;
+
+            return span;
+        }
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+
+        button.addEventListener("click", function () {
+            renderPage(page);
+        });
+
+        return button;
+    }
+
+    function renderPage(page) {
+
+        currentPage = Math.max(
+            1,
+            Math.min(page, totalPages)
+        );
+
+        const start = (currentPage - 1) * pageSize;
+
+        const end = Math.min(
+            start + pageSize,
+            total
+        );
+
+        rows.forEach(function (row, index) {
+
+            row.hidden = index < start || index >= end;
+
+            row.style.display = row.hidden ? "none" : "";
+
+        });
+
+        summary.textContent =
+            "Hiển thị " + (start + 1) + "–" + end +
+            " / " + total + " bản ghi";
+
+        buttons.replaceChildren();
+
+        if (tableScroll) {
+            tableScroll.scrollTop = 0;
+        }
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+        buttons.appendChild(
+            makeButton(
+                "← Trước",
+                currentPage - 1,
+                false,
+                currentPage === 1
+            )
+        );
+
+        const firstPage = Math.max(
+            1,
+            Math.min(currentPage - 2, totalPages - 4)
+        );
+
+        const lastPage = Math.min(
+            totalPages,
+            firstPage + 4
+        );
+
+        for (
+            let number = firstPage;
+            number <= lastPage;
+            number++
+        ) {
+
+            buttons.appendChild(
+                makeButton(
+                    String(number),
+                    number,
+                    number === currentPage,
+                    false
+                )
+            );
+
+        }
+
+        buttons.appendChild(
+            makeButton(
+                "Sau →",
+                currentPage + 1,
+                false,
+                currentPage === totalPages
+            )
+        );
+    }
+
+    renderPage(1);
+
+});
+</script>
+
+{% endif %}
+
 {% endblock %}

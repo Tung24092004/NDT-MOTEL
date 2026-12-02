@@ -1,0 +1,12 @@
+<section class="tenant-smart-overview" aria-label="Trạng thái ra vào và Face ID">
+    {% include 'core/partials/tenant_permission_status.html' %}
+    <article class="ndt-f5-panel tenant-smart-panel {% if tenant_smart.face_status == 'Sẵn sàng sử dụng' %}tenant-smart-panel--ready{% else %}tenant-smart-panel--pending{% endif %}">
+        <h2>Face ID</h2>
+        {% if tenant_smart.face_status == 'Sẵn sàng sử dụng' %}<span class="ndt-f5-badge ndt-f5-badge--success">Sẵn sàng sử dụng</span><p>Ảnh nhận diện và đồng ý dữ liệu đã được ghi nhận.</p>
+        {% elif tenant_smart.fp.trang_thai == 'bi_vo_hieu' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Không khả dụng</span><p>Face ID đã bị vô hiệu hóa. Liên hệ quản lý để được hỗ trợ.</p>
+        {% elif tenant_smart.face_status == 'Chưa thiết lập Face ID' %}<span class="ndt-f5-badge ndt-f5-badge--pending">Chưa đăng ký</span><p>Hãy thiết lập ảnh nhận diện để sử dụng Face ID.</p>
+        {% elif tenant_smart.face_status == 'Đã thiết lập, chưa có quyền ra vào hiệu lực' %}<span class="ndt-f5-badge ndt-f5-badge--pending">Không khả dụng</span><p>Ảnh nhận diện đã được thiết lập nhưng quyền ra vào chưa có hiệu lực.</p>
+        {% else %}<span class="ndt-f5-badge ndt-f5-badge--pending">Cần hoàn tất thiết lập</span>{% if not tenant_smart.fp.dong_y_du_lieu_khuon_mat %}<p>Ảnh nhận diện đã có. Bạn cần xác nhận đồng ý xử lý dữ liệu khuôn mặt để sử dụng hoặc cập nhật Face ID.</p>{% else %}<p>Hãy hoàn tất ảnh nhận diện để sử dụng Face ID.</p>{% endif %}{% endif %}
+        {% if tenant_smart.action %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% if tenant_smart.fp %}{% url 'chi_tiet_face_profile' tenant_smart.fp.id %}{% else %}{% url 'nhan_dien_su_dung_phong' %}{% endif %}">{% if tenant_smart.face_status == 'Cần hoàn tất đồng ý dữ liệu' or tenant_smart.face_status == 'Cần hoàn tất thiết lập Face ID' %}Hoàn tất thiết lập Face ID{% elif tenant_smart.face_status == 'Chưa thiết lập Face ID' %}Thiết lập Face ID{% else %}Cập nhật Face ID{% endif %}</a>{% elif tenant_smart.fp.trang_thai != 'bi_vo_hieu' %}<p>Liên hệ quản lý để kiểm tra điều kiện lưu trú trước khi thiết lập Face ID.</p>{% endif %}
+    </article>
+</section>

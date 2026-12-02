@@ -26,15 +26,23 @@
 }
 
 .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter {
+  display: block;
   margin-bottom: 1rem;
   padding: 1rem;
 }
 
+.ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter > h2 {
+  color: var(--ndt-f5-navy, #182a45);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
 .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter form {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr));
-  gap: .75rem;
-  align-items: end;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter .ndt-f5-field,
@@ -47,7 +55,37 @@
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
+  align-items: flex-end;
+}
+
+.ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__primary,
+.ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__secondary {
+  display: grid;
+  gap: .75rem;
+}
+
+.ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__primary {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+
+.ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__secondary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__secondary > p {
+  color: var(--ndt-f5-text-muted, #5c6675);
+  font-size: .8125rem;
+  font-weight: 700;
   grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 1199px) {
+  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__primary,
+  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-results {
@@ -120,16 +158,16 @@
   gap: .5rem;
 }
 
-@media (max-width: 1100px) {
-  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
   .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-summary,
-  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter form {
+  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__primary,
+  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__secondary {
     grid-template-columns: 1fr;
+  }
+
+  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__actions,
+  .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-filter__actions .ndt-f5-button {
+    width: 100%;
   }
 
   .ndt-f5.ndt-payment-reconciliation .payment-reconciliation-results__heading,

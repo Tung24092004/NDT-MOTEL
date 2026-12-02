@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import close_old_connections, connections, transaction
 from django.test import RequestFactory, TransactionTestCase, skipUnlessDBFeature
 
+from core.booking_identifiers import booking_business_reference
 from core.dich_vu.hop_dong import room_contract_range_conflicts
 from core.du_lieu_test import tap_hop_views as views
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
@@ -35,6 +36,7 @@ class RenewalOverlapSafetyTests(BusinessFixture):
         booking = DatPhong.objects.create(
             nguoi_thue=self.other, phong=self.room, ngay_nhan_phong=start,
             ngay_tra_du_kien=end, so_thang_thue=1, trang_thai="da_duyet",
+            ma_hien_thi=booking_business_reference(),
         )
         return HopDong.objects.create(
             dat_phong=booking, so_hop_dong=f"FUTURE-{booking.pk}",

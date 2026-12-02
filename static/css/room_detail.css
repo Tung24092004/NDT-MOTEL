@@ -70,7 +70,7 @@
 .stay-gallery > img {
     display: block;
     width: 100%;
-    height: clamp(400px, 48vw, 620px);
+    height: clamp(340px, 38vw, 480px);
     object-fit: cover;
 }
 

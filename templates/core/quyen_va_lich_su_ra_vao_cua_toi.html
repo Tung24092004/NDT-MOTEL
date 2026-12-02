@@ -1,157 +1,630 @@
 {% extends "core/tenant_base.html" %}
 {% load static %}
 
-{% block title %}Quyền và lịch sử ra vào của tôi - NDT MOTEL{% endblock %}
-{% block page_title %}Quyền và lịch sử ra vào{% endblock %}
+{% block title %}Ra vào &amp; Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Ra vào &amp; Face ID{% endblock %}
 
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">
+
+<style>
+.ndt-tenant-access-read-model.ta-compact {
+    --ta-primary: #087975;
+    --ta-ink: #103642;
+    --ta-muted: #607986;
+    --ta-line: #d5e3e5;
+    --ta-soft: #eef6f5;
+    width: 100%;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--ta-ink);
+}
+.ta-compact * { box-sizing: border-box; }
+.ta-compact .ta-container {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    max-width: none !important;
+    padding: 12px 16px;
+    margin: 0 auto;
+    background: transparent !important;
+}
+.ta-compact h1, .ta-compact h2, .ta-compact h3,
+.ta-compact p { margin: 0; }
+.ta-compact h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--ta-ink);
+}
+.ta-compact h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ta-ink);
+}
+.ta-compact .ta-muted {
+    font-size: 12px;
+    color: var(--ta-muted);
+    line-height: 1.6;
+}
+.ta-compact .ta-header p { margin-top: 5px; }
+
+/* Khung nội dung */
+.ta-compact .ta-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--ta-line);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(16,54,66,.035);
+}
+.ta-compact .ta-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 17px;
+}
+.ta-compact .ta-count {
+    color: var(--ta-muted);
+    font-size: 12px;
+}
+.ta-compact .ta-count strong {
+    color: var(--ta-primary);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* Nút thao tác */
+.ta-compact .ndt-f5-button {
+    min-height: 36px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.ta-compact .ndt-f5-button--primary {
+    background: var(--ta-primary) !important;
+    border-color: var(--ta-primary) !important;
+    color: #fff !important;
+}
+.ta-compact .ndt-f5-button--secondary {
+    background: #fff !important;
+    border: 1px solid #bdd5d8 !important;
+    color: var(--ta-primary) !important;
+}
+.ta-compact .ndt-f5-button--primary:hover {
+    background: #05615e !important;
+}
+
+/* Bộ lọc thu gọn */
+.ta-compact .ta-filter {
+    margin: 0 16px 13px;
+    border: 1px solid var(--ta-line);
+    border-radius: 7px;
+    background: #f8fbfb;
+}
+.ta-compact .ta-filter > summary,
+.ta-compact .ta-other-rights > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 13px;
+    color: var(--ta-primary);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.ta-compact details > summary::-webkit-details-marker {
+    display: none;
+}
+.ta-compact .ta-filter > summary::after,
+.ta-compact .ta-other-rights > summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 18px;
+}
+.ta-compact .ta-filter[open] > summary::after,
+.ta-compact .ta-other-rights[open] > summary::after {
+    content: "−";
+}
+.ta-compact .ta-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 10px;
+    padding: 13px;
+    border-top: 1px solid var(--ta-line);
+}
+.ta-compact .ta-field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+}
+.ta-compact .ta-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ta-ink);
+}
+.ta-compact .ta-field .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 37px;
+    padding: 7px 9px;
+    border: 1px solid #c9dadd;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--ta-ink);
+}
+.ta-compact .ta-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.ta-compact .ta-icon {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+/* Bảng lịch sử */
+.ta-compact .ta-table-wrap {
+    width: 100%;
+    max-height: 420px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #bdd4d9 #f1f6f7;
+}
+.ta-compact .ta-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.ta-compact .ta-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 16px;
+    border-block: 1px solid var(--ta-line);
+    background: #e9f2f3;
+    color: #28515c;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: left;
+    white-space: nowrap;
+}
+.ta-compact .ta-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e2ebed;
+    color: var(--ta-ink);
+    vertical-align: middle;
+    line-height: 1.6;
+}
+.ta-compact .ta-table tr:last-child td {
+    border-bottom: 0;
+}
+.ta-compact .ta-table tbody tr:hover {
+    background: #f5faf9;
+}
+.ta-compact .ta-table small {
+    display: block;
+    margin-top: 3px;
+    color: var(--ta-muted);
+    font-size: 11px;
+}
+.ta-compact .ta-room {
+    font-weight: 750;
+    color: var(--ta-primary);
+}
+
+/* Hướng di chuyển */
+.ta-compact .ta-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 650;
+}
+.ta-compact .ta-direction-icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: #e7f4ee;
+    color: #087454;
+    font-size: 16px;
+    font-weight: 800;
+}
+.ta-compact .ta-direction-icon--out {
+    background: #eaf1f7;
+    color: #236b91;
+}
+
+/* Kết quả xác thực */
+.ta-compact .ta-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ta-muted);
+    font-size: 12px;
+    font-weight: 750;
+}
+.ta-compact .ta-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.ta-compact .ta-success { color: #087454; }
+.ta-compact .ta-danger { color: #b42332; }
+.ta-compact .ta-warning { color: #a16a0c; }
+
+/* Phân trang */
+.ta-compact .ta-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--ta-line);
+}
+.ta-compact .ta-pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ta-compact .ta-pagination a {
+    padding: 6px 11px;
+    border: 1px solid var(--ta-line);
+    border-radius: 6px;
+    color: var(--ta-primary);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.ta-compact .ta-pagination a:hover {
+    background: var(--ta-soft);
+}
+.ta-compact .ta-pagination span {
+    color: var(--ta-muted);
+    font-size: 12px;
+}
+
+/* Trạng thái trống */
+.ta-compact .ta-empty {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding: 32px 18px;
+    border-top: 1px solid var(--ta-line);
+    text-align: center;
+}
+.ta-compact .ta-empty h3 {
+    color: var(--ta-ink);
+    font-size: 15px;
+    font-weight: 750;
+}
+.ta-compact .ta-other-rights > summary {
+    padding: 14px 16px;
+}
+.ta-compact :focus-visible {
+    outline: 2px solid var(--ta-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+    .ta-compact .ta-filter-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+@media (max-width: 600px) {
+    .ta-compact .ta-container { padding: 10px; }
+    .ta-compact h1 { font-size: 23px; }
+    .ta-compact .ta-filter-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .ta-compact .ta-filter-actions {
+        flex-wrap: wrap;
+    }
+}
+</style>
 {% endblock %}
 
 {% block tenant_content %}
-<main class="ndt-foundation ndt-f5 ndt-f5-page ndt-tenant-access-read-model" data-tenant-access-screen="overview">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-page-header ndt-f5-page-header">
-            <div class="ndt-page-header__content ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Tổng quan / Ra vào &amp; Face ID</p>
-                <h1 class="ndt-page-header__title ndt-f5-page-header__title">Quyền và lịch sử ra vào</h1>
-                <p class="ndt-page-header__subtitle ndt-f5-page-header__description">Kiểm tra quyền truy cập đã cấp cho bạn và những lượt ra vào của chính bạn. Dữ liệu của người ở cùng không xuất hiện tại đây.</p>
-            </div>
-            <div class="ndt-page-header__actions ndt-f5-page-header__actions">
-                {% if hien_thi_lien_ket_face_id %}<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'nhan_dien_su_dung_phong' %}">Face ID của tôi</a>{% endif %}
-                <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tai_khoan' %}">Về tổng quan</a>
-            </div>
+<main class="ndt-foundation ndt-f5 ndt-f5-page ndt-tenant-access-read-model ta-compact"
+      data-tenant-access-screen="overview">
+
+<div class="ndt-f5-container ndt-f5-container--full ta-container">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="ta-header">
+        <h1>Ra vào &amp; Face ID</h1>
+        <p class="ta-muted">
+            Theo dõi quyền ra vào, hồ sơ Face ID và nhật ký xác thực.
+        </p>
+    </header>
+
+    <!-- TRẠNG THÁI FACE ID VÀ QUYỀN RA VÀO -->
+    {% include 'core/partials/tenant_smart_status.html' %}
+
+    <!-- LỊCH SỬ RA VÀO -->
+    <section class="ta-panel" aria-labelledby="tenant-history-title">
+
+        <header class="ta-panel-head">
+            <h2 id="tenant-history-title">Lịch sử ra vào</h2>
+
+            <span class="ta-count">
+                <strong>{{ page_obj.paginator.count }}</strong> kết quả
+            </span>
         </header>
 
-        <section class="tenant-access-metrics" aria-label="Tổng quan quyền truy cập">
-            <article class="ndt-f5-panel tenant-access-metric"><span>Quyền đã ghi nhận</span><strong>{{ tong_quyen }}</strong><p>Bao gồm quyền hiện hành và quyền cũ.</p></article>
-            <article class="ndt-f5-panel tenant-access-metric"><span>Đang đủ điều kiện</span><strong>{{ quyen_hieu_luc }}</strong><p>Đã xét trạng thái, thời hạn và hợp đồng.</p></article>
-            <article class="ndt-f5-panel tenant-access-metric"><span>Lượt ra vào của tôi</span><strong>{{ tong_lich_su }}</strong><p>Không bao gồm lịch sử của người ở cùng.</p></article>
-        </section>
+        <!-- BỘ LỌC -->
+        <details class="ta-filter"
+            {% if phong_filter or loai_filter or nguon_filter or ket_qua_filter or tu_ngay_filter or den_ngay_filter %}open{% endif %}>
 
-        <form class="ndt-f5-filter tenant-access-filter" method="get" aria-label="Lọc quyền và lịch sử ra vào">
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-room">Phòng</label>
-                <select class="ndt-f5-control" id="access-room" name="phong">
-                    <option value="">Tất cả phòng của tôi</option>
-                    {% for phong in phong_ds %}<option value="{{ phong.id }}" {% if phong_filter|stringformat:"s" == phong.id|stringformat:"s" %}selected{% endif %}>{{ phong.co_so.ten_co_so }} — Phòng {{ phong.so_phong }}</option>{% endfor %}
-                </select>
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-status">Trạng thái quyền</label>
-                <select class="ndt-f5-control" id="access-status" name="trang_thai">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="hoat_dong" {% if trang_thai_filter == 'hoat_dong' %}selected{% endif %}>Đang hoạt động</option>
-                    <option value="tam_khoa" {% if trang_thai_filter == 'tam_khoa' %}selected{% endif %}>Tạm khóa</option>
-                    <option value="het_han" {% if trang_thai_filter == 'het_han' %}selected{% endif %}>Hết hạn</option>
-                    <option value="bi_thu_hoi" {% if trang_thai_filter == 'bi_thu_hoi' %}selected{% endif %}>Bị thu hồi</option>
-                </select>
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-event">Sự kiện</label>
-                <select class="ndt-f5-control" id="access-event" name="loai">
-                    <option value="">Tất cả sự kiện</option>
-                    <option value="vao" {% if loai_filter == 'vao' %}selected{% endif %}>Vào phòng</option>
-                    <option value="ra" {% if loai_filter == 'ra' %}selected{% endif %}>Ra khỏi phòng</option>
-                </select>
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-source">Nguồn ghi nhận</label>
-                <select class="ndt-f5-control" id="access-source" name="nguon">
-                    <option value="">Tất cả nguồn</option>
-                    <option value="camera" {% if nguon_filter == 'camera' %}selected{% endif %}>Nhận diện camera</option>
-                    <option value="thu_cong" {% if nguon_filter == 'thu_cong' %}selected{% endif %}>Nhập tay</option>
-                    <option value="the_tu" {% if nguon_filter == 'the_tu' %}selected{% endif %}>Thẻ từ</option>
-                    <option value="ma_pin" {% if nguon_filter == 'ma_pin' %}selected{% endif %}>Mã PIN</option>
-                </select>
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-result">Kết quả</label>
-                <select class="ndt-f5-control" id="access-result" name="ket_qua">
-                    <option value="">Tất cả kết quả</option>
-                    <option value="cho_phep" {% if ket_qua_filter == 'cho_phep' %}selected{% endif %}>Cho phép</option>
-                    <option value="tu_choi" {% if ket_qua_filter == 'tu_choi' %}selected{% endif %}>Từ chối</option>
-                    <option value="khong_xac_dinh" {% if ket_qua_filter == 'khong_xac_dinh' %}selected{% endif %}>Không xác định</option>
-                </select>
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-from">Từ ngày</label>
-                <input class="ndt-f5-control" id="access-from" name="tu_ngay" type="date" value="{{ tu_ngay_filter }}">
-            </div>
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="access-to">Đến ngày</label>
-                <input class="ndt-f5-control" id="access-to" name="den_ngay" type="date" value="{{ den_ngay_filter }}">
-            </div>
-            <div class="ndt-f5-filter__actions">
-                <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Áp dụng bộ lọc</button>
-                <a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quyen_va_lich_su_ra_vao_cua_toi' %}">Đặt lại</a>
-            </div>
-        </form>
+            <summary>
+                <svg class="ta-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6h16M7 12h10M10 18h4"/>
+                </svg>
 
-        <section class="ndt-f5-stack" aria-labelledby="tenant-rights-title">
-            <div class="tenant-access-section-head">
-                <div><h2 id="tenant-rights-title">Quyền ra vào của tôi</h2><p>Trạng thái đủ điều kiện được đánh giá theo dữ liệu hợp đồng và lưu trú hiện tại.</p></div>
-            </div>
-            {% if danh_sach_quyen %}
-            <div class="ndt-f5-table-wrap">
-                <table class="ndt-f5-table">
-                    <thead><tr><th>Phòng</th><th>Nguồn cấp</th><th>Hiệu lực</th><th>Trạng thái ghi nhận</th><th>Đánh giá hiện tại</th></tr></thead>
-                    <tbody>
-                    {% for quyen in danh_sach_quyen %}
-                        <tr>
-                            <td data-label="Phòng"><strong>Phòng {{ quyen.phong.so_phong }}</strong><span class="tenant-access-note">{{ quyen.phong.co_so.ten_co_so }}</span></td>
-                            <td data-label="Nguồn cấp">{{ quyen.get_nguon_cap_display }}{% if quyen.hop_dong %}<span class="tenant-access-note">Hợp đồng {{ quyen.hop_dong.so_hop_dong }}</span>{% endif %}</td>
-                            <td data-label="Hiệu lực">{{ quyen.ngay_bat_dau|date:"d/m/Y" }}<span class="tenant-access-note">đến {{ quyen.ngay_ket_thuc|date:"d/m/Y"|default:"không xác định" }}</span></td>
-                            <td data-label="Trạng thái ghi nhận"><span class="ndt-f5-badge {% if quyen.trang_thai == 'hoat_dong' %}ndt-f5-badge--info{% elif quyen.trang_thai == 'bi_thu_hoi' %}ndt-f5-badge--danger{% else %}ndt-f5-badge--pending{% endif %}">{{ quyen.get_trang_thai_display }}</span></td>
-                            <td data-label="Đánh giá hiện tại">
-                                {% if quyen.danh_gia_hieu_luc.du_dieu_kien %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang đủ điều kiện</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--pending">Không còn hiệu lực</span><span class="tenant-access-note">{{ quyen.danh_gia_hieu_luc.ly_do }}</span>{% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">QR</div><h3 class="ndt-f5-empty__title">Không có quyền phù hợp</h3><p class="ndt-f5-empty__description">Bạn chưa có quyền ra vào hoặc không có quyền nào khớp bộ lọc hiện tại.</p></div>
-            {% endif %}
-        </section>
+                {% if phong_filter or loai_filter or nguon_filter or ket_qua_filter or tu_ngay_filter or den_ngay_filter %}
+                    Bộ lọc đang áp dụng
+                {% else %}
+                    Tìm kiếm và lọc lịch sử
+                {% endif %}
+            </summary>
 
-        <section class="ndt-f5-stack" aria-labelledby="tenant-history-title">
-            <div class="tenant-access-section-head">
-                <div><h2 id="tenant-history-title">Lịch sử ra vào của tôi</h2><p>Mỗi bản ghi cho biết thời gian, phòng, sự kiện, nguồn và kết quả đã lưu.</p></div>
-                <span class="tenant-access-count">{{ page_obj.paginator.count }} kết quả</span>
-            </div>
-            {% if lich_su %}
-            <div class="ndt-f5-table-wrap">
-                <table class="ndt-f5-table">
-                    <thead><tr><th>Thời gian</th><th>Phòng</th><th>Sự kiện</th><th>Kết quả</th><th>Nguồn</th><th>Nội dung ghi nhận</th></tr></thead>
-                    <tbody>
+            <form class="ta-filter-grid" method="get"
+                  aria-label="Lọc quyền và lịch sử ra vào">
+
+                {% if phong_ds|length > 1 %}
+                <div class="ta-field">
+                    <label for="access-room">Phòng</label>
+                    <select class="ndt-f5-control" id="access-room" name="phong">
+                        <option value="">Tất cả phòng</option>
+                        {% for phong in phong_ds %}
+                        <option value="{{ phong.id }}"
+                            {% if phong_filter|stringformat:"s" == phong.id|stringformat:"s" %}selected{% endif %}>
+                            {{ phong.co_so.ten_co_so }} — Phòng {{ phong.so_phong }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="ta-field">
+                    <label for="access-event">Hướng di chuyển</label>
+                    <select class="ndt-f5-control" id="access-event" name="loai">
+                        <option value="">Tất cả</option>
+                        <option value="vao" {% if loai_filter == 'vao' %}selected{% endif %}>Vào phòng</option>
+                        <option value="ra" {% if loai_filter == 'ra' %}selected{% endif %}>Ra khỏi phòng</option>
+                    </select>
+                </div>
+
+                <div class="ta-field">
+                    <label for="access-result">Kết quả</label>
+                    <select class="ndt-f5-control" id="access-result" name="ket_qua">
+                        <option value="">Tất cả</option>
+                        <option value="cho_phep" {% if ket_qua_filter == 'cho_phep' %}selected{% endif %}>Cho phép</option>
+                        <option value="tu_choi" {% if ket_qua_filter == 'tu_choi' %}selected{% endif %}>Từ chối</option>
+                        <option value="khong_xac_dinh" {% if ket_qua_filter == 'khong_xac_dinh' %}selected{% endif %}>Không xác định</option>
+                    </select>
+                </div>
+
+                <div class="ta-field">
+                    <label for="access-source">Phương thức</label>
+                    <select class="ndt-f5-control" id="access-source" name="nguon">
+                        <option value="">Tất cả</option>
+                        <option value="camera" {% if nguon_filter == 'camera' %}selected{% endif %}>Nhận diện camera</option>
+                        <option value="thu_cong" {% if nguon_filter == 'thu_cong' %}selected{% endif %}>Nhập tay</option>
+                        <option value="the_tu" {% if nguon_filter == 'the_tu' %}selected{% endif %}>Thẻ từ</option>
+                        <option value="ma_pin" {% if nguon_filter == 'ma_pin' %}selected{% endif %}>Mã PIN</option>
+                    </select>
+                </div>
+
+                <div class="ta-field">
+                    <label for="access-from">Từ ngày</label>
+                    <input class="ndt-f5-control" id="access-from"
+                           name="tu_ngay" type="date" value="{{ tu_ngay_filter }}">
+                </div>
+
+                <div class="ta-field">
+                    <label for="access-to">Đến ngày</label>
+                    <input class="ndt-f5-control" id="access-to"
+                           name="den_ngay" type="date" value="{{ den_ngay_filter }}">
+                </div>
+
+                <div class="ta-filter-actions">
+                    <a class="ndt-f5-button ndt-f5-button--secondary"
+                       href="{% url 'quyen_va_lich_su_ra_vao_cua_toi' %}">
+                        Xóa bộ lọc
+                    </a>
+
+                    <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                        Lọc kết quả
+                    </button>
+                </div>
+            </form>
+        </details>
+
+        {% if lich_su %}
+
+        <div class="ta-table-wrap" tabindex="0" role="region"
+             aria-label="Danh sách lịch sử ra vào">
+
+            <table class="ta-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col">Phòng / Cơ sở</th>
+                        <th scope="col">Hướng di chuyển</th>
+                        <th scope="col">Kết quả xác thực</th>
+                        <th scope="col">Phương thức</th>
+                    </tr>
+                </thead>
+
+                <tbody>
                     {% for su_kien in lich_su %}
-                        <tr>
-                            <td data-label="Thời gian"><strong>{{ su_kien.thoi_diem|date:"d/m/Y" }}</strong><span class="tenant-access-note">{{ su_kien.thoi_diem|date:"H:i:s" }}</span></td>
-                            <td data-label="Phòng"><strong>Phòng {{ su_kien.phong.so_phong }}</strong><span class="tenant-access-note">{{ su_kien.phong.co_so.ten_co_so }}</span></td>
-                            <td data-label="Sự kiện">{{ su_kien.get_loai_su_kien_display }}</td>
-                            <td data-label="Kết quả">{% if su_kien.ket_qua == "cho_phep" %}<span class="ndt-f5-badge ndt-f5-badge--success">Cho phép</span>{% elif su_kien.ket_qua == "tu_choi" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Từ chối</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">Không xác định</span>{% endif %}</td>
-                            <td data-label="Nguồn">{{ su_kien.get_nguon_display }}</td>
-                            <td data-label="Nội dung ghi nhận">{{ su_kien.ghi_chu|default:"Không có ghi chú"|linebreaksbr }}</td>
-                        </tr>
+                    <tr>
+                        <td>
+                            <strong>{{ su_kien.thoi_diem|date:"d/m/Y" }}</strong>
+                            <small>{{ su_kien.thoi_diem|date:"H:i:s" }}</small>
+                        </td>
+
+                        <td>
+                            <strong class="ta-room">
+                                Phòng {{ su_kien.phong.so_phong }}
+                            </strong>
+                            <small>{{ su_kien.phong.co_so.ten_co_so }}</small>
+                        </td>
+
+                        <td>
+                            <span class="ta-direction">
+                                {% if su_kien.loai_su_kien == 'vao' %}
+                                    <span class="ta-direction-icon" aria-hidden="true">↳</span>
+                                {% elif su_kien.loai_su_kien == 'ra' %}
+                                    <span class="ta-direction-icon ta-direction-icon--out" aria-hidden="true">↗</span>
+                                {% endif %}
+                                {{ su_kien.get_loai_su_kien_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if su_kien.ket_qua == "cho_phep" %}
+                                <span class="ta-status ta-success">Cho phép</span>
+                            {% elif su_kien.ket_qua == "tu_choi" %}
+                                <span class="ta-status ta-danger">Từ chối</span>
+                            {% else %}
+                                <span class="ta-status ta-warning">Không xác định</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ su_kien.get_nguon_display }}
+                        </td>
+                    </tr>
                     {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">LS</div><h3 class="ndt-f5-empty__title">Không có lịch sử phù hợp</h3><p class="ndt-f5-empty__description">Chưa có lượt ra vào của bạn hoặc không có bản ghi nào khớp bộ lọc hiện tại.</p></div>
-            {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PHÂN TRANG -->
+        <footer class="ta-footer">
+            <span class="ta-muted">
+                Hiển thị {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                trong {{ page_obj.paginator.count }} kết quả
+            </span>
 
             {% if page_obj.paginator.num_pages > 1 %}
-            <nav class="ndt-f5-pagination" aria-label="Phân trang lịch sử ra vào">
-                {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" rel="prev" aria-label="Trang lịch sử trước">Trước</a>{% endif %}
-                <span aria-current="page">Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" rel="next" aria-label="Trang lịch sử sau">Sau</a>{% endif %}
+            <nav class="ta-pagination" aria-label="Phân trang lịch sử ra vào">
+
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                   rel="prev" aria-label="Trang lịch sử trước">
+                    ← Trước
+                </a>
+                {% endif %}
+
+                <span aria-current="page">
+                    Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                   rel="next" aria-label="Trang lịch sử sau">
+                    Sau →
+                </a>
+                {% endif %}
+
             </nav>
             {% endif %}
-        </section>
-    </div>
+        </footer>
+
+        {% else %}
+
+        <div class="ta-empty" role="status">
+            {% if tong_lich_su %}
+                <h3>Không tìm thấy lượt ra vào phù hợp</h3>
+                <p class="ta-muted">Thay đổi bộ lọc để xem các lượt ra vào khác.</p>
+                <a class="ndt-f5-button ndt-f5-button--secondary"
+                   href="{% url 'quyen_va_lich_su_ra_vao_cua_toi' %}">
+                    Xóa bộ lọc
+                </a>
+            {% else %}
+                <h3>Chưa có lịch sử ra vào</h3>
+                <p class="ta-muted">
+                    Các lượt ra vào sẽ xuất hiện khi được hệ thống ghi nhận.
+                </p>
+            {% endif %}
+        </div>
+
+        {% endif %}
+    </section>
+
+    <!-- CÁC QUYỀN RA VÀO KHÁC -->
+    {% if quyen_khac %}
+    <details class="ta-panel ta-other-rights">
+
+        <summary>
+            Các quyền ra vào khác ({{ quyen_khac|length }})
+        </summary>
+
+        <div class="ta-table-wrap">
+            <table class="ta-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Phòng / Cơ sở</th>
+                        <th scope="col">Thời hạn</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Đánh giá hiện tại</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for quyen in quyen_khac %}
+                    <tr>
+                        <td>
+                            <strong>Phòng {{ quyen.phong.so_phong }}</strong>
+                            <small>{{ quyen.phong.co_so.ten_co_so }}</small>
+                        </td>
+
+                        <td>
+                            {{ quyen.ngay_bat_dau|date:'d/m/Y' }}
+                            →
+                            {{ quyen.ngay_ket_thuc|date:'d/m/Y'|default:'Không giới hạn' }}
+                        </td>
+
+                        <td>{{ quyen.get_trang_thai_display }}</td>
+
+                        <td>
+                            <span class="ta-status ta-warning">
+                                Không có hiệu lực hiện tại
+                            </span>
+                            <small>{{ quyen.danh_gia_hieu_luc.ly_do }}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </details>
+    {% endif %}
+
+</div>
 </main>
 {% endblock %}

@@ -6,82 +6,774 @@
 
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/account_auth_p6i.css' %}">
+<link rel="stylesheet" href="{% static 'css/account_auth_p6i.css' %}?v=tenant-profile-redesign-01">
+
+<style>
+    /* =========================================================
+       PROFILE PAGE
+       Đồng bộ visual với Tổng quan tài khoản
+       ========================================================= */
+
+    .tenant-profile-page {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0;
+        padding: 20px 0 56px;
+        box-sizing: border-box;
+    }
+
+    /* =========================================================
+       PAGE HEADER
+       ========================================================= */
+
+    .tenant-profile-page .ndt-f5-page-header {
+        margin-bottom: 22px;
+    }
+
+    .tenant-profile-page .ndt-f5-page-header__title {
+        margin: 0;
+        color: #17352b;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -.02em;
+    }
+
+    .tenant-profile-page .ndt-f5-page-header__description {
+        max-width: 760px;
+        margin-top: 8px;
+        color: #6c7d74;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       FORM SHELL
+       ========================================================= */
+
+    .profile-form-card {
+        margin-top: 24px;
+        overflow: hidden;
+        border: 1px solid #dfe7e3;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 9px 28px rgba(24, 55, 42, .05);
+    }
+
+    .profile-form-card__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 24px 28px 20px;
+        border-bottom: 1px solid #e9efec;
+        background:
+            linear-gradient(
+                135deg,
+                rgba(242, 249, 246, .92) 0%,
+                rgba(255, 255, 255, 1) 58%
+            );
+    }
+
+    .profile-form-card__eyebrow {
+        margin: 0 0 5px;
+        color: #0b806a;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: .035em;
+        text-transform: uppercase;
+    }
+
+    .profile-form-card__title {
+        margin: 0;
+        color: #17352b;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .profile-form-card__description {
+        max-width: 720px;
+        margin: 6px 0 0;
+        color: #718078;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.55;
+    }
+
+    .profile-form-card__body {
+        padding: 0 28px;
+    }
+
+    /* =========================================================
+       SECTION
+       ========================================================= */
+
+    .profile-section {
+        padding: 26px 0 28px;
+        border-bottom: 1px solid #e9efec;
+    }
+
+    .profile-section:last-of-type {
+        border-bottom: 0;
+    }
+
+    .profile-section__heading {
+        display: grid;
+        grid-template-columns: minmax(190px, .45fr) minmax(0, 1.55fr);
+        gap: 34px;
+        margin-bottom: 22px;
+    }
+
+    .profile-section__title {
+        margin: 0;
+        color: #203d31;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .profile-section__description {
+        margin: 3px 0 0;
+        color: #75847c;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.55;
+    }
+
+    /* =========================================================
+       FORM GRID
+       ========================================================= */
+
+    .profile-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 22px;
+    }
+
+    .profile-field {
+        min-width: 0;
+    }
+
+    .profile-field--full {
+        grid-column: 1 / -1;
+    }
+
+    .profile-label {
+        display: inline-block;
+        margin-bottom: 7px;
+        color: #20382e;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+    }
+
+    .profile-required {
+        color: #c54a2b;
+    }
+
+    .profile-control {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 13px;
+        box-sizing: border-box;
+        border: 1px solid #cad8d1;
+        border-radius: 9px;
+        outline: none;
+        background: #ffffff;
+        color: #21392e;
+        font: inherit;
+        font-size: 15px;
+        line-height: 1.45;
+        transition:
+            border-color .18s ease,
+            box-shadow .18s ease,
+            background .18s ease;
+    }
+
+    .profile-control:hover {
+        border-color: #a9bfb4;
+    }
+
+    .profile-control:focus {
+        border-color: #0b876f;
+        box-shadow: 0 0 0 3px rgba(11, 135, 111, .11);
+    }
+
+    .profile-control[aria-invalid="true"] {
+        border-color: #c94e45;
+        background: #fffafa;
+    }
+
+    .profile-error {
+        margin: 6px 0 0;
+        color: #b33e36;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+
+    /* =========================================================
+       IDENTITY NOTE
+       ========================================================= */
+
+    .profile-identity-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-top: 22px;
+        padding: 14px 16px;
+        border: 1px solid #dce8e2;
+        border-radius: 10px;
+        background: #f6faf8;
+    }
+
+    .profile-identity-note__mark {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #e1f1ea;
+        color: #24745b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .profile-identity-note p {
+        margin: 0;
+        color: #63766c;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.55;
+    }
+
+    .profile-identity-note strong {
+        color: #40594d;
+        font-weight: 600;
+    }
+
+    /* =========================================================
+       VALIDATION
+       ========================================================= */
+
+    .profile-validation {
+        margin: 24px 28px 0;
+    }
+
+    /* =========================================================
+       FOOTER ACTIONS
+       ========================================================= */
+
+    .profile-form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin: 0 -28px;
+        padding: 18px 28px;
+        border-top: 1px solid #e9efec;
+        background: #fafcfb;
+    }
+
+    .profile-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 18px;
+        box-sizing: border-box;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            background .18s ease,
+            border-color .18s ease,
+            transform .18s ease;
+    }
+
+    .profile-action-button--secondary {
+        border: 1px solid #c9d8d1;
+        background: #ffffff;
+        color: #315548;
+    }
+
+    .profile-action-button--secondary:hover {
+        border-color: #9db9ac;
+        background: #f6faf8;
+        color: #21483a;
+    }
+
+    .profile-action-button--primary {
+        border: 1px solid #0b876f;
+        background: #0b876f;
+        color: #ffffff;
+    }
+
+    .profile-action-button--primary:hover {
+        border-color: #076f5c;
+        background: #076f5c;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 900px) {
+        .profile-section__heading {
+            grid-template-columns: 1fr;
+            gap: 5px;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tenant-profile-page {
+            padding-top: 10px;
+        }
+
+        .tenant-profile-page .ndt-f5-page-header__title {
+            font-size: 28px;
+        }
+
+        .profile-form-card__header {
+            padding: 22px;
+        }
+
+        .profile-form-card__body {
+            padding: 0 22px;
+        }
+
+        .profile-validation {
+            margin-right: 22px;
+            margin-left: 22px;
+        }
+
+        .profile-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-field--full {
+            grid-column: auto;
+        }
+
+        .profile-form-actions {
+            margin-right: -22px;
+            margin-left: -22px;
+            padding: 16px 22px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .profile-form-actions {
+            align-items: stretch;
+            flex-direction: column-reverse;
+        }
+
+        .profile-action-button {
+            width: 100%;
+        }
+    }
+</style>
+<link rel="stylesheet" href="{% static 'css/tenant/account_suite_p5.css' %}?v=account-center-02">
 {% endblock %}
 
+
 {% block tenant_content %}
-<main class="ndt-f5 ndt-account-auth ndt-f5-page">
-    <div class="ndt-f5-container ndt-f5-container--form">
+<main class="ndt-foundation ndt-f5 ndt-account-auth ndt-f5-page account-p5-suite account-p5-profile">
+
+    <div class="tenant-profile-page">
+
+        <!-- =====================================================
+             PAGE HEADER
+             ===================================================== -->
+
         <header class="ndt-f5-page-header">
+
             <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Tài khoản / Hồ sơ</p>
-                <h1 class="ndt-f5-page-header__title">Cập nhật thông tin cá nhân</h1>
-                <p class="ndt-f5-page-header__description">Giữ hồ sơ thuê phòng chính xác để việc liên hệ và xử lý dịch vụ thuận tiện hơn.</p>
+
+                <h1 class="ndt-f5-page-header__title">
+                    Hồ sơ cá nhân
+                </h1>
+
+                <p class="ndt-f5-page-header__description">
+                    Cập nhật thông tin liên hệ và người liên hệ khi cần.
+                </p>
+
             </div>
-            <div class="ndt-f5-page-header__actions">
-                <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'tai_khoan' %}">Về tài khoản</a>
-            </div>
+
         </header>
 
-        <section class="ndt-f5-card" aria-labelledby="profile-form-title">
-            <div class="ndt-f5-card__header">
-                <h2 class="ndt-f5-card__title" id="profile-form-title">Thông tin cá nhân</h2>
-                <p>Các thông tin có thể chỉnh sửa trong tài khoản của bạn.</p>
-            </div>
-            <div class="ndt-f5-card__body">
-                {% if profile_errors %}
-                <div class="ndt-f5-alert ndt-f5-alert--danger p6i-validation-summary" role="alert" tabindex="-1" data-p6i-error-summary>
-                    <span class="ndt-f5-alert__mark" aria-hidden="true">!</span>
-                    <div><strong>Chưa thể lưu hồ sơ.</strong><p>Vui lòng kiểm tra trường được báo lỗi bên dưới.</p></div>
+
+        {% include 'core/partials/tenant_account_navigation.html' %}
+
+        <!-- =====================================================
+             PROFILE FORM
+             ===================================================== -->
+
+        <section
+            class="profile-form-card"
+            aria-labelledby="profile-main-title"
+            data-account-panel-fragment="profile"
+        >
+
+
+            {% if profile_errors %}
+                <div
+                    class="ndt-f5-alert ndt-f5-alert--danger p6i-validation-summary profile-validation"
+                    role="alert"
+                    tabindex="-1"
+                    data-p6i-error-summary
+                >
+                    <span
+                        class="ndt-f5-alert__mark"
+                        aria-hidden="true"
+                    >
+                        !
+                    </span>
+
+                    <div>
+                        <strong>Chưa thể lưu hồ sơ.</strong>
+                        <p>
+                            Vui lòng kiểm tra trường được báo lỗi bên dưới.
+                        </p>
+                    </div>
                 </div>
-                {% endif %}
-                <form method="POST" class="p6i-form" data-p6i-form>
-                    {% csrf_token %}
-                    <div class="ndt-f5-form-grid">
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="ho_ten">Họ và tên <span class="ndt-f5-required">*</span></label>
-                            <input class="ndt-f5-control" type="text" id="ho_ten" name="ho_ten" value="{{ profile_values.ho_ten }}" autocomplete="name" required{% if profile_errors.ho_ten %} aria-invalid="true" aria-describedby="ho_ten-error"{% endif %}>
-                            {% if profile_errors.ho_ten %}<p class="ndt-f5-error" id="ho_ten-error">{{ profile_errors.ho_ten }}</p>{% endif %}
+            {% endif %}
+
+
+            <form
+                method="POST"
+                class="p6i-form"
+                data-p6i-form
+            >
+                {% csrf_token %}
+
+                <div class="profile-form-card__body">
+
+                    <!-- =========================================
+                         THÔNG TIN CHÍNH
+                         ========================================= -->
+
+                    <section
+                        class="profile-section"
+                        aria-labelledby="profile-main-title"
+                    >
+
+                        <div class="profile-section__heading">
+
+                            <div>
+                                <h3
+                                    class="profile-section__title"
+                                    id="profile-main-title"
+                                >
+                                    Thông tin chính
+                                </h3>
+
+                                <p class="profile-section__description">
+                                    Thông tin nhận diện và liên hệ trực tiếp
+                                    của bạn.
+                                </p>
+                            </div>
+
                         </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="so_dien_thoai">Số điện thoại</label>
-                            <input class="ndt-f5-control" type="tel" id="so_dien_thoai" name="so_dien_thoai" value="{{ profile_values.so_dien_thoai }}" autocomplete="tel" inputmode="tel">
+
+
+                        <div class="profile-fields">
+
+                            <div class="profile-field">
+
+                                <label
+                                    class="profile-label"
+                                    for="ho_ten"
+                                >
+                                    Họ và tên
+                                    <span class="profile-required">*</span>
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="text"
+                                    id="ho_ten"
+                                    name="ho_ten"
+                                    value="{{ profile_values.ho_ten }}"
+                                    autocomplete="name"
+                                    required
+                                    {% if profile_errors.ho_ten %}
+                                        aria-invalid="true"
+                                        aria-describedby="ho_ten-error"
+                                    {% endif %}
+                                >
+
+                                {% if profile_errors.ho_ten %}
+                                    <p
+                                        class="profile-error"
+                                        id="ho_ten-error"
+                                    >
+                                        {{ profile_errors.ho_ten }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="profile-field">
+
+                                <label
+                                    class="profile-label"
+                                    for="so_dien_thoai"
+                                >
+                                    Số điện thoại
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="tel"
+                                    id="so_dien_thoai"
+                                    name="so_dien_thoai"
+                                    value="{{ profile_values.so_dien_thoai }}"
+                                    autocomplete="tel"
+                                    inputmode="tel"
+                                >
+
+                            </div>
+
+
+                            <div class="profile-field profile-field--full">
+
+                                <label
+                                    class="profile-label"
+                                    for="email"
+                                >
+                                    Email
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value="{{ profile_values.email }}"
+                                    autocomplete="email"
+                                    {% if profile_errors.email %}
+                                        aria-invalid="true"
+                                        aria-describedby="email-error"
+                                    {% endif %}
+                                >
+
+                                {% if profile_errors.email %}
+                                    <p
+                                        class="profile-error"
+                                        id="email-error"
+                                    >
+                                        {{ profile_errors.email }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
                         </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="email">Email</label>
-                            <input class="ndt-f5-control" type="email" id="email" name="email" value="{{ profile_values.email }}" autocomplete="email"{% if profile_errors.email %} aria-invalid="true" aria-describedby="email-error"{% endif %}>
-                            {% if profile_errors.email %}<p class="ndt-f5-error" id="email-error">{{ profile_errors.email }}</p>{% endif %}
+
+                    </section>
+
+
+                    <!-- =========================================
+                         THÔNG TIN BỔ SUNG
+                         ========================================= -->
+
+                    <section
+                        class="profile-section"
+                        aria-labelledby="profile-extra-title"
+                    >
+
+                        <div class="profile-section__heading">
+
+                            <div>
+                                <h3
+                                    class="profile-section__title"
+                                    id="profile-extra-title"
+                                >
+                                    Thông tin bổ sung
+                                </h3>
+
+                                <p class="profile-section__description">
+                                    Bổ sung thông tin phục vụ quản lý hồ sơ
+                                    và liên hệ khi cần.
+                                </p>
+                            </div>
+
                         </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="nghe_nghiep">Nghề nghiệp</label>
-                            <input class="ndt-f5-control" type="text" id="nghe_nghiep" name="nghe_nghiep" value="{{ profile_values.nghe_nghiep }}">
+
+
+                        <div class="profile-fields">
+
+                            <div class="profile-field">
+
+                                <label
+                                    class="profile-label"
+                                    for="nghe_nghiep"
+                                >
+                                    Nghề nghiệp
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="text"
+                                    id="nghe_nghiep"
+                                    name="nghe_nghiep"
+                                    value="{{ profile_values.nghe_nghiep }}"
+                                >
+
+                            </div>
+
+
+                            <div class="profile-field">
+
+                                <label
+                                    class="profile-label"
+                                    for="que_quan"
+                                >
+                                    Quê quán
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="text"
+                                    id="que_quan"
+                                    name="que_quan"
+                                    value="{{ profile_values.que_quan }}"
+                                >
+
+                            </div>
+
+
+                            <div class="profile-field profile-field--full">
+
+                                <label
+                                    class="profile-label"
+                                    for="dia_chi_thuong_tru"
+                                >
+                                    Địa chỉ thường trú
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="text"
+                                    id="dia_chi_thuong_tru"
+                                    name="dia_chi_thuong_tru"
+                                    value="{{ profile_values.dia_chi_thuong_tru }}"
+                                    autocomplete="street-address"
+                                >
+
+                            </div>
+
+
+                            <div class="profile-field">
+
+                                <label
+                                    class="profile-label"
+                                    for="nguoi_lien_he"
+                                >
+                                    Người liên hệ
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="text"
+                                    id="nguoi_lien_he"
+                                    name="nguoi_lien_he"
+                                    value="{{ profile_values.nguoi_lien_he }}"
+                                >
+
+                            </div>
+
+
+                            <div class="profile-field">
+
+                                <label
+                                    class="profile-label"
+                                    for="sdt_nguoi_lien_he"
+                                >
+                                    Số điện thoại người liên hệ
+                                </label>
+
+                                <input
+                                    class="profile-control"
+                                    type="tel"
+                                    id="sdt_nguoi_lien_he"
+                                    name="sdt_nguoi_lien_he"
+                                    value="{{ profile_values.sdt_nguoi_lien_he }}"
+                                    inputmode="tel"
+                                >
+
+                            </div>
+
                         </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="que_quan">Quê quán</label>
-                            <input class="ndt-f5-control" type="text" id="que_quan" name="que_quan" value="{{ profile_values.que_quan }}">
+
+
+                        <div class="profile-identity-note">
+
+                            <span
+                                class="profile-identity-note__mark"
+                                aria-hidden="true"
+                            >
+                                i
+                            </span>
+
+                            <p>
+                                <strong>Thông tin định danh:</strong>
+                                CCCD, ngày sinh và giới tính được quản lý
+                                trong hồ sơ người thuê và không chỉnh sửa
+                                trực tiếp tại trang này.
+                            </p>
+
                         </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="nguoi_lien_he">Người liên hệ</label>
-                            <input class="ndt-f5-control" type="text" id="nguoi_lien_he" name="nguoi_lien_he" value="{{ profile_values.nguoi_lien_he }}">
-                        </div>
-                        <div class="ndt-f5-field ndt-f5-field--full">
-                            <label class="ndt-f5-label" for="dia_chi_thuong_tru">Địa chỉ thường trú</label>
-                            <input class="ndt-f5-control" type="text" id="dia_chi_thuong_tru" name="dia_chi_thuong_tru" value="{{ profile_values.dia_chi_thuong_tru }}" autocomplete="street-address">
-                        </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="sdt_nguoi_lien_he">SĐT người liên hệ</label>
-                            <input class="ndt-f5-control" type="tel" id="sdt_nguoi_lien_he" name="sdt_nguoi_lien_he" value="{{ profile_values.sdt_nguoi_lien_he }}" inputmode="tel">
-                        </div>
+
+                    </section>
+
+
+                    <!-- =========================================
+                         ACTIONS
+                         ========================================= -->
+
+                    <div class="profile-form-actions">
+
+                        <a
+                            href="{% url 'tai_khoan' %}"
+                            class="profile-action-button profile-action-button--secondary"
+                        >
+                            Hủy
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="profile-action-button profile-action-button--primary"
+                        >
+                            Lưu thay đổi
+                        </button>
+
                     </div>
-                    <p class="ndt-f5-help p6i-form-note">CCCD, ngày sinh và giới tính được quản lý trong hồ sơ người thuê, không chỉnh sửa trực tiếp tại đây.</p>
-                    <div class="ndt-f5-actions">
-                        <a href="{% url 'tai_khoan' %}" class="ndt-f5-button ndt-f5-button--secondary">Quay lại</a>
-                        <button type="submit" class="ndt-f5-button ndt-f5-button--primary">Lưu thay đổi</button>
-                    </div>
-                </form>
-            </div>
+
+                </div>
+
+            </form>
+
         </section>
+
     </div>
+
 </main>
-<script src="{% static 'js/account_auth_p6i.js' %}" defer></script>
+
+<script
+    src="{% static 'js/account_auth_p6i.js' %}"
+    defer
+></script>
 {% endblock %}

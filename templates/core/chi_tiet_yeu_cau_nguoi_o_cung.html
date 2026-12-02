@@ -1,131 +1,1495 @@
+
 {% extends "core/base.html" %}
 {% load static %}
-{% block title %}Yêu cầu người ở cùng #{{ yeu_cau.id }} - NDT MOTEL{% endblock %}
-{% block page_title %}Chi tiết yêu cầu người ở cùng{% endblock %}
+
+{% block title %}Xác minh người ở cùng - NDT MOTEL{% endblock %}
+{% block page_title %}Xác minh người ở cùng{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/cotenant_request_review.css' %}">
+
+<style>
+.ndt-f5.cotenant-review.cr-compact {
+    --cr-ink: #103642;
+    --cr-primary: #087975;
+    --cr-muted: #607986;
+    --cr-border: #d5e3e5;
+    --cr-soft: #eaf3f4;
+
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--cr-ink);
+}
+
+.cr-compact *,
+.cr-compact *::before,
+.cr-compact *::after {
+    box-sizing: border-box;
+}
+
+.cr-compact .cr-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+/* Tiêu đề */
+
+.cr-compact .cr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.cr-compact .cr-title {
+    margin: 0 0 5px;
+    color: var(--cr-ink) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.cr-compact .cr-description {
+    margin: 0;
+    color: var(--cr-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cr-compact .cr-icon {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Nút thao tác */
+
+.cr-compact .cr-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 13px;
+    margin: 0;
+    border: 1px solid var(--cr-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--cr-primary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.cr-compact .cr-button:hover {
+    background: var(--cr-soft);
+    border-color: #aacbd0;
+}
+
+.cr-compact .cr-button--primary {
+    color: #fff !important;
+    background: var(--cr-primary) !important;
+    border-color: var(--cr-primary) !important;
+}
+
+.cr-compact .cr-button--primary:hover {
+    background: #056460 !important;
+    border-color: #056460 !important;
+}
+
+.cr-compact .cr-button--danger {
+    color: #b42332;
+    border-color: #e8cccc;
+    background: #fff;
+}
+
+.cr-compact .cr-button--danger:hover {
+    background: #fff1f1;
+    border-color: #d7a8a8;
+}
+
+/* Bố cục hai cột */
+
+.cr-compact .cr-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.cr-compact .cr-column {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+
+.cr-compact .cr-panel {
+    min-width: 0;
+    padding: 17px 19px;
+    margin: 0;
+    border: 1px solid var(--cr-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15,63,58,.035);
+}
+
+.cr-compact .cr-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 13px;
+    padding: 0;
+}
+
+.cr-compact .cr-panel-title {
+    margin: 0;
+    color: var(--cr-ink);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.cr-compact .cr-small {
+    color: var(--cr-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Thông tin người ở cùng */
+
+.cr-compact .cr-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px;
+    margin: 0 0 14px;
+    border: 1px solid var(--cr-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+
+.cr-compact .cr-avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #dcefeb;
+    color: var(--cr-primary);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.cr-compact .cr-profile-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.cr-compact .cr-profile-name {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--cr-ink);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.cr-compact .cr-profile-meta {
+    color: var(--cr-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Dữ liệu hồ sơ */
+
+.cr-compact .cr-section-title {
+    margin: 0 0 9px;
+    color: var(--cr-ink);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.cr-compact .cr-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    margin: 0 0 14px;
+    border: 1px solid var(--cr-border);
+    border-radius: 9px;
+    background: #f8fafb;
+    overflow: hidden;
+}
+
+.cr-compact .cr-fact {
+    min-width: 0;
+    padding: 9px 12px;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.cr-compact .cr-fact:nth-child(odd) {
+    border-right: 1px solid #dce7e9;
+}
+
+.cr-compact .cr-fact:nth-last-child(-n+2) {
+    border-bottom: 0;
+}
+
+.cr-compact .cr-fact dt {
+    margin: 0 0 4px;
+    color: var(--cr-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.cr-compact .cr-fact dd {
+    margin: 0;
+    color: var(--cr-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Trạng thái */
+
+.cr-compact .cr-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--cr-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.cr-compact .cr-state::before {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.cr-compact .cr-state--success {
+    color: #087454;
+}
+
+.cr-compact .cr-state--pending {
+    color: #a66b0a;
+}
+
+.cr-compact .cr-state--danger {
+    color: #b42332;
+}
+
+/* Chứng từ đóng mở */
+
+.cr-compact .cr-disclosure {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--cr-border);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.cr-compact .cr-disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    margin: 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.cr-compact .cr-disclosure > summary::-webkit-details-marker {
+    display: none;
+}
+
+.cr-compact .cr-disclosure > summary::marker {
+    content: "";
+}
+
+.cr-compact .cr-disclosure > summary:hover {
+    background: #f4f8f8;
+}
+
+.cr-compact .cr-disclosure-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--cr-ink);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.cr-compact .cr-disclosure-right {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--cr-primary);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.cr-compact .cr-chevron {
+    width: 15px;
+    height: 15px;
+    transition: transform .18s ease;
+}
+
+.cr-compact .cr-disclosure[open] .cr-chevron {
+    transform: rotate(180deg);
+}
+
+.cr-compact .cr-disclosure-body {
+    padding: 12px;
+    border-top: 1px solid #dce7e9;
+}
+
+.cr-compact .cr-disclosure:not([open]) .cr-disclosure-body {
+    display: none;
+}
+
+.cr-compact .cr-evidence-text {
+    display: block;
+    margin: 0 0 10px;
+    color: var(--cr-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.cr-compact .cr-evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cr-compact .cr-evidence-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--cr-border);
+    border-radius: 7px;
+    background: #f8fafb;
+}
+
+.cr-compact .cr-evidence-item strong {
+    color: var(--cr-ink);
+    font-size: 13px;
+}
+
+/* Kết quả xét duyệt */
+
+.cr-compact .cr-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    margin: 0 0 13px;
+    border: 1px solid #cde7dd;
+    border-radius: 9px;
+    background: #eef8f3;
+}
+
+.cr-compact .cr-result--warning {
+    border-color: #efdfbd;
+    background: #fffbf1;
+}
+
+.cr-compact .cr-result--danger {
+    border-color: #efd1d4;
+    background: #fff5f5;
+}
+
+.cr-compact .cr-result-symbol {
+    flex-shrink: 0;
+    color: #087454;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 800;
+}
+
+.cr-compact .cr-result--warning .cr-result-symbol {
+    color: #a66b0a;
+}
+
+.cr-compact .cr-result--danger .cr-result-symbol {
+    color: #b42332;
+}
+
+.cr-compact .cr-result-title {
+    margin: 0 0 5px;
+    color: var(--cr-ink);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.cr-compact .cr-result-text {
+    margin: 0;
+    color: #35545e;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Thông tin xử lý */
+
+.cr-compact .cr-result-facts {
+    padding: 0;
+    margin: 0;
+}
+
+.cr-compact .cr-result-row {
+    display: grid;
+    grid-template-columns: minmax(100px, .8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.cr-compact .cr-result-row:last-child {
+    border-bottom: 0;
+}
+
+.cr-compact .cr-result-row dt {
+    color: var(--cr-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cr-compact .cr-result-row dd {
+    margin: 0;
+    color: var(--cr-ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Tiến trình */
+
+.cr-compact .cr-progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.cr-compact .cr-progress li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 75px;
+    padding: 9px 6px;
+    border: 1px solid var(--cr-border);
+    border-radius: 8px;
+    background: #f7f9fa;
+    color: var(--cr-muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.cr-compact .cr-progress b {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    border: 1px solid var(--cr-border);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--cr-muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.cr-compact .cr-progress li.is-complete {
+    border-color: #cde7dd;
+    background: #eef8f3;
+    color: #087454;
+}
+
+.cr-compact .cr-progress li.is-complete b {
+    border-color: #b9ded0;
+    background: #dcefeb;
+    color: #087454;
+}
+
+.cr-compact .cr-progress li.is-active {
+    border-color: #b7d5d9;
+    background: #eaf4f5;
+    color: var(--cr-primary);
+}
+
+.cr-compact .cr-progress li.is-active b {
+    border-color: var(--cr-primary);
+    background: var(--cr-primary);
+    color: #fff;
+}
+
+.cr-compact .cr-progress li.is-attention {
+    border-color: #efdfbd;
+    background: #fffbf1;
+    color: #a66b0a;
+}
+
+.cr-compact .cr-progress li.is-attention b {
+    border-color: #efdfbd;
+    color: #a66b0a;
+}
+
+/* Thao tác xét duyệt */
+
+.cr-compact .cr-decision {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 13px 0 0;
+    padding-top: 13px;
+    border-top: 1px solid #dce7e9;
+}
+
+.cr-compact .cr-decision h3 {
+    margin: 0;
+    color: var(--cr-ink);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.cr-compact .cr-approve {
+    padding: 12px;
+    border: 1px solid #cde7dd;
+    border-radius: 8px;
+    background: #f1f8f5;
+}
+
+.cr-compact .cr-approve p {
+    margin: 0 0 10px;
+    color: #45645f;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cr-compact .cr-approve form {
+    margin: 0;
+}
+
+.cr-compact .cr-approve .cr-button {
+    width: 100%;
+    min-height: 40px;
+}
+
+.cr-compact .cr-disclosure--danger .cr-disclosure-label,
+.cr-compact .cr-disclosure--danger .cr-disclosure-right {
+    color: #b42332;
+}
+
+.cr-compact .cr-reason-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+}
+
+.cr-compact .cr-reason-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--cr-ink);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.cr-compact .cr-reason-form textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 9px 11px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--cr-ink);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.cr-compact .cr-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Focus và responsive */
+
+.cr-compact a:focus-visible,
+.cr-compact button:focus-visible,
+.cr-compact summary:focus-visible,
+.cr-compact textarea:focus-visible {
+    outline: 2px solid var(--cr-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+    .cr-compact .cr-main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .ndt-f5.cotenant-review.cr-compact {
+        padding: 12px;
+    }
+
+    .cr-compact .cr-title {
+        font-size: 24px;
+    }
+
+    .cr-compact .cr-panel {
+        padding: 13px;
+    }
+
+    .cr-compact .cr-fact {
+        padding: 9px;
+    }
+
+    .cr-compact .cr-profile-name {
+        font-size: 16px;
+    }
+
+    .cr-compact .cr-result-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-community-management ndt-f5-page">
-<div class="community" data-community-screen="cotenant-request-detail">{% url 'quan_ly_yeu_cau_nguoi_o_cung' as queue_url %}
-{% include 'core/community/p6j_page_header.html' with breadcrumb='Quản trị / Dịch vụ / Yêu cầu người ở cùng / Chi tiết' title=yeu_cau.ho_ten subtitle='Xem hồ sơ và xử lý theo trạng thái hiện tại.' action_url=queue_url action_label='Về danh sách' %}
-<div class="community-detail-grid">
-<main class="community-main">
-<section class="ndt-f5-card">
-<div class="community-panel__head">
-<div>
-<span class="community-eyebrow">Request #{{ yeu_cau.id }}</span>
-<h2>Thông tin ứng viên</h2>
-</div>
-<span class="ndt-f5-badge">{{ yeu_cau.get_trang_thai_display }}</span>
-</div>
-<dl class="community-facts">
-<div>
-<dt>Hợp đồng / phòng</dt>
-<dd>{{ yeu_cau.hop_dong.so_hop_dong }} · {{ yeu_cau.hop_dong.dat_phong.phong.so_phong }}</dd>
-</div>
-<div>
-<dt>Người thuê</dt>
-<dd>{{ yeu_cau.nguoi_yeu_cau.ho_ten }}</dd>
-</div>
-<div>
-<dt>CCCD</dt>
-<dd>{{ yeu_cau.cccd }}</dd>
-</div>
-<div>
-<dt>Ngày vào</dt>
-<dd>{{ yeu_cau.ngay_vao|date:'d/m/Y' }}</dd>
-</div>
-<div>
-<dt>Quan hệ</dt>
-<dd>{{ yeu_cau.quan_he|default:'—' }}</dd>
-</div>
-<div>
-<dt>Liên hệ</dt>
-<dd>{{ yeu_cau.so_dien_thoai|default:'—' }}</dd>
-</div>
-</dl>{% if yeu_cau.ly_do %}
-<div class="community-callout">
-<p>
-<strong>Lý do xử lý/bổ sung:</strong> {{ yeu_cau.ly_do }}</p>
-</div>{% endif %}
-</section>
-{% with evidence_list=yeu_cau.chung_tu_danh_tinh_gui_len.all %}<section class="ndt-f5-card"><h2>Ch?ng t? CCCD ri�ng tu</h2>{% if evidence_list %}<div class="community-action-stack">{% for evidence in evidence_list %}<p>Phi�n b?n {{ evidence.so_phien_ban }} � {{ evidence.mime_type }} � {{ evidence.kich_thuoc }} bytes � <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'xem_chung_tu_danh_tinh_nguoi_o_cung' evidence.id %}">Xem/t?i an to�n</a></p>{% endfor %}</div>{% else %}<p class="community-muted">Chua c� ch?ng t? CCCD du?c t?i l�n.</p>{% endif %}</section>{% endwith %}
-{% if yeu_cau.trang_thai == 'da_duyet' and yeu_cau.residency %}
-<section class="ndt-f5-card">
-<h2>Kết quả duyệt</h2>
-<p>Đã tạo hồ sơ cư trú <a href="{% url 'chi_tiet_nguoi_o_cung' yeu_cau.residency.id %}">{{ yeu_cau.residency.ho_ten }}</a>. Phụ lục cư trú hiệu lực đã được ghi nhận bởi service.</p>
-</section>{% endif %}
+<main class="ndt-f5 ndt-f5-page cotenant-review cr-compact"
+      data-cotenant-review>
+
+    <div class="ndt-f5-container ndt-f5-container--full cr-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="cr-header">
+
+            <div>
+
+                <h1 class="cr-title">
+                    Xác minh người ở cùng
+                </h1>
+
+                <p class="cr-description">
+                    Kiểm tra hồ sơ và xét duyệt yêu cầu cư trú tại phòng.
+                </p>
+
+            </div>
+
+            <a class="ndt-f5-button cr-button"
+               href="{% url 'quan_ly_yeu_cau_nguoi_o_cung' %}">
+
+                <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+                </svg>
+
+                Danh sách yêu cầu
+
+            </a>
+
+        </header>
+
+        <div class="cr-main-grid">
+
+            <!-- =================================
+                 CỘT TRÁI - HỒ SƠ
+                 ================================= -->
+
+            <div class="cr-column">
+
+                <section class="cr-panel" aria-labelledby="cotenant-profile-title">
+
+                    <div class="cr-panel-heading">
+
+                        <h2 class="cr-panel-title" id="cotenant-profile-title">
+                            Hồ sơ người ở cùng
+                        </h2>
+
+                        <span class="cr-small">
+                            Yêu cầu #{{ yeu_cau.id }}
+                        </span>
+
+                    </div>
+
+                    <!-- NGƯỜI ĐƯỢC ĐỀ NGHỊ -->
+
+                    <div class="cr-profile">
+
+                        <span class="cr-avatar" aria-hidden="true">
+                            {{ yeu_cau.ho_ten|slice:':1'|upper }}
+                        </span>
+
+                        <div class="cr-profile-info">
+
+                            <strong class="cr-profile-name">
+                                {{ yeu_cau.ho_ten }}
+                            </strong>
+
+                            <span class="cr-profile-meta">
+                                CCCD: {{ yeu_cau.cccd }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- THÔNG TIN CÁ NHÂN -->
+
+                    <h3 class="cr-section-title">
+                        Thông tin cá nhân
+                    </h3>
+
+                    <dl class="cr-facts">
+
+                        <div class="cr-fact">
+
+                            <dt>Quan hệ với người thuê</dt>
+
+                            <dd>
+                                {{ yeu_cau.quan_he|default:'—' }}
+                            </dd>
+
+                        </div>
+
+                        <div class="cr-fact">
+
+                            <dt>Số điện thoại</dt>
+
+                            <dd>
+                                {{ yeu_cau.so_dien_thoai|default:'—' }}
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                    <!-- THÔNG TIN CƯ TRÚ -->
+
+                    <h3 class="cr-section-title">
+                        Thông tin cư trú
+                    </h3>
+
+                    <dl class="cr-facts">
+
+                        <div class="cr-fact">
+
+                            <dt>Phòng</dt>
+
+                            <dd>
+                                {{ yeu_cau.hop_dong.dat_phong.phong.so_phong }}
+                            </dd>
+
+                        </div>
+
+                        <div class="cr-fact">
+
+                            <dt>Cơ sở</dt>
+
+                            <dd>
+                                {{ yeu_cau.hop_dong.dat_phong.phong.co_so.ten_co_so }}
+                            </dd>
+
+                        </div>
+
+                        <div class="cr-fact">
+
+                            <dt>Người thuê chính</dt>
+
+                            <dd>
+                                {{ yeu_cau.nguoi_yeu_cau.ho_ten }}
+                            </dd>
+
+                        </div>
+
+                        <div class="cr-fact">
+
+                            <dt>Hợp đồng</dt>
+
+                            <dd>
+                                {{ yeu_cau.hop_dong.so_hop_dong }}
+                            </dd>
+
+                        </div>
+
+                        <div class="cr-fact">
+
+                            <dt>Ngày vào ở</dt>
+
+                            <dd>
+                                {{ yeu_cau.ngay_vao|date:'d/m/Y'|default:'—' }}
+                            </dd>
+
+                        </div>
+
+                        <div class="cr-fact">
+
+                            <dt>Thời điểm gửi</dt>
+
+                            <dd>
+                                {{ yeu_cau.ngay_tao|date:'d/m/Y H:i'|default:'—' }}
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                    <!-- CHỨNG TỪ CCCD ĐÓNG MỞ -->
+
+                    {% with evidence_list=yeu_cau.chung_tu_danh_tinh_gui_len.all %}
+
+                    <details class="cr-disclosure">
+
+                        <summary>
+
+                            <span class="cr-disclosure-label">
+
+                                <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                    <circle cx="8" cy="10" r="2"/>
+                                    <path d="M5 16a3 3 0 0 1 6 0M14 9h4M14 13h4"/>
+                                </svg>
+
+                                Chứng từ CCCD
+
+                            </span>
+
+                            <span class="cr-disclosure-right">
+
+                                {% if evidence_list %}
+
+                                    <span class="cr-state cr-state--success">
+
+                                        {{ evidence_list|length }} chứng từ
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="cr-state cr-state--pending">
+
+                                        Chưa cung cấp
+
+                                    </span>
+
+                                {% endif %}
+
+                                <svg class="cr-icon cr-chevron"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <path d="m6 9 6 6 6-6"/>
+
+                                </svg>
+
+                            </span>
+
+                        </summary>
+
+                        <div class="cr-disclosure-body">
+
+                            {% if evidence_list %}
+
+                                <p class="cr-evidence-text">
+                                    Chứng từ danh tính do người thuê cung cấp để đối chiếu hồ sơ.
+                                </p>
+
+                                <div class="cr-evidence-list">
+
+                                    {% for evidence in evidence_list %}
+
+                                        <div class="cr-evidence-item">
+
+                                            <strong>
+                                                Chứng từ {{ forloop.counter }}
+                                            </strong>
+
+                                            <a class="ndt-f5-button cr-button"
+                                               href="{% url 'xem_chung_tu_danh_tinh_nguoi_o_cung' evidence.id %}">
+
+                                                <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                                    <circle cx="12" cy="12" r="3"/>
+                                                </svg>
+
+                                                Xem chứng từ
+
+                                            </a>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% else %}
+
+                                <p class="cr-evidence-text">
+                                    Người thuê chưa cung cấp ảnh CCCD để đối chiếu.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+                    {% endwith %}
+
+                </section>
+
+            </div>
+
+            <!-- =================================
+                 CỘT PHẢI - XÉT DUYỆT
+                 ================================= -->
+
+            <div class="cr-column">
+
+                <section class="cr-panel"
+                         aria-labelledby="cotenant-result-title">
+
+                    <div class="cr-panel-heading">
+
+                        <h2 class="cr-panel-title"
+                            id="cotenant-result-title">
+
+                            Kết quả xét duyệt
+
+                        </h2>
+
+                    </div>
+
+                    <!-- ĐÃ DUYỆT -->
+
+                    {% if yeu_cau.trang_thai == 'da_duyet' %}
+
+                        <div class="cr-result" role="status">
+
+                            <span class="cr-result-symbol" aria-hidden="true">
+                                ✓
+                            </span>
+
+                            <div>
+
+                                <h3 class="cr-result-title">
+                                    Đã ghi nhận cư trú
+                                </h3>
+
+                                <p class="cr-result-text">
+
+                                    {{ yeu_cau.ho_ten }} đã được ghi nhận
+                                    là người ở cùng tại phòng
+                                    {{ yeu_cau.hop_dong.dat_phong.phong.so_phong }}.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <dl class="cr-result-facts">
+
+                            <div class="cr-result-row">
+
+                                <dt>Trạng thái</dt>
+
+                                <dd>
+
+                                    <span class="cr-state cr-state--success">
+                                        Đã duyệt
+                                    </span>
+
+                                </dd>
+
+                            </div>
+
+                            <div class="cr-result-row">
+
+                                <dt>Người duyệt</dt>
+
+                                <dd>
+                                    {{ yeu_cau.nguoi_xu_ly.get_username|default:'—' }}
+                                </dd>
+
+                            </div>
+
+                            <div class="cr-result-row">
+
+                                <dt>Thời gian duyệt</dt>
+
+                                <dd>
+                                    {{ yeu_cau.ngay_xu_ly|date:'d/m/Y H:i'|default:'—' }}
+                                </dd>
+
+                            </div>
+
+                        </dl>
+
+                    <!-- CHỜ BỔ SUNG -->
+
+                    {% elif yeu_cau.trang_thai == 'cho_bo_sung' %}
+
+                        <div class="cr-result cr-result--warning"
+                             role="status">
+
+                            <span class="cr-result-symbol" aria-hidden="true">
+                                !
+                            </span>
+
+                            <div>
+
+                                <h3 class="cr-result-title">
+                                    Đang chờ bổ sung
+                                </h3>
+
+                                <p class="cr-result-text">
+                                    {{ yeu_cau.ly_do|default:'Chưa có nội dung bổ sung.'|linebreaksbr }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <dl class="cr-result-facts">
+
+                            <div class="cr-result-row">
+
+                                <dt>Trạng thái</dt>
+
+                                <dd>
+
+                                    <span class="cr-state cr-state--pending">
+                                        Chờ bổ sung
+                                    </span>
+
+                                </dd>
+
+                            </div>
+
+                        </dl>
+
+                    <!-- TỪ CHỐI / ĐÃ HỦY -->
+
+                    {% elif yeu_cau.trang_thai == 'tu_choi' or yeu_cau.trang_thai == 'da_huy' %}
+
+                        <div class="cr-result cr-result--danger"
+                             role="status">
+
+                            <span class="cr-result-symbol" aria-hidden="true">
+                                ×
+                            </span>
+
+                            <div>
+
+                                <h3 class="cr-result-title">
+
+                                    {% if yeu_cau.trang_thai == 'tu_choi' %}
+                                        Yêu cầu đã bị từ chối
+                                    {% else %}
+                                        Yêu cầu đã hủy
+                                    {% endif %}
+
+                                </h3>
+
+                                <p class="cr-result-text">
+                                    {{ yeu_cau.ly_do|default:'Không có lý do được ghi nhận.'|linebreaksbr }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <dl class="cr-result-facts">
+
+                            <div class="cr-result-row">
+
+                                <dt>Người xử lý</dt>
+
+                                <dd>
+                                    {{ yeu_cau.nguoi_xu_ly.get_username|default:'—' }}
+                                </dd>
+
+                            </div>
+
+                            <div class="cr-result-row">
+
+                                <dt>Thời gian xử lý</dt>
+
+                                <dd>
+                                    {{ yeu_cau.ngay_xu_ly|date:'d/m/Y H:i'|default:'—' }}
+                                </dd>
+
+                            </div>
+
+                        </dl>
+
+                    <!-- CHỜ XÁC MINH -->
+
+                    {% elif yeu_cau.trang_thai == 'cho_xac_minh' %}
+
+                        <div class="cr-result cr-result--warning"
+                             role="status">
+
+                            <span class="cr-result-symbol" aria-hidden="true">
+                                !
+                            </span>
+
+                            <div>
+
+                                <h3 class="cr-result-title">
+                                    Hồ sơ đang chờ xác minh
+                                </h3>
+
+                                <p class="cr-result-text">
+                                    Kiểm tra thông tin cá nhân, cư trú và chứng từ
+                                    trước khi đưa ra quyết định.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="cr-decision">
+
+                            <h3>Thao tác xét duyệt</h3>
+
+                            <!-- DUYỆT HỒ SƠ -->
+
+                            <div class="cr-approve">
+
+                                <p>
+                                    Hồ sơ hợp lệ sẽ được ghi nhận vào danh sách
+                                    người đang lưu trú tại phòng.
+                                </p>
+
+                                <form method="post"
+                                      action="{% url 'duyet_yeu_cau_nguoi_o_cung' yeu_cau.id %}"
+                                      data-community-confirm
+                                      data-confirm-title="Duyệt &amp; ghi nhận cư trú"
+                                      data-confirm-message="Hồ sơ cư trú và phụ lục hiệu lực sẽ được tạo trong cùng một giao dịch.">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="expected_revision"
+                                           value="{{ yeu_cau.revision }}">
+
+                                    <button class="ndt-f5-button cr-button cr-button--primary"
+                                            type="submit">
+
+                                        <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="m5 12 4 4L19 6"/>
+                                        </svg>
+
+                                        Duyệt &amp; ghi nhận cư trú
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <!-- YÊU CẦU BỔ SUNG -->
+
+                            <details class="cotenant-review__disclosure cr-disclosure">
+
+                                <summary>
+
+                                    <span class="cr-disclosure-label">
+
+                                        <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="5" y="3" width="14" height="18" rx="2"/>
+                                            <path d="M9 8h6M9 12h6M12 15v4M10 17h4"/>
+                                        </svg>
+
+                                        Yêu cầu bổ sung
+
+                                    </span>
+
+                                    <span class="cr-disclosure-right">
+
+                                        <svg class="cr-icon cr-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6"/>
+                                        </svg>
+
+                                    </span>
+
+                                </summary>
+
+                                <div class="cr-disclosure-body">
+
+                                    <form method="post"
+                                          class="cr-reason-form"
+                                          action="{% url 'yeu_cau_nguoi_o_cung_bo_sung' yeu_cau.id %}">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="expected_revision"
+                                               value="{{ yeu_cau.revision }}">
+
+                                        <label for="supplement-reason">
+
+                                            Nội dung cần bổ sung
+
+                                            <textarea class="ndt-f5-control"
+                                                      id="supplement-reason"
+                                                      name="reason"
+                                                      rows="3"
+                                                      placeholder="Nhập thông tin hoặc giấy tờ cần bổ sung..."
+                                                      required></textarea>
+
+                                        </label>
+
+                                        <div class="cr-form-actions">
+
+                                            <button class="ndt-f5-button cr-button cr-button--primary"
+                                                    type="submit">
+
+                                                Gửi yêu cầu bổ sung
+
+                                            </button>
+
+                                        </div>
+
+                                    </form>
+
+                                </div>
+
+                            </details>
+
+                            <!-- TỪ CHỐI -->
+
+                            <details class="cotenant-review__disclosure cotenant-review__disclosure--danger cr-disclosure cr-disclosure--danger">
+
+                                <summary>
+
+                                    <span class="cr-disclosure-label">
+
+                                        <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path d="m9 9 6 6m0-6-6 6"/>
+                                        </svg>
+
+                                        Từ chối yêu cầu
+
+                                    </span>
+
+                                    <span class="cr-disclosure-right">
+
+                                        <svg class="cr-icon cr-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6"/>
+                                        </svg>
+
+                                    </span>
+
+                                </summary>
+
+                                <div class="cr-disclosure-body">
+
+                                    <form method="post"
+                                          class="cr-reason-form"
+                                          action="{% url 'tu_choi_yeu_cau_nguoi_o_cung' yeu_cau.id %}"
+                                          data-community-confirm
+                                          data-confirm-danger="true"
+                                          data-confirm-title="Từ chối yêu cầu"
+                                          data-confirm-message="Yêu cầu sẽ trở thành trạng thái cuối.">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="expected_revision"
+                                               value="{{ yeu_cau.revision }}">
+
+                                        <label for="reject-reason">
+
+                                            Lý do từ chối
+
+                                            <textarea class="ndt-f5-control"
+                                                      id="reject-reason"
+                                                      name="reason"
+                                                      rows="3"
+                                                      placeholder="Nhập lý do từ chối hồ sơ..."
+                                                      required></textarea>
+
+                                        </label>
+
+                                        <div class="cr-form-actions">
+
+                                            <button class="ndt-f5-button cr-button cr-button--danger"
+                                                    type="submit">
+
+                                                Xác nhận từ chối
+
+                                            </button>
+
+                                        </div>
+
+                                    </form>
+
+                                </div>
+
+                            </details>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="cr-result cr-result--warning"
+                             role="status">
+
+                            <span class="cr-result-symbol" aria-hidden="true">
+                                !
+                            </span>
+
+                            <div>
+
+                                <h3 class="cr-result-title">
+                                    {{ yeu_cau.get_trang_thai_display }}
+                                </h3>
+
+                                <p class="cr-result-text">
+                                    {{ yeu_cau.ly_do|default:'Không có thao tác xét duyệt tại trạng thái hiện tại.' }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+                <!-- TIẾN TRÌNH YÊU CẦU -->
+
+                <section class="cr-panel"
+                         aria-labelledby="cotenant-progress-title">
+
+                    <div class="cr-panel-heading">
+
+                        <h2 class="cr-panel-title"
+                            id="cotenant-progress-title">
+
+                            Tiến trình yêu cầu
+
+                        </h2>
+
+                    </div>
+
+                    <ol class="cr-progress"
+                        aria-label="Tiến trình xét duyệt">
+
+                        <li class="is-complete">
+
+                            <b>1</b>
+
+                            <span>Đã gửi</span>
+
+                        </li>
+
+                        <li class="{% if yeu_cau.trang_thai == 'cho_xac_minh' %}is-active{% elif yeu_cau.trang_thai == 'cho_bo_sung' %}is-attention{% elif yeu_cau.trang_thai == 'da_duyet' %}is-complete{% endif %}">
+
+                            <b>2</b>
+
+                            <span>
+
+                                {% if yeu_cau.trang_thai == 'cho_bo_sung' %}
+                                    Chờ bổ sung
+                                {% else %}
+                                    Xác minh hồ sơ
+                                {% endif %}
+
+                            </span>
+
+                        </li>
+
+                        <li class="{% if yeu_cau.trang_thai == 'da_duyet' %}is-complete{% endif %}">
+
+                            <b>3</b>
+
+                            <span>Ghi nhận cư trú</span>
+
+                        </li>
+
+                    </ol>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </main>
-<aside class="community-side">
-<section class="ndt-f5-card">
-<h2>Quyết định</h2>
-<dl class="community-facts community-facts--stack">
-<div>
-<dt>Revision</dt>
-<dd>{{ yeu_cau.revision }}</dd>
-</div>
-<div>
-<dt>Xử lý lúc</dt>
-<dd>{{ yeu_cau.ngay_xu_ly|date:'d/m/Y H:i'|default:'Chưa xử lý' }}</dd>
-</div>
-<div>
-<dt>Người xử lý</dt>
-<dd>{% if yeu_cau.nguoi_xu_ly %}{{ yeu_cau.nguoi_xu_ly.get_username }}
-{% else %}—{% endif %}
-</dd>
-</div>
-</dl>
-</section>{% if yeu_cau.trang_thai == 'cho_xac_minh' %}
-<section class="ndt-f5-card">
-<h2>Xử lý yêu cầu</h2>
-<div class="community-action-stack">
-<form method="post" action="{% url 'yeu_cau_nguoi_o_cung_bo_sung' yeu_cau.id %}">{% csrf_token %}
-<input type="hidden" name="expected_revision" value="{{ yeu_cau.revision }}">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="supplement-reason">Lý do cần bổ sung</label>
-<textarea class="ndt-f5-control" id="supplement-reason" name="reason" required>
-</textarea>
-</div>
-<button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Yêu cầu bổ sung</button>
-</form>
-<form method="post" action="{% url 'duyet_yeu_cau_nguoi_o_cung' yeu_cau.id %}" data-community-confirm data-confirm-title="Duyệt yêu cầu" data-confirm-message="Hồ sơ cư trú và phụ lục hiệu lực sẽ được tạo atomically.">{% csrf_token %}
-<input type="hidden" name="expected_revision" value="{{ yeu_cau.revision }}">
-<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Duyệt</button>
-</form>
-<form method="post" action="{% url 'tu_choi_yeu_cau_nguoi_o_cung' yeu_cau.id %}" data-community-confirm data-confirm-danger="true" data-confirm-title="Từ chối yêu cầu" data-confirm-message="Yêu cầu sẽ trở thành trạng thái cuối.">{% csrf_token %}
-<input type="hidden" name="expected_revision" value="{{ yeu_cau.revision }}">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="reject-reason">Lý do từ chối</label>
-<textarea class="ndt-f5-control" id="reject-reason" name="reason" required>
-</textarea>
-</div>
-<button class="ndt-f5-button ndt-f5-button--danger" type="submit" data-confirm-danger="true">Từ chối</button>
-</form>
-</div>
-</section>{% elif yeu_cau.trang_thai == 'cho_bo_sung' %}
-<section class="ndt-f5-card">
-<h2>Đang chờ người thuê</h2>
-<p class="community-muted">Tenant cần bổ sung và gửi lại trước khi Admin có thể duyệt. Bạn vẫn có thể từ chối nếu cần.</p>
-<form method="post" action="{% url 'tu_choi_yeu_cau_nguoi_o_cung' yeu_cau.id %}">{% csrf_token %}
-<input type="hidden" name="expected_revision" value="{{ yeu_cau.revision }}">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="reject-reason">Lý do từ chối</label>
-<textarea class="ndt-f5-control" id="reject-reason" name="reason" required>
-</textarea>
-</div>
-<button class="ndt-f5-button ndt-f5-button--danger" type="submit">Từ chối</button>
-</form>
-</section>{% else %}
-<section class="ndt-f5-card">
-<h2>Yêu cầu đã hoàn tất</h2>
-<p class="community-muted">Trạng thái cuối là chỉ đọc.</p>
-</section>{% endif %}
-</aside>
-</div>
-</div>
-</main>{% include 'core/foundation/p5_dialog_root.html' %}
-<script src="{% static 'js/foundation/p5-dialog.js' %}" defer>
-</script>
-<script src="{% static 'js/community_management_p6j.js' %}" defer>
-</script>{% endblock %}
+
+{% include 'core/foundation/p5_dialog_root.html' %}
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+<script src="{% static 'js/community_management_p6j.js' %}" defer></script>
+
+{% endblock %}

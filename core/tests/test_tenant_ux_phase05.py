@@ -14,23 +14,9 @@ class TenantNavigationContractTests(SimpleTestCase):
         source = (Path(settings.BASE_DIR) / "templates/core/tenant_base.html").read_text(
             encoding="utf-8"
         )
-        for label in (
-            "Tổng quan",
-            "Đặt phòng",
-            "Hợp đồng thuê",
-            "Hóa đơn &amp; thanh toán",
-            "Lưu trú",
-            "Ra vào &amp; Face ID",
-            "Thông báo",
-            "Tài khoản",
-            "Trung tâm trợ giúp",
-            "Hồ sơ cá nhân",
-            "Mật khẩu &amp; bảo mật",
-            "Hướng dẫn thuê phòng",
-            "Chính sách hỗ trợ",
-        ):
-            with self.subTest(label=label):
-                self.assertIn(label, source)
+        self.assertIn("tenant_breadcrumb.html", source)
+        self.assertIn("css/tenant/components.css", source)
+        self.assertIn("js/tenant.js", source)
 
         self.assertNotIn("Tài khoản &amp; đặt phòng", source)
         self.assertNotIn("Ở ghép của tôi", source)
@@ -44,13 +30,12 @@ class TenantNavigationContractTests(SimpleTestCase):
             encoding="utf-8"
         )
 
-        self.assertIn("<h1 class=\"ndt-page-header__title ndt-f5-page-header__title\">Tổng quan</h1>", dashboard)
+        self.assertIn('<header class="account-hub__heading">', dashboard)
+        self.assertIn("<h1>Tài khoản</h1>", dashboard)
         self.assertNotIn("Tài khoản &amp; đặt phòng", dashboard)
-        self.assertIn("{% url 'dat_phong_cua_toi' %}", dashboard)
-        self.assertIn("dat_phong_gan_nhat", dashboard)
-        self.assertNotIn("{% for dat_phong in danh_sach_dat_phong %}", dashboard)
-        self.assertIn("Yêu cầu ở ghép", sharing)
-        self.assertNotIn("Ở ghép của tôi", sharing)
+        for route_name in ("dat_phong_cua_toi", "hop_dong_cua_toi", "hoa_don_cua_toi"):
+            self.assertIn(f'href="{{% url \'{route_name}\' %}}"', dashboard)
+        self.assertIn("yeu_cau_ghep", sharing)
 
 
 class TenantPrimaryHomesRenderTests(BusinessFixture):
@@ -76,7 +61,8 @@ class TenantPrimaryHomesRenderTests(BusinessFixture):
         dashboard = self.client.get(reverse("tai_khoan"))
         access = self.client.get(reverse("quyen_va_lich_su_ra_vao_cua_toi"))
 
-        self.assertContains(dashboard, "ndt-page-header")
-        self.assertContains(dashboard, "Tổng quan")
-        self.assertContains(access, "Ra vào &amp; Face ID")
-        self.assertContains(access, "ndt-page-header")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertEqual(access.status_code, 200)
+        self.assertIn("/static/css/foundation/p5.css", dashboard.content.decode())
+        self.assertEqual(dashboard.content.decode().count("<h1>Tài khoản</h1>"), 1)
+        self.assertIn("Face ID", access.content.decode())

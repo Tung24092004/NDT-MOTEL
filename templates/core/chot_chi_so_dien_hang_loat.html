@@ -1,148 +1,22 @@
 {% extends "core/base.html" %}
 {% load static bo_loc %}
-
-{% block title %}Chốt chỉ số hàng loạt - NDT MOTEL{% endblock %}
-{% block page_title %}Chốt chỉ số hàng loạt{% endblock %}
-
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-  <link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
-  <link rel="stylesheet" href="{% static 'css/bulk_meter_close_post_p6.css' %}">
-{% endblock %}
-
+{% block title %}Lập hóa đơn tháng - NDT MOTEL{% endblock %}
+{% block page_title %}Lập hóa đơn tháng{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}"><link rel="stylesheet" href="{% static 'css/bulk_meter_close_post_p6.css' %}">{% endblock %}
 {% block content %}
-<main class="ndt-f5 ndt-invoice-management ndt-bulk-meter-close ndt-f5-page" data-invoice-screen="bulk-meter-close">
-  <div class="ndt-f5-container ndt-f5-container--full bulk-meter-stack">
-    <header class="ndt-f5-page-header invoice-page-header">
-      <div class="ndt-f5-page-header__content">
-        <p class="ndt-breadcrumb">Quản trị / Hóa đơn / Chốt chỉ số</p>
-        <h1 class="ndt-f5-page-header__title">Chốt chỉ số điện hàng loạt</h1>
-        <p class="ndt-f5-page-header__description">Nhập chỉ số mới cho nhiều hợp đồng trong cùng kỳ. Backend tính tiền điện và tạo toàn bộ hóa đơn trong một transaction.</p>
-      </div>
-      <div class="ndt-f5-actions ndt-f5-page-header__actions">
-        <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_hoa_don' %}">Danh sách hóa đơn</a>
-      </div>
-    </header>
-
-    <section class="ndt-f5-filter bulk-meter-period" aria-labelledby="bulk-period-title">
-      <h2 class="ndt-filter-bar__title" id="bulk-period-title">Kỳ cần chốt</h2>
-      <form class="ndt-filter-bar__form bulk-meter-period__form" method="get" action="{% url 'chot_chi_so_dien_hang_loat' %}">
-        <div class="ndt-f5-field">
-          <label class="ndt-f5-label" for="bulk-month">Tháng</label>
-          <input class="ndt-f5-control" id="bulk-month" name="thang" type="number" min="1" max="12" value="{{ thang }}" required>
-        </div>
-        <div class="ndt-f5-field">
-          <label class="ndt-f5-label" for="bulk-year">Năm</label>
-          <input class="ndt-f5-control" id="bulk-year" name="nam" type="number" min="2000" max="2100" value="{{ nam }}" required>
-        </div>
-        <button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Tải danh sách</button>
-      </form>
-    </section>
-
-    <section class="bulk-meter-summary" aria-label="Tổng hợp trạng thái kỳ chốt">
-      <article class="ndt-f5-card"><span>Có thể chốt</span><strong>{{ so_co_the_chot }}</strong><small>hợp đồng đủ điều kiện</small></article>
-      <article class="ndt-f5-card"><span>Đã có hóa đơn</span><strong>{{ so_da_co_hoa_don }}</strong><small>không tạo trùng kỳ</small></article>
-      <article class="ndt-f5-card"><span>Cần xử lý riêng</span><strong>{{ so_bi_chan }}</strong><small>cấu hình hoặc thứ tự kỳ</small></article>
-    </section>
-
-    <section class="ndt-f5-alert ndt-f5-alert--info bulk-meter-policy" aria-label="Quy tắc chốt chỉ số">
-      <strong>Quy tắc an toàn</strong>
-      <p>Chỉ số cũ phải nối tiếp kỳ hóa đơn gần nhất. Hợp đồng đã có hóa đơn kỳ này hoặc kỳ mới hơn sẽ bị khóa. Nếu một dòng không hợp lệ, toàn bộ lượt tạo được rollback.</p>
-    </section>
-
-    {% if hop_dongs %}
-      <form method="post" action="{% url 'chot_chi_so_dien_hang_loat' %}" class="bulk-meter-form" data-bulk-meter-form>
-        {% csrf_token %}
-        <input type="hidden" name="thang" value="{{ thang }}">
-        <input type="hidden" name="nam" value="{{ nam }}">
-
-        <div class="bulk-meter-toolbar">
-          <div class="ndt-f5-field">
-            <label class="ndt-f5-label" for="bulk-due-date">Hạn thanh toán chung <span class="ndt-f5-required">*</span></label>
-            <input class="ndt-f5-control" id="bulk-due-date" type="date" name="han_thanh_toan" value="{{ han_thanh_toan }}" required>
-          </div>
-          <label class="bulk-meter-select-all" for="bulk-select-all">
-            <input id="bulk-select-all" type="checkbox" data-select-all>
-            <span>Chọn tất cả dòng đủ điều kiện</span>
-          </label>
-          <p><strong data-selected-count>0</strong> hợp đồng được chọn</p>
-        </div>
-
-        <div class="ndt-f5-table-wrap bulk-meter-table-wrap">
-          <table class="ndt-f5-table bulk-meter-table">
-            <thead>
-              <tr>
-                <th scope="col">Chọn</th>
-                <th scope="col">Hợp đồng / phòng</th>
-                <th scope="col">Phí cố định</th>
-                <th scope="col">Chỉ số cũ</th>
-                <th scope="col">Chỉ số mới</th>
-                <th scope="col">Đơn giá điện</th>
-                <th scope="col">Tạm tính</th>
-                <th scope="col">Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in hop_dongs %}
-                <tr data-meter-row data-fixed-total="{{ item.tong_phi_co_dinh }}" data-unit-price="{{ item.dat_phong.phong.tien_dien_moi_so }}">
-                  <td data-label="Chọn">
-                    {% if item.co_the_chot %}
-                      <input class="bulk-meter-check" id="chon-{{ item.id }}" type="checkbox" name="hop_dong_ids" value="{{ item.id }}" data-row-check {% if item.da_chon %}checked{% endif %} aria-label="Chọn hợp đồng {{ item.so_hop_dong }}">
-                    {% else %}
-                      <span aria-hidden="true">—</span>
-                    {% endif %}
-                  </td>
-                  <td data-label="Hợp đồng / phòng">
-                    <strong>{{ item.so_hop_dong }}</strong>
-                    <span>{{ item.dat_phong.nguoi_thue.ho_ten }}</span>
-                    <span>{{ item.dat_phong.phong.co_so.ten_co_so }} · Phòng {{ item.dat_phong.phong.so_phong }}</span>
-                  </td>
-                  <td data-label="Phí cố định">
-                    <strong>{{ item.tong_phi_co_dinh|vnd }} VNĐ</strong>
-                    <span>Phòng {{ item.tien_thue_thang|vnd }}</span>
-                    <span>Nước {{ item.tien_nuoc_du_kien|vnd }} · Dịch vụ {{ item.tien_dich_vu_du_kien|vnd }}</span>
-                  </td>
-                  <td data-label="Chỉ số cũ">
-                    <label class="ndt-f5-sr-only" for="old-{{ item.id }}">Chỉ số điện cũ của {{ item.so_hop_dong }}</label>
-                    <input class="ndt-f5-control bulk-meter-reading" id="old-{{ item.id }}" type="number" min="0" step="1" name="chi_so_cu_{{ item.id }}" value="{{ item.gia_tri_chi_so_cu }}" data-old-reading {% if item.chi_so_dien_cu_goi_y != None %}readonly{% endif %} {% if not item.da_chon or not item.co_the_chot %}disabled{% endif %} required>
-                    {% if item.chi_so_dien_cu_goi_y != None %}<small>Nối tiếp kỳ gần nhất</small>{% else %}<small>Kỳ đầu: nhập thủ công</small>{% endif %}
-                  </td>
-                  <td data-label="Chỉ số mới">
-                    <label class="ndt-f5-sr-only" for="new-{{ item.id }}">Chỉ số điện mới của {{ item.so_hop_dong }}</label>
-                    <input class="ndt-f5-control bulk-meter-reading" id="new-{{ item.id }}" type="number" min="0" step="1" name="chi_so_moi_{{ item.id }}" value="{{ item.gia_tri_chi_so_moi }}" data-new-reading {% if not item.da_chon or not item.co_the_chot %}disabled{% endif %} required>
-                  </td>
-                  <td data-label="Đơn giá điện"><strong>{{ item.dat_phong.phong.tien_dien_moi_so|vnd }} VNĐ/kWh</strong></td>
-                  <td data-label="Tạm tính"><strong data-row-total>{{ item.tong_phi_co_dinh|vnd }} VNĐ</strong><span data-electricity-total>Điện: 0 VNĐ</span></td>
-                  <td data-label="Trạng thái">
-                    {% if item.da_co_hoa_don %}
-                      <span class="ndt-f5-badge ndt-f5-badge--success">Đã có hóa đơn</span>
-                    {% elif item.co_hoa_don_sau %}
-                      <span class="ndt-f5-badge ndt-f5-badge--danger">Có kỳ mới hơn</span>
-                    {% elif item.dat_phong.phong.tien_dien_moi_so <= 0 %}
-                      <span class="ndt-f5-badge ndt-f5-badge--warning">Thiếu đơn giá điện</span>
-                    {% else %}
-                      <span class="ndt-f5-badge ndt-f5-badge--pending">Sẵn sàng</span>
-                    {% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="bulk-meter-actions">
-          <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_hoa_don' %}">Hủy</a>
-          <button class="ndt-f5-button ndt-f5-button--primary" type="submit" data-submit-bulk disabled>Chốt chỉ số và tạo hóa đơn</button>
-        </div>
-      </form>
-    {% else %}
-      <section class="ndt-f5-empty" role="status">
-        <div class="ndt-empty-state__icon" aria-hidden="true">CS</div>
-        <h2 class="ndt-f5-empty__title">Không có hợp đồng trong kỳ đã chọn</h2>
-        <p class="ndt-f5-empty__description">Hãy chọn kỳ khác hoặc kiểm tra thời hạn hợp đồng.</p>
-      </section>
-    {% endif %}
-  </div>
-</main>
-<script src="{% static 'js/bulk_meter_close_post_p6.js' %}" defer></script>
+<main class="ndt-f5 ndt-invoice-management ndt-bulk-meter-close ndt-f5-page" data-invoice-screen="bulk-monthly-invoice"><div class="ndt-f5-container ndt-f5-container--full bulk-meter-stack">
+  <header class="ndt-f5-page-header invoice-page-header bulk-meter-header"><div class="ndt-f5-page-header__content"><h1>Lập hóa đơn tháng</h1><p>Chọn kỳ hóa đơn, kiểm tra hợp đồng và phát hành sau khi xem trước.</p></div><a class="bulk-meter-back-link" href="{% url 'quan_ly_hoa_don' %}">Quay lại Quản lý hóa đơn</a></header>
+  <section class="ndt-f5-card bulk-meter-period" aria-labelledby="bulk-period-title"><div class="bulk-meter-section-head"><h2 id="bulk-period-title">Kỳ lập hóa đơn</h2></div><form class="ndt-filter-bar__form bulk-meter-period__form" method="get"><div class="ndt-f5-field"><label class="ndt-f5-label" for="bulk-facility">Cơ sở</label><select class="ndt-f5-control" id="bulk-facility" name="co_so" required><option value="">Chọn cơ sở</option>{% for item in co_sos %}<option value="{{ item.pk }}" {% if co_so and co_so.pk == item.pk %}selected{% endif %}>{{ item.ten_co_so }}</option>{% endfor %}</select></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="bulk-month">Tháng</label><input class="ndt-f5-control" id="bulk-month" name="thang" type="number" min="1" max="12" value="{{ thang }}" required></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="bulk-year">Năm</label><input class="ndt-f5-control" id="bulk-year" name="nam" type="number" min="2000" max="2100" value="{{ nam }}" required></div><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Xem danh sách</button></form></section>
+  {% if co_so %}<section class="bulk-meter-summary" aria-label="Tổng quan hợp đồng"><article><span>Đủ điều kiện</span><strong>{{ so_co_the_chot }}</strong></article><article><span>Đã có hóa đơn</span><strong>{{ so_da_co_hoa_don }}</strong></article><article><span>Cần xử lý riêng</span><strong>{{ so_bi_chan }}</strong></article></section>{% if so_co_the_chot == 0 %}<section class="bulk-meter-guidance" role="status"><strong>Không có hợp đồng đủ điều kiện lập hóa đơn trong kỳ này.</strong><span>Bạn có thể chọn kỳ hoặc cơ sở khác, hoặc xem lý do trong danh sách bên dưới.</span></section>{% endif %}{% endif %}
+  {% if hop_dongs %}
+  <section class="ndt-f5-card bulk-meter-register" aria-labelledby="bulk-contracts-title"><div class="bulk-meter-section-head"><div><h2 id="bulk-contracts-title">Danh sách hợp đồng</h2><p>{{ hop_dongs|length }} hợp đồng trong kỳ đã chọn</p></div></div>
+    <form method="post" class="bulk-meter-form" data-bulk-monthly-form>{% csrf_token %}<input type="hidden" name="co_so" value="{{ co_so.pk }}"><input type="hidden" name="thang" value="{{ thang }}"><input type="hidden" name="nam" value="{{ nam }}"><input type="hidden" name="action" value="confirm_create">
+      <div class="bulk-meter-toolbar">{% if so_co_the_chot %}<label class="bulk-meter-select-all"><input type="checkbox" data-select-all><span>Chọn tất cả hợp đồng đủ điều kiện</span></label>{% else %}<p>Không có hợp đồng nào có thể chọn để xem trước hoặc tạo nháp.</p>{% endif %}</div>
+      <div class="bulk-meter-selection-summary" aria-live="polite"><div><strong><span data-selected-count>0</span> phòng đã chọn</strong><span>Tổng dự kiến: <b data-selected-total>0</b> nghìn đồng</span></div><div><p>Hệ thống kiểm tra lại điều kiện và tạo hóa đơn nháp cho các phòng đã chọn.</p><button class="ndt-f5-button ndt-f5-button--primary" type="submit" data-submit-bulk disabled>Tạo 0 bản nháp</button></div></div>
+      <div class="ndt-f5-table-wrap bulk-meter-table-wrap"><table class="ndt-f5-table bulk-meter-table"><colgroup><col class="bulk-meter-col-select"><col class="bulk-meter-col-room"><col class="bulk-meter-col-total"><col class="bulk-meter-col-due"><col class="bulk-meter-col-action"></colgroup><thead><tr><th>Chọn</th><th>Phòng / người thuê</th><th class="bulk-meter-amount">Tổng thanh toán (nghìn đồng)</th><th>Hạn thanh toán</th><th>Thao tác</th></tr></thead><tbody>{% for item in hop_dongs %}<tr data-contract-row data-estimated-total="{% if item.co_the_chot %}{{ item.tong_phi_co_dinh }}{% endif %}"><td>{% if item.co_the_chot %}<input type="checkbox" name="hop_dong_ids" value="{{ item.pk }}" data-row-check {% if item.da_chon %}checked{% endif %}>{% else %}—{% endif %}</td><td><strong>Phòng {{ item.dat_phong.phong.so_phong }}</strong><span>{{ item.dat_phong.nguoi_thue.ho_ten }}</span><small>{{ item.so_hop_dong }}{% if item.la_ky_mot_phan %} · Tính tiền {{ item.ky_tinh_tu|date:'d/m' }}–{{ item.ky_tinh_den|date:'d/m/Y' }} ({{ item.so_ngay_tinh }} ngày){% endif %}</small></td><td class="bulk-meter-amount">{% if item.co_the_chot %}<strong>{{ item.tong_phi_co_dinh|nghin_dong }}</strong>{% else %}<span>—</span>{% endif %}</td><td>{{ item.han_thanh_toan_du_kien|date:'d/m/Y' }}</td><td class="bulk-meter-actions-cell">{% if not item.co_the_chot %}{% if item.da_co_hoa_don %}<span class="ndt-f5-badge ndt-f5-badge--warning">Đã có hóa đơn</span>{% elif item.co_hoa_don_sau %}<span class="ndt-f5-badge ndt-f5-badge--warning">Đã có hóa đơn kỳ sau</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--warning">{{ item.ly_do_can_xu_ly }}</span>{% endif %}{% endif %}<button class="bulk-meter-detail-toggle" type="button" data-detail-toggle="{{ item.pk }}" aria-expanded="false">Xem chi tiết</button></td></tr><tr class="bulk-meter-detail-row" data-contract-detail="{{ item.pk }}" hidden><td colspan="5"><div class="bulk-meter-detail">{% if item.la_ky_mot_phan %}<div><span>Kỳ tính tiền</span><strong>{{ item.ky_tinh_tu|date:'d/m/Y' }}–{{ item.ky_tinh_den|date:'d/m/Y' }} ({{ item.so_ngay_tinh }}/{{ item.tong_so_ngay_ky }} ngày)</strong></div>{% endif %}<div><span>Tiền phòng</span><strong>{{ item.tien_phong_du_kien|nghin_dong }}</strong></div><div><span>Điện</span><strong>{{ item.kwh_dien_du_kien }} kWh × {{ item.don_gia_dien_du_kien|nghin_dong }} nghìn đồng/kWh = {{ item.tien_dien_du_kien|nghin_dong }}</strong></div><div><span>Nước</span><strong>{{ item.so_nguoi_tinh_nuoc_du_kien }} người × {{ item.don_gia_nuoc_du_kien|nghin_dong }} nghìn đồng/người = {{ item.tien_nuoc_du_kien|nghin_dong }}</strong></div><div><span>Dịch vụ</span><strong>{{ item.tien_dich_vu_du_kien|nghin_dong }}</strong></div><div><span>Phí khác</span><strong>0</strong></div><div><span>Tổng thanh toán</span><strong>{{ item.tong_phi_co_dinh|nghin_dong }}</strong></div><div><span>Hạn thanh toán</span><strong>{{ item.han_thanh_toan_du_kien|date:'d/m/Y' }}</strong></div></div></td></tr>{% endfor %}</tbody></table></div>
+      <nav class="bulk-meter-pagination" aria-label="Phân trang hợp đồng" hidden><button type="button" data-page-prev>Trước</button><span data-page-label></span><button type="button" data-page-next>Sau</button></nav>
+    </form>
+  </section>
+  {% elif co_so %}<section class="ndt-f5-empty bulk-meter-empty" role="status"><h2>Không có hợp đồng thuộc cơ sở này trong kỳ đã chọn</h2><p>Hãy chọn kỳ hoặc cơ sở khác để tiếp tục.</p></section>{% endif %}
+</div></main><script src="{% static 'js/bulk_meter_close_post_p6.js' %}" defer></script>
 {% endblock %}

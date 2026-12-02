@@ -1,0 +1,171 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "bodyClass": "ndt-premium-ui ndt-role-public ndt-mobile-nav-open",
+  "document": {
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "bodyScrollWidth": 390
+  },
+  "wrapper": {
+    "tag": "DIV",
+    "className": "ndt-public-nav-links",
+    "text": "T\u00ecm ph\u00f2ng Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+    "display": "flex",
+    "flexDirection": "column",
+    "alignItems": "stretch",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "243px",
+    "minWidth": "0px",
+    "minHeight": "0px",
+    "padding": "6px 0px 8px 54px",
+    "margin": "0px",
+    "whiteSpace": "normal",
+    "gap": "4px",
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "rect": {
+      "x": 18,
+      "y": 301,
+      "width": 243,
+      "height": 106
+    }
+  },
+  "links": [
+    {
+      "tag": "A",
+      "className": "ndt-public-nav-link",
+      "text": "T\u00ecm ph\u00f2ng",
+      "display": "flex",
+      "flexDirection": "row",
+      "alignItems": "center",
+      "justifyContent": "normal",
+      "boxSizing": "border-box",
+      "width": "189px",
+      "minWidth": "0px",
+      "minHeight": "44px",
+      "padding": "8px 12px 8px 10px",
+      "margin": "0px",
+      "whiteSpace": "normal",
+      "gap": "9px",
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "rect": {
+        "x": 72,
+        "y": 307,
+        "width": 189,
+        "height": 44
+      }
+    },
+    {
+      "tag": "A",
+      "className": "ndt-public-nav-link ndt-public-features-link",
+      "text": "Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+      "display": "flex",
+      "flexDirection": "row",
+      "alignItems": "center",
+      "justifyContent": "normal",
+      "boxSizing": "border-box",
+      "width": "189px",
+      "minWidth": "0px",
+      "minHeight": "44px",
+      "padding": "8px 12px 8px 10px",
+      "margin": "0px",
+      "whiteSpace": "normal",
+      "gap": "9px",
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "rect": {
+        "x": 72,
+        "y": 355,
+        "width": 189,
+        "height": 44
+      }
+    }
+  ],
+  "summaryParent": {
+    "tag": "DETAILS",
+    "className": "ndt-public-nav-group",
+    "text": "Kh\u00e1m ph\u00e1 T\u00ecm ph\u00f2ng Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "243px",
+    "minWidth": "0px",
+    "minHeight": "auto",
+    "padding": "0px",
+    "margin": "0px",
+    "whiteSpace": "normal",
+    "gap": "normal",
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "rect": {
+      "x": 18,
+      "y": 237,
+      "width": 243,
+      "height": 170
+    }
+  },
+  "summary": {
+    "tag": "SUMMARY",
+    "className": "ndt-side-link ndt-public-nav-summary",
+    "text": "Kh\u00e1m ph\u00e1",
+    "display": "flex",
+    "flexDirection": "row",
+    "alignItems": "center",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "243px",
+    "minWidth": "0px",
+    "minHeight": "64px",
+    "padding": "0px 18px",
+    "margin": "0px",
+    "whiteSpace": "normal",
+    "gap": "14px",
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "rect": {
+      "x": 18,
+      "y": 237,
+      "width": 243,
+      "height": 64
+    }
+  },
+  "chevron": {
+    "tag": "svg",
+    "className": "[object SVGAnimatedString]",
+    "text": "",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "15px",
+    "minWidth": "auto",
+    "minHeight": "auto",
+    "padding": "0px",
+    "margin": "0px 0px 0px 50.5156px",
+    "whiteSpace": "normal",
+    "gap": "normal",
+    "overflow": "hidden",
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "rect": {
+      "x": 228,
+      "y": 261.5,
+      "width": 15,
+      "height": 15
+    }
+  }
+}

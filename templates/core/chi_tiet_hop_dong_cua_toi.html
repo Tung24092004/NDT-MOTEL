@@ -1,398 +1,1683 @@
+
 {% extends "core/tenant_base.html" %}
 {% load static bo_loc %}
+
 {% block title %}Chi tiết hợp đồng - NDT MOTEL{% endblock %}
 {% block page_title %}Chi tiết hợp đồng{% endblock %}
+
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/contract_management.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/contract_management.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/hop_dong_cua_toi.css' %}">
+
+<style>
+/* NDT MOTEL - Tenant Contract Detail */
+.tenant-contract-detail.tc-compact {
+    --tc-primary: #087975;
+    --tc-dark: #103642;
+    --tc-muted: #607986;
+    --tc-line: #d5e3e5;
+    --tc-soft: #eef6f5;
+    width: 100%;
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--tc-dark);
+}
+.tc-compact * { box-sizing: border-box; }
+.tc-compact .tc-stack {
+    display: grid;
+    gap: 13px;
+    width: 100%;
+    max-width: none !important;
+    padding: 12px 16px;
+    margin: 0 auto;
+    background: transparent !important;
+}
+.tc-compact h1, .tc-compact h2,
+.tc-compact h3, .tc-compact p,
+.tc-compact dl { margin: 0; }
+
+.tc-compact h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--tc-dark);
+}
+.tc-compact h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--tc-dark);
+}
+.tc-compact h3 {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--tc-dark);
+}
+.tc-compact .tc-muted {
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--tc-muted);
+}
+.tc-compact .tc-header,
+.tc-compact .tc-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.tc-compact .tc-header p { margin-top: 5px; }
+.tc-compact .tc-heading { margin-bottom: 13px; }
+
+.tc-compact .tc-link {
+    color: var(--tc-primary) !important;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.tc-compact .tc-link:hover { text-decoration: underline; }
+
+/* Buttons */
+.tc-compact .ndt-f5-button {
+    min-height: 36px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.tc-compact .ndt-f5-button--primary {
+    border-color: var(--tc-primary) !important;
+    background: var(--tc-primary) !important;
+    color: #fff !important;
+}
+.tc-compact .ndt-f5-button--primary:hover {
+    background: #05615e !important;
+}
+.tc-compact .ndt-f5-button--secondary {
+    background: #fff !important;
+    border-color: #bad5d6 !important;
+    color: var(--tc-primary) !important;
+}
+.tc-compact .ndt-f5-button--danger {
+    background: #fff5f5 !important;
+    color: #b42332 !important;
+    border: 1px solid #eac7ca !important;
+}
+
+/* Contract overview */
+.tc-compact .tc-hero {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1.15fr 1.35fr;
+    gap: 16px;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(115deg,#07434d,#087975);
+    border-radius: 11px;
+    color: #fff;
+}
+.tc-compact .tc-hero > div { min-width: 0; }
+.tc-compact .tc-hero > div:not(:first-child) {
+    border-left: 1px solid rgba(255,255,255,.22);
+    padding-left: 17px;
+}
+.tc-compact .tc-hero small {
+    display: block;
+    color: #c7e6e5;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+.tc-compact .tc-hero h2 {
+    font-size: 24px;
+    font-weight: 850;
+    color: #fff;
+    margin-bottom: 6px;
+}
+.tc-compact .tc-hero strong {
+    display: block;
+    font-size: 14px;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+.tc-compact .tc-hero p {
+    color: #d4eaea;
+    font-size: 12px;
+    margin-top: 5px;
+}
+.tc-compact .tc-hero-status { margin-top: 8px; }
+
+/* Panels */
+.tc-compact .tc-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--tc-line);
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(15,63,58,.035);
+}
+.tc-compact .tc-grid-three {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    align-items: stretch;
+    gap: 13px;
+}
+.tc-compact .tc-grid-two {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: stretch;
+    gap: 13px;
+}
+.tc-compact .tc-grid-three > article,
+.tc-compact .tc-grid-two > article {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Panel headings */
+.tc-compact .tc-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+.tc-compact .tc-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    background: #e6f3f1;
+    color: var(--tc-primary);
+    font-size: 17px;
+    font-weight: 800;
+}
+.tc-compact .tc-card-head small {
+    display: block;
+    font-size: 11px;
+    color: var(--tc-muted);
+    margin-top: 3px;
+}
+
+/* Information rows */
+.tc-compact .tc-facts {
+    display: grid;
+    margin: 0;
+}
+.tc-compact .tc-facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e3ebed;
+}
+.tc-compact .tc-facts > div:first-child {
+    border-top: 1px solid #e3ebed;
+}
+.tc-compact .tc-facts dt {
+    color: var(--tc-muted);
+    font-size: 12px;
+    line-height: 1.55;
+}
+.tc-compact .tc-facts dd {
+    margin: 0;
+    color: var(--tc-dark);
+    text-align: right;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.tc-compact .tc-card-foot {
+    padding-top: 13px;
+    margin-top: auto;
+}
+.tc-compact .tc-money {
+    color: var(--tc-primary) !important;
+}
+.tc-compact .tc-highlight {
+    padding: 11px 13px;
+    margin-bottom: 12px;
+    border: 1px solid #d3e6e3;
+    border-radius: 8px;
+    background: var(--tc-soft);
+}
+.tc-compact .tc-highlight small {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: var(--tc-muted);
+}
+.tc-compact .tc-highlight strong {
+    display: block;
+    color: var(--tc-primary);
+    font-size: 23px;
+    font-weight: 850;
+}
+
+/* Renewal and checkout */
+.tc-compact .tc-state {
+    display: grid;
+    gap: 5px;
+    margin: 10px 0;
+    padding: 11px 13px;
+    border-left: 3px solid var(--tc-primary);
+    border-radius: 6px;
+    background: var(--tc-soft);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.tc-compact .tc-state strong {
+    color: var(--tc-dark);
+    font-size: 13px;
+}
+.tc-compact .tc-state--warning {
+    border-left-color: #c58b29;
+    background: #fff8e9;
+}
+.tc-compact .tc-state--danger {
+    border-left-color: #b42332;
+    background: #fff3f3;
+}
+.tc-compact .tc-state--warning strong {
+    color: #9a650d;
+}
+.tc-compact .tc-state--danger strong {
+    color: #b42332;
+}
+
+/* Expandable content */
+.tc-compact .tc-expand {
+    margin-top: 12px;
+    border: 1px solid var(--tc-line);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.tc-compact .tc-expand > summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    color: var(--tc-primary);
+    background: #f6faf9;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.tc-compact .tc-expand > summary::-webkit-details-marker {
+    display: none;
+}
+.tc-compact .tc-expand > summary::after {
+    content: "+";
+    font-size: 18px;
+}
+.tc-compact .tc-expand[open] > summary::after {
+    content: "−";
+}
+.tc-compact .tc-expand[open] > summary {
+    border-bottom: 1px solid var(--tc-line);
+}
+.tc-compact .tc-expand-body {
+    padding: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Forms */
+.tc-compact .tc-form {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+}
+.tc-compact .tc-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--tc-dark);
+}
+.tc-compact .tc-form .ndt-f5-control {
+    width: 100%;
+    min-height: 37px;
+    padding: 9px 10px;
+    margin: 0;
+    border: 1px solid #c9dadd;
+    border-radius: 7px;
+    background: #fff;
+    font: inherit;
+}
+.tc-compact .tc-form textarea {
+    min-height: 68px;
+    resize: vertical;
+}
+.tc-compact .tc-form fieldset {
+    min-width: 0;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--tc-line);
+    border-radius: 8px;
+}
+.tc-compact .tc-form legend {
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: 750;
+}
+.tc-compact .tc-form .tc-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    line-height: 1.6;
+}
+.tc-compact .tc-check input {
+    margin-top: 3px;
+    accent-color: var(--tc-primary);
+}
+.tc-compact .tc-form .ndt-f5-button {
+    justify-self: start;
+}
+.tc-compact .tc-error {
+    color: #b42332;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.tc-compact .tc-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* Contract documents */
+.tc-compact .tc-document {
+    display: grid;
+    grid-template-columns: 42px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--tc-line);
+}
+.tc-compact .tc-document:last-child {
+    border-bottom: 0;
+    padding-bottom: 3px;
+}
+.tc-compact .tc-document-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 43px;
+    border: 1px solid #c9dddf;
+    border-radius: 7px;
+    background: #edf6f5;
+    color: var(--tc-primary);
+    font-size: 11px;
+    font-weight: 850;
+}
+.tc-compact .tc-document h3 { margin-bottom: 5px; }
+.tc-compact .tc-document p {
+    color: var(--tc-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.tc-compact .tc-document-label {
+    padding: 10px 0 4px;
+    color: var(--tc-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+.tc-compact .tc-paper {
+    max-height: 520px;
+    overflow: auto;
+    padding: 18px;
+    border: 1px solid var(--tc-line);
+    border-radius: 7px;
+    background: #fff;
+    font-size: 13px;
+    line-height: 1.9;
+}
+.tc-compact .tc-paper p { margin-bottom: 10px; }
+.tc-compact :focus-visible {
+    outline: 2px solid var(--tc-primary);
+    outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .tc-compact .tc-hero {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .tc-compact .tc-hero > div {
+        border-left: 0 !important;
+        padding-left: 0 !important;
+    }
+}
+@media (max-width: 850px) {
+    .tc-compact .tc-grid-three,
+    .tc-compact .tc-grid-two {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 600px) {
+    .tc-compact .tc-stack { padding: 10px; }
+    .tc-compact h1 { font-size: 23px; }
+    .tc-compact .tc-panel { padding: 12px; }
+    .tc-compact .tc-hero { padding: 15px; }
+    .tc-compact .tc-document {
+        grid-template-columns: 40px minmax(0,1fr);
+    }
+    .tc-compact .tc-document > a {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+@media (max-width: 400px) {
+    .tc-compact .tc-hero {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+/* NDT CONTRACT PREMIUM COMPACT V1 */
+
+[data-contract-screen="tenant-detail"].tc-compact {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-stack {
+    gap: 10px !important;
+    padding: 8px 14px !important;
+    max-width: none !important;
+    align-content: start;
+}
+
+/* Header */
+
+[data-contract-screen="tenant-detail"] .tc-header {
+    gap: 8px !important;
+    margin: 0 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-header h1 {
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-header p {
+    margin-top: 3px !important;
+    font-size: 12px !important;
+}
+
+/* Contract overview */
+
+[data-contract-screen="tenant-detail"] .tc-hero {
+    padding: 13px 18px !important;
+    gap: 14px !important;
+    border-radius: 10px !important;
+    background: linear-gradient(115deg,#07434d,#087975) !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-hero #contract-title {
+    color: #ffffff !important;
+    font-size: 23px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    margin: 0 0 4px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-hero small {
+    color: #c9e5e7 !important;
+    margin-bottom: 4px !important;
+    font-size: 11px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-hero strong {
+    color: #ffffff !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-hero p {
+    margin-top: 3px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-hero-status {
+    margin-top: 5px !important;
+}
+
+/* Main information cards */
+
+[data-contract-screen="tenant-detail"] .tc-grid-three,
+[data-contract-screen="tenant-detail"] .tc-grid-two {
+    gap: 10px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-panel {
+    padding: 12px 14px !important;
+    min-height: 0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(15,63,58,.025) !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-card-head {
+    gap: 9px !important;
+    margin-bottom: 9px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-card-head h2 {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-card-head small {
+    margin-top: 2px !important;
+    font-size: 11px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-icon {
+    width: 30px !important;
+    height: 30px !important;
+    flex-basis: 30px !important;
+    border-radius: 7px !important;
+    font-size: 16px !important;
+}
+
+/* Horizontal metrics */
+
+[data-contract-screen="tenant-detail"] .tc-highlight {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap;
+    gap: 6px 12px !important;
+    min-height: 44px !important;
+    padding: 8px 10px !important;
+    margin: 0 0 7px !important;
+    border-radius: 7px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-highlight small {
+    margin: 0 !important;
+    font-size: 12px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-highlight strong {
+    font-size: 21px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap;
+}
+
+/* Compact information rows */
+
+[data-contract-screen="tenant-detail"] .tc-facts {
+    gap: 0 !important;
+    margin: 0 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-facts > div {
+    padding: 7px 0 !important;
+    min-height: 0 !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-facts dt {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-facts dd {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-card-foot {
+    padding-top: 8px !important;
+    margin-top: auto !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-card-foot .tc-link {
+    display: block;
+    padding: 7px 10px;
+    background: #edf6f5;
+    border: 1px solid #d3e6e3;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 12px !important;
+}
+
+/* Renewal and checkout */
+
+[data-contract-screen="tenant-detail"] .tc-heading {
+    margin-bottom: 8px !important;
+}
+
+[data-contract-screen="tenant-detail"] #contract-management-title {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-state {
+    gap: 3px !important;
+    margin: 7px 0 !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-expand {
+    margin-top: 8px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-expand > summary {
+    padding: 8px 11px !important;
+    min-height: 35px !important;
+    font-size: 12px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-expand-body {
+    padding: 10px !important;
+}
+
+[data-contract-screen="tenant-detail"] .tc-action-row {
+    margin-top: 7px !important;
+}
+
+[data-contract-screen="tenant-detail"] .ndt-f5-button {
+    min-height: 34px !important;
+    padding: 7px 13px !important;
+    border-radius: 7px !important;
+    font-size: 12px !important;
+}
+
+/* Contract documents */
+
+[data-contract-screen="tenant-detail"] #contract-documents {
+    padding: 10px 14px !important;
+}
+
+[data-contract-screen="tenant-detail"] #contract-documents > .tc-expand {
+    margin: 0 !important;
+    border: 0 !important;
+}
+
+[data-contract-screen="tenant-detail"] #contract-documents > .tc-expand > summary {
+    background: transparent !important;
+    padding: 3px 0 !important;
+    font-size: 15px !important;
+}
+
+[data-contract-screen="tenant-detail"] #contract-documents .tc-document {
+    padding: 8px 0 !important;
+}
+
+/* Responsive */
+
+@media (min-width: 1101px) {
+    [data-contract-screen="tenant-detail"] .tc-hero {
+        grid-template-columns:
+            minmax(0,1.2fr)
+            minmax(0,1fr)
+            minmax(0,1.1fr)
+            minmax(0,1.35fr) !important;
+    }
+
+    [data-contract-screen="tenant-detail"] .tc-grid-three {
+        grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    }
+
+    [data-contract-screen="tenant-detail"] .tc-grid-two {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    }
+}
+
+@media (max-width: 850px) {
+    [data-contract-screen="tenant-detail"] .tc-grid-three,
+    [data-contract-screen="tenant-detail"] .tc-grid-two {
+        grid-template-columns: minmax(0,1fr) !important;
+    }
+}
+
+/* END NDT CONTRACT PREMIUM COMPACT V1 */
+
+</style>
+{% endblock %}
+
 {% block tenant_content %}
-<main class="ndt-f5 ndt-contract-management ndt-f5-page" data-contract-screen="tenant-detail">
-<div class="ndt-f5-container ndt-f5-container--full contract-stack">
-<header class="ndt-f5-page-header">
-<div class="ndt-f5-page-header__content">
-<h1 class="ndt-f5-page-header__title">Hợp đồng {{ hop_dong.so_hop_dong }}</h1>
-<p class="ndt-f5-page-header__description">Chi tiết thời hạn, phòng thuê, tài chính và yêu cầu gia hạn.</p>
-<div class="ndt-f5-page-header__meta">{% include 'core/partials/contract_status_badge.html' with contract=hop_dong %}
-<span>{{ so_ngay_con_lai }} ngày còn lại</span>
-</div>
-</div>
-<div class="ndt-f5-actions">
-<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'xuat_hop_dong_pdf' hop_dong.id %}">Tải PDF</a>
-<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'hop_dong_cua_toi' %}">Về danh sách</a>
-</div>
-</header>
+<main class="ndt-f5 ndt-contract-management tenant-contract-detail tc-compact"
+      data-contract-screen="tenant-detail">
 
-{% if phien_ban_review %}
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Bản chờ xác nhận — chưa có hiệu lực</h2>
-<p class="contract-muted">Phiên bản {{ phien_ban_review.so_phien_ban }} · Gửi lúc {{ phien_ban_review.thoi_diem_gui|date:'d/m/Y H:i' }} · Chờ bạn xác nhận</p>
-<dl class="contract-facts">
-<div>
-<dt>Phòng / cơ sở</dt>
-<dd>{{ phien_ban_review.du_lieu.phong.so_phong }} · {{ phien_ban_review.du_lieu.phong.co_so }}</dd>
-</div>
-<div>
-<dt>Thời hạn</dt>
-<dd>{{ phien_ban_review.du_lieu.ngay_bat_dau }} — {{ phien_ban_review.du_lieu.ngay_ket_thuc }}</dd>
-</div>
-<div>
-<dt>Tiền thuê tháng</dt>
-<dd>{{ phien_ban_review.du_lieu.tien_thue_thang|vnd }} VNĐ</dd>
-</div>
-<div>
-<dt>Tiền cọc đã nhận</dt>
-<dd>{{ phien_ban_review.du_lieu.tien_coc_thuc_nhan|vnd }} VNĐ</dd>
-</div>
-</dl>
-<h3 class="contract-section-title">Điều khoản</h3>
-<div class="contract-prose">{{ phien_ban_review.du_lieu.dieu_khoan|linebreaks }}</div>{% if phien_ban_review.du_lieu.nguoi_o_cung %}
-<h3 class="contract-section-title">Người ở cùng đã xác minh</h3>
-<div class="contract-history">{% for person in phien_ban_review.du_lieu.nguoi_o_cung %}
-<div class="contract-history-item">
-<strong>{{ person.ho_ten }}</strong>
-<span>{{ person.quan_he|default:'—' }} · {{ person.trang_thai_xac_minh }}</span>
-</div>{% endfor %}
-</div>{% endif %}
-</section>
-{% if not phan_hoi_hop_dong %}
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Xác nhận điện tử trong hệ thống</h2>
-<p class="contract-muted">Hợp đồng chưa có hiệu lực. Mã băm: <code>{{ phien_ban_review.ma_bam_sha256|slice:':12' }}…</code>
-</p>
-<form class="contract-action-stack" method="post" action="{% url 'chap_thuan_hop_dong' hop_dong.id %}">{% csrf_token %}
-<input type="hidden" name="phien_ban_id" value="{{ phien_ban_review.id }}">
-<input type="hidden" name="ma_bam_phien_ban" value="{{ phien_ban_review.ma_bam_sha256 }}">
-<div class="ndt-f5-field">
-<label>
-<input type="checkbox" name="da_doc_va_chap_thuan" required> Tôi đã đọc hợp đồng.</label>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="contract-password">Mật khẩu hiện tại</label>
-<input class="ndt-f5-control" id="contract-password" type="password" name="mat_khau" autocomplete="current-password" required>
-</div>
-<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Chấp thuận hợp đồng</button>
-</form>
-<form class="contract-action-stack" method="post" action="{% url 'yeu_cau_chinh_sua_hop_dong' hop_dong.id %}">{% csrf_token %}
-<input type="hidden" name="phien_ban_id" value="{{ phien_ban_review.id }}">
-<input type="hidden" name="ma_bam_phien_ban" value="{{ phien_ban_review.ma_bam_sha256 }}">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="revision-reason">Lý do yêu cầu chỉnh sửa</label>
-<textarea class="ndt-f5-control" id="revision-reason" name="ly_do" maxlength="2000" rows="3" required>
-</textarea>
-</div>
-<button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Yêu cầu chỉnh sửa</button>
-</form>
-</section>{% endif %}
-{% else %}
-{% if phan_hoi_hop_dong %}
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Kết quả phản hồi hợp đồng</h2>
-<p class="contract-muted">Phiên bản {{ phan_hoi_hop_dong.phien_ban.so_phien_ban }} · {{ phan_hoi_hop_dong.thoi_diem_phan_hoi|date:'d/m/Y H:i' }}</p>
-<p>
-<strong>{{ phan_hoi_hop_dong.get_hanh_dong_display }}</strong>
-</p>{% if phan_hoi_hop_dong.ly_do %}
-<p>Lý do: {{ phan_hoi_hop_dong.ly_do }}</p>{% endif %}
-</section>{% endif %}
-<section class="ndt-f5-panel">
-<div class="contract-summary">
-<div>
-<h2 class="contract-section-title">Phòng {{ hop_dong.dat_phong.phong.so_phong }}</h2>
-<p class="contract-muted">{{ hop_dong.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</p>
-</div>
-<div class="contract-summary__badges">{% include 'core/partials/contract_status_badge.html' with contract=hop_dong %}
-</div>
-</div>
-<dl class="contract-facts contract-facts--three">
-<div>
-<dt>Ngày bắt đầu</dt>
-<dd>{{ hop_dong.ngay_bat_dau|date:'d/m/Y' }}</dd>
-</div>
-<div>
-<dt>Ngày kết thúc</dt>
-<dd>{{ hop_dong.ngay_ket_thuc|date:'d/m/Y' }}</dd>
-</div>
-<div>
-<dt>Gia hạn</dt>
-<dd>{% if yeu_cau_gia_han_dang_cho %}Đang chờ xử lý{% elif co_the_gia_han %}Có thể gửi yêu cầu{% elif hop_dong.trang_thai == 'cho_hieu_luc' %}Hợp đồng chưa bắt đầu{% elif hop_dong.trang_thai == 'da_het_han' %}Hợp đồng đã hết hạn{% elif hop_dong.trang_thai == 'da_huy' %}Hợp đồng đã hủy{% else %}Chưa đến thời gian gia hạn{% endif %}
-</dd>
-</div>
-</dl>
-</section>
-{% if danh_gia_thoi_han.du_dieu_kien and danh_gia_thoi_han.muc_canh_bao %}
-<div class="ndt-f5-alert {% if danh_gia_thoi_han.muc_canh_bao == 'cao' %}ndt-f5-alert--danger{% else %}ndt-f5-alert--warning{% endif %}" role="status">
-<strong>{% if danh_gia_thoi_han.muc_canh_bao == 'cao' %}Hợp đồng sắp hết hạn — cần xử lý sớm.{% else %}Hợp đồng sắp hết hạn.{% endif %}
-</strong> Còn {{ danh_gia_thoi_han.so_ngay_con_lai }} ngày (ngày kết thúc vẫn còn hiệu lực). {% if co_the_gia_han %}Bạn có thể gửi yêu cầu gia hạn bên dưới; hệ thống không tự gia hạn.{% endif %}
-</div>{% endif %}
+<div class="ndt-f5-container ndt-f5-container--full tc-stack">
 
-<div class="contract-layout">
-<div class="contract-main">
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Thông tin hợp đồng</h2>
-<dl class="contract-facts">
-<div>
-<dt>Số hợp đồng</dt>
-<dd>{{ hop_dong.so_hop_dong }}</dd>
-</div>
-<div>
-<dt>Người thuê</dt>
-<dd>{{ nguoi_thue.ho_ten }}</dd>
-</div>
-<div>
-<dt>Phòng / cơ sở</dt>
-<dd>Phòng {{ hop_dong.dat_phong.phong.so_phong }} · {{ hop_dong.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</dd>
-</div>
-<div>
-<dt>Số người theo hợp đồng</dt>
-<dd>{{ hop_dong.so_nguoi_o }} người</dd>
-</div>
-<div>
-<dt>Cho phép ghép</dt>
-<dd>{{ hop_dong.cho_phep_ghep|yesno:'Có,Không' }}</dd>
-</div>
-<div>
-<dt>Ngày thanh toán</dt>
-<dd>Ngày {{ hop_dong.ngay_thanh_toan_hang_thang }} hằng tháng</dd>
-</div>
-</dl>
+    <!-- TIÊU ĐỀ -->
+    <header class="tc-header">
+        <div>
+            <h1>Chi tiết hợp đồng</h1>
+            <p class="tc-muted">Thông tin thuê phòng và các điều khoản đã ghi nhận.</p>
+        </div>
+
+        {% if not phien_ban_review %}
+        <a class="ndt-f5-button ndt-f5-button--secondary"
+           href="{% url 'xuat_hop_dong_pdf' hop_dong.id %}">
+            Xem hợp đồng PDF
+        </a>
+        {% endif %}
+    </header>
+
+    <!-- TỔNG QUAN HỢP ĐỒNG -->
+    <section class="tc-hero" aria-labelledby="contract-title">
+
+        <div>
+            <small>Mã hợp đồng</small>
+            <h2 id="contract-title">{{ hop_dong.so_hop_dong }}</h2>
+            <div class="tc-hero-status">
+                {% include 'core/partials/contract_status_badge.html' with contract=hop_dong %}
+            </div>
+        </div>
+
+        <div>
+            <small>Người thuê chính</small>
+            <strong>{{ nguoi_thue.ho_ten }}</strong>
+        </div>
+
+        <div>
+            <small>Phòng / Cơ sở</small>
+            <strong>Phòng {{ hop_dong.dat_phong.phong.so_phong }}</strong>
+            <p>{{ hop_dong.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</p>
+        </div>
+
+        <div>
+            <small>Thời hạn hợp đồng</small>
+            <strong>
+                {{ hop_dong.ngay_bat_dau|date:'d/m/Y' }}
+                –
+                {{ hop_dong.ngay_ket_thuc|date:'d/m/Y' }}
+            </strong>
+        </div>
+
+    </section>
+
+    <!-- HỢP ĐỒNG CHỜ XÁC NHẬN -->
+    {% if phien_ban_review %}
+
+    <section class="tc-panel tenant-contract-review">
+
+        <div class="tc-heading">
+            <div>
+                <h2>Kiểm tra và xác nhận hợp đồng</h2>
+                <p class="tc-muted">
+                    Phiên bản {{ phien_ban_review.so_phien_ban }}
+                    · Gửi {{ phien_ban_review.thoi_diem_gui|date:'H:i, d/m/Y' }}
+                    · Hợp đồng chưa có hiệu lực.
+                </p>
+            </div>
+        </div>
+
+        <dl class="tc-facts">
+            <div>
+                <dt>Phòng / Cơ sở</dt>
+                <dd>
+                    {{ phien_ban_review.du_lieu.phong.so_phong }}
+                    · {{ phien_ban_review.du_lieu.phong.co_so }}
+                </dd>
+            </div>
+            <div>
+                <dt>Thời hạn thuê</dt>
+                <dd>
+                    {{ phien_ban_review.du_lieu.ngay_bat_dau }}
+                    —
+                    {{ phien_ban_review.du_lieu.ngay_ket_thuc }}
+                </dd>
+            </div>
+            <div>
+                <dt>Tiền thuê / tháng</dt>
+                <dd class="tc-money">
+                    {{ phien_ban_review.du_lieu.tien_thue_thang|vnd }} VNĐ
+                </dd>
+            </div>
+        </dl>
+
+        <details class="tc-expand tenant-contract-document"
+                 id="contract-document">
+
+            <summary>Nội dung và điều khoản hợp đồng</summary>
+
+            <div class="tc-expand-body">
+
+                <div class="tc-paper">
+                    {{ phien_ban_review.du_lieu.dieu_khoan|linebreaks }}
+                </div>
+
+                <div class="tc-action-row">
+                    <button class="ndt-f5-button ndt-f5-button--secondary"
+                            type="button"
+                            id="contract-document-close">
+                        Thu gọn điều khoản
+                    </button>
+                </div>
+
+            </div>
+        </details>
+
+    </section>
+
+    {% if not phan_hoi_hop_dong %}
+
+    <section class="tc-grid-two">
+
+        <article class="tc-panel">
+
+            <div class="tc-card-head">
+                <span class="tc-icon" aria-hidden="true">✓</span>
+                <h2>Xác nhận hợp đồng</h2>
+            </div>
+
+            <form class="tc-form tenant-contract-accept"
+                  method="post"
+                  action="{% url 'chap_thuan_hop_dong' hop_dong.id %}">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="phien_ban_id"
+                       value="{{ phien_ban_review.id }}">
+
+                <input type="hidden" name="ma_bam_phien_ban"
+                       value="{{ phien_ban_review.ma_bam_sha256 }}">
+
+                <p class="tc-muted">
+                    Hợp đồng sẽ được kích hoạt tự động sau khi xác nhận.
+                </p>
+
+                <label class="tc-check">
+                    <input type="checkbox"
+                           name="da_doc_va_chap_thuan"
+                           required>
+                    <span>Tôi đã đọc và đồng ý với nội dung hợp đồng.</span>
+                </label>
+
+                <button class="ndt-f5-button ndt-f5-button--primary"
+                        type="submit">
+                    Xác nhận hợp đồng
+                </button>
+
+                <small class="tc-muted">
+                    Xác nhận được ghi nhận vào lịch sử hợp đồng.
+                </small>
+
+            </form>
+        </article>
+
+        <article class="tc-panel">
+
+            <div class="tc-card-head">
+                <span class="tc-icon" aria-hidden="true">✎</span>
+                <h2>Yêu cầu chỉnh sửa</h2>
+            </div>
+
+            <form class="tc-form tenant-contract-revision"
+                  method="post"
+                  action="{% url 'yeu_cau_chinh_sua_hop_dong' hop_dong.id %}">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="phien_ban_id"
+                       value="{{ phien_ban_review.id }}">
+
+                <input type="hidden" name="ma_bam_phien_ban"
+                       value="{{ phien_ban_review.ma_bam_sha256 }}">
+
+                <label for="contract-revision-reason">
+                    Nội dung cần chỉnh sửa
+
+                    <textarea class="ndt-f5-control"
+                              id="contract-revision-reason"
+                              name="ly_do"
+                              maxlength="2000"
+                              rows="3"
+                              placeholder="Nhập thông tin cần chỉnh sửa..."
+                              required></textarea>
+                </label>
+
+                <button class="ndt-f5-button ndt-f5-button--secondary"
+                        type="submit">
+                    Gửi yêu cầu chỉnh sửa
+                </button>
+
+            </form>
+        </article>
+
+    </section>
+
+    {% else %}
+
+        <div class="tc-panel">
+            <div class="tc-state">
+                <strong>Đã ghi nhận phản hồi</strong>
+                <span>Phản hồi của bạn đối với phiên bản hợp đồng này đã được lưu.</span>
+            </div>
+        </div>
+
+    {% endif %}
+
+    {% else %}
+
+    <!-- THÔNG TIN HỢP ĐỒNG -->
+    <section class="tc-grid-three" aria-label="Thông tin hợp đồng">
+
+        <!-- THỜI HẠN -->
+        <article class="tc-panel" id="contract-rental">
+
+            <div class="tc-card-head">
+                <span class="tc-icon" aria-hidden="true">◷</span>
+                <div>
+                    <h2>Thời hạn thuê</h2>
+                    <small>Hiệu lực hợp đồng</small>
+                </div>
+            </div>
+
+            <div class="tc-highlight">
+                <small>Thời gian còn lại</small>
+                <strong>{{ so_ngay_con_lai }} ngày</strong>
+            </div>
+
+            <dl class="tc-facts">
+                <div>
+                    <dt>Ngày bắt đầu</dt>
+                    <dd>{{ hop_dong.ngay_bat_dau|date:'d/m/Y' }}</dd>
+                </div>
+                <div>
+                    <dt>Ngày kết thúc</dt>
+                    <dd>{{ hop_dong.ngay_ket_thuc|date:'d/m/Y' }}</dd>
+                </div>
+                <div>
+                    <dt>Ngày thanh toán</dt>
+                    <dd>Ngày {{ hop_dong.ngay_thanh_toan_hang_thang }} hằng tháng</dd>
+                </div>
+            </dl>
+
+        </article>
+
+        <!-- TÀI CHÍNH -->
+        <article class="tc-panel" id="contract-finance">
+
+            <div class="tc-card-head">
+                <span class="tc-icon" aria-hidden="true">₫</span>
+                <div>
+                    <h2>Chi phí hợp đồng</h2>
+                    <small>Thông tin tài chính</small>
+                </div>
+            </div>
+
+            <div class="tc-highlight">
+                <small>Tiền thuê mỗi tháng</small>
+                <strong>{{ hop_dong.tien_thue_thang|vnd }} ₫</strong>
+            </div>
+
+            <dl class="tc-facts">
+                <div>
+                    <dt>Tiền cọc</dt>
+                    <dd>{{ hop_dong.tien_coc|vnd }} VNĐ</dd>
+                </div>
+                <div>
+                    <dt>Phạt trễ hạn</dt>
+                    <dd>{{ hop_dong.tien_phat_tre_han|vnd }} VNĐ</dd>
+                </div>
+            </dl>
+
+            <div class="tc-card-foot">
+                <a class="tc-link" href="{% url 'hoa_don_cua_toi' %}">
+                    Hóa đơn và thanh toán →
+                </a>
+            </div>
+
+        </article>
+
+        <!-- LƯU TRÚ -->
+        <article class="tc-panel" id="contract-residents">
+
+            <div class="tc-card-head">
+                <span class="tc-icon" aria-hidden="true">♙</span>
+                <div>
+                    <h2>Thông tin lưu trú</h2>
+                    <small>Người thuê và người ở cùng</small>
+                </div>
+            </div>
+
+            <div class="tc-highlight">
+                <small>Người ở cùng đang lưu trú</small>
+                <strong>{{ so_nguoi_o_cung_dang_o }} người</strong>
+            </div>
+
+            <dl class="tc-facts">
+                <div>
+                    <dt>Người thuê chính</dt>
+                    <dd>{{ nguoi_thue.ho_ten }}</dd>
+                </div>
+                <div>
+                    <dt>Phòng thuê</dt>
+                    <dd>{{ hop_dong.dat_phong.phong.so_phong }}</dd>
+                </div>
+            </dl>
+
+            <div class="tc-card-foot">
+                <a class="tc-link" href="{% url 'nguoi_o_cung_cua_toi' %}">
+                    Xem người ở cùng →
+                </a>
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- GIA HẠN VÀ TRẢ PHÒNG -->
+    <section aria-labelledby="contract-management-title">
+
+        <div class="tc-heading">
+            <h2 id="contract-management-title">Gia hạn và trả phòng</h2>
+        </div>
+
+        <div class="tc-grid-two">
+
+            <!-- GIA HẠN -->
+            <article class="tc-panel">
+
+                <div class="tc-card-head">
+                    <span class="tc-icon" aria-hidden="true">↻</span>
+                    <div>
+                        <h2>Gia hạn hợp đồng</h2>
+                        <small>Tiếp tục thời gian thuê</small>
+                    </div>
+                </div>
+
+                {% if yeu_cau_gia_han_dang_cho %}
+
+                    <div class="tc-state tc-state--warning">
+
+                        {% include 'core/partials/renewal_status_badge.html' with renewal=yeu_cau_gia_han_dang_cho %}
+
+                        <strong>Đang chờ xem xét</strong>
+
+                        <span>
+                            Gửi {{ yeu_cau_gia_han_dang_cho.ngay_tao|date:'d/m/Y H:i' }}
+                        </span>
+
+                    </div>
+
+                    <dl class="tc-facts">
+                        <div>
+                            <dt>Thời gian gia hạn</dt>
+                            <dd>{{ yeu_cau_gia_han_dang_cho.so_thang_gia_han }} tháng</dd>
+                        </div>
+                        <div>
+                            <dt>Ngày kết thúc đề xuất</dt>
+                            <dd>{{ yeu_cau_gia_han_dang_cho.ngay_ket_thuc_de_xuat|date:'d/m/Y' }}</dd>
+                        </div>
+                    </dl>
+
+                    <form class="tc-action-row"
+                          method="post"
+                          action="{% url 'huy_yeu_cau_gia_han' yeu_cau_gia_han_dang_cho.id %}"
+                          data-ndt-f5-dialog>
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="ndt-f5-button ndt-f5-button--danger">
+                            Hủy yêu cầu gia hạn
+                        </button>
+
+                    </form>
+
+                {% elif co_the_gia_han %}
+
+                    <div class="tc-state">
+                        <strong>Có thể gửi yêu cầu gia hạn</strong>
+                        <span>Chọn thời gian thuê bổ sung phù hợp.</span>
+                    </div>
+
+                    <details class="tc-expand">
+                        <summary>Đăng ký gia hạn</summary>
+
+                        <div class="tc-expand-body">
+
+                            <form class="tc-form"
+                                  method="post"
+                                  action="{% url 'gui_yeu_cau_gia_han' hop_dong.id %}">
+
+                                {% csrf_token %}
+
+                                <label>
+                                    Thời gian gia hạn
+
+                                    <select class="ndt-f5-control"
+                                            name="so_thang_gia_han"
+                                            required>
+
+                                        <option value="" selected disabled>
+                                            Chọn số tháng gia hạn
+                                        </option>
+
+                                        {% for thang in "123456789" %}
+                                            <option value="{{ forloop.counter }}">
+                                                {{ forloop.counter }} tháng
+                                            </option>
+                                        {% endfor %}
+
+                                        <option value="10">10 tháng</option>
+                                        <option value="11">11 tháng</option>
+                                        <option value="12">12 tháng</option>
+                                        <option value="18">18 tháng</option>
+                                        <option value="24">24 tháng</option>
+                                        <option value="36">36 tháng</option>
+
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Lý do / ghi chú
+
+                                    <textarea class="ndt-f5-control"
+                                              name="ly_do"
+                                              maxlength="1000"
+                                              rows="3"></textarea>
+                                </label>
+
+                                <button type="submit"
+                                        class="ndt-f5-button ndt-f5-button--primary">
+                                    Gửi yêu cầu gia hạn
+                                </button>
+
+                            </form>
+                        </div>
+                    </details>
+
+                {% elif renewal_earliest_eligible_date %}
+
+                    <div class="tc-highlight">
+                        <small>Có thể gia hạn từ ngày</small>
+                        <strong>{{ renewal_earliest_eligible_date|date:'d/m/Y' }}</strong>
+                    </div>
+
+                    <p class="tc-muted">
+                        Yêu cầu gia hạn được mở trong 30 ngày cuối của hợp đồng.
+                    </p>
+
+                {% else %}
+
+                    <div class="tc-state">
+                        <strong>Chưa thể gia hạn</strong>
+                        <span>Hợp đồng hiện chưa ở trạng thái có thể gia hạn.</span>
+                    </div>
+
+                {% endif %}
+
+                <!-- KẾT QUẢ GIA HẠN -->
+                {% if renewal_latest_result %}
+
+                    <div class="tc-state">
+
+                        {% if renewal_latest_result.trang_thai == 'da_duyet' %}
+
+                            <strong>Đã gia hạn</strong>
+
+                            <span>
+                                {{ renewal_latest_result.so_thang_gia_han }} tháng
+                                · Kết thúc mới
+                                {{ renewal_latest_result.ngay_ket_thuc_de_xuat|date:'d/m/Y' }}
+                            </span>
+
+                            {% if renewal_latest_approved_appendix %}
+                                <a class="tc-link"
+                                   href="{% url 'xuat_phu_luc_hop_dong_pdf' renewal_latest_approved_appendix.id %}">
+                                    Xem phụ lục →
+                                </a>
+                            {% endif %}
+
+                        {% elif renewal_latest_result.trang_thai == 'tu_choi' %}
+
+                            <strong>Không được chấp thuận</strong>
+                            <span>{{ renewal_latest_result.ly_do_tu_choi }}</span>
+
+                        {% elif renewal_latest_result.trang_thai == 'da_huy' %}
+
+                            <strong>Yêu cầu gia hạn đã hủy</strong>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+            <!-- TRẢ PHÒNG -->
+            <article class="tc-panel">
+
+                <div class="tc-card-head">
+                    <span class="tc-icon" aria-hidden="true">⇥</span>
+                    <div>
+                        <h2>Trả phòng</h2>
+                        <small>Bàn giao và quyết toán tiền cọc</small>
+                    </div>
+                </div>
+
+                <dl class="tc-facts">
+
+                    <div>
+                        <dt>Công nợ hiện tại</dt>
+                        <dd>{{ cong_no_tra_phong|vnd }} VNĐ</dd>
+                    </div>
+
+                    <div>
+                        <dt>Trạng thái cọc</dt>
+                        <dd>
+                            {{ trang_thai_coc_tra_phong|default:"Chưa cập nhật" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Người ở cùng phụ thuộc</dt>
+                        <dd>{{ so_nguoi_o_cung_dang_o }} người</dd>
+                    </div>
+
+                </dl>
+
+                {% if yeu_cau_tra_phong_dang_cho %}
+
+                    <div class="tc-state tc-state--warning">
+                        <strong>Đang chờ xác nhận</strong>
+                        <span>
+                            Dự kiến trả phòng
+                            {{ yeu_cau_tra_phong_dang_cho.ngay_tra_du_kien|date:'d/m/Y' }}
+
+                            {% if yeu_cau_tra_phong_dang_cho.ghi_chu_nguoi_thue %}
+                                · {{ yeu_cau_tra_phong_dang_cho.ghi_chu_nguoi_thue }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    {% if thong_tin_nhan_hoan_tien %}
+                        <details class="tc-expand">
+                            <summary>Tài khoản nhận hoàn tiền</summary>
+                            <div class="tc-expand-body">
+                                <dl class="tc-facts">
+                                    <div>
+                                        <dt>Ngân hàng</dt>
+                                        <dd>{{ thong_tin_nhan_hoan_tien.ngan_hang }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Số tài khoản</dt>
+                                        <dd>{{ thong_tin_nhan_hoan_tien.so_tai_khoan }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Chủ tài khoản</dt>
+                                        <dd>{{ thong_tin_nhan_hoan_tien.chu_tai_khoan }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </details>
+                    {% endif %}
+
+                    <form class="tc-action-row"
+                          method="post"
+                          action="{% url 'huy_yeu_cau_tra_phong_cua_toi' hop_dong.id yeu_cau_tra_phong_dang_cho.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="ndt-f5-button ndt-f5-button--danger">
+                            Hủy yêu cầu trả phòng
+                        </button>
+
+                    </form>
+
+                {% elif yeu_cau_tra_phong_gan_nhat and yeu_cau_tra_phong_gan_nhat.trang_thai == 'da_hoan_tat' %}
+
+                    <div class="tc-state">
+                        <strong>Đã trả phòng</strong>
+                        <span>
+                            Hoàn tất lúc
+                            {{ yeu_cau_tra_phong_gan_nhat.ngay_xu_ly|date:'d/m/Y H:i' }}
+                        </span>
+                    </div>
+
+                    {% if quyet_toan_tra_phong and cong_no_hieu_luc_tra_phong > 0 %}
+
+                        <div class="tc-state tc-state--warning">
+                            <strong>Công nợ còn lại</strong>
+                            <span>{{ cong_no_hieu_luc_tra_phong|vnd }} VNĐ</span>
+
+                            <a class="tc-link"
+                               href="{% url 'hoa_don_cua_toi' %}">
+                                Xem hóa đơn cần thanh toán →
+                            </a>
+                        </div>
+
+                    {% endif %}
+
+                    {% if thong_tin_nhan_hoan_tien and quyet_toan_tra_phong.tien_hoan > 0 %}
+
+                        <div class="tc-state">
+                            <strong>Hoàn tiền cọc</strong>
+                            <span>
+                                {{ quyet_toan_tra_phong.get_trang_thai_hoan_display }}
+                            </span>
+                        </div>
+
+                        <details class="tc-expand">
+                            <summary>Tài khoản nhận hoàn tiền</summary>
+
+                            <div class="tc-expand-body">
+                                <dl class="tc-facts">
+                                    <div>
+                                        <dt>Ngân hàng</dt>
+                                        <dd>{{ thong_tin_nhan_hoan_tien.ngan_hang }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Số tài khoản</dt>
+                                        <dd>{{ thong_tin_nhan_hoan_tien.so_tai_khoan }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Chủ tài khoản</dt>
+                                        <dd>{{ thong_tin_nhan_hoan_tien.chu_tai_khoan }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </details>
+
+                    {% endif %}
+
+                {% elif yeu_cau_tra_phong_gan_nhat and yeu_cau_tra_phong_gan_nhat.trang_thai == 'tu_choi' %}
+
+                    <div class="tc-state tc-state--danger">
+                        <strong>Yêu cầu chưa được chấp thuận</strong>
+                        <span>
+                            {{ yeu_cau_tra_phong_gan_nhat.ghi_chu_xu_ly|default:'Vui lòng liên hệ quản lý để được hỗ trợ.' }}
+                        </span>
+                    </div>
+
+                {% elif yeu_cau_tra_phong_gan_nhat and yeu_cau_tra_phong_gan_nhat.trang_thai == 'da_huy' %}
+
+                    <div class="tc-state">
+                        <strong>Yêu cầu đã hủy</strong>
+                        <span>{{ yeu_cau_tra_phong_gan_nhat.ghi_chu_xu_ly }}</span>
+                    </div>
+
+                {% endif %}
+
+                <!-- BIỂU MẪU TRẢ PHÒNG -->
+                {% if co_the_gui_yeu_cau_tra_phong %}
+
+                    <details class="tc-expand"
+                             {% if checkout_form_error %}open{% endif %}>
+
+                        <summary>Gửi yêu cầu trả phòng</summary>
+
+                        <div class="tc-expand-body">
+
+                            <form class="tc-form tenant-checkout__form"
+                                  method="post"
+                                  action="{% url 'gui_yeu_cau_tra_phong_cua_toi' hop_dong.id %}">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="idempotency_key"
+                                       value="{{ checkout_idempotency_key }}">
+
+                                {% if checkout_form_error %}
+                                    <p class="tc-error" role="alert">
+                                        {{ checkout_form_error }}
+                                    </p>
+                                {% endif %}
+
+                                <p class="tc-muted">
+                                    Hợp đồng và quyền ra vào vẫn được giữ nguyên
+                                    cho đến khi quản lý xác nhận bàn giao thực tế.
+                                </p>
+
+                                <label>
+                                    Ngày dự kiến trả phòng *
+
+                                    <input class="ndt-f5-control"
+                                           name="ngay_tra_du_kien"
+                                           type="date"
+                                           min="{{ hom_nay|date:'Y-m-d' }}"
+                                           value="{{ checkout_form_draft.ngay_tra_du_kien }}"
+                                           aria-describedby="checkout-date-help"
+                                           aria-required="true"
+                                           oninvalid="this.setCustomValidity(this.value ? 'Ngày dự kiến trả phòng không hợp lệ.' : 'Vui lòng chọn ngày dự kiến trả phòng.')"
+                                           oninput="this.setCustomValidity('')"
+                                           required>
+
+                                    <small class="tc-muted" id="checkout-date-help">
+                                        Chọn ngày dự kiến bàn giao phòng.
+                                    </small>
+                                </label>
+
+                                <label>
+                                    Ghi chú (không bắt buộc)
+
+                                    <textarea class="ndt-f5-control"
+                                              name="ghi_chu"
+                                              maxlength="1000"
+                                              rows="3"
+                                              placeholder="Thời gian thuận tiện để bàn giao...">{{ checkout_form_draft.ghi_chu }}</textarea>
+                                </label>
+
+                                <fieldset>
+
+                                    <legend>Tài khoản nhận hoàn tiền cọc</legend>
+
+                                    <small class="tc-muted">
+                                        Thông tin chỉ phục vụ yêu cầu trả phòng
+                                        và chỉ quản lý được xem đầy đủ.
+                                    </small>
+
+                                    <label>
+                                        Ngân hàng
+
+                                        <input class="ndt-f5-control"
+                                               name="ngan_hang_nhan"
+                                               maxlength="100"
+                                               value="{{ checkout_form_draft.ngan_hang_nhan }}"
+                                               autocomplete="off"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        Số tài khoản
+
+                                        <input class="ndt-f5-control"
+                                               name="so_tai_khoan_nhan"
+                                               maxlength="34"
+                                               pattern="[0-9A-Za-z]{4,34}"
+                                               value="{{ checkout_form_draft.so_tai_khoan_nhan }}"
+                                               inputmode="numeric"
+                                               autocomplete="off"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        Chủ tài khoản
+
+                                        <input class="ndt-f5-control"
+                                               name="chu_tai_khoan_nhan"
+                                               maxlength="150"
+                                               value="{{ checkout_form_draft.chu_tai_khoan_nhan }}"
+                                               autocomplete="name"
+                                               required>
+                                    </label>
+
+                                </fieldset>
+
+                                <button type="submit"
+                                        class="ndt-f5-button ndt-f5-button--primary">
+                                    Gửi yêu cầu trả phòng
+                                </button>
+
+                            </form>
+                        </div>
+                    </details>
+
+                {% elif not yeu_cau_tra_phong_dang_cho and not yeu_cau_tra_phong_gan_nhat %}
+
+                    <div class="tc-state tc-state--warning">
+                        <strong>Chưa đủ điều kiện trả phòng</strong>
+                        <span>
+                            {{ ly_do_khong_the_tra_phong|default:'Hợp đồng hiện chưa đủ điều kiện gửi yêu cầu trả phòng.' }}
+                        </span>
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        </div>
+    </section>
+
+    <!-- TÀI LIỆU HỢP ĐỒNG -->
+    <section class="tc-panel" id="contract-documents">
+<details class="tc-expand">
+<summary>H&#7907;p &#273;&#7891;ng v&#224; ph&#7909; l&#7909;c ({{ phu_luc_hop_dong|length }})</summary>
+<div class="tc-expand-body">
+
+        <div class="tc-heading">
+            <div>
+                <h2>Hợp đồng và phụ lục</h2>
+                <p class="tc-muted">
+                    Tài liệu được ghi nhận trong thời gian thuê.
+                </p>
+            </div>
+
+            <span class="tc-muted">
+                {{ phu_luc_hop_dong|length }} phụ lục
+            </span>
+        </div>
+
+        <article class="tc-document">
+
+            <div class="tc-document-icon" aria-hidden="true">PDF</div>
+
+            <div>
+                <h3>Hợp đồng {{ hop_dong.so_hop_dong }}</h3>
+                <p>Hợp đồng thuê phòng ban đầu</p>
+            </div>
+
+            <a class="ndt-f5-button ndt-f5-button--secondary"
+               href="{% url 'xuat_hop_dong_pdf' hop_dong.id %}">
+                Xem PDF →
+            </a>
+
+        </article>
+
+        {% if phu_luc_hop_dong %}
+
+            <p class="tc-document-label">Phụ lục hợp đồng</p>
+
+            {% for appendix in phu_luc_hop_dong %}
+
+                <article class="tc-document">
+
+                    <div class="tc-document-icon" aria-hidden="true">PDF</div>
+
+                    <div>
+
+                        {% if appendix.du_lieu_snapshot.event == 'them_sau_ky' and appendix.du_lieu_snapshot.ho_ten %}
+
+                            <h3>Bổ sung {{ appendix.du_lieu_snapshot.ho_ten }}</h3>
+
+                        {% elif appendix.du_lieu_snapshot.event == 'roi_sau_ky' and appendix.du_lieu_snapshot.ho_ten %}
+
+                            <h3>Kết thúc lưu trú {{ appendix.du_lieu_snapshot.ho_ten }}</h3>
+
+                        {% else %}
+
+                            <h3>{{ appendix.get_loai_display }}</h3>
+
+                        {% endif %}
+
+                        <p>
+                            Hiệu lực từ
+                            {{ appendix.ngay_hieu_luc|date:'d/m/Y' }}
+                        </p>
+
+                    </div>
+
+                    <a class="ndt-f5-button ndt-f5-button--secondary"
+                       href="{% url 'xuat_phu_luc_hop_dong_pdf' appendix.id %}">
+                        Xem PDF →
+                    </a>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="tc-muted" style="padding-top:12px">
+                Chưa có phụ lục hợp đồng.
+            </p>
+
+        {% endif %}
+
+    
+</div></details>
 </section>
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Người ở cùng tại thời điểm ký</h2>{% if nguoi_o_cung_tai_luc_ky %}
-<div class="contract-history">{% for person in nguoi_o_cung_tai_luc_ky %}
-<div class="contract-history-item">
-<strong>{{ person.ho_ten }}</strong>
-<span>{{ person.cccd|default:'Chưa có CCCD' }} · {{ person.get_trang_thai_xac_minh_display|default:person.trang_thai_xac_minh }}</span>
-</div>{% endfor %}
-</div>{% else %}
-<p class="contract-muted">Không có snapshot người ở cùng được xác nhận tại thời điểm ký.</p>{% endif %}
-</section>
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Thay đổi sau khi ký</h2>{% if thay_doi_cu_tru %}
-<div class="contract-history">{% for person in thay_doi_cu_tru %}
-<div class="contract-history-item">
-<strong>{{ person.ho_ten }}</strong>
-<span>{{ person.get_loai_su_kien_display }} · {{ person.ngay_hieu_luc|date:'d/m/Y' }}</span>{% if person.la_du_lieu_legacy %}
-<span>Dữ liệu legacy — không suy diễn đã ký hoặc đã xác minh.</span>{% endif %}
-</div>{% endfor %}
-</div>{% else %}
-<p class="contract-muted">Chưa ghi nhận thay đổi cư trú sau khi ký.</p>{% endif %}
-</section>
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Tài chính</h2>
-<dl class="contract-facts">
-<div>
-<dt>Tiền thuê hằng tháng</dt>
-<dd>{{ hop_dong.tien_thue_thang|vnd }} VNĐ</dd>
-</div>
-<div>
-<dt>Tiền cọc</dt>
-<dd>{{ hop_dong.tien_coc|vnd }} VNĐ</dd>
-</div>
-<div>
-<dt>Phương thức</dt>
-<dd>{{ hop_dong.get_phuong_thuc_thanh_toan_display|default:hop_dong.phuong_thuc_thanh_toan }}</dd>
-</div>
-<div>
-<dt>Phạt trễ hạn</dt>
-<dd>{{ hop_dong.tien_phat_tre_han|vnd }} VNĐ</dd>
-</div>
-</dl>
-</section>
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Tình trạng cư trú hiện tại</h2>{% if nguoi_o_cung %}
-<div class="contract-history">{% for resident in nguoi_o_cung %}
-<div class="contract-history-item">
-<strong>{{ resident.ho_ten }}</strong>
-<span>Xác minh: {{ resident.trang_thai_xac_minh_hien_thi }}</span>
-<span>Lưu trú: {{ resident.dang_luu_tru_hien_tai|yesno:'Đủ điều kiện,Chưa đủ điều kiện' }}</span>
-<span>Face ID: {% if resident.face_profile_hien_thi %}{{ resident.face_profile_hien_thi.get_trang_thai_display }}
-{% else %}Chưa có hồ sơ{% endif %}
-</span>
-<span>Quyền ra vào: {% if resident.quyen_ra_vao_hien_thi %}{{ resident.quyen_ra_vao_hien_thi.get_trang_thai_display }}
-{% if not resident.quyen_con_hieu_luc %} · không còn hiệu lực{% endif %}
-{% else %}Chưa cấp{% endif %}
-</span>{% if resident.ly_do_chua_du_dieu_kien %}
-<span>Lý do: {{ resident.ly_do_chua_du_dieu_kien }}</span>{% endif %}
-</div>{% endfor %}
-</div>{% else %}
-<p class="contract-muted">Không có hồ sơ người ở cùng.</p>{% endif %}
-<p class="contract-muted">Ảnh Face ID của người ở cùng không được hiển thị cho người thuê chính.</p>
-</section>
-<section class="ndt-f5-panel" aria-labelledby="cotenant-request-title">
-<h2 class="contract-section-title" id="cotenant-request-title">Yêu cầu người ở cùng</h2>
-<p class="contract-muted">Yêu cầu chỉ tạo hồ sơ cư trú sau khi quản trị viên duyệt.</p>{% if yeu_cau_nguoi_o_cung %}
-<div class="contract-history">{% for yc in yeu_cau_nguoi_o_cung %}
-<article class="contract-history-item">
-<strong>{{ yc.ho_ten }}</strong>
-<span>Trạng thái: {{ yc.get_trang_thai_display }} · gửi {{ yc.ngay_tao|date:'d/m/Y H:i' }}</span>{% if yc.ly_do %}
-<span>Lý do: {{ yc.ly_do }}</span>{% endif %}
-{% if yc.trang_thai == 'cho_bo_sung' %}
-<form class="contract-action-stack" method="post" action="{% url 'gui_lai_yeu_cau_nguoi_o_cung_cua_toi' yc.id %}">{% csrf_token %}
-<input type="hidden" name="expected_revision" value="{{ yc.revision }}">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-name-{{ yc.id }}">Họ và tên *</label>
-<input class="ndt-f5-control" id="cotenant-name-{{ yc.id }}" name="ho_ten" value="{{ yc.ho_ten }}" required>
-</div>
-<div class="contract-facts contract-facts--three">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-cccd-{{ yc.id }}">CCCD *</label>
-<input class="ndt-f5-control" id="cotenant-cccd-{{ yc.id }}" name="cccd" value="{{ yc.cccd }}" maxlength="12" required>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-start-{{ yc.id }}">Ngày vào *</label>
-<input class="ndt-f5-control" id="cotenant-start-{{ yc.id }}" type="date" name="ngay_vao" value="{{ yc.ngay_vao|date:'Y-m-d' }}" required>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-birth-{{ yc.id }}">Ngày sinh</label>
-<input class="ndt-f5-control" id="cotenant-birth-{{ yc.id }}" type="date" name="ngay_sinh" value="{{ yc.ngay_sinh|date:'Y-m-d' }}">
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-gender-{{ yc.id }}">Giới tính</label>
-<select class="ndt-f5-control" id="cotenant-gender-{{ yc.id }}" name="gioi_tinh">
-<option value="">Chưa cập nhật</option>
-<option value="nam" {% if yc.gioi_tinh == 'nam' %}selected{% endif %}>Nam</option>
-<option value="nu" {% if yc.gioi_tinh == 'nu' %}selected{% endif %}>Nữ</option>
-<option value="khac" {% if yc.gioi_tinh == 'khac' %}selected{% endif %}>Khác</option>
-</select>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-phone-{{ yc.id }}">Số điện thoại</label>
-<input class="ndt-f5-control" id="cotenant-phone-{{ yc.id }}" name="so_dien_thoai" value="{{ yc.so_dien_thoai }}">
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-relation-{{ yc.id }}">Quan hệ</label>
-<input class="ndt-f5-control" id="cotenant-relation-{{ yc.id }}" name="quan_he" value="{{ yc.quan_he }}">
-</div>
-</div>
-<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Bổ sung và gửi lại</button>
-</form>{% endif %}
-{% with evidence_list=yc.chung_tu_danh_tinh_gui_len.all %}
-{% if evidence_list %}<div class="contract-history"><span>Ch?ng t? CCCD: {{ evidence_list|length }} phi�n b?n</span>{% for evidence in evidence_list %}<span>Phi�n b?n {{ evidence.so_phien_ban }} � {{ evidence.mime_type }} � {{ evidence.kich_thuoc }} bytes{% if yc.trang_thai == 'cho_xac_minh' or yc.trang_thai == 'cho_bo_sung' %} � <a href="{% url 'xem_chung_tu_danh_tinh_nguoi_o_cung' evidence.id %}">T?i an to�n</a>{% else %} � �� kh�a sau khi request k?t th�c{% endif %}</span>{% endfor %}</div>{% endif %}
-{% if yc.trang_thai == 'cho_xac_minh' or yc.trang_thai == 'cho_bo_sung' %}<form class="contract-action-stack" method="post" enctype="multipart/form-data" action="{% url 'tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi' yc.id %}">{% csrf_token %}<input type="hidden" name="idempotency_key" value="{{ yc.evidence_idempotency_key }}"><div class="ndt-f5-field"><label class="ndt-f5-label" for="cotenant-evidence-{{ yc.id }}">?nh CCCD (JPEG, PNG ho?c WEBP, t?i da 5 MB)</label><input class="ndt-f5-control" id="cotenant-evidence-{{ yc.id }}" type="file" name="evidence" accept="image/jpeg,image/png,image/webp" required></div><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">{% if evidence_list %}T?i phi�n b?n m?i{% else %}T?i ch?ng t? CCCD{% endif %}</button></form>{% endif %}
-{% endwith %}
-{% if yc.trang_thai == 'cho_xac_minh' or yc.trang_thai == 'cho_bo_sung' %}
-<form method="post" action="{% url 'huy_yeu_cau_nguoi_o_cung_cua_toi' yc.id %}" data-contract-confirm data-dialog-title="Hủy yêu cầu người ở cùng" data-dialog-message="Yêu cầu này sẽ không được gửi để duyệt." data-dialog-confirm-label="Hủy yêu cầu">
-<input type="hidden" name="expected_revision" value="{{ yc.revision }}">{% csrf_token %}
-<button class="ndt-f5-button ndt-f5-button--danger" type="submit" data-dialog-danger="true">Hủy yêu cầu</button>
-</form>{% endif %}
-{% if yc.trang_thai == 'da_duyet' %}
-<span>Đã được duyệt; hồ sơ cư trú hiển thị ở phần trên.</span>{% elif yc.trang_thai == 'tu_choi' or yc.trang_thai == 'da_huy' %}
-<span>Yêu cầu này chỉ để tra cứu. Muốn gửi lại, hãy tạo yêu cầu mới bên dưới.</span>{% endif %}
-</article>{% endfor %}
-</div>{% else %}
-<p class="contract-muted">Chưa có yêu cầu nào. Bạn có thể gửi yêu cầu mới bên dưới.</p>{% endif %}
-<form class="contract-action-stack" method="post" action="{% url 'tao_yeu_cau_nguoi_o_cung_cua_toi' hop_dong.id %}">{% csrf_token %}
-<input type="hidden" name="idempotency_key" value="{{ cotenant_idempotency_key }}">
-<h3 class="contract-section-title">Gửi yêu cầu mới</h3>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-name">Họ và tên *</label>
-<input class="ndt-f5-control" id="cotenant-name" name="ho_ten" required>
-</div>
-<div class="contract-facts contract-facts--three">
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-cccd">CCCD *</label>
-<input class="ndt-f5-control" id="cotenant-cccd" name="cccd" maxlength="12" required>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-start">Ngày vào *</label>
-<input class="ndt-f5-control" id="cotenant-start" type="date" name="ngay_vao" required>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-birth">Ngày sinh</label>
-<input class="ndt-f5-control" id="cotenant-birth" type="date" name="ngay_sinh">
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-gender">Giới tính</label>
-<select class="ndt-f5-control" id="cotenant-gender" name="gioi_tinh">
-<option value="">Chưa cập nhật</option>
-<option value="nam">Nam</option>
-<option value="nu">Nữ</option>
-<option value="khac">Khác</option>
-</select>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-phone">Số điện thoại</label>
-<input class="ndt-f5-control" id="cotenant-phone" name="so_dien_thoai">
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="cotenant-relation">Quan hệ</label>
-<input class="ndt-f5-control" id="cotenant-relation" name="quan_he">
-</div>
-</div>
-<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Gửi yêu cầu</button>
-</form>
-</section>
-{% if phu_luc_hop_dong %}
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Phụ lục hợp đồng</h2>
-<div class="contract-history">{% for appendix in phu_luc_hop_dong %}
-<div class="contract-history-item">
-<strong>{{ appendix.ma_phu_luc }}</strong>
-<span>{{ appendix.get_loai_display }} · hiệu lực {{ appendix.ngay_hieu_luc|date:'d/m/Y' }}</span>
-<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'xuat_phu_luc_hop_dong_pdf' appendix.id %}">Tải PDF phụ lục</a>
-</div>{% endfor %}
-</div>
-</section>{% endif %}
-{% if hop_dong.dieu_khoan or hop_dong.ghi_chu %}
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Điều khoản và ghi chú</h2>{% if hop_dong.dieu_khoan %}
-<div class="contract-prose">{{ hop_dong.dieu_khoan|linebreaks }}</div>{% endif %}
-{% if hop_dong.ghi_chu %}
-<div class="contract-note-box">
-<strong>Ghi chú</strong>
-<p>{{ hop_dong.ghi_chu|linebreaksbr }}</p>
-</div>{% endif %}
-</section>{% endif %}
-{% if lich_su_gia_han %}
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Lịch sử gia hạn</h2>
-<div class="contract-history">{% for yc in lich_su_gia_han %}
-<div class="contract-history-item">{% include 'core/partials/renewal_status_badge.html' with renewal=yc %}
-<span>{{ yc.so_thang_gia_han }} tháng · {{ yc.ngay_tao|date:'d/m/Y H:i' }}</span>{% if yc.trang_thai == 'tu_choi' and yc.ly_do_tu_choi %}
-<span>Lý do: {{ yc.ly_do_tu_choi }}</span>{% endif %}
-</div>{% endfor %}
-</div>
-</section>{% endif %}
-</div>
-<aside class="contract-side">
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Yêu cầu gia hạn</h2>{% if yeu_cau_gia_han_dang_cho %}
-<div class="contract-renewal">{% include 'core/partials/renewal_status_badge.html' with renewal=yeu_cau_gia_han_dang_cho %}
-<strong>Yêu cầu đang chờ quản trị xử lý</strong>
-<span class="contract-subline">{{ yeu_cau_gia_han_dang_cho.so_thang_gia_han }} tháng · đề xuất đến {{ yeu_cau_gia_han_dang_cho.ngay_ket_thuc_de_xuat|date:'d/m/Y' }}</span>{% if yeu_cau_gia_han_dang_cho.ly_do %}
-<p>{{ yeu_cau_gia_han_dang_cho.ly_do }}</p>{% endif %}
-</div>
-<form class="contract-action-stack" method="post" action="{% url 'huy_yeu_cau_gia_han' yeu_cau_gia_han_dang_cho.id %}" data-contract-confirm data-dialog-title="Hủy yêu cầu gia hạn" data-dialog-message="Yêu cầu gia hạn đang chờ duyệt sẽ được hủy; thời hạn hợp đồng hiện tại không thay đổi." data-dialog-confirm-label="Hủy yêu cầu">{% csrf_token %}
-<button type="submit" class="ndt-f5-button ndt-f5-button--danger" data-dialog-danger="true">Hủy yêu cầu gia hạn</button>
-</form>{% elif co_the_gia_han %}
-<form class="contract-action-stack" method="post" action="{% url 'gui_yeu_cau_gia_han' hop_dong.id %}">{% csrf_token %}
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="so_thang_gia_han">Số tháng muốn gia hạn <span class="ndt-f5-required">*</span>
-</label>
-<input class="ndt-f5-control" id="so_thang_gia_han" name="so_thang_gia_han" type="number" min="1" max="36" required>
-</div>
-<div class="ndt-f5-field">
-<label class="ndt-f5-label" for="ly_do">Lý do / ghi chú</label>
-<textarea class="ndt-f5-control" id="ly_do" name="ly_do" maxlength="1000" rows="3">
-</textarea>
-</div>
-<button type="submit" class="ndt-f5-button ndt-f5-button--primary">Gửi yêu cầu gia hạn</button>
-</form>{% else %}
-<p class="contract-muted">Hợp đồng chưa đủ điều kiện gửi yêu cầu gia hạn ở trạng thái hiện tại.</p>{% endif %}
-</section>
-<section class="ndt-f5-panel">
-<h2 class="contract-section-title">Liên quan</h2>
-<div class="contract-action-stack">
-<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'hoa_don_cua_toi' %}">Hóa đơn và thanh toán</a>
-<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'xuat_hop_dong_pdf' hop_dong.id %}">Tải PDF</a>
-</div>
-</section>
-</aside>
-</div>{% endif %}
+
+    {% endif %}
+
 </div>
 </main>
+
 {% include 'core/foundation/p5_dialog_root.html' %}
-<script src="{% static 'js/foundation/p5-dialog.js' %}" defer>
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const documentBox = document.getElementById("contract-document");
+    const closeButton = document.getElementById("contract-document-close");
+
+    if (documentBox && closeButton) {
+        closeButton.addEventListener("click", function () {
+            documentBox.open = false;
+            documentBox.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        });
+    }
+
+    document.querySelectorAll(".tc-compact .tenant-checkout__form")
+        .forEach(function (form) {
+            form.addEventListener("submit", function (event) {
+                if (form.dataset.submitting === "true") {
+                    event.preventDefault();
+                    return;
+                }
+
+                if (event.defaultPrevented) return;
+
+                form.dataset.submitting = "true";
+
+                const button = form.querySelector('button[type="submit"]');
+
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = "Đang gửi yêu cầu...";
+                }
+            });
+        });
+});
 </script>
-<script src="{% static 'js/contract_management.js' %}" defer>
-</script>
+
 {% endblock %}

@@ -37,6 +37,9 @@
     align-items: end;
 }
 
+.tenant-history .tenant-access-filter > .ndt-f5-field { flex-basis: 150px; }
+.tenant-history .ndt-f5-table td { line-height: 1.4; }
+
 .ndt-f5.ndt-tenant-access-read-model .tenant-access-section-head {
     align-items: end;
     display: flex;
@@ -96,5 +99,1188 @@
 @media (prefers-reduced-motion: reduce) {
     .ndt-f5.ndt-tenant-access-read-model * {
         scroll-behavior: auto;
+    }
+}
+.ndt-tenant-access-read-model .tenant-smart-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.ndt-tenant-access-read-model .tenant-smart-panel { padding: 1.25rem; }
+.ndt-tenant-access-read-model .tenant-smart-panel h2 { margin: 0 0 .65rem; }
+.ndt-tenant-access-read-model .tenant-smart-panel h3 { margin: 1rem 0 .5rem; }
+.ndt-tenant-access-read-model .tenant-smart-panel p { margin: .5rem 0; }
+@media (max-width: 700px) { .ndt-tenant-access-read-model .tenant-smart-overview { grid-template-columns: 1fr; } }
+.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-workspace { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 1rem; align-items: start; }
+.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-info p { margin: .4rem 0; }
+.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-info .smart-key-values { margin-top: 1rem; }
+.ndt-tenant-access-read-model.tenant-face-detail .smart-camera__controls .ndt-f5-button--secondary { background: var(--ndt-f5-surface); border-color: var(--ndt-f5-surface); color: var(--ndt-f5-navy); }
+.ndt-tenant-access-read-model.tenant-face-detail .smart-camera__controls .ndt-f5-button--secondary:hover:not(:disabled) { background: var(--ndt-f5-navy-soft); }
+.ndt-tenant-access-read-model.tenant-face-detail .smart-camera__controls .ndt-f5-button:disabled { opacity: 1; background: var(--ndt-f5-surface-muted); border-color: var(--ndt-f5-line-strong); color: var(--ndt-f5-neutral); }
+.ndt-tenant-access-read-model.tenant-face-detail [data-camera-start]::before { content: '📷'; margin-right: .5em; }
+.ndt-tenant-access-read-model.tenant-face-detail [data-camera-start][aria-pressed='true']::before { content: '■'; }
+@media (max-width: 800px) { .ndt-tenant-access-read-model.tenant-face-detail .tenant-face-workspace { grid-template-columns: 1fr; } }
+.ndt-tenant-access-read-model .tenant-smart-panel { border-top: 3px solid var(--ndt-f5-line-strong); }
+.ndt-tenant-access-read-model .tenant-smart-panel--ready { border-top-color: var(--ndt-f5-success); }
+.ndt-tenant-access-read-model .tenant-smart-panel--pending { border-top-color: var(--ndt-f5-pending); }
+.ndt-tenant-access-read-model .tenant-smart-panel h2 { font-size: 1.25rem; }
+.ndt-tenant-access-read-model .tenant-smart-panel .ndt-f5-button { margin-top: .75rem; }
+.ndt-tenant-access-read-model .tenant-smart-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0 0; }
+.ndt-tenant-access-read-model .tenant-smart-facts dt { color: var(--ndt-f5-text-muted); font-size: .875rem; }
+.ndt-tenant-access-read-model .tenant-smart-facts dd { margin: .25rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.ndt-tenant-access-read-model .tenant-permission-card { min-width: 0; }
+.ndt-tenant-access-read-model .tenant-permission-card__head { align-items: center; display: flex; gap: .75rem; justify-content: space-between; }
+.ndt-tenant-access-read-model .tenant-permission-card__title { align-items: center; display: flex; gap: .7rem; min-width: 0; }
+.ndt-tenant-access-read-model .tenant-permission-card__title h2 { margin: 0; }
+.ndt-tenant-access-read-model .tenant-permission-card__icon { align-items: center; background: #edf5f8; border-radius: .65rem; color: #216b83; display: inline-flex; flex: 0 0 2.35rem; font-size: 1.15rem; height: 2.35rem; justify-content: center; width: 2.35rem; }
+.ndt-tenant-access-read-model .tenant-permission-card.tenant-smart-panel--ready .tenant-permission-card__icon { background: #e3f3ed; color: #176447; }
+.ndt-tenant-access-read-model .tenant-permission-card__rights { display: grid; gap: .8rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__rights .tenant-smart-facts + .tenant-smart-facts { border-top: 1px solid var(--ndt-f5-line); padding-top: .8rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__confirmation { align-items: center; color: #176447; display: flex; font-size: .9rem; font-weight: 650; gap: .45rem; margin: 1rem 0 0; }
+.ndt-tenant-access-read-model .tenant-permission-card__confirmation span { align-items: center; background: #d9eee3; border-radius: 50%; display: inline-flex; flex: 0 0 1.25rem; height: 1.25rem; justify-content: center; }
+.ndt-tenant-access-read-model .tenant-smart-facts--ineffective { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ndt-tenant-access-read-model .tenant-permission-card__reason { background: #fff8e7; border-left: 3px solid var(--ndt-f5-pending); margin-top: 1rem; padding: .75rem .85rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__reason strong { font-size: .9rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__reason p, .ndt-tenant-access-read-model .tenant-permission-card__support { color: var(--tenant-access-muted); font-size: .875rem; line-height: 1.5; margin: .3rem 0 0; }
+.ndt-tenant-access-read-model .tenant-permission-card__support { margin-top: .8rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__empty { align-items: flex-start; display: flex; gap: .75rem; margin-top: 1rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__empty h3 { font-size: 1rem; margin: .1rem 0 .35rem; }
+.ndt-tenant-access-read-model .tenant-permission-card__empty p { color: var(--tenant-access-muted); font-size: .9rem; line-height: 1.5; margin: 0; }
+.ndt-tenant-access-read-model .tenant-access-filter { padding: 1rem; }
+.ndt-f5.ndt-tenant-access-read-model .tenant-access-filter { gap: .75rem; background: var(--ndt-f5-surface-muted); }
+.ndt-f5.ndt-tenant-access-read-model .tenant-access-filter > .ndt-f5-field { flex: 1 1 145px; }
+.ndt-f5.ndt-tenant-access-read-model .tenant-access-filter .ndt-f5-filter__actions { align-items: end; }
+.ndt-f5.ndt-tenant-access-read-model .tenant-face-workspace h3 { margin: 0 0 .5rem; font-size: 1.1rem; }
+@media (max-width: 1050px) { .ndt-tenant-access-read-model .tenant-smart-facts { grid-template-columns: 1fr; } }
+.tenant-face-detail .tenant-face-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem; padding: 1.25rem 1.5rem; align-items: center; }
+.tenant-face-detail .tenant-face-summary__intro { display: flex; gap: 1rem; align-items: flex-start; }
+.tenant-face-detail .tenant-face-summary__symbol { flex: 0 0 auto; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--ndt-f5-radius-sm); background: var(--ndt-f5-navy-soft); color: var(--ndt-f5-navy); font-size: 1.5rem; }
+.tenant-face-detail .tenant-face-summary h2, .tenant-face-detail .tenant-face-guide h2 { margin: 0 0 .65rem; font-size: 1.25rem; }
+.tenant-face-detail .tenant-face-summary p { margin: .6rem 0 0; color: var(--ndt-f5-text-muted); }
+.tenant-face-detail .tenant-face-summary__details { min-width: 0; border-left: 1px solid var(--ndt-f5-line); padding-left: 1.5rem; }
+.tenant-face-detail .tenant-face-summary__person { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.tenant-face-detail .tenant-face-summary__person .smart-profile-photo { width: 3rem; height: 3rem; object-fit: cover; }
+.tenant-face-detail .tenant-face-summary__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+.tenant-face-detail .tenant-face-summary__facts dt { color: var(--ndt-f5-text-muted); font-size: .875rem; }
+.tenant-face-detail .tenant-face-summary__facts dd { margin: .3rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.tenant-face-detail .tenant-face-summary__facts small { display: block; margin-top: .25rem; font-size: .8125rem; color: var(--ndt-f5-text-muted); font-weight: 400; }
+.tenant-face-detail .tenant-face-value--good { color: var(--ndt-f5-success); }
+.tenant-face-detail .tenant-face-value--pending { color: var(--ndt-f5-pending); }
+.tenant-face-detail .tenant-face-guide { padding: 1.5rem; }
+.tenant-face-detail .tenant-face-guide__steps { display: grid; gap: 1rem; margin: 1rem 0; padding-left: 1.5rem; }
+.tenant-face-detail .tenant-face-guide__steps li { padding-left: .35rem; }
+.tenant-face-detail .tenant-face-guide__steps li::marker { color: var(--ndt-f5-navy); font-weight: 700; }
+.tenant-face-detail .tenant-face-guide p { margin: .35rem 0 0; color: var(--ndt-f5-text-muted); font-size: .9375rem; }
+.tenant-face-detail .tenant-face-guide__consent { padding-top: 1rem; border-top: 1px solid var(--ndt-f5-line); }
+.tenant-face-detail .tenant-face-camera-icon { display: block; width: 3rem; height: 3rem; margin: 0 auto .75rem; }
+.tenant-face-detail .smart-camera__placeholder strong { display: block; color: var(--ndt-f5-surface); font-size: 1.1rem; }
+.tenant-face-detail .smart-camera__placeholder p { margin: .5rem 0 0; }
+@media (max-width: 1100px) { .tenant-face-detail .tenant-face-summary { grid-template-columns: 1fr; } .tenant-face-detail .tenant-face-summary__details { border-left: 0; border-top: 1px solid var(--ndt-f5-line); padding: 1rem 0 0; } }
+@media (max-width: 800px) { .ndt-tenant-access-read-model.tenant-face-detail .tenant-face-workspace { grid-template-columns: 1fr; } .tenant-face-detail .tenant-face-summary__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-overview { display: block; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace { min-height: 0; padding: clamp(1rem, 1.5vw, 1.5rem); }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state { border-bottom: 1px solid var(--ndt-f5-line); display: flex; justify-content: flex-end; padding-bottom: .8rem; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__lead { color: var(--tenant-access-muted); font-size: 1rem; margin: 1.15rem 0 0; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__rights { margin-top: 1rem; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts { background: var(--ndt-f5-surface-muted); border-radius: var(--ndt-f5-radius-sm); gap: 1rem; padding: 1rem 1.15rem; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts--ineffective { margin-top: 1.25rem; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__empty { margin: 2.25rem auto; max-width: 38rem; text-align: center; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__empty h3 { font-size: 1.15rem; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__breadcrumb { align-items: center; color: var(--tenant-access-muted); display: flex; flex-wrap: wrap; font-size: .875rem; gap: .45rem; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__breadcrumb a { color: var(--ndt-f5-navy); text-decoration: none; }
+.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__breadcrumb a:hover { text-decoration: underline; }
+@media (min-width: 1440px) { .tenant-ui:has(.tenant-face-detail) { max-width: 1540px; } }
+
+/* TENANT-ACCESS-RIGHTS-UI-01 — chỉ áp dụng cho trang quyền ra vào của tenant. */
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions {
+    --tenant-permission-teal: #075a60;
+    --tenant-permission-teal-light: #d5f3f1;
+    width: 100%;
+    padding: 18px clamp(18px, 2.6vw, 42px) 36px;
+    overflow-x: clip;
+    background: #f2f6f5;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions > .ndt-f5-container {
+    width: min(100%, 1560px);
+    max-width: 1560px;
+    margin-inline: auto;
+    gap: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__header {
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__header .ndt-f5-eyebrow {
+    margin: 0 0 7px;
+    color: #08747a;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .15em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__header .ndt-f5-page-header__title {
+    color: #163638;
+    font-size: clamp(30px, 2.2vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -.03em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-smart-permissions__header .ndt-f5-page-header__description {
+    max-width: 760px;
+    margin-top: 9px;
+    color: #829596;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace {
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #dce7e5;
+    border-top: 0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 14px 38px rgba(12, 57, 60, .07);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 24px 26px;
+    border: 0;
+    color: #fff;
+    background: var(--tenant-permission-teal);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state--inactive {
+    background: #6d5318;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state--empty {
+    background: #33465e;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__icon {
+    display: inline-grid;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 14px;
+    color: #fff;
+    background: rgba(255, 255, 255, .12);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state-copy {
+    min-width: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--tenant-permission-teal-light);
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state--inactive .tenant-permission-workspace__eyebrow {
+    color: #fff0c7;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state--empty .tenant-permission-workspace__eyebrow {
+    color: #dce7f3;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__status-label {
+    display: block;
+    width: fit-content;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state .tenant-permission-card__confirmation,
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state .tenant-permission-workspace__lead {
+    margin: 6px 0 0;
+    color: var(--tenant-permission-teal-light);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state--inactive .tenant-permission-workspace__lead {
+    color: #fff0c7;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state--empty .tenant-permission-workspace__lead {
+    color: #dce7f3;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state .tenant-permission-card__confirmation > span {
+    display: none;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__rights {
+    margin: 0;
+    padding: 20px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts,
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts--ineffective {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 20px;
+    background: transparent;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__rights .tenant-smart-facts {
+    padding: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts > div {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid #dce7e5;
+    border-radius: 12px;
+    background: #f8fbfa;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts dt {
+    color: #829596;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts dd {
+    margin-top: 6px;
+    color: #163638;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-card__reason {
+    margin: 0 20px 12px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-card__support {
+    margin: 0 20px 20px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__empty {
+    max-width: none;
+    margin: 0;
+    padding: 20px 24px;
+    text-align: left;
+}
+
+@media (max-width: 700px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions {
+        padding: 16px 14px 30px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__state {
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace__icon {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts,
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-smart-facts--ineffective {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__rights {
+        padding: 16px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-workspace .tenant-permission-card__rights .tenant-smart-facts {
+        padding: 0;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-card__reason {
+        margin-inline: 16px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-smart-permissions .tenant-permission-card__support {
+        margin: 0 16px 16px;
+    }
+}
+.tenant-face-unavailable__card { padding: clamp(1.25rem, 2vw, 2rem); }
+.tenant-face-unavailable__head { align-items: flex-start; display: grid; gap: 1rem; grid-template-columns: auto minmax(0, 1fr) auto; }
+.tenant-face-unavailable__icon { align-items: center; background: #fff8e7; border-radius: .8rem; color: var(--ndt-f5-pending); display: inline-flex; height: 3rem; justify-content: center; width: 3rem; }
+.tenant-face-unavailable__icon svg { height: 1.55rem; width: 1.55rem; }
+.tenant-face-unavailable__head h2 { margin: .1rem 0 .4rem; }
+.tenant-face-unavailable__head p { color: var(--ndt-f5-text-muted); line-height: 1.5; margin: 0; max-width: 52rem; }
+.tenant-face-unavailable__facts { border-top: 1px solid var(--ndt-f5-line); margin-top: 1.5rem; padding-top: 1.25rem; }
+.tenant-face-unavailable__facts h3 { font-size: 1rem; margin: 0 0 .85rem; }
+.tenant-face-unavailable__facts dl { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.tenant-face-unavailable__facts dl > div { background: var(--ndt-f5-surface-muted); border-radius: var(--ndt-f5-radius-sm); padding: .85rem 1rem; }
+.tenant-face-unavailable__facts dt { color: var(--ndt-f5-text-muted); font-size: .82rem; }
+.tenant-face-unavailable__facts dd { font-weight: 650; line-height: 1.45; margin: .3rem 0 0; }
+.tenant-face-unavailable__footer { align-items: center; border-top: 1px solid var(--ndt-f5-line); display: flex; gap: 1rem; justify-content: space-between; margin-top: 1.5rem; padding-top: 1.25rem; }
+.tenant-face-unavailable__footer p { color: var(--ndt-f5-text-muted); margin: 0; max-width: 42rem; }
+@media (max-width: 700px) { .tenant-face-unavailable__head { grid-template-columns: auto minmax(0, 1fr); } .tenant-face-unavailable__head .ndt-f5-badge { grid-column: 2; justify-self: start; } .tenant-face-unavailable__facts dl { grid-template-columns: 1fr; } .tenant-face-unavailable__footer { align-items: stretch; flex-direction: column; } .tenant-face-unavailable__footer .ndt-f5-actions { width: 100%; } .tenant-face-unavailable__footer .ndt-f5-button { flex: 1; } }
+.tenant-face-detail .tenant-face-summary { display: grid; gap: 1.25rem; grid-template-columns: minmax(16rem, 1fr) auto; padding: 1.5rem; }
+.tenant-face-detail .tenant-face-summary__intro { align-items: center; }
+.tenant-face-detail .tenant-face-summary__intro .smart-profile-photo { height: 3.5rem; width: 3.5rem; }
+.tenant-face-detail .tenant-face-summary__eyebrow { color: var(--ndt-f5-text-muted); font-size: .72rem; font-weight: 750; letter-spacing: .08em; margin: 0 0 .3rem; }
+.tenant-face-detail .tenant-face-summary__intro h2 { margin: 0; }
+.tenant-face-detail .tenant-face-summary__intro p:not(.tenant-face-summary__eyebrow) { margin: .35rem 0 0; }
+.tenant-face-detail .tenant-face-summary__state { align-self: start; }
+.tenant-face-detail .tenant-face-summary__facts { border: 0; grid-column: 1 / -1; padding: 0; }
+.tenant-face-detail .tenant-face-summary__message { border-top: 1px solid var(--ndt-f5-line); grid-column: 1 / -1; margin: 0; padding-top: 1rem; }
+.tenant-face-detail .tenant-face-enrollment__camera { width: 100%; }
+.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__viewport { aspect-ratio: 16 / 8; max-height: 40rem; min-height: 26rem; overflow: hidden; }
+.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__placeholder, .tenant-face-detail .tenant-face-enrollment__camera .smart-camera__preview { inset: 0; position: absolute; }
+.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__preview { display: block; height: 100%; object-fit: cover; width: 100%; }
+.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__controls { align-items: center; display: flex; flex: 0 0 auto; gap: 1rem; justify-content: space-between; padding: 1rem 1.25rem; position: relative; z-index: 1; }
+.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__status { margin: 0; }
+.tenant-face-detail .tenant-face-guidance { display: grid; gap: 1rem; }
+.tenant-face-detail .tenant-face-guidance__steps { counter-reset: tenant-face-step; display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.tenant-face-detail .tenant-face-guidance__steps li { background: var(--ndt-f5-surface); border: 1px solid var(--ndt-f5-line); border-radius: var(--ndt-f5-radius-sm); display: grid; gap: .35rem; padding: 1rem; }
+.tenant-face-detail .tenant-face-guidance__steps li::before { color: var(--ndt-f5-navy); content: counter(tenant-face-step); counter-increment: tenant-face-step; font-size: .8rem; font-weight: 800; }
+.tenant-face-detail .tenant-face-guidance__steps span, .tenant-face-detail .tenant-face-guidance__consent p { color: var(--ndt-f5-text-muted); font-size: .9rem; line-height: 1.45; }
+.tenant-face-detail .tenant-face-guidance__consent { background: var(--ndt-f5-surface-muted); border: 1px solid var(--ndt-f5-line); border-radius: var(--ndt-f5-radius-sm); padding: 1rem 1.15rem; }
+.tenant-face-detail .tenant-face-guidance__consent p { margin: .45rem 0 0; }
+@media (max-width: 800px) { .tenant-face-detail .tenant-face-summary { grid-template-columns: 1fr; } .tenant-face-detail .tenant-face-summary__state { justify-self: start; } .tenant-face-detail .tenant-face-enrollment__camera .smart-camera__viewport { min-height: 19rem; } .tenant-face-detail .tenant-face-enrollment__camera .smart-camera__controls { align-items: stretch; flex-direction: column; } .tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions { width: 100%; } .tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions .ndt-f5-button { flex: 1; } .tenant-face-detail .tenant-face-guidance__steps { grid-template-columns: 1fr; } }
+
+/* TENANT-FACE-ID-UI-01 — chỉ áp dụng cho chi tiết Face ID của tenant. */
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail {
+    width: 100%;
+    padding: 18px clamp(18px, 2.6vw, 42px) 38px;
+    overflow-x: clip;
+    background: #f2f6f5;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail > .ndt-f5-container {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+    width: min(100%, 1320px);
+    max-width: 1320px;
+    margin-inline: auto;
+    gap: 22px;
+    align-items: stretch;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-detail__header {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    margin-bottom: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-detail__header .ndt-f5-eyebrow {
+    margin: 0 0 7px;
+    color: #08747a;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .15em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-detail__header .ndt-f5-page-header__title {
+    color: #163638;
+    font-size: clamp(30px, 2.2vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -.03em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-detail__header .ndt-f5-page-header__description {
+    max-width: 720px;
+    margin-top: 9px;
+    color: #829596;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: center;
+    padding: 22px;
+    border: 1px solid #dce7e5;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(12, 57, 60, .06);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__intro {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 16px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__intro .smart-profile-photo {
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
+    border: 3px solid #e5f1ef;
+    border-radius: 16px;
+    object-fit: cover;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__eyebrow {
+    margin: 0 0 4px;
+    color: #08747a;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: .1em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__intro h2 {
+    margin: 0;
+    color: #163638;
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -.015em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__intro p:not(.tenant-face-summary__eyebrow) {
+    margin: 5px 0 0;
+    color: #829596;
+    font-size: 13px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__state {
+    align-self: center;
+    justify-self: end;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__state .ndt-f5-badge {
+    min-height: 30px;
+    padding-inline: 11px;
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts > div {
+    min-width: 0;
+    min-height: 96px;
+    padding: 14px 16px;
+    border: 1px solid #dce7e5;
+    border-radius: 12px;
+    background: #f8fbfa;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts dt {
+    color: #829596;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts dd {
+    margin: 7px 0 0;
+    color: #163638;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts small {
+    display: block;
+    margin-top: 4px;
+    color: #829596;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__message {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 13px 15px;
+    border: 0;
+    border-radius: 10px;
+    color: #536d70;
+    background: #edf5f3;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    align-self: stretch;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #273a47;
+    border-radius: 16px;
+    background: #101820;
+    box-shadow: 0 16px 36px rgba(13, 25, 34, .14);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__viewport {
+    position: relative;
+    width: 100%;
+    min-height: 420px;
+    max-height: none;
+    flex: 1 1 auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #101820;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 24px;
+    color: #b9c8cf;
+    text-align: center;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__placeholder strong {
+    color: #fff;
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__placeholder p {
+    margin: 7px 0 0;
+    color: #a8bac2;
+    font-size: 13px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-camera-icon {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 12px;
+    color: #d5f3f1;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #101820;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__preview[hidden] {
+    display: none;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__controls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-top: 1px solid #dce7e5;
+    background: #fff;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__status {
+    min-width: 0;
+    margin: 0;
+    color: #536d70;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions {
+    flex: 0 0 auto;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance {
+    display: grid;
+    min-width: 0;
+    height: 100%;
+    align-content: start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #dce7e5;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps {
+    counter-reset: tenant-face-step;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps li {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 13px 14px;
+    border: 1px solid #dce7e5;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps li::before {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    margin-bottom: 4px;
+    place-items: center;
+    border-radius: 8px;
+    color: #08747a;
+    background: #e1f1ef;
+    content: counter(tenant-face-step, decimal-leading-zero);
+    counter-increment: tenant-face-step;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps strong {
+    color: #163638;
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps span {
+    color: #829596;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__consent {
+    margin-top: auto;
+    padding: 12px 14px;
+    border: 1px solid #dce7e5;
+    border-radius: 12px;
+    background: #f8fbfa;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__consent p {
+    margin: 5px 0 0;
+    color: #6f8385;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (max-width: 1050px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail > .ndt-f5-container {
+        grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__viewport {
+        min-height: 360px;
+    }
+}
+
+@media (max-width: 900px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 780px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail > .ndt-f5-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail :is(.tenant-face-detail__header, .tenant-face-summary) {
+        grid-column: 1;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance {
+        height: auto;
+    }
+}
+
+@media (max-width: 700px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail {
+        padding: 16px 14px 30px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail > .ndt-f5-container {
+        gap: 18px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__state {
+        justify-self: start;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__facts > div {
+        min-height: 0;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__viewport {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .smart-camera__controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions {
+        width: 100%;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions .ndt-f5-button {
+        flex: 1 1 0;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-guidance__steps li {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__intro {
+        align-items: flex-start;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-summary__intro .smart-profile-photo {
+        width: 56px;
+        height: 56px;
+        flex-basis: 56px;
+        border-radius: 13px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-face-detail .tenant-face-enrollment__camera .ndt-f5-actions .ndt-f5-button {
+        width: 100%;
+    }
+}
+
+/* TENANT-ACCESS-HISTORY-UI-01 — chỉ áp dụng cho lịch sử ra vào của tenant. */
+.ndt-f5.ndt-tenant-access-read-model.tenant-history {
+    --tenant-history-teal: #08747a;
+    --tenant-history-ink: #163638;
+    --tenant-history-text: #536d70;
+    --tenant-history-muted: #829596;
+    --tenant-history-line: #dce7e5;
+    width: 100%;
+    padding: 0 clamp(18px, 2.6vw, 32px) 32px;
+    overflow-x: clip;
+    background: #f2f6f5;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history > .ndt-f5-container {
+    width: min(100%, 1280px);
+    max-width: 1280px;
+    margin-inline: auto;
+    gap: var(--ndt-f5-space-6);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__header {
+    align-items: flex-start;
+    margin-bottom: 0;
+    padding: 22px 24px;
+    border: 1px solid var(--tenant-history-line);
+    border-radius: var(--ndt-f5-radius-lg);
+    background: #edf7f6;
+    box-shadow: 0 8px 24px rgba(20, 36, 59, .045);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__header .ndt-f5-eyebrow {
+    margin: 0 0 7px;
+    color: var(--tenant-history-teal);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .15em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__header .ndt-f5-page-header__title {
+    color: var(--ndt-f5-navy);
+    font-size: var(--ndt-f5-text-2xl);
+    line-height: 1.12;
+    letter-spacing: -.025em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__header .ndt-f5-page-header__description {
+    max-width: 68ch;
+    margin-top: var(--ndt-f5-space-2);
+    color: var(--ndt-f5-text-muted);
+    font-size: var(--ndt-f5-text-sm);
+    line-height: 1.6;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--ndt-f5-space-3);
+    align-items: end;
+    padding: var(--ndt-f5-space-4);
+    border: 1px solid var(--ndt-f5-line);
+    border-radius: var(--ndt-f5-radius-lg);
+    background: var(--ndt-f5-surface);
+    box-shadow: var(--ndt-f5-shadow);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter > .ndt-f5-field {
+    min-width: 0;
+    margin: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-label {
+    margin-bottom: 6px;
+    color: #5f7678;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-control {
+    width: 100%;
+    min-height: var(--ndt-f5-control);
+    border-color: var(--ndt-f5-line);
+    background: var(--ndt-f5-surface);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-filter__actions {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    padding-top: 2px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-button {
+    min-height: 42px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-button--primary {
+    border-color: var(--ndt-f5-orange);
+    background: var(--ndt-f5-orange);
+    color: #fff;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-button--primary:hover {
+    border-color: var(--ndt-f5-orange-hover);
+    background: var(--ndt-f5-orange-hover);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-button--secondary {
+    border-color: var(--ndt-f5-line-strong);
+    background: transparent;
+    color: var(--ndt-f5-navy);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__list-card {
+    overflow: hidden;
+    border: 1px solid var(--ndt-f5-line);
+    border-radius: var(--ndt-f5-radius-lg);
+    background: var(--ndt-f5-surface);
+    box-shadow: var(--ndt-f5-shadow);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__section-head {
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--ndt-f5-line);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__section-head h2 {
+    color: var(--ndt-f5-navy);
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -.015em;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-count {
+    padding: 5px 10px;
+    border: 1px solid var(--tenant-history-line);
+    color: var(--tenant-history-teal);
+    background: #fff;
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table-wrap {
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: var(--ndt-f5-surface);
+    box-shadow: none;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__col-time { width: 20%; }
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__col-room { width: 27%; }
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__col-direction { width: 17%; }
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__col-result { width: 19%; }
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__col-method { width: 17%; }
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table th {
+    padding: 12px 20px;
+    border: 0;
+    border-bottom: 1px solid var(--tenant-history-line);
+    color: #14243b;
+    background: #edf3f3;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .065em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table td {
+    padding: 13px 20px;
+    border: 0;
+    border-bottom: 1px solid var(--tenant-history-line);
+    color: var(--tenant-history-text);
+    font-size: 14px;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table tbody tr:nth-child(even) {
+    background: #fbfdfc;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table tbody tr:hover {
+    background: #f6faf9;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__list-card > .ndt-f5-empty {
+    min-height: 0;
+    padding: 28px 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ndt-f5-surface);
+    box-shadow: none;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table td > strong {
+    color: var(--tenant-history-ink);
+    font-weight: 800;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-note {
+    color: var(--tenant-history-muted);
+    font-size: 12px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-status i {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-status--success { color: #217d70; }
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-status--danger { color: #b45f59; }
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-status--info { color: #4e8790; }
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--ndt-f5-line);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination > p {
+    margin: 0;
+    color: var(--tenant-history-muted);
+    font-size: 13px;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination > p strong {
+    color: var(--tenant-history-ink);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__nav a,
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__current,
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__ellipsis {
+    display: inline-flex;
+    min-width: 36px;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border: 1px solid var(--tenant-history-line);
+    border-radius: 9px;
+    color: var(--tenant-history-teal);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__nav a:hover {
+    border-color: #9fc6c2;
+    background: #edf7f5;
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__current {
+    border-color: var(--tenant-history-teal);
+    color: #fff;
+    background: var(--tenant-history-teal);
+}
+
+.ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__ellipsis {
+    border-color: transparent;
+    color: var(--tenant-history-muted);
+    background: transparent;
+}
+
+@media (max-width: 1180px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history {
+        padding: 16px 14px 30px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__header {
+        padding: 18px;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-filter__actions {
+        align-items: stretch;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-button {
+        flex: 1;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table-wrap {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table colgroup {
+        display: none;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table tr {
+        border: 1px solid var(--tenant-history-line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 8px 22px rgba(12, 57, 60, .04);
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #edf2f1;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history-pagination__nav {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 520px) {
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-access-filter .ndt-f5-filter__actions {
+        flex-direction: column;
+    }
+
+    .ndt-f5.ndt-tenant-access-read-model.tenant-history .tenant-history__section-head {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }

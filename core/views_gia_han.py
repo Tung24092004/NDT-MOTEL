@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 from core.quy_tac_nghiep_vu import (
     contract_is_current, permission_binding_is_valid, eligible_permissions,
@@ -41,6 +42,8 @@ from core.dich_vu.ngay_thue import tinh_ngay_ket_thuc_theo_thang
 from core.dich_vu.vong_doi_hop_dong import gan_trang_thai_hien_thi_hop_dong
 from core.dich_vu.phu_luc_hop_dong import tao_phu_luc_gia_han
 from core.dich_vu.hop_dong import room_contract_range_conflicts
+from core.dich_vu.thong_bao import create_notification
+from core.dich_vu.thong_bao_quan_tri import notify_admin_event
 
 
 def xu_ly_yeu_cau_gia_han(request, id):
@@ -213,6 +216,7 @@ def xu_ly_yeu_cau_gia_han(request, id):
                 hop_dong.ngay_bat_dau,
                 ngay_ket_thuc_moi,
                 exclude_contract_id=hop_dong.id,
+                exclude_booking_id=hop_dong.dat_phong_id,
             ):
                 messages.error(
                     request,
@@ -363,18 +367,19 @@ def xu_ly_yeu_cau_gia_han(request, id):
             # THÔNG BÁO NGƯỜI THUÊ
             # ---------------------------------------------
 
-            thong_bao_moi = ThongBao.objects.create(
-                nguoi_thue=nguoi_thue,
-                tieu_de="Yêu cầu gia hạn hợp đồng đã được duyệt",
-                noi_dung=(
+            thong_bao_moi, _ = create_notification(
+                recipient=nguoi_thue,
+                title="Yêu cầu gia hạn hợp đồng đã được duyệt",
+                text=(
                     f"Yêu cầu gia hạn hợp đồng "
                     f"{hop_dong.so_hop_dong} thêm "
                     f"{yeu_cau.so_thang_gia_han} tháng đã được duyệt. "
                     f"Thời hạn mới của hợp đồng là đến ngày "
                     f"{ngay_ket_thuc_moi.strftime('%d/%m/%Y')}."
                 ),
-                loai="hop_dong",
-                muc_do="quan_trong",
+                notice_type="hop_dong",
+                priority="quan_trong",
+                url=reverse("chi_tiet_hop_dong_cua_toi", args=[hop_dong.id]),
             )
 
             # ---------------------------------------------
@@ -462,17 +467,18 @@ def xu_ly_yeu_cau_gia_han(request, id):
                 ]
             )
 
-            thong_bao_moi = ThongBao.objects.create(
-                nguoi_thue=nguoi_thue,
-                tieu_de="Yêu cầu gia hạn hợp đồng bị từ chối",
-                noi_dung=(
+            thong_bao_moi, _ = create_notification(
+                recipient=nguoi_thue,
+                title="Yêu cầu gia hạn hợp đồng bị từ chối",
+                text=(
                     f"Yêu cầu gia hạn hợp đồng "
                     f"{hop_dong.so_hop_dong} thêm "
                     f"{yeu_cau.so_thang_gia_han} tháng đã bị từ chối. "
                     f"Lý do: {ly_do_tu_choi}"
                 ),
-                loai="hop_dong",
-                muc_do="quan_trong",
+                notice_type="hop_dong",
+                priority="quan_trong",
+                url=reverse("chi_tiet_hop_dong_cua_toi", args=[hop_dong.id]),
             )
 
             ghi_nhat_ky(
@@ -567,7 +573,7 @@ def gui_yeu_cau_gia_han(request, id):
 
     # Đồng bộ trạng thái trước khi kiểm tra nghiệp vụ.
     if request.method == "POST":
-        cap_nhat_trang_thai_hop_dong(hop_dong)
+        hop_dong = cap_nhat_trang_thai_hop_dong(hop_dong)
     else:
         gan_trang_thai_hien_thi_hop_dong(hop_dong)
 
@@ -816,10 +822,10 @@ def gui_yeu_cau_gia_han(request, id):
             # THÔNG BÁO XÁC NHẬN CHO NGƯỜI THUÊ
             # -------------------------------------------------
 
-            ThongBao.objects.create(
-                nguoi_thue=nguoi_thue,
-                tieu_de="Đã gửi yêu cầu gia hạn hợp đồng",
-                noi_dung=(
+            create_notification(
+                recipient=nguoi_thue,
+                title="Đã gửi yêu cầu gia hạn hợp đồng",
+                text=(
                     f"Yêu cầu gia hạn hợp đồng "
                     f"{hop_dong_khoa.so_hop_dong} thêm "
                     f"{so_thang_gia_han} tháng đã được gửi. "
@@ -827,11 +833,24 @@ def gui_yeu_cau_gia_han(request, id):
                     f"{ngay_ket_thuc_de_xuat.strftime('%d/%m/%Y')}. "
                     f"Vui lòng chờ quản trị viên xử lý."
                 ),
-                loai="hop_dong",
-                muc_do="binh_thuong",
-                ma_tham_chieu=(
+                notice_type="hop_dong",
+                priority="binh_thuong",
+                reference=(
                     f"GH_{yeu_cau.id}_GUI"
                 ),
+                url=reverse("chi_tiet_hop_dong_cua_toi", args=[hop_dong_khoa.id]),
+            )
+
+            notify_admin_event(
+                reference=f"RENEWAL_REQUEST:{yeu_cau.id}:SUBMITTED",
+                notification_type="hop_dong",
+                title="Yêu cầu gia hạn hợp đồng mới",
+                text=(
+                    f"{nguoi_thue.ho_ten} đã gửi yêu cầu gia hạn hợp đồng "
+                    f"{hop_dong_khoa.so_hop_dong} thêm {so_thang_gia_han} tháng, "
+                    f"đến ngày {ngay_ket_thuc_de_xuat.strftime('%d/%m/%Y')}."
+                ),
+                url=reverse("chi_tiet_hop_dong", args=[hop_dong_khoa.id]),
             )
 
             # -------------------------------------------------
@@ -959,18 +978,30 @@ def huy_yeu_cau_gia_han(request, id):
             # THÔNG BÁO
             # -------------------------------------------------
 
-            ThongBao.objects.create(
-                nguoi_thue=nguoi_thue,
-                tieu_de="Đã hủy yêu cầu gia hạn hợp đồng",
-                noi_dung=(
+            create_notification(
+                recipient=nguoi_thue,
+                title="Đã hủy yêu cầu gia hạn hợp đồng",
+                text=(
                     f"Bạn đã hủy yêu cầu gia hạn hợp đồng "
                     f"{hop_dong.so_hop_dong}."
                 ),
-                loai="hop_dong",
-                muc_do="binh_thuong",
-                ma_tham_chieu=(
+                notice_type="hop_dong",
+                priority="binh_thuong",
+                reference=(
                     f"GH_{yeu_cau.id}_HUY"
                 ),
+                url=reverse("chi_tiet_hop_dong_cua_toi", args=[hop_dong.id]),
+            )
+
+            notify_admin_event(
+                reference=f"RENEWAL_REQUEST:{yeu_cau.id}:CANCELLED",
+                notification_type="hop_dong",
+                title="Yêu cầu gia hạn đã được hủy",
+                text=(
+                    f"{nguoi_thue.ho_ten} đã hủy yêu cầu gia hạn hợp đồng "
+                    f"{hop_dong.so_hop_dong}."
+                ),
+                url=reverse("chi_tiet_hop_dong", args=[hop_dong.id]),
             )
 
             # -------------------------------------------------

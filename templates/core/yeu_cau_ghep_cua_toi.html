@@ -1,15 +1,678 @@
-{% extends "core/tenant_base.html" %}{% load static %}
-{% block title %}{% if admin_mode %}Quản lý yêu cầu ở ghép{% else %}Yêu cầu ở ghép{% endif %} - NDT MOTEL{% endblock %}{% block page_title %}{% if admin_mode %}Quản lý yêu cầu ở ghép{% else %}Yêu cầu ở ghép{% endif %}{% endblock %}
-{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">{% endblock %}
+
+{% extends "core/tenant_base.html" %}
+{% load static %}
+
+{% block title %}{% if admin_mode %}Quản lý yêu cầu ở ghép{% else %}Yêu cầu ở ghép{% endif %} - NDT MOTEL{% endblock %}
+
+{% block page_title %}{% if admin_mode %}Quản lý yêu cầu ở ghép{% else %}Yêu cầu ở ghép{% endif %}{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">
+
+<style>
+/* NDT MOTEL - Lịch sử yêu cầu ở ghép */
+.ndt-community-management .sg-compact {
+    --sg-primary: #087975;
+    --sg-text: #103642;
+    --sg-muted: #607986;
+    --sg-border: #d5e3e5;
+    --sg-soft: #eaf3f4;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    padding: 12px 18px;
+    margin: 0;
+    background: transparent !important;
+    color: var(--sg-text);
+}
+
+.sg-compact * {
+    box-sizing: border-box;
+}
+
+/* Tiêu đề */
+.sg-compact .sg-header,
+.sg-compact .sg-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.sg-compact h1 {
+    margin: 0 0 5px;
+    color: var(--sg-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.sg-compact h2 {
+    margin: 0;
+    color: var(--sg-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.sg-compact .sg-header p {
+    margin: 0;
+    color: var(--sg-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sg-compact .sg-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sg-compact .sg-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--sg-primary);
+    border-radius: 7px;
+    background: var(--sg-primary);
+    color: white !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sg-compact .sg-button:hover {
+    background: #056460;
+}
+
+/* Thông báo nghiệp vụ lưu trữ */
+.sg-compact .sg-archive {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 16px;
+    border: 1px solid #c9e0dd;
+    border-left: 3px solid var(--sg-primary);
+    border-radius: 9px;
+    background: #eff7f6;
+}
+
+.sg-compact .sg-archive-icon {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
+    border-radius: 8px;
+    background: #dcefeb;
+    color: var(--sg-primary);
+}
+
+.sg-compact .sg-archive strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--sg-primary);
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.sg-compact .sg-archive p {
+    margin: 0;
+    color: var(--sg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Khung danh sách */
+.sg-compact .sg-panel {
+    min-width: 0;
+    padding: 15px 17px;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+
+.sg-compact .sg-heading {
+    margin-bottom: 13px;
+}
+
+.sg-compact .sg-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--sg-muted);
+    font-size: 12px;
+}
+
+.sg-compact .sg-count strong {
+    color: var(--sg-primary);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* Bảng lịch sử */
+.sg-compact .sg-table-wrap {
+    width: 100%;
+    max-height: 60vh;
+    overflow: auto;
+    border: 1px solid var(--sg-border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+
+.sg-compact .sg-table {
+    display: table;
+    width: 100%;
+    min-width: 780px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+
+.sg-compact .sg-table th,
+.sg-compact .sg-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #dce7e9;
+    color: var(--sg-text);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.sg-compact .sg-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--sg-soft) !important;
+    color: #224e59 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.sg-compact .sg-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.sg-compact .sg-table tbody tr:hover td {
+    background: #f4f9f8;
+}
+
+.sg-compact .sg-table td::before {
+    display: none;
+    content: none;
+}
+
+.sg-compact .sg-table strong {
+    font-weight: 750;
+}
+
+.sg-compact .sg-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--sg-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Người đăng ký */
+.sg-compact .sg-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sg-compact .sg-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    background: #e7f2f1;
+    color: var(--sg-primary);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* Trạng thái hồ sơ */
+.sg-compact .sg-status .ndt-f5-badge {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.sg-compact .sg-link {
+    color: var(--sg-primary) !important;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sg-compact .sg-link:hover {
+    text-decoration: underline;
+}
+
+.sg-compact .sg-reason {
+    display: block;
+    margin-top: 5px;
+    color: #b42332;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Trạng thái không có dữ liệu */
+.sg-compact .sg-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 160px;
+    padding: 22px 15px;
+    border: 1px dashed var(--sg-border);
+    border-radius: 9px;
+    background: #f8fbfb;
+    text-align: center;
+}
+
+.sg-compact .sg-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    margin-bottom: 3px;
+    border-radius: 11px;
+    background: #e7f2f1;
+    color: var(--sg-primary);
+}
+
+.sg-compact .sg-empty-icon .sg-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.sg-compact .sg-empty strong {
+    color: var(--sg-text);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.sg-compact .sg-empty p {
+    margin: 0;
+    color: var(--sg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sg-compact :focus-visible {
+    outline: 2px solid var(--sg-primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 650px) {
+    .ndt-community-management .sg-compact {
+        padding: 10px;
+    }
+
+    .sg-compact h1 {
+        font-size: 23px;
+    }
+
+    .sg-compact .sg-panel {
+        padding: 12px;
+    }
+
+    .sg-compact .sg-button {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
 {% block tenant_content %}
-<div class="ndt-f5 ndt-community-management"><div class="community community--tenant" data-community-screen="sharing-list" data-admin-mode="{{ admin_mode|yesno:'true,false' }}">
-{% if admin_mode %}{% url 'dashboard_admin' as return_url %}{% include 'core/community/p6j_page_header.html' with breadcrumb='Khu quản trị / Ở ghép' title='Quản lý yêu cầu ở ghép' subtitle='Xem và xử lý các yêu cầu đang chờ trong toàn hệ thống.' action_url=return_url action_label='Về dashboard' %}{% else %}{% url 'tai_khoan' as return_url %}{% include 'core/community/p6j_page_header.html' with breadcrumb='Tổng quan / Lưu trú' title='Yêu cầu ở ghép' subtitle='Theo dõi yêu cầu tìm chỗ ở ghép đã gửi và các yêu cầu cần bạn phản hồi.' action_url=return_url action_label='Về tổng quan' %}{% endif %}
-<section class="community-stats" aria-label="Thống kê yêu cầu"><article class="ndt-f5-card community-stat community-stat--warning"><span>Chờ bạn xử lý</span><strong>{{ yeu_cau_can_duyet|length }}</strong></article>{% if not admin_mode %}<article class="ndt-f5-card community-stat"><span>Đã gửi</span><strong>{{ yeu_cau_da_gui|length }}</strong></article><article class="ndt-f5-card community-stat"><span>Đang chờ</span><strong>{{ so_yeu_cau_dang_cho }}</strong></article>{% endif %}</section>
-<section aria-labelledby="pending-sharing-title"><div class="community-section-head"><div><h2 id="pending-sharing-title">Yêu cầu chờ xét duyệt</h2><p class="community-muted">{% if admin_mode %}Admin có thể xử lý mọi yêu cầu đang chờ.{% else %}Chỉ các yêu cầu vào phòng do bạn đứng tên hợp đồng.{% endif %}</p></div></div>
-{% if yeu_cau_can_duyet %}<div class="community-card-list">{% for yc in yeu_cau_can_duyet %}<article class="ndt-f5-card community-card is-pending"><div class="community-card__head"><div><span class="community-eyebrow">Phòng {{ yc.hop_dong.dat_phong.phong.so_phong }}</span><h3>{{ yc.ho_ten }}</h3><p>Người gửi: {{ yc.nguoi_dang_ky.ho_ten }} · {{ yc.ngay_tao|date:'d/m/Y H:i' }}</p></div>{% include 'core/partials/community_status_badge.html' with sharing=yc %}</div><dl class="community-facts"><div><dt>Ngày dự kiến vào</dt><dd>{{ yc.ngay_du_kien_vao|date:'d/m/Y' }}</dd></div><div><dt>Điện thoại</dt><dd>{{ yc.so_dien_thoai|default:'Chưa cập nhật' }}</dd></div><div><dt>Quan hệ</dt><dd>{{ yc.quan_he|default:'Chưa cập nhật' }}</dd></div><div><dt>Chủ hợp đồng</dt><dd>{{ yc.hop_dong.dat_phong.nguoi_thue.ho_ten }}</dd></div></dl><div class="community-review-actions"><form method="post" action="{% url 'xu_ly_yeu_cau_ghep' yc.id %}" data-community-confirm data-confirm-danger="true" data-confirm-title="Từ chối yêu cầu" data-confirm-message="Yêu cầu sẽ chuyển sang trạng thái từ chối.">{% csrf_token %}<div class="ndt-f5-field"><label class="ndt-f5-label" for="reject-{{ yc.id }}">Lý do từ chối</label><input class="ndt-f5-control" id="reject-{{ yc.id }}" name="ly_do_tu_choi" required></div><button class="ndt-f5-button ndt-f5-button--danger" type="submit" name="hanh_dong" value="tu_choi" data-confirm-danger="true">Từ chối</button></form><div class="community-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_yeu_cau_ghep' yc.id %}">Chi tiết</a><form method="post" action="{% url 'xu_ly_yeu_cau_ghep' yc.id %}" data-community-confirm data-confirm-title="Duyệt yêu cầu" data-confirm-message="Backend sẽ kiểm tra lại hợp đồng và sức chứa trước khi thêm người vào phòng.">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--primary" type="submit" name="hanh_dong" value="duyet">Chấp nhận</button></form></div></div></article>{% endfor %}</div>
-{% else %}{% include 'core/community/p6j_empty_state.html' with title='Không có yêu cầu cần duyệt' description='Yêu cầu mới phù hợp với quyền của bạn sẽ xuất hiện tại đây.' %}{% endif %}</section>
-{% if not admin_mode %}<section aria-labelledby="sent-sharing-title"><div class="community-section-head"><div><h2 id="sent-sharing-title">Yêu cầu tôi đã gửi</h2><p class="community-muted">Lịch sử yêu cầu của tài khoản hiện tại</p></div></div>{% if yeu_cau_da_gui %}<div class="community-card-list">{% for yc in yeu_cau_da_gui %}<article class="ndt-f5-card community-card{% if yc.trang_thai == 'cho_duyet' %} is-pending{% endif %}"><div class="community-card__head"><div><span class="community-eyebrow">Phòng {{ yc.hop_dong.dat_phong.phong.so_phong }}</span><h3>{{ yc.ho_ten }}</h3><p>Gửi {{ yc.ngay_tao|date:'d/m/Y H:i' }}</p></div>{% include 'core/partials/community_status_badge.html' with sharing=yc %}</div><dl class="community-facts"><div><dt>Ngày dự kiến</dt><dd>{{ yc.ngay_du_kien_vao|date:'d/m/Y' }}</dd></div><div><dt>Chủ hợp đồng</dt><dd>{{ yc.hop_dong.dat_phong.nguoi_thue.ho_ten }}</dd></div></dl>{% if yc.trang_thai == 'tu_choi' and yc.ly_do_tu_choi %}<div class="community-callout community-callout--danger"><p><strong>Lý do từ chối:</strong> {{ yc.ly_do_tu_choi }}</p></div>{% endif %}<div class="community-card__footer"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_yeu_cau_ghep' yc.id %}">Xem chi tiết</a></div></article>{% endfor %}</div>{% else %}{% include 'core/community/p6j_empty_state.html' with title='Bạn chưa gửi yêu cầu nào' description='Yêu cầu đăng ký ở ghép của bạn sẽ hiển thị tại đây.' %}{% endif %}</section>{% endif %}
+<div class="ndt-f5 ndt-community-management">
+
+<div class="community community--tenant sg-compact"
+     data-community-screen="sharing-list"
+     data-admin-mode="{{ admin_mode|yesno:'true,false' }}">
+
+    <!-- Tiêu đề -->
+    <header class="sg-header">
+
+        <div>
+            <h1>
+                {% if admin_mode %}
+                    Quản lý yêu cầu ở ghép
+                {% else %}
+                    Yêu cầu ở ghép
+                {% endif %}
+            </h1>
+
+            <p>Tra cứu hồ sơ và kết quả xử lý yêu cầu ở ghép trước đây.</p>
+        </div>
+
+        {% if admin_mode %}
+
+            <a class="sg-button"
+               href="{% url 'quan_ly_yeu_cau_nguoi_o_cung' %}">
+
+                <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9" cy="8" r="3"/>
+                    <path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>
+                </svg>
+
+                Yêu cầu người ở cùng →
+
+            </a>
+
+        {% else %}
+
+            <a class="sg-button" href="{% url 'tai_khoan' %}">
+                ← Về tổng quan
+            </a>
+
+        {% endif %}
+
+    </header>
+
+    <!-- Thông báo chức năng lưu trữ -->
+    <section class="sg-archive" aria-label="Thông tin nghiệp vụ">
+
+        <span class="sg-archive-icon" aria-hidden="true">
+            <svg class="sg-icon" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="5" rx="1"/>
+                <path d="M5 9v11h14V9M10 13h4"/>
+            </svg>
+        </span>
+
+        <div>
+            <strong>Hồ sơ lưu trữ</strong>
+            <p>
+                Chức năng ở ghép cũ đã ngừng tiếp nhận và xử lý yêu cầu.
+                Các hồ sơ trước đây được giữ lại để tra cứu.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Lịch sử yêu cầu ở ghép -->
+    <section class="sg-panel" aria-labelledby="pending-sharing-title">
+
+        <div class="sg-heading">
+
+            <h2 id="pending-sharing-title">
+                {% if admin_mode %}
+                    Lịch sử yêu cầu ở ghép
+                {% else %}
+                    Yêu cầu gửi đến phòng của bạn
+                {% endif %}
+            </h2>
+
+            <span class="sg-count">
+                <strong>{{ yeu_cau_can_duyet|length }}</strong> hồ sơ
+            </span>
+
+        </div>
+
+        {% if yeu_cau_can_duyet %}
+
+            <div class="sg-table-wrap"
+                 role="region"
+                 aria-label="Lịch sử yêu cầu ở ghép"
+                 tabindex="0">
+
+                <table class="sg-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Người đăng ký ở ghép</th>
+                            <th scope="col">Phòng / Chủ hợp đồng</th>
+                            <th scope="col">Người gửi / Ngày gửi</th>
+                            <th scope="col">Ngày dự kiến vào</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for yc in yeu_cau_can_duyet %}
+
+                            <tr>
+
+                                <td>
+                                    <div class="sg-person">
+
+                                        <span class="sg-avatar" aria-hidden="true">
+                                            {{ yc.ho_ten|first|upper }}
+                                        </span>
+
+                                        <div>
+                                            <strong>{{ yc.ho_ten }}</strong>
+
+                                            <span class="sg-note">
+                                                {{ yc.quan_he|default:'Chưa cập nhật quan hệ' }}
+                                            </span>
+
+                                            <span class="sg-note">
+                                                {{ yc.so_dien_thoai|default:'Chưa cập nhật điện thoại' }}
+                                            </span>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        Phòng {{ yc.hop_dong.dat_phong.phong.so_phong }}
+                                    </strong>
+
+                                    <span class="sg-note">
+                                        {{ yc.hop_dong.dat_phong.nguoi_thue.ho_ten }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <strong>{{ yc.nguoi_dang_ky.ho_ten }}</strong>
+
+                                    <span class="sg-note">
+                                        {{ yc.ngay_tao|date:'d/m/Y H:i' }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+                                    {{ yc.ngay_du_kien_vao|date:'d/m/Y'|default:'—' }}
+                                </td>
+
+                                <td>
+
+                                    <div class="sg-status">
+                                        {% include 'core/partials/community_status_badge.html' with sharing=yc %}
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <a class="sg-link"
+                                       href="{% url 'chi_tiet_yeu_cau_ghep' yc.id %}">
+                                        Chi tiết →
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="sg-empty" role="status">
+
+                <span class="sg-empty-icon" aria-hidden="true">
+                    <svg class="sg-icon" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="5" rx="1"/>
+                        <path d="M5 9v11h14V9M10 13h4"/>
+                    </svg>
+                </span>
+
+                <strong>Không có yêu cầu ở ghép cũ</strong>
+                <p>Chưa có hồ sơ lưu trữ trong danh sách này.</p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Yêu cầu đã gửi: chỉ dành cho người thuê -->
+    {% if not admin_mode %}
+
+        <section class="sg-panel" aria-labelledby="sent-sharing-title">
+
+            <div class="sg-heading">
+
+                <h2 id="sent-sharing-title">Yêu cầu tôi đã gửi</h2>
+
+                <span class="sg-count">
+                    <strong>{{ yeu_cau_da_gui|length }}</strong> hồ sơ
+                </span>
+
+            </div>
+
+            {% if yeu_cau_da_gui %}
+
+                <div class="sg-table-wrap"
+                     role="region"
+                     aria-label="Yêu cầu ở ghép đã gửi"
+                     tabindex="0">
+
+                    <table class="sg-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Người đăng ký</th>
+                                <th scope="col">Phòng / Chủ hợp đồng</th>
+                                <th scope="col">Ngày gửi</th>
+                                <th scope="col">Ngày dự kiến</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for yc in yeu_cau_da_gui %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>{{ yc.ho_ten }}</strong>
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            Phòng {{ yc.hop_dong.dat_phong.phong.so_phong }}
+                                        </strong>
+
+                                        <span class="sg-note">
+                                            {{ yc.hop_dong.dat_phong.nguoi_thue.ho_ten }}
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        {{ yc.ngay_tao|date:'d/m/Y H:i' }}
+                                    </td>
+
+                                    <td>
+                                        {{ yc.ngay_du_kien_vao|date:'d/m/Y'|default:'—' }}
+                                    </td>
+
+                                    <td>
+
+                                        <div class="sg-status">
+                                            {% include 'core/partials/community_status_badge.html' with sharing=yc %}
+                                        </div>
+
+                                        {% if yc.trang_thai == 'tu_choi' and yc.ly_do_tu_choi %}
+
+                                            <span class="sg-reason">
+                                                {{ yc.ly_do_tu_choi }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <a class="sg-link"
+                                           href="{% url 'chi_tiet_yeu_cau_ghep' yc.id %}">
+                                            Chi tiết →
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="sg-empty" role="status">
+                    <strong>Bạn chưa gửi yêu cầu ở ghép nào</strong>
+                    <p>Không có hồ sơ lịch sử cần tra cứu.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
 </div>
-{% include 'core/foundation/p5_dialog_root.html' %}<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script><script src="{% static 'js/community_management_p6j.js' %}" defer></script>
+
+{% include 'core/foundation/p5_dialog_root.html' %}
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+<script src="{% static 'js/community_management_p6j.js' %}" defer></script>
+
 </div>
 {% endblock %}

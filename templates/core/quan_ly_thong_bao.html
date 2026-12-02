@@ -1,37 +1,1668 @@
+
 {% extends "core/base.html" %}
 {% load static %}
+
 {% block title %}Quản lý thông báo - NDT MOTEL{% endblock %}
 {% block page_title %}Quản lý thông báo{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">
+
+<style>
+    /* =========================================
+       NDT MOTEL - QUẢN LÝ THÔNG BÁO
+       ========================================= */
+
+    .ndt-f5.ndt-notification-management.notice-compact {
+        --nc-primary: #087975;
+        --nc-dark: #103642;
+        --nc-muted: #607986;
+        --nc-border: #d5e3e5;
+        --nc-light: #eaf3f4;
+
+        padding: 12px 18px;
+        min-height: 0;
+        background: transparent;
+        color: var(--nc-dark);
+    }
+
+    .notice-compact *,
+    .notice-compact *::before,
+    .notice-compact *::after {
+        box-sizing: border-box;
+    }
+
+    .notice-compact .notice-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0 auto;
+    }
+
+    /* =========================================
+       TIÊU ĐỀ VÀ THAO TÁC
+       ========================================= */
+
+    .notice-compact .notice-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .notice-compact .notice-title {
+        margin: 0 0 5px;
+        color: var(--nc-dark);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .notice-compact .notice-description {
+        margin: 0;
+        color: var(--nc-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .notice-compact .notice-header-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .notice-compact .notice-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================================
+       BUTTON
+       ========================================= */
+
+    .notice-compact .notice-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 39px;
+        padding: 8px 14px;
+        border: 1px solid var(--nc-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--nc-primary);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .notice-compact .notice-button:hover {
+        background: var(--nc-light);
+        border-color: #aacbd0;
+    }
+
+    .notice-compact .notice-button--primary {
+        border-color: var(--nc-primary);
+        background: var(--nc-primary);
+        color: #ffffff;
+    }
+
+    .notice-compact .notice-button--primary:hover {
+        border-color: #056460;
+        background: #056460;
+        color: #ffffff;
+    }
+
+    /* =========================================
+       KHUNG DANH SÁCH
+       ========================================= */
+
+    .notice-compact .notice-card {
+        min-width: 0;
+        padding: 18px 20px;
+        margin: 0;
+        border: 1px solid var(--nc-border);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgba(15,63,58,.045);
+    }
+
+    .notice-compact .notice-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .notice-compact .notice-card-title {
+        margin: 0;
+        color: var(--nc-dark);
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .notice-compact .notice-result {
+        color: var(--nc-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    /* =========================================
+       THANH TRẠNG THÁI VÀ BỘ LỌC
+       ========================================= */
+
+    .notice-compact .notice-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .notice-compact .notice-tabs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notice-compact .notice-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 39px;
+        padding: 8px 13px;
+        border: 1px solid var(--nc-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--nc-muted);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .notice-compact .notice-tab:hover {
+        background: var(--nc-light);
+        color: var(--nc-primary);
+    }
+
+    .notice-compact .notice-tab.is-active {
+        border-color: #a8d0ca;
+        background: #e7f4f1;
+        color: var(--nc-primary);
+    }
+
+    .notice-compact .notice-tab-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 26px;
+        min-height: 21px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: #edf2f4;
+        color: var(--nc-dark);
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .notice-compact .notice-tab.is-active
+    .notice-tab-count {
+        background: #cee8e3;
+        color: var(--nc-primary);
+    }
+
+    /* =========================================
+       BỘ LỌC ĐÓNG / MỞ
+       ========================================= */
+
+    .notice-compact .notice-filter-details {
+        display: contents;
+    }
+
+    .notice-compact .notice-filter-details > summary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 39px;
+        padding: 8px 13px;
+        border: 1px solid var(--nc-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--nc-primary);
+        font-size: 13px;
+        font-weight: 750;
+        list-style: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .notice-compact
+    .notice-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .notice-compact
+    .notice-filter-details > summary::marker {
+        content: "";
+    }
+
+    .notice-compact
+    .notice-filter-details > summary:hover,
+    .notice-compact
+    .notice-filter-details[open] > summary {
+        background: var(--nc-light);
+        border-color: #b7d0d5;
+    }
+
+    .notice-compact .notice-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .18s ease;
+    }
+
+    .notice-compact
+    .notice-filter-details[open] .notice-chevron {
+        transform: rotate(180deg);
+    }
+
+    .notice-compact .notice-filter-active {
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: #dcefeb;
+        color: var(--nc-primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .notice-compact .notice-filter-box {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding: 13px;
+        border: 1px solid var(--nc-border);
+        border-radius: 9px;
+        background: #f4f8f8;
+    }
+
+    .notice-compact
+    .notice-filter-details:not([open]) .notice-filter-box {
+        display: none;
+    }
+
+    .notice-compact .notice-filter {
+        display: grid;
+        grid-template-columns:
+            minmax(200px, 1.7fr)
+            minmax(130px, .9fr)
+            minmax(130px, .9fr)
+            auto;
+        align-items: end;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .notice-compact .notice-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .notice-compact .notice-label {
+        color: var(--nc-dark);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .notice-compact .notice-filter .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 39px;
+        padding: 8px 11px;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--nc-dark);
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .notice-compact .notice-filter
+    .ndt-f5-control:focus {
+        border-color: var(--nc-primary);
+        outline: 2px solid rgba(8,121,117,.1);
+    }
+
+    .notice-compact .notice-filter-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+    }
+
+    /* =========================================
+       BẢNG THÔNG BÁO - DASHBOARD STYLE
+       ========================================= */
+
+    .notice-compact .notice-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        max-height: clamp(240px, calc(100dvh - 355px), 540px);
+        overflow: auto;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--nc-border);
+        border-radius: 11px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #bfd4d9 #f4f8f8;
+    }
+
+    .notice-compact .notice-table {
+        width: 100%;
+        min-width: 950px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+        background: #ffffff;
+    }
+
+    .notice-compact .notice-col-content  { width: 34%; }
+    .notice-compact .notice-col-person   { width: 14%; }
+    .notice-compact .notice-col-type     { width: 12%; }
+    .notice-compact .notice-col-priority { width: 10%; }
+    .notice-compact .notice-col-status   { width: 10%; }
+    .notice-compact .notice-col-time     { width: 11%; }
+    .notice-compact .notice-col-action   { width: 9%; }
+
+    .notice-compact .notice-table thead {
+        display: table-header-group;
+    }
+
+    .notice-compact .notice-table tbody {
+        display: table-row-group;
+    }
+
+    .notice-compact .notice-table tr {
+        display: table-row;
+    }
+
+    .notice-compact .notice-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 13px 12px;
+        border-bottom: 1px solid #cddfe3;
+        background: #eaf3f4;
+        color: #224e59;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        text-align: left;
+        line-height: 1.4;
+        vertical-align: middle;
+    }
+
+    .notice-compact .notice-table tbody td {
+        display: table-cell;
+        padding: 13px 12px;
+        border-bottom: 1px solid #dce7e9;
+        background: transparent;
+        color: var(--nc-dark);
+        font-size: 14px;
+        line-height: 1.45;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .notice-compact .notice-table tbody tr {
+        background: #ffffff;
+        transition: background .15s;
+    }
+
+    .notice-compact .notice-table tbody tr.is-unread {
+        background: #f4f9f8;
+    }
+
+    .notice-compact
+    .notice-table tbody tr.is-unread td:first-child {
+        box-shadow: inset 3px 0 0 #168575;
+    }
+
+    .notice-compact .notice-table tbody tr:hover,
+    .notice-compact .notice-table tbody tr:focus-within {
+        background: #edf7f5;
+    }
+
+    .notice-compact
+    .notice-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .notice-compact .notice-table td::before {
+        display: none;
+        content: none;
+    }
+
+    /* =========================================
+       TIÊU ĐỀ VÀ NỘI DUNG THÔNG BÁO
+       ========================================= */
+
+    .notice-compact .notice-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .notice-compact .notice-mark {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: #e5f1ef;
+        color: var(--nc-primary);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .notice-compact tr.is-unread .notice-mark {
+        background: #d4eae5;
+    }
+
+    .notice-compact .notice-copy {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .notice-compact .notice-item-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        margin: 0;
+        color: var(--nc-dark);
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.45;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .notice-compact tr.is-unread .notice-item-title {
+        font-weight: 800;
+    }
+
+    .notice-compact .notice-item-title:hover {
+        color: var(--nc-primary);
+        text-decoration: underline;
+    }
+
+    .notice-compact .notice-preview {
+        display: block;
+        max-width: 100%;
+        margin-top: 4px;
+        overflow: hidden;
+        color: #6a8490;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.45;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       NGƯỜI NHẬN VÀ LOẠI
+       ========================================= */
+
+    .notice-compact .notice-person {
+        color: var(--nc-dark);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .notice-compact .notice-type {
+        color: var(--nc-primary);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    /* =========================================
+       MỨC ĐỘ VÀ TRẠNG THÁI
+       ========================================= */
+
+    .notice-compact .notice-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--nc-muted);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .notice-compact .notice-status::before {
+        display: block;
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .notice-compact .notice-status--unread {
+        color: #a87629;
+    }
+
+    .notice-compact .notice-status--read {
+        color: #137e6d;
+    }
+
+    .notice-compact .notice-status--important {
+        color: #a87629;
+    }
+
+    .notice-compact .notice-status--urgent {
+        color: #b83d3d;
+    }
+
+    .notice-compact .notice-priority-normal {
+        color: #607986;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    /* =========================================
+       THỜI GIAN
+       ========================================= */
+
+    .notice-compact .notice-time {
+        display: block;
+        color: var(--nc-dark);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .notice-compact .notice-time small {
+        display: block;
+        margin-top: 3px;
+        color: var(--nc-muted);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    /* =========================================
+       XEM CHI TIẾT
+       ========================================= */
+
+    .notice-compact .notice-detail-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--nc-primary);
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .notice-compact .notice-detail-link:hover {
+        text-decoration: underline;
+    }
+
+    .notice-compact .notice-detail-link .notice-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* =========================================
+       PHÂN TRANG
+       ========================================= */
+
+    .notice-compact .notice-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 13px;
+        margin: 0;
+    }
+
+    .notice-compact .notice-footer-text {
+        color: var(--nc-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .notice-compact .notice-pagination {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .notice-compact .notice-page-link,
+    .notice-compact .notice-page-current,
+    .notice-compact .notice-page-disabled {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 33px;
+        min-height: 33px;
+        padding: 6px 9px;
+        border: 1px solid var(--nc-border);
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--nc-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .notice-compact .notice-page-link:hover {
+        background: var(--nc-light);
+    }
+
+    .notice-compact .notice-page-current {
+        border-color: var(--nc-primary);
+        background: var(--nc-primary);
+        color: #ffffff;
+    }
+
+    .notice-compact .notice-page-disabled {
+        color: #a2b5bd;
+        background: #f5f8f9;
+    }
+
+    .notice-compact .notice-page-ellipsis {
+        color: var(--nc-muted);
+        font-size: 13px;
+        padding: 0 3px;
+    }
+
+    /* =========================================
+       TRẠNG THÁI TRỐNG
+       ========================================= */
+
+    .notice-compact .notice-empty {
+        padding: 30px 18px;
+        border: 1px solid var(--nc-border);
+        border-radius: 10px;
+        background: #f8fbfb;
+        text-align: center;
+    }
+
+    .notice-compact .notice-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 45px;
+        height: 45px;
+        margin: 0 auto 12px;
+        border-radius: 10px;
+        background: var(--nc-light);
+        color: var(--nc-primary);
+    }
+
+    .notice-compact .notice-empty-icon .notice-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .notice-compact .notice-empty h2 {
+        margin: 0 0 7px;
+        color: var(--nc-dark);
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .notice-compact .notice-empty p {
+        margin: 0 0 13px;
+        color: var(--nc-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       FOCUS
+       ========================================= */
+
+    .notice-compact a:focus-visible,
+    .notice-compact button:focus-visible,
+    .notice-compact summary:focus-visible,
+    .notice-compact .notice-table-wrap:focus-visible {
+        outline: 2px solid var(--nc-primary);
+        outline-offset: 3px;
+    }
+
+    /* =========================================
+       RESPONSIVE
+       ========================================= */
+
+    @media (max-width: 1100px) {
+        .notice-compact .notice-filter {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .ndt-f5.ndt-notification-management.notice-compact {
+            padding: 12px;
+        }
+
+        .notice-compact .notice-card {
+            padding: 14px;
+        }
+
+        .notice-compact .notice-table-wrap {
+            max-height: 58vh;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .notice-compact .notice-title {
+            font-size: 24px;
+        }
+
+        .notice-compact .notice-card-title {
+            font-size: 18px;
+        }
+
+        .notice-compact .notice-card {
+            padding: 12px;
+        }
+
+        .notice-compact .notice-controls {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .notice-compact
+        .notice-filter-details > summary {
+            grid-column: 1;
+            grid-row: auto;
+            justify-self: end;
+        }
+
+        .notice-compact .notice-filter {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .notice-compact .notice-tab {
+            padding: 7px 9px;
+            font-size: 12px;
+        }
+
+        .notice-compact .notice-footer {
+            justify-content: center;
+        }
+    }
+</style>
+
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-notification-management" data-notification-screen="admin-manage-list">
-<div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-    <header class="ndt-f5-page-header">
-        <div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Quản trị / Thông báo</p><h1 class="ndt-f5-page-header__title">Quản lý thông báo</h1><p class="ndt-f5-page-header__description">Theo dõi thông báo gửi người thuê và thông báo nghiệp vụ theo tài khoản quản trị.</p></div>
-        <div class="ndt-f5-page-header__actions ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'thong_bao_admin' %}">Inbox Admin</a><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_thong_bao' %}">Tạo thông báo</a></div>
-    </header>
-    <section class="notification-stats" aria-label="Tổng quan thông báo">
-        <article class="ndt-f5-panel notification-stat"><span>Tổng thông báo</span><strong>{{ tong_thong_bao|default:0 }}</strong></article>
-        <article class="ndt-f5-panel notification-stat notification-stat--pending"><span>Chưa đọc</span><strong>{{ tong_chua_doc|default:0 }}</strong></article>
-        <article class="ndt-f5-panel notification-stat notification-stat--success"><span>Đã đọc</span><strong>{{ tong_da_doc|default:0 }}</strong></article>
-        <article class="ndt-f5-panel notification-stat"><span>Kết quả hiện tại</span><strong>{{ thong_bao|length }}</strong></article>
-    </section>
-    <form class="ndt-f5-filter notification-filter" method="get" action="{% url 'quan_ly_thong_bao' %}" aria-label="Lọc thông báo">
-        <div class="ndt-f5-field notification-filter__search"><label class="ndt-f5-label" for="notification-query">Từ khóa</label><input class="ndt-f5-control" id="notification-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Tiêu đề, nội dung hoặc người nhận"></div>
-        <div class="ndt-f5-field"><label class="ndt-f5-label" for="notification-type">Loại</label><select class="ndt-f5-control" id="notification-type" name="loai"><option value="">Tất cả loại</option><option value="dat_phong" {% if loai == 'dat_phong' %}selected{% endif %}>Đặt phòng</option><option value="hop_dong" {% if loai == 'hop_dong' %}selected{% endif %}>Hợp đồng</option><option value="thanh_toan" {% if loai == 'thanh_toan' %}selected{% endif %}>Thanh toán</option><option value="bao_tri" {% if loai == 'bao_tri' %}selected{% endif %}>Bảo trì</option><option value="chinh_sach" {% if loai == 'chinh_sach' %}selected{% endif %}>Chính sách hỗ trợ</option><option value="smart_room" {% if loai == 'smart_room' %}selected{% endif %}>Smart Room</option><option value="he_thong" {% if loai == 'he_thong' %}selected{% endif %}>Hệ thống</option></select></div>
-        <div class="ndt-f5-field"><label class="ndt-f5-label" for="notification-priority">Mức độ</label><select class="ndt-f5-control" id="notification-priority" name="muc_do"><option value="">Tất cả mức độ</option><option value="binh_thuong" {% if muc_do == 'binh_thuong' %}selected{% endif %}>Bình thường</option><option value="quan_trong" {% if muc_do == 'quan_trong' %}selected{% endif %}>Quan trọng</option><option value="khancap" {% if muc_do == 'khancap' %}selected{% endif %}>Khẩn cấp</option></select></div>
-        <div class="ndt-f5-field"><label class="ndt-f5-label" for="notification-state">Trạng thái</label><select class="ndt-f5-control" id="notification-state" name="da_doc"><option value="">Tất cả trạng thái</option><option value="chua_doc" {% if trang_thai_doc == 'chua_doc' %}selected{% endif %}>Chưa đọc</option><option value="da_doc" {% if trang_thai_doc == 'da_doc' %}selected{% endif %}>Đã đọc</option></select></div>
-        <div class="ndt-f5-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lọc</button>{% if tu_khoa or loai or muc_do or trang_thai_doc %}<a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quan_ly_thong_bao' %}">Xóa lọc</a>{% endif %}</div>
-    </form>
-    <section class="ndt-f5-stack" aria-labelledby="notification-list-title">
-        <div class="notification-section-heading"><div><h2 id="notification-list-title">Danh sách thông báo</h2><p>{% if tu_khoa %}Kết quả cho “{{ tu_khoa }}”{% else %}Thông báo mới nhất trong hệ thống{% endif %}</p></div></div>
-        {% if thong_bao %}<div class="ndt-f5-table-wrap"><table class="ndt-f5-table notification-table"><thead><tr><th>Thông báo</th><th>Người nhận</th><th>Loại</th><th>Mức độ</th><th>Trạng thái</th><th>Thời gian</th><th>Thao tác</th></tr></thead><tbody>
-        {% for tb in thong_bao %}<tr{% if not tb.da_doc %} class="is-unread"{% endif %}><td data-label="Thông báo"><strong>{{ tb.tieu_de }}</strong>{% if tb.noi_dung %}<span class="notification-meta">{{ tb.noi_dung|truncatechars:90 }}</span>{% endif %}</td><td data-label="Người nhận">{% if tb.nguoi_thue %}<strong>{{ tb.nguoi_thue.ho_ten }}</strong><span class="notification-meta">Người thuê</span>{% elif tb.nguoi_nhan_user %}<strong>{{ tb.nguoi_nhan_user.username }}</strong><span class="notification-meta">Tài khoản Admin</span>{% else %}<strong>Hệ thống</strong><span class="notification-meta">Chưa gắn người nhận</span>{% endif %}</td><td data-label="Loại"><span class="ndt-f5-badge ndt-f5-badge--info">{{ tb.get_loai_display }}</span></td><td data-label="Mức độ">{% include 'core/partials/notification_priority_badge.html' with notice=tb %}</td><td data-label="Trạng thái">{% include 'core/partials/notification_status_badge.html' with notice=tb %}</td><td data-label="Thời gian">{{ tb.ngay_tao|date:'d/m/Y' }}<span class="notification-meta">{{ tb.ngay_tao|date:'H:i' }}</span></td><td data-label="Thao tác"><div class="ndt-f5-table__actions"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_thong_bao' tb.id %}">Xem</a></div></td></tr>{% endfor %}
-        </tbody></table></div>{% else %}<div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">TB</div><h2 class="ndt-f5-empty__title">Chưa có thông báo phù hợp</h2><p class="ndt-f5-empty__description">Thử thay đổi bộ lọc hoặc tạo thông báo mới cho người thuê.</p>{% if tu_khoa or loai or muc_do or trang_thai_doc %}<div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_thong_bao' %}">Xóa bộ lọc</a></div>{% endif %}</div>{% endif %}
-    </section>
-</div>
+
+<main class="ndt-f5 ndt-f5-page ndt-notification-management notice-compact"
+      data-notification-screen="admin-manage-list">
+
+    <div class="ndt-f5-container ndt-f5-container--full notice-container">
+
+        <!-- =====================================
+             TIÊU ĐỀ VÀ THAO TÁC
+             ===================================== -->
+
+        <header class="notice-header">
+
+            <div>
+
+                <h1 class="notice-title">
+                    Quản lý thông báo
+                </h1>
+
+                <p class="notice-description">
+                    Theo dõi và gửi thông báo trong hệ thống.
+                </p>
+
+            </div>
+
+            <div class="notice-header-actions">
+
+                <a class="notice-button"
+                   href="{% url 'thong_bao_admin' %}">
+
+                    <svg class="notice-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
+                    </svg>
+
+                    Thông báo Admin
+
+                </a>
+
+                <a class="notice-button notice-button--primary"
+                   href="{% url 'tao_thong_bao' %}">
+
+                    <svg class="notice-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M12 5v14M5 12h14"/>
+
+                    </svg>
+
+                    Tạo thông báo
+
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- =====================================
+             DANH SÁCH THÔNG BÁO
+             ===================================== -->
+
+        <section class="notice-card"
+                 aria-labelledby="notification-list-title">
+
+            <div class="notice-card-header">
+
+                <h2 class="notice-card-title"
+                    id="notification-list-title">
+
+                    Danh sách thông báo
+
+                </h2>
+
+                <span class="notice-result">
+
+                    {{ tong_ket_qua|default:0 }} kết quả
+
+                </span>
+
+            </div>
+
+            <!-- =================================
+                 TRẠNG THÁI VÀ BỘ LỌC
+                 ================================= -->
+
+            <div class="notice-controls">
+
+                <nav class="notice-tabs"
+                     aria-label="Trạng thái thông báo">
+
+                    <a class="notice-tab{% if not trang_thai_doc %} is-active{% endif %}"
+                       href="{% url 'quan_ly_thong_bao' %}"
+                       {% if not trang_thai_doc %}aria-current="page"{% endif %}>
+
+                        Tất cả
+
+                        <span class="notice-tab-count">
+
+                            {{ tong_thong_bao|default:0 }}
+
+                        </span>
+
+                    </a>
+
+                    <a class="notice-tab{% if trang_thai_doc == 'chua_doc' %} is-active{% endif %}"
+                       href="{% url 'quan_ly_thong_bao' %}?da_doc=chua_doc"
+                       {% if trang_thai_doc == 'chua_doc' %}aria-current="page"{% endif %}>
+
+                        Chưa đọc
+
+                        <span class="notice-tab-count">
+
+                            {{ tong_chua_doc|default:0 }}
+
+                        </span>
+
+                    </a>
+
+                    <a class="notice-tab{% if trang_thai_doc == 'da_doc' %} is-active{% endif %}"
+                       href="{% url 'quan_ly_thong_bao' %}?da_doc=da_doc"
+                       {% if trang_thai_doc == 'da_doc' %}aria-current="page"{% endif %}>
+
+                        Đã đọc
+
+                        <span class="notice-tab-count">
+
+                            {{ tong_da_doc|default:0 }}
+
+                        </span>
+
+                    </a>
+
+                </nav>
+
+                <!-- BỘ LỌC THU GỌN -->
+
+                <details class="notice-filter-details"
+                         {% if tu_khoa or loai or muc_do %}open{% endif %}>
+
+                    <summary>
+
+                        <svg class="notice-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M4 7h16M4 12h16M4 17h16"/>
+                            <circle cx="8" cy="7" r="2" fill="white"/>
+                            <circle cx="16" cy="12" r="2" fill="white"/>
+                            <circle cx="10" cy="17" r="2" fill="white"/>
+
+                        </svg>
+
+                        Bộ lọc
+
+                        {% if tu_khoa or loai or muc_do %}
+
+                        <span class="notice-filter-active">
+                            Đang lọc
+                        </span>
+
+                        {% endif %}
+
+                        <svg class="notice-icon notice-chevron"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m6 9 6 6 6-6"/>
+
+                        </svg>
+
+                    </summary>
+
+                    <div class="notice-filter-box">
+
+                        <form class="notice-filter"
+                              method="get"
+                              action="{% url 'quan_ly_thong_bao' %}"
+                              aria-label="Tìm kiếm và lọc thông báo">
+
+                            {% if trang_thai_doc %}
+
+                            <input type="hidden"
+                                   name="da_doc"
+                                   value="{{ trang_thai_doc }}">
+
+                            {% endif %}
+
+                            <!-- TÌM KIẾM -->
+
+                            <div class="notice-field">
+
+                                <label class="notice-label"
+                                       for="notification-query">
+
+                                    Từ khóa
+
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="notification-query"
+                                       type="search"
+                                       name="q"
+                                       value="{{ tu_khoa }}"
+                                       placeholder="Tìm tiêu đề, nội dung hoặc người nhận">
+
+                            </div>
+
+                            <!-- LOẠI THÔNG BÁO -->
+
+                            <div class="notice-field">
+
+                                <label class="notice-label"
+                                       for="notification-type">
+
+                                    Loại thông báo
+
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="notification-type"
+                                        name="loai">
+
+                                    <option value="">
+                                        Tất cả loại
+                                    </option>
+
+                                    <option value="dat_phong"
+                                        {% if loai == 'dat_phong' %}selected{% endif %}>
+                                        Đặt phòng
+                                    </option>
+
+                                    <option value="hop_dong"
+                                        {% if loai == 'hop_dong' %}selected{% endif %}>
+                                        Hợp đồng
+                                    </option>
+
+                                    <option value="thanh_toan"
+                                        {% if loai == 'thanh_toan' %}selected{% endif %}>
+                                        Thanh toán
+                                    </option>
+
+                                    <option value="bao_tri"
+                                        {% if loai == 'bao_tri' %}selected{% endif %}>
+                                        Bảo trì
+                                    </option>
+
+                                    <option value="chinh_sach"
+                                        {% if loai == 'chinh_sach' %}selected{% endif %}>
+                                        Chính sách hỗ trợ
+                                    </option>
+
+                                    <option value="smart_room"
+                                        {% if loai == 'smart_room' %}selected{% endif %}>
+                                        Smart Room
+                                    </option>
+
+                                    <option value="he_thong"
+                                        {% if loai == 'he_thong' %}selected{% endif %}>
+                                        Hệ thống
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- MỨC ĐỘ -->
+
+                            <div class="notice-field">
+
+                                <label class="notice-label"
+                                       for="notification-priority">
+
+                                    Mức độ
+
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="notification-priority"
+                                        name="muc_do">
+
+                                    <option value="">
+                                        Tất cả mức độ
+                                    </option>
+
+                                    <option value="binh_thuong"
+                                        {% if muc_do == 'binh_thuong' %}selected{% endif %}>
+                                        Bình thường
+                                    </option>
+
+                                    <option value="quan_trong"
+                                        {% if muc_do == 'quan_trong' %}selected{% endif %}>
+                                        Quan trọng
+                                    </option>
+
+                                    <option value="khancap"
+                                        {% if muc_do == 'khancap' %}selected{% endif %}>
+                                        Khẩn cấp
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- THAO TÁC LỌC -->
+
+                            <div class="notice-filter-actions">
+
+                                {% if tu_khoa or loai or muc_do %}
+
+                                <a class="notice-button"
+                                   href="{% url 'quan_ly_thong_bao' %}{% if trang_thai_doc %}?da_doc={{ trang_thai_doc }}{% endif %}">
+
+                                    Đặt lại
+
+                                </a>
+
+                                {% endif %}
+
+                                <button class="notice-button notice-button--primary"
+                                        type="submit">
+
+                                    Lọc thông báo
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+            <!-- =================================
+                 BẢNG THÔNG BÁO
+                 ================================= -->
+
+            {% if thong_bao %}
+
+            <div class="ndt-f5-table-wrap notice-table-wrap"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Bảng danh sách thông báo">
+
+                <table class="ndt-f5-table notice-table">
+
+                    <colgroup>
+                        <col class="notice-col-content">
+                        <col class="notice-col-person">
+                        <col class="notice-col-type">
+                        <col class="notice-col-priority">
+                        <col class="notice-col-status">
+                        <col class="notice-col-time">
+                        <col class="notice-col-action">
+                    </colgroup>
+
+                    <thead>
+
+                        <tr>
+
+                            <th scope="col">
+                                Thông báo
+                            </th>
+
+                            <th scope="col">
+                                Người nhận
+                            </th>
+
+                            <th scope="col">
+                                Loại
+                            </th>
+
+                            <th scope="col">
+                                Mức độ
+                            </th>
+
+                            <th scope="col">
+                                Trạng thái
+                            </th>
+
+                            <th scope="col">
+                                Thời gian
+                            </th>
+
+                            <th scope="col">
+                                Thao tác
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for tb in thong_bao %}
+
+                        <tr class="{% if not tb.da_doc %}is-unread{% endif %}">
+
+                            <!-- THÔNG BÁO -->
+
+                            <td data-label="Thông báo">
+
+                                <div class="notice-content">
+
+                                    <span class="notice-mark"
+                                          aria-hidden="true">
+
+                                        {% if tb.loai == 'dat_phong' %}
+                                            ĐP
+                                        {% elif tb.loai == 'hop_dong' %}
+                                            HĐ
+                                        {% elif tb.loai == 'thanh_toan' %}
+                                            TT
+                                        {% elif tb.loai == 'bao_tri' %}
+                                            BT
+                                        {% elif tb.loai == 'chinh_sach' %}
+                                            CS
+                                        {% elif tb.loai == 'smart_room' %}
+                                            SR
+                                        {% else %}
+                                            HT
+                                        {% endif %}
+
+                                    </span>
+
+                                    <div class="notice-copy">
+
+                                        <a class="notice-item-title"
+                                           href="{% url 'chi_tiet_thong_bao' tb.id %}"
+                                           title="{{ tb.tieu_de }}">
+
+                                            {{ tb.tieu_de }}
+
+                                        </a>
+
+                                        {% if tb.noi_dung %}
+
+                                        <span class="notice-preview"
+                                              title="{{ tb.noi_dung }}">
+
+                                            {{ tb.noi_dung }}
+
+                                        </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- NGƯỜI NHẬN -->
+
+                            <td data-label="Người nhận">
+
+                                <span class="notice-person">
+
+                                    {% if tb.nguoi_thue %}
+
+                                        {{ tb.nguoi_thue.ho_ten }}
+
+                                    {% elif tb.nguoi_nhan_user %}
+
+                                        {{ tb.nguoi_nhan_user.username }}
+
+                                    {% else %}
+
+                                        Hệ thống
+
+                                    {% endif %}
+
+                                </span>
+
+                            </td>
+
+                            <!-- LOẠI THÔNG BÁO -->
+
+                            <td data-label="Loại">
+
+                                <span class="notice-type">
+
+                                    {{ tb.get_loai_display }}
+
+                                </span>
+
+                            </td>
+
+                            <!-- MỨC ĐỘ -->
+
+                            <td data-label="Mức độ">
+
+                                {% if tb.muc_do == 'quan_trong' %}
+
+                                <span class="notice-status notice-status--important">
+
+                                    Quan trọng
+
+                                </span>
+
+                                {% elif tb.muc_do == 'khancap' %}
+
+                                <span class="notice-status notice-status--urgent">
+
+                                    Khẩn cấp
+
+                                </span>
+
+                                {% elif tb.muc_do == 'binh_thuong' %}
+
+                                <span class="notice-priority-normal">
+
+                                    Bình thường
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="notice-priority-normal">
+
+                                    {{ tb.get_muc_do_display|default:"—" }}
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- TRẠNG THÁI ĐỌC -->
+
+                            <td data-label="Trạng thái">
+
+                                {% if tb.da_doc %}
+
+                                <span class="notice-status notice-status--read">
+
+                                    Đã đọc
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="notice-status notice-status--unread">
+
+                                    Chưa đọc
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- THỜI GIAN -->
+
+                            <td data-label="Thời gian">
+
+                                <span class="notice-time">
+
+                                    {{ tb.ngay_tao|date:'d/m/Y' }}
+
+                                    <small>
+
+                                        {{ tb.ngay_tao|date:'H:i' }}
+
+                                    </small>
+
+                                </span>
+
+                            </td>
+
+                            <!-- XEM CHI TIẾT -->
+
+                            <td data-label="Thao tác">
+
+                                <a class="notice-detail-link"
+                                   href="{% url 'chi_tiet_thong_bao' tb.id %}"
+                                   aria-label="Xem chi tiết {{ tb.tieu_de }}">
+
+                                    Chi tiết
+
+                                    <svg class="notice-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <!-- =================================
+                 KHÔNG CÓ THÔNG BÁO
+                 ================================= -->
+
+            <div class="notice-empty"
+                 role="status">
+
+                <div class="notice-empty-icon">
+
+                    <svg class="notice-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
+                    </svg>
+
+                </div>
+
+                <h2>Không có thông báo</h2>
+
+                <p>
+
+                    {% if trang_thai_doc == 'chua_doc' %}
+
+                        Hiện không còn thông báo nào chưa đọc.
+
+                    {% elif trang_thai_doc == 'da_doc' %}
+
+                        Chưa có thông báo đã đọc.
+
+                    {% else %}
+
+                        Không tìm thấy thông báo phù hợp.
+
+                    {% endif %}
+
+                </p>
+
+                {% if tu_khoa or loai or muc_do or trang_thai_doc %}
+
+                <a class="notice-button"
+                   href="{% url 'quan_ly_thong_bao' %}">
+
+                    Xem tất cả thông báo
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+            <!-- =================================
+                 PHÂN TRANG
+                 ================================= -->
+
+            <footer class="notice-footer">
+
+                <span class="notice-footer-text">
+
+                    {% if tong_ket_qua %}
+
+                        Hiển thị {{ ket_qua_tu }}–{{ ket_qua_den }}
+                        trong {{ tong_ket_qua }} thông báo
+
+                    {% else %}
+
+                        0 kết quả
+
+                    {% endif %}
+
+                </span>
+
+                {% if page_obj and page_obj.has_other_pages %}
+
+                <nav class="notice-pagination"
+                     aria-label="Phân trang thông báo">
+
+                    <!-- TRANG TRƯỚC -->
+
+                    {% if page_obj.has_previous %}
+
+                    <a class="notice-page-link"
+                       href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                       aria-label="Trang trước">
+
+                        <svg class="notice-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m15 6-6 6 6 6"/>
+
+                        </svg>
+
+                    </a>
+
+                    {% else %}
+
+                    <span class="notice-page-disabled"
+                          aria-disabled="true">
+
+                        <svg class="notice-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m15 6-6 6 6 6"/>
+
+                        </svg>
+
+                    </span>
+
+                    {% endif %}
+
+                    <!-- CÁC TRANG -->
+
+                    {% for page_number in page_obj.paginator.page_range %}
+
+                        {% if page_number == page_obj.number %}
+
+                        <span class="notice-page-current"
+                              aria-current="page">
+
+                            {{ page_number }}
+
+                        </span>
+
+                        {% elif page_number == 1 or page_number == page_obj.paginator.num_pages %}
+
+                        <a class="notice-page-link"
+                           href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_number }}">
+
+                            {{ page_number }}
+
+                        </a>
+
+                        {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+
+                        <a class="notice-page-link"
+                           href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_number }}">
+
+                            {{ page_number }}
+
+                        </a>
+
+                        {% elif page_number == page_obj.number|add:"-3" or page_number == page_obj.number|add:"3" %}
+
+                        <span class="notice-page-ellipsis">
+
+                            …
+
+                        </span>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    <!-- TRANG SAU -->
+
+                    {% if page_obj.has_next %}
+
+                    <a class="notice-page-link"
+                       href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                       aria-label="Trang sau">
+
+                        <svg class="notice-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m9 6 6 6-6 6"/>
+
+                        </svg>
+
+                    </a>
+
+                    {% else %}
+
+                    <span class="notice-page-disabled"
+                          aria-disabled="true">
+
+                        <svg class="notice-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m9 6 6 6-6 6"/>
+
+                        </svg>
+
+                    </span>
+
+                    {% endif %}
+
+                </nav>
+
+                {% endif %}
+
+            </footer>
+
+        </section>
+
+    </div>
+
 </main>
+
 {% endblock %}

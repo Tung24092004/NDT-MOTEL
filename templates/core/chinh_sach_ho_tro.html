@@ -1,88 +1,312 @@
 {% extends "core/tenant_base.html" %}
 {% load static bo_loc %}
 
-{% block title %}Chính sách hỗ trợ - NDT Motel{% endblock %}
-{% block page_title %}Chính sách hỗ trợ{% endblock %}
-{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/tenant/chinh_sach_ho_tro.css' %}">
+{% block title %}Ưu đãi & chính sách - NDT Motel{% endblock %}
+{% block page_title %}Ưu đãi & chính sách{% endblock %}
+
+{% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/public_discovery_support_post_p6.css' %}?v=post-p6-public-1">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/tenant/chinh_sach_ho_tro.css' %}?v=policy-dialog-01">
+{% endblock %}
 
 {% block tenant_content %}
-<main class="policy-page ndt-f5 ndt-public-discovery ndt-public-policy" data-public-context="support-policy">
-    <nav class="policy-breadcrumb" aria-label="Breadcrumb">
-        <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span><span>Chính sách hỗ trợ</span>
-    </nav>
+<main class="policy-page ndt-f5">
 
-    <header class="policy-intro">
-        <div>
-            <span class="policy-eyebrow">Hỗ trợ người thuê</span>
-            <h1>Chính sách hỗ trợ</h1>
-            <p>Thông tin các chính sách đang có hiệu lực và điều kiện áp dụng cho người thuê tại NDT Motel.</p>
+    <header class="policy-hero">
+        <div class="policy-hero__content">
+            <span class="policy-eyebrow">NDT MOTEL · TRUNG TÂM HỖ TRỢ</span>
+
+            <h1>Ưu đãi & chính sách</h1>
+
+            <p>
+                Xem các ưu đãi đang áp dụng tại NDT Motel,
+                mức giảm và điều kiện để được hưởng ưu đãi.
+            </p>
         </div>
-        {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
-            <a class="policy-back" href="{% url 'tai_khoan' %}"><span aria-hidden="true">←</span> Tài khoản</a>
-        {% else %}
-            <a class="policy-back" href="{% url 'home' %}"><span aria-hidden="true">←</span> Trang chủ</a>
+
+        {% if policies %}
+        <div class="policy-hero__status">
+            <span class="policy-hero__status-dot" aria-hidden="true"></span>
+
+            <div>
+                <strong>{{ policies|length }} ưu đãi đang áp dụng</strong>
+                <span>Ưu đãi được cập nhật theo thời gian hiệu lực.</span>
+            </div>
+        </div>
         {% endif %}
     </header>
 
     {% if policies %}
-        <div class="policy-layout">
-            <aside class="policy-index" aria-label="Danh sách chính sách">
-                <span>Đang áp dụng</span>
-                <strong>{{ policies|length }} chính sách</strong>
-                <nav>
-                    {% for policy in policies %}
-                        <a href="#chinh-sach-{{ policy.id }}"><span>{{ forloop.counter|stringformat:"02d" }}</span>{{ policy.ten_chinh_sach }}</a>
-                    {% endfor %}
-                </nav>
-                <p>Liên hệ quản lý để kiểm tra điều kiện áp dụng cho hợp đồng của bạn.</p>
-            </aside>
 
-            <div class="policy-reading">
-                {% for policy in policies %}
-                    <article class="policy-article" id="chinh-sach-{{ policy.id }}">
-                        <header class="policy-article-header">
-                            <div>
-                                <span class="policy-group">{{ policy.get_doi_tuong_display }}{% if policy.doi_tuong_khac %} · {{ policy.doi_tuong_khac }}{% endif %}</span>
-                                <h2>{{ policy.ten_chinh_sach }}</h2>
-                            </div>
-                            <span class="policy-value">{% if policy.loai_ho_tro == 'phan_tram' %}{{ policy.gia_tri_ho_tro|floatformat:0 }}%{% elif policy.loai_ho_tro == 'so_tien' %}{{ policy.gia_tri_ho_tro|vnd }} VND{% else %}{{ policy.get_loai_ho_tro_display }}{% endif %}</span>
-                        </header>
+    <section
+        class="policy-overview"
+        aria-labelledby="policy-overview-title"
+    >
+        <div class="policy-section-heading">
+            <div>
+                <span class="policy-section-heading__eyebrow">
+                    TỔNG QUAN
+                </span>
 
-                        <dl class="policy-meta">
-                            <div><dt>Đối tượng áp dụng</dt><dd>{{ policy.get_doi_tuong_display }}{% if policy.doi_tuong_khac %} — {{ policy.doi_tuong_khac }}{% endif %}</dd></div>
-                            <div><dt>Thời gian hiệu lực</dt><dd>{{ policy.ngay_bat_dau|date:"d/m/Y" }} – {{ policy.ngay_ket_thuc|date:"d/m/Y" }}</dd></div>
-                            <div><dt>Hình thức hỗ trợ</dt><dd>{{ policy.get_loai_ho_tro_display }}</dd></div>
-                            <div><dt>Cập nhật</dt><dd>{{ policy.ngay_cap_nhat|date:"d/m/Y" }}</dd></div>
-                            {% if policy.so_luong_nguoi_duoc_ap_dung %}<div><dt>Giới hạn áp dụng</dt><dd>{{ policy.so_luong_nguoi_duoc_ap_dung }} người</dd></div>{% endif %}
-                            <div><dt>Trạng thái</dt><dd><span class="policy-status">Đang áp dụng</span></dd></div>
-                        </dl>
+                <h2 id="policy-overview-title">
+                    Ưu đãi đang áp dụng
+                </h2>
 
-                        {% if policy.mo_ta %}
-                            <section class="policy-section">
-                                <h3>Mô tả chính sách</h3>
-                                <div class="policy-copy">{{ policy.mo_ta|linebreaks }}</div>
-                            </section>
-                        {% endif %}
-                        {% if policy.dieu_kien %}
-                            <section class="policy-section policy-conditions">
-                                <h3>Điều kiện áp dụng</h3>
-                                <div class="policy-copy">{{ policy.dieu_kien|linebreaks }}</div>
-                            </section>
-                        {% endif %}
-
-                        <a class="policy-top" href="#top">Lên đầu trang <span aria-hidden="true">↑</span></a>
-                    </article>
-                {% endfor %}
+                <p>
+                    Xem nhanh mức giảm và chọn ưu đãi để kiểm tra
+                    đầy đủ điều kiện áp dụng.
+                </p>
             </div>
         </div>
+
+        <div class="policy-card-grid">
+            {% for policy in policies %}
+            <a
+                class="policy-offer-card policy-offer-card--{{ policy.doi_tuong }}"
+                href="#uu-dai-{{ policy.id }}"
+            >
+                <div class="policy-card__top">
+                    <span class="policy-card__audience">
+                        {{ policy.get_doi_tuong_display }}
+                    </span>
+
+                    <span class="policy-card__status">
+                        Đang áp dụng
+                    </span>
+                </div>
+
+                <div class="policy-card__body">
+                    <h3>{{ policy.ten_chinh_sach }}</h3>
+
+                    <strong class="policy-card__value">
+                        {% if policy.loai_ho_tro == 'phan_tram' %}
+                            {{ policy.gia_tri_ho_tro|floatformat:0 }}%
+                        {% elif policy.loai_ho_tro == 'so_tien' %}
+                            {{ policy.gia_tri_ho_tro|vnd }}đ
+                        {% else %}
+                            {{ policy.get_loai_ho_tro_display }}
+                        {% endif %}
+                    </strong>
+
+                    <p>
+                        {% if policy.mo_ta %}
+                            {{ policy.mo_ta|striptags|truncatechars:110 }}
+                        {% else %}
+                            Dành cho {{ policy.get_doi_tuong_display|lower }}
+                            đáp ứng đủ điều kiện.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="policy-card__footer">
+                    <span>
+                        Đến {{ policy.ngay_ket_thuc|date:"d/m/Y" }}
+                    </span>
+
+                    <strong>
+                        Xem điều kiện
+                        <span aria-hidden="true">→</span>
+                    </strong>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section
+        class="policy-details"
+        aria-labelledby="policy-details-title"
+    >
+        <div class="policy-section-heading policy-section-heading--details">
+            <div>
+                <span class="policy-section-heading__eyebrow">
+                    CHI TIẾT
+                </span>
+
+                <h2 id="policy-details-title">
+                    Điều kiện áp dụng
+                </h2>
+
+                <p>
+                    Kiểm tra đối tượng, thời gian và điều kiện
+                    trước khi lựa chọn ưu đãi.
+                </p>
+            </div>
+        </div>
+
+        <div class="policy-detail-list">
+            {% for policy in policies %}
+            <article
+                class="policy-detail"
+                id="uu-dai-{{ policy.id }}"
+            >
+                <header class="policy-detail__header">
+                    <div class="policy-detail__identity">
+                        <div>
+                            <h3>{{ policy.ten_chinh_sach }}</h3>
+                        </div>
+                    </div>
+
+                    <div class="policy-detail__benefit">
+                        <span>MỨC GIẢM</span>
+
+                        <strong>
+                            {% if policy.loai_ho_tro == 'phan_tram' %}
+                                {{ policy.gia_tri_ho_tro|floatformat:0 }}%
+                            {% elif policy.loai_ho_tro == 'so_tien' %}
+                                {{ policy.gia_tri_ho_tro|vnd }}đ
+                            {% else %}
+                                {{ policy.get_loai_ho_tro_display }}
+                            {% endif %}
+                        </strong>
+                    </div>
+                </header>
+
+                <div class="policy-detail__facts">
+                    <div class="policy-fact">
+                        <span class="policy-fact__label">
+                            Đối tượng
+                        </span>
+
+                        <strong>
+                            {{ policy.get_doi_tuong_display }}
+                        </strong>
+                    </div>
+
+                    <div class="policy-fact">
+                        <span class="policy-fact__label">
+                            Thời gian áp dụng
+                        </span>
+
+                        <strong>
+                            {{ policy.ngay_bat_dau|date:"d/m/Y" }}
+                            –
+                            {{ policy.ngay_ket_thuc|date:"d/m/Y" }}
+                        </strong>
+                    </div>
+
+                    <div class="policy-fact">
+                        <span class="policy-fact__label">
+                            Hình thức giảm
+                        </span>
+
+                        <strong>
+                            {% if policy.loai_ho_tro == 'phan_tram' %}
+                                Giảm theo phần trăm
+                            {% elif policy.loai_ho_tro == 'so_tien' %}
+                                Giảm số tiền cố định
+                            {% else %}
+                                {{ policy.get_loai_ho_tro_display }}
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+
+                {% if policy.mo_ta or policy.dieu_kien %}
+                <div class="policy-detail__content">
+
+                    {% if policy.mo_ta %}
+                    <section class="policy-copy-block">
+                        <span class="policy-copy-block__label">
+                            Nội dung ưu đãi
+                        </span>
+
+                        <div class="policy-copy">
+                            {{ policy.mo_ta|linebreaks }}
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    {% if policy.dieu_kien %}
+                    <section class="policy-condition-block">
+                        <div
+                            class="policy-condition-block__icon"
+                            aria-hidden="true"
+                        >
+                            ✓
+                        </div>
+
+                        <div>
+                            <h4>Điều kiện áp dụng</h4>
+
+                            <div class="policy-copy">
+                                {{ policy.dieu_kien|linebreaks }}
+                            </div>
+                        </div>
+                    </section>
+                    {% endif %}
+
+                </div>
+                {% endif %}
+
+                <footer class="policy-detail__footer">
+                    <span class="policy-detail__active">
+                        <span aria-hidden="true"></span>
+                        Đang áp dụng
+                    </span>
+
+                    <span>
+                        Cập nhật {{ policy.ngay_cap_nhat|date:"d/m/Y" }}
+                    </span>
+                </footer>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <dialog id="policy-dialog" class="policy-dialog" aria-labelledby="policy-dialog-title">
+        <header class="policy-dialog__toolbar">
+            <span>Chi tiết ưu đãi</span>
+            <form method="dialog">
+                <button type="submit" aria-label="Đóng chi tiết ưu đãi" autofocus>Đóng</button>
+            </form>
+        </header>
+        <div class="policy-dialog__content" tabindex="0"></div>
+    </dialog>
+    <script src="{% static 'js/tenant/policy-dialog.js' %}" defer></script>
+
+    <section class="policy-help-note">
+        <div class="policy-help-note__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 13v-1a8 8 0 0 1 16 0v1"></path>
+                <path d="M4 13h3v6H5a1 1 0 0 1-1-1v-5Z"></path>
+                <path d="M20 13h-3v6h2a1 1 0 0 0 1-1v-5Z"></path>
+                <path d="M17 19c0 1.1-.9 2-2 2h-3"></path>
+            </svg>
+        </div>
+
+        <div>
+            <strong>Cần hiểu thêm về điều kiện ưu đãi?</strong>
+
+            <p>
+                Xem hướng dẫn và các câu hỏi thường gặp tại
+                Trung tâm trợ giúp.
+            </p>
+        </div>
+
+        <a
+            class="policy-help-note__link"
+            href="{% url 'trung_tam_tro_giup' %}"
+        >
+            Trung tâm trợ giúp
+            <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
     {% else %}
-        <section class="policy-empty" role="status">
-            <span aria-hidden="true">i</span>
-            <h2>Chưa có chính sách đang áp dụng</h2>
-            <p>Chính sách mới sẽ được cập nhật tại đây.</p>
-        </section>
+
+    <section class="policy-empty" role="status">
+        <span class="policy-empty__icon" aria-hidden="true">i</span>
+
+        <h2>Hiện chưa có ưu đãi đang áp dụng</h2>
+
+        <p>
+            Các ưu đãi mới sẽ được cập nhật tại đây
+            khi bắt đầu có hiệu lực.
+        </p>
+    </section>
+
     {% endif %}
+
 </main>
 {% endblock %}

@@ -1,0 +1,285 @@
+/* NDT Motel - deposit checkout visual parity with tenant invoice payment.
+   Scoped to this one screen; existing form, field IDs and payment handling remain untouched. */
+.deposit-payment-09 {
+  --deposit-teal: #087f8b;
+  --deposit-deep: #083b4b;
+  --deposit-ink: #102f3d;
+  --deposit-border: #dbe8ec;
+  --deposit-muted: #617781;
+  --deposit-soft: #f2f8f9;
+  color: var(--deposit-ink);
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 12px 0 36px;
+}
+.deposit-payment-09 .deposit-unified-header {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px) !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  background: #fff !important;
+  border: 1px solid var(--deposit-border) !important;
+  border-radius: 15px 15px 0 0 !important;
+  box-shadow: none !important;
+}
+.deposit-payment-09 .deposit-unified-header .ndt-f5-page-header__content {
+  padding: 26px 30px !important;
+  min-width: 0;
+}
+.deposit-payment-09 .deposit-unified-header .booking-eyebrow,
+.deposit-payment-09 .deposit-unified-card .booking-eyebrow {
+  color: var(--deposit-teal) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.deposit-payment-09 .deposit-unified-header h1 {
+  font-size: clamp(24px, 3vw, 32px) !important;
+  letter-spacing: -.025em;
+  color: var(--deposit-deep) !important;
+  margin: 6px 0 !important;
+}
+.deposit-payment-09 .deposit-unified-header .deposit-facility,
+.deposit-payment-09 .deposit-unified-header .deposit-meta {
+  color: var(--deposit-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.6;
+}
+.deposit-payment-09 .deposit-header-status {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start !important;
+  gap: 8px;
+  padding: 22px 28px !important;
+  border: 0 !important;
+  background: var(--deposit-teal) !important;
+  color: white !important;
+}
+.deposit-payment-09 .deposit-header-status .deposit-header-total-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e0f9fa;
+}
+.deposit-payment-09 .deposit-header-status > strong {
+  color: white !important;
+  font-size: clamp(22px, 2.5vw, 29px) !important;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  order: 1;
+}
+.deposit-payment-09 .deposit-header-status .ndt-f5-badge {
+  order: 2;
+  background: rgba(255,255,255,.18) !important;
+  color: white !important;
+  border-color: rgba(255,255,255,.25) !important;
+  font-weight: 600;
+}
+.deposit-payment-09 .deposit-steps {
+  border: 1px solid var(--deposit-border);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 14px 20px !important;
+  margin: 0 0 22px !important;
+  background: #fff !important;
+  gap: 9px !important;
+}
+.deposit-payment-09 .deposit-steps li {
+  border-radius: 9px !important;
+  min-width: 0;
+  background: #f6f9fa !important;
+  color: #6a7b84 !important;
+  font-size: 12px !important;
+  padding: 10px 8px !important;
+  text-align: center;
+}
+.deposit-payment-09 .deposit-steps li.is-complete {
+  color: #117484 !important;
+  background: #e8f6f7 !important;
+}
+.deposit-payment-09 .deposit-steps li[aria-current="step"] {
+  color: #fff !important;
+  background: var(--deposit-teal) !important;
+}
+.deposit-payment-09 .deposit-unified-workspace {
+  display: grid !important;
+  grid-template-columns: minmax(310px, .87fr) minmax(0, 1.13fr) !important;
+  align-items: start !important;
+  gap: 18px !important;
+  margin-top: 0 !important;
+}
+.deposit-payment-09 .deposit-unified-card,
+.deposit-payment-09 .deposit-status-panel,
+.deposit-payment-09 .deposit-retry,
+.deposit-payment-09 .deposit-start {
+  background: white !important;
+  border: 1px solid var(--deposit-border) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 8px 24px rgba(10,58,75,.045) !important;
+  padding: 24px !important;
+  min-width: 0;
+}
+.deposit-payment-09 .deposit-unified-card h2,
+.deposit-payment-09 .deposit-status-panel h2 {
+  color: var(--deposit-deep) !important;
+  font-size: 20px !important;
+  line-height: 1.35;
+  margin: 4px 0 10px !important;
+}
+.deposit-payment-09 .deposit-qr-guide,
+.deposit-payment-09 .deposit-qr-note,
+.deposit-payment-09 .deposit-confirm-guide {
+  color: var(--deposit-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.6;
+}
+.deposit-payment-09 .deposit-qr {
+  margin: 18px auto 12px !important;
+  padding: 12px !important;
+  width: min(100%, 285px) !important;
+  border: 1px solid var(--deposit-border);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+.deposit-payment-09 .deposit-qr img {
+  max-width: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  display: block;
+  margin: auto;
+}
+.deposit-payment-09 .deposit-bank-head {
+  border-bottom: 1px solid var(--deposit-border);
+  padding-bottom: 14px !important;
+  margin-bottom: 7px !important;
+  gap: 14px;
+}
+.deposit-payment-09 .deposit-amount {
+  text-align: right;
+}
+.deposit-payment-09 .deposit-amount strong {
+  color: var(--deposit-teal) !important;
+  font-size: 18px !important;
+  white-space: nowrap;
+}
+.deposit-payment-09 .deposit-facts { margin: 0 !important; }
+.deposit-payment-09 .deposit-facts > div {
+  display: grid !important;
+  grid-template-columns: 135px minmax(0, 1fr) !important;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #ecf2f4 !important;
+  padding: 12px 0 !important;
+}
+.deposit-payment-09 .deposit-facts dt {
+  color: var(--deposit-muted) !important;
+  font-size: 12px !important;
+}
+.deposit-payment-09 .deposit-facts dd {
+  margin: 0 !important;
+  color: var(--deposit-ink) !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.deposit-payment-09 .deposit-copy-group { display: inline-flex !important; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; }
+.deposit-payment-09 .deposit-copy-group code,
+.deposit-payment-09 .deposit-reference-code code {
+  font-family: inherit !important;
+  font-size: 12px;
+  color: var(--deposit-deep) !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+.deposit-payment-09 .deposit-copy {
+  background: #f0f7f8 !important;
+  border: 1px solid #cde2e6 !important;
+  color: var(--deposit-teal) !important;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 7px !important;
+  cursor: pointer;
+}
+.deposit-payment-09 .deposit-reference-code {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 14px 0 !important;
+  padding: 12px 14px !important;
+  background: var(--deposit-soft) !important;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--deposit-muted);
+}
+.deposit-payment-09 .deposit-report-form {
+  border-top: 1px solid var(--deposit-border);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+.deposit-payment-09 .deposit-confirm-title { font-size: 19px !important; color: var(--deposit-deep) !important; margin: 0 0 7px !important; }
+.deposit-payment-09 .deposit-evidence { border: 1px dashed #a9cdd3 !important; background: var(--deposit-soft) !important; border-radius: 11px !important; padding: 16px !important; margin: 16px 0 !important; }
+.deposit-payment-09 .deposit-file-picker { display: flex !important; flex-direction: column; align-items: flex-start; gap: 8px; cursor: pointer; }
+.deposit-payment-09 .deposit-upload-button,
+.deposit-payment-09 .ndt-f5-button--primary,
+.deposit-payment-09 .deposit-submit {
+  background: var(--deposit-teal) !important;
+  color: #fff !important;
+  border: 1px solid var(--deposit-teal) !important;
+  border-radius: 8px !important;
+  font-weight: 700;
+}
+.deposit-payment-09 .deposit-upload-button { display: inline-flex; padding: 10px 13px; font-size: 12px; }
+.deposit-payment-09 #deposit-evidence-name { font-size: 12px; color: var(--deposit-muted); overflow-wrap: anywhere; }
+.deposit-payment-09 #deposit-evidence-preview {
+  margin-top: 12px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--deposit-border);
+  border-radius: 9px;
+}
+.deposit-payment-09 #deposit-evidence-preview-image {
+  display: block;
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: 230px !important;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  border-radius: 6px;
+}
+.deposit-payment-09 .deposit-reconcile-note {
+  color: #4a6a73 !important;
+  background: var(--deposit-soft) !important;
+  border-left: 3px solid #80bac4;
+  border-radius: 6px;
+  padding: 12px !important;
+  font-size: 12px !important;
+  line-height: 1.6;
+}
+.deposit-payment-09 .deposit-submit {
+  width: 100% !important;
+  min-height: 44px;
+  margin-top: 12px;
+}
+.deposit-payment-09 .ndt-f5-button--secondary { border: 1px solid #c9dfe4 !important; background: white !important; color: var(--deposit-deep) !important; border-radius: 8px !important; }
+@media (max-width: 850px) {
+  .deposit-payment-09 .deposit-unified-workspace { grid-template-columns: minmax(0,1fr) !important; }
+  .deposit-payment-09 .deposit-unified-header { grid-template-columns: minmax(0,1fr) !important; }
+  .deposit-payment-09 .deposit-header-status { padding: 17px 22px !important; }
+  .deposit-payment-09 .deposit-header-status > strong { font-size: 25px !important; }
+}
+@media (max-width: 550px) {
+  .deposit-payment-09 .deposit-unified-card { padding: 18px !important; }
+  .deposit-payment-09 .deposit-unified-header .ndt-f5-page-header__content { padding: 19px !important; }
+  .deposit-payment-09 .deposit-steps { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .deposit-payment-09 .deposit-facts > div { grid-template-columns: minmax(0,1fr) !important; gap: 4px !important; }
+  .deposit-payment-09 .deposit-copy-group { justify-content: flex-start; }
+  .deposit-payment-09 .deposit-bank-head { flex-direction: column; align-items: flex-start; }
+  .deposit-payment-09 .deposit-amount { text-align: left; }
+}

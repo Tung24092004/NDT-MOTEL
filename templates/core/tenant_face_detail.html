@@ -1,0 +1,724 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+
+{% block title %}Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Face ID{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/face_id_profile_redesign.css' %}?v=face-id-redesign-01">
+
+<style>
+/* NDT MOTEL - Face ID */
+.ndt-smart-room-management.face-id-page.fid-compact {
+    --fid-primary: #087975;
+    --fid-ink: #103642;
+    --fid-muted: #607986;
+    --fid-line: #d5e3e5;
+    --fid-soft: #eef6f5;
+    width: 100%;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    color: var(--fid-ink);
+}
+.fid-compact * { box-sizing: border-box; }
+.fid-compact [hidden] { display: none !important; }
+.fid-compact .face-id-page__container {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    max-width: none !important;
+    padding: 12px 16px !important;
+    margin: 0 auto;
+    background: transparent !important;
+}
+.fid-compact h1, .fid-compact h2,
+.fid-compact p { margin: 0; }
+.fid-compact h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--fid-ink);
+}
+.fid-compact h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--fid-ink);
+}
+.fid-compact .fid-muted {
+    color: var(--fid-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.fid-compact .fid-header { padding: 0 0 3px; }
+.fid-compact .fid-header p { margin-top: 5px; }
+
+/* Hồ sơ nhận diện */
+.fid-compact .face-id-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    min-height: 0;
+    margin: 0;
+    padding: 15px 19px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(115deg,#07434d,#087975) !important;
+    box-shadow: 0 4px 14px rgba(16,54,66,.08);
+}
+.fid-compact .face-id-profile__identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+.fid-compact .face-id-profile__photo {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,.55);
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+}
+.fid-compact .face-id-profile__avatar {
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 800;
+}
+.fid-compact .face-id-profile h2 {
+    margin: 4px 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff !important;
+}
+.fid-compact .face-id-profile p,
+.fid-compact .face-id-profile__label {
+    color: #d5eceb !important;
+    font-size: 11px;
+}
+.fid-compact .face-id-profile__verification {
+    padding: 4px 0 4px 24px;
+    border-left: 1px solid rgba(255,255,255,.25);
+}
+.fid-compact .face-id-profile__verification > span {
+    display: block;
+    margin-bottom: 7px;
+    color: #d5eceb !important;
+    font-size: 11px;
+    font-weight: 700;
+}
+.fid-compact .face-id-profile__verification strong {
+    font-size: 14px;
+    font-weight: 800;
+}
+.fid-compact .face-id-profile .is-success { color: #a5f3ce !important; }
+.fid-compact .face-id-profile .is-pending { color: #ffe0a0 !important; }
+.fid-compact .face-id-profile .is-danger { color: #ffc2c2 !important; }
+
+/* Thông tin nhanh */
+.fid-compact .face-id-status-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+.fid-compact .face-id-status-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: 76px;
+    padding: 11px 13px;
+    border: 1px solid var(--fid-line);
+    border-radius: 9px;
+    background: white;
+    box-shadow: none;
+}
+.fid-compact .face-id-status-card__icon {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+    border-radius: 8px;
+    background: #e5f2ef;
+    color: var(--fid-primary);
+}
+.fid-compact .face-id-status-card__icon svg,
+.fid-compact .face-id-consent__icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.fid-compact .face-id-status-card dt {
+    margin: 0 0 4px;
+    color: var(--fid-muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+.fid-compact .face-id-status-card dd {
+    margin: 0;
+    color: var(--fid-ink);
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.fid-compact .face-id-status-card small {
+    display: block;
+    margin-top: 4px;
+    color: var(--fid-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+.fid-compact .face-id-value--good { color: #087454 !important; }
+.fid-compact .face-id-value--pending { color: #a16a0c !important; }
+
+/* Camera và hướng dẫn */
+.fid-compact .face-id-workspace {
+    display: grid;
+    grid-template-columns: minmax(0,1.7fr) minmax(0,1fr);
+    align-items: stretch;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.fid-compact .face-id-camera {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.fid-compact .smart-camera__viewport {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 335px;
+    min-height: 0 !important;
+    max-height: 335px;
+    overflow: hidden;
+    border: 1px solid #263b47;
+    border-radius: 10px;
+    background: #0c1722;
+}
+.fid-compact .smart-camera__preview {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.fid-compact .smart-camera__viewport canvas {
+    display: none;
+}
+.fid-compact .smart-camera__placeholder {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+}
+.fid-compact .smart-camera__placeholder svg {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 6px;
+    color: #a8cecf;
+}
+.fid-compact .smart-camera__placeholder strong {
+    color: #fff !important;
+    font-size: 14px;
+}
+.fid-compact .smart-camera__placeholder p {
+    color: #afc6ce !important;
+    font-size: 12px;
+}
+
+/* Bảng điều khiển */
+.fid-compact .face-id-update {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+    padding: 17px;
+    margin: 0;
+    border: 1px solid var(--fid-line);
+    border-radius: 10px;
+    background: white;
+}
+.fid-compact .face-id-update__heading {
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--fid-line);
+}
+.fid-compact .face-id-update__heading p {
+    margin-top: 5px;
+    color: var(--fid-muted);
+    font-size: 12px;
+}
+.fid-compact .face-id-update__timeline {
+    display: grid;
+    gap: 15px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.fid-compact .face-id-update__timeline li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+.fid-compact .face-id-update__timeline li > span {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    border: 1px solid #c8e1de;
+    border-radius: 50%;
+    background: var(--fid-soft);
+    color: var(--fid-primary);
+    font-size: 12px;
+    font-weight: 800;
+}
+.fid-compact .face-id-update__timeline strong {
+    color: var(--fid-ink);
+    font-size: 13px;
+    font-weight: 750;
+}
+.fid-compact .face-id-update__timeline p {
+    margin-top: 4px;
+    color: var(--fid-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.fid-compact .face-id-update__controls {
+    display: grid;
+    gap: 9px;
+    margin-top: auto;
+    padding: 0;
+    background: transparent;
+}
+.fid-compact .smart-camera__status {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--fid-line);
+    border-radius: 7px;
+    background: #f2f7f7;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.fid-compact .face-id-update__controls .ndt-f5-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+.fid-compact .ndt-f5-button {
+    min-height: 37px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.fid-compact .ndt-f5-button--primary {
+    border-color: var(--fid-primary) !important;
+    background: var(--fid-primary) !important;
+    color: white !important;
+}
+.fid-compact .ndt-f5-button--secondary {
+    border: 1px solid #bdd5d8 !important;
+    background: white !important;
+    color: var(--fid-primary) !important;
+}
+.fid-compact .ndt-f5-button:disabled {
+    border-color: #d5dfe2 !important;
+    background: #e9eff0 !important;
+    color: #7a8e96 !important;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* Đồng ý dữ liệu khuôn mặt */
+.fid-compact .face-id-consent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--fid-line);
+    border-radius: 9px;
+    background: white;
+}
+.fid-compact .face-id-consent__icon {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+    border-radius: 8px;
+    background: var(--fid-soft);
+    color: var(--fid-primary);
+}
+.fid-compact .face-id-consent__content {
+    min-width: 0;
+}
+.fid-compact .face-id-consent__content strong {
+    font-size: 13px;
+}
+.fid-compact .face-id-consent__content p {
+    margin-top: 4px;
+    color: var(--fid-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.fid-compact .face-id-consent input {
+    accent-color: var(--fid-primary);
+}
+.fid-compact :focus-visible {
+    outline: 2px solid var(--fid-primary);
+    outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .fid-compact .face-id-status-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .fid-compact .face-id-workspace {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 550px) {
+    .fid-compact .face-id-page__container {
+        padding: 10px !important;
+    }
+    .fid-compact h1 { font-size: 23px; }
+    .fid-compact .face-id-profile__verification {
+        width: 100%;
+        padding: 10px 0 0;
+        border-left: 0;
+        border-top: 1px solid rgba(255,255,255,.2);
+    }
+    .fid-compact .face-id-status-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .fid-compact .smart-camera__viewport {
+        height: 260px;
+        max-height: 260px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block tenant_content %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management ndt-tenant-access-read-model tenant-face-detail face-id-page fid-compact" data-smart-screen="face-detail">
+
+<div class="ndt-f5-container ndt-f5-container--full face-id-page__container">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="fid-header">
+        <h1>Face ID</h1>
+        <p class="fid-muted">Đăng ký và cập nhật hồ sơ nhận diện khuôn mặt.</p>
+    </header>
+
+    <!-- HỒ SƠ NGƯỜI THUÊ -->
+    <section class="face-id-profile" aria-label="Hồ sơ người thuê">
+
+        <div class="face-id-profile__identity">
+            {% if fp.anh_dai_dien %}
+                <img class="face-id-profile__photo"
+                     src="{% url 'face_profile_image' fp.id %}"
+                     alt="Ảnh Face ID hiện tại">
+            {% else %}
+                <span class="face-id-profile__photo face-id-profile__avatar" aria-hidden="true">ID</span>
+            {% endif %}
+
+            <div>
+                <p class="face-id-profile__label">HỒ SƠ NHẬN DIỆN</p>
+                <h2>{{ fp.nguoi_thue.ho_ten }}</h2>
+                <p>Smart Room · Face ID</p>
+            </div>
+        </div>
+
+        <div class="face-id-profile__verification">
+            <span>TRẠNG THÁI XÁC THỰC</span>
+
+            {% if tenant_smart.face_status == 'Sẵn sàng sử dụng' %}
+                <strong class="is-success">✓ Đã xác thực</strong>
+            {% elif tenant_smart.face_status == 'Đã bị vô hiệu hóa' %}
+                <strong class="is-danger">● Không khả dụng</strong>
+            {% elif tenant_smart.face_status == 'Chưa thiết lập Face ID' %}
+                <strong class="is-pending">● Chưa đăng ký Face ID</strong>
+            {% else %}
+                <strong class="is-pending">● Cần hoàn tất thiết lập</strong>
+            {% endif %}
+        </div>
+
+    </section>
+
+    <!-- THÔNG TIN TRẠNG THÁI -->
+    <dl class="face-id-status-grid" aria-label="Thông tin trạng thái Face ID">
+
+        <div class="face-id-status-card">
+            <span class="face-id-status-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-6v-6h-4v6H4z"/></svg>
+            </span>
+            <div>
+                <dt>Phòng hiện tại</dt>
+                <dd>
+                    {% if phong %}
+                        Phòng {{ phong.so_phong }}
+                        <small>{{ phong.co_so.ten_co_so }}</small>
+                    {% else %}
+                        Chưa xác định
+                    {% endif %}
+                </dd>
+            </div>
+        </div>
+
+        <div class="face-id-status-card">
+            <span class="face-id-status-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/><path d="M12 15v2"/></svg>
+            </span>
+            <div>
+                <dt>Quyền ra vào</dt>
+                <dd>
+                    {% if current_room_right %}
+                        <span class="face-id-value--good">Đang có hiệu lực</span>
+                        <small>Đến {{ current_room_right.ngay_ket_thuc|date:'d/m/Y'|default:'không giới hạn' }}</small>
+                    {% else %}
+                        <span class="face-id-value--pending">Chưa có hiệu lực</span>
+                    {% endif %}
+                </dd>
+            </div>
+        </div>
+
+        <div class="face-id-status-card">
+            <span class="face-id-status-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
+            </span>
+            <div>
+                <dt>Đồng ý dữ liệu</dt>
+                <dd>
+                    {% if fp.dong_y_du_lieu_khuon_mat %}
+                        <span class="face-id-value--good">Đã ghi nhận</span>
+                    {% else %}
+                        <span class="face-id-value--pending">Chưa ghi nhận</span>
+                    {% endif %}
+                </dd>
+            </div>
+        </div>
+
+        <div class="face-id-status-card">
+            <span class="face-id-status-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3m13 5h3a2 2 0 0 0 2-2v-3"/>
+                    <circle cx="12" cy="10" r="3"/>
+                    <path d="M7.5 18c.8-2.2 2.3-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/>
+                </svg>
+            </span>
+            <div>
+                <dt>Face ID</dt>
+                <dd>
+                    {{ tenant_smart.face_status }}
+                    <small>Cập nhật {{ fp.ngay_cap_nhat|date:'d/m/Y H:i' }}</small>
+                </dd>
+            </div>
+        </div>
+
+    </dl>
+
+    <!-- KHU VỰC CAMERA -->
+    <section class="tenant-face-enrollment face-id-workspace"
+             id="face-action"
+             aria-label="Thiết lập Face ID"
+             {% if co_the_dang_ky_face %}
+                data-smart-camera
+                data-camera-toggle-mode
+                data-camera-state="idle"
+                data-mode="enroll"
+                data-endpoint="{% url 'face_id_dang_ky' fp.id %}"
+             {% endif %}>
+
+        {% if co_the_dang_ky_face %}
+            {% csrf_token %}
+        {% endif %}
+
+        <div class="smart-camera face-id-camera">
+            <div class="smart-camera__viewport">
+
+                <div class="smart-camera__placeholder" data-camera-placeholder>
+                    <svg class="tenant-face-camera-icon" aria-hidden="true"
+                         viewBox="0 0 48 48" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M8 16h8l3-4h10l3 4h8v21H8z"/>
+                        <circle cx="24" cy="26" r="7"/>
+                    </svg>
+
+                    <strong>Đặt khuôn mặt ở giữa khung hình</strong>
+                    <p>Đảm bảo đủ sáng và không che khuất khuôn mặt.</p>
+                </div>
+
+                <video id="face-enrollment-preview"
+                       class="smart-camera__preview"
+                       playsinline muted hidden
+                       aria-label="Bản xem trước camera Face ID"></video>
+
+                <canvas></canvas>
+
+            </div>
+        </div>
+
+        <!-- HƯỚNG DẪN VÀ ĐIỀU KHIỂN -->
+        <aside class="face-id-update">
+
+            <div class="face-id-update__heading">
+                <h2>
+                    {% if fp.trang_thai == 'da_xac_thuc' %}
+                        Cập nhật Face ID
+                    {% else %}
+                        Đăng ký Face ID
+                    {% endif %}
+                </h2>
+                <p>Thực hiện theo các bước dưới đây.</p>
+            </div>
+
+            <ol class="face-id-update__timeline">
+                <li>
+                    <span>1</span>
+                    <div>
+                        <strong>Mở camera</strong>
+                        <p>Cho phép trình duyệt sử dụng camera.</p>
+                    </div>
+                </li>
+                <li>
+                    <span>2</span>
+                    <div>
+                        <strong>Chụp khuôn mặt</strong>
+                        <p>Nhìn thẳng và giữ khuôn mặt rõ nét trong khung.</p>
+                    </div>
+                </li>
+                <li>
+                    <span>3</span>
+                    <div>
+                        <strong>Hoàn tất</strong>
+                        <p>Hệ thống kiểm tra ảnh trước khi lưu hồ sơ.</p>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="smart-camera__controls face-id-update__controls">
+
+                <p id="face-enrollment-camera-status"
+                   class="smart-camera__status"
+                   data-camera-status
+                   role="status"
+                   aria-live="polite">
+                    {% if co_the_dang_ky_face %}
+                        Camera chưa được mở.
+                    {% else %}
+                        {{ ly_do_khong_du_dieu_kien_face|default:'Hiện chưa đủ điều kiện thiết lập Face ID.' }}
+                    {% endif %}
+                </p>
+
+                <div class="ndt-f5-actions">
+
+                    <button class="ndt-f5-button ndt-f5-button--secondary"
+                            type="button"
+                            data-camera-start
+                            data-start-label="Mở camera"
+                            data-stop-label="Tắt camera"
+                            data-busy-label="Đang mở…"
+                            aria-controls="face-enrollment-preview"
+                            aria-describedby="face-enrollment-camera-status{% if not fp.dong_y_du_lieu_khuon_mat and co_the_dang_ky_face %} face-consent-hint{% endif %}"
+                            {% if not fp.dong_y_du_lieu_khuon_mat or not co_the_dang_ky_face %}disabled{% endif %}>
+                        Mở camera
+                    </button>
+
+                    <button class="ndt-f5-button ndt-f5-button--primary"
+                            type="button"
+                            data-camera-submit
+                            data-busy-label="Đang xử lý…"
+                            aria-describedby="face-enrollment-camera-status"
+                            disabled>
+                        {% if fp.trang_thai == 'da_xac_thuc' %}
+                            Chụp và cập nhật ảnh
+                        {% else %}
+                            Chụp và đăng ký Face ID
+                        {% endif %}
+                    </button>
+
+                </div>
+            </div>
+
+        </aside>
+    </section>
+
+    <!-- ĐỒNG Ý XỬ LÝ DỮ LIỆU -->
+    <section class="face-id-consent" aria-label="Xác nhận dữ liệu khuôn mặt">
+
+        <span class="face-id-consent__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/>
+                <path d="m9 12 2 2 4-5"/>
+            </svg>
+        </span>
+
+        <div class="face-id-consent__content">
+
+            {% if fp.dong_y_du_lieu_khuon_mat %}
+
+                <strong class="face-id-value--good">
+                    ✓ Đã ghi nhận đồng ý xử lý dữ liệu khuôn mặt
+                </strong>
+                <p>Bạn có thể mở camera khi đủ điều kiện đăng ký.</p>
+
+            {% elif co_the_dang_ky_face %}
+
+                <label class="smart-choice">
+                    <input type="checkbox"
+                           data-face-consent
+                           value="1"
+                           aria-describedby="face-consent-hint">
+                    <span><strong>Tôi đồng ý xử lý dữ liệu khuôn mặt</strong></span>
+                </label>
+
+                <p id="face-consent-hint">
+                    Dữ liệu khuôn mặt được xử lý cho chức năng nhận diện Smart Room theo phạm vi hệ thống hiện có. Đồng ý được ghi nhận khi lưu ảnh.
+                </p>
+
+            {% else %}
+
+                <strong class="face-id-value--pending">
+                    Chưa ghi nhận đồng ý dữ liệu
+                </strong>
+                <p>Hoàn tất điều kiện lưu trú trước khi thiết lập Face ID.</p>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+</div>
+</main>
+
+<script src="{% static 'js/smart_room_p6h.js' %}" defer></script>
+
+{% endblock %}

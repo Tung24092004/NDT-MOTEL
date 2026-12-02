@@ -1,12 +1,10 @@
-from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
 
-from core.models import CoSo, DatPhong, HopDong, NguoiThue, Phong
+from core.models import CoSo, NguoiThue, Phong
 
 
 class HomeSectionsP4Tests(TestCase):
@@ -40,18 +38,21 @@ class HomeSectionsP4Tests(TestCase):
         self.assertEqual(len(response.context["phong_goi_y"]), 6)
         self.assertEqual(html.count("data-p4-room>"), 6)
         self.assertEqual(html.count("data-p4-room-type>"), 4)
-        self.assertEqual(html.count("data-p4-step>"), 5)
-        self.assertEqual(html.count("data-p4-section="), 6)
+        self.assertEqual(html.count("data-p4-step>"), 0)
+        self.assertEqual(html.count("data-p4-section="), 2)
         self.assertContains(response, "css/home-sections.css")
         self.assertContains(response, reverse("danh_sach_phong"))
-        self.assertContains(response, reverse("huong_dan_thue_phong"))
-        self.assertContains(response, reverse("trung_tam_tro_giup"))
-        self.assertContains(response, reverse("chinh_sach_ho_tro"))
         self.assertContains(response, "Đăng nhập để đặt")
-        self.assertNotContains(response, "?loai_phong=")
-        self.assertContains(response, "Admin xác nhận")
-        self.assertContains(response, "Sau khi cọc được xác nhận")
-        self.assertContains(response, "không khởi động camera")
+        for kind in kinds:
+            self.assertContains(
+                response,
+                f'{reverse("danh_sach_phong")}?loai_phong={kind}',
+                count=1,
+            )
+        self.assertNotContains(response, "Thông tin đi cùng từng nơi ở")
+        self.assertNotContains(response, "Năm bước, từ xem phòng đến hợp đồng")
+        self.assertNotContains(response, "Quyền sử dụng gắn với phòng và hợp đồng")
+        self.assertNotContains(response, "Đi đúng kênh khi bạn cần trợ giúp")
 
     def test_featured_room_actions_follow_guest_tenant_admin_roles(self):
         room = self.room()
@@ -77,46 +78,6 @@ class HomeSectionsP4Tests(TestCase):
         admin_response = self.client.get(reverse("home"))
         self.assertContains(admin_response, reverse("chi_tiet_phong", args=[room.pk]))
         self.assertNotContains(admin_response, reverse("dat_phong", args=[room.pk]))
-
-    def test_smart_and_support_actions_follow_existing_conditions(self):
-        room = self.room()
-        user = User.objects.create_user("p4-resident")
-        tenant = NguoiThue.objects.create(
-            tai_khoan=user,
-            ho_ten="Resident P4",
-            cccd="000000010407",
-            so_dien_thoai="0900010407",
-        )
-        today = timezone.localdate()
-        booking = DatPhong.objects.create(
-            nguoi_thue=tenant,
-            phong=room,
-            ngay_nhan_phong=today,
-            ngay_tra_du_kien=today + timedelta(days=90),
-            so_thang_thue=3,
-            trang_thai="da_duyet",
-        )
-        HopDong.objects.create(
-            dat_phong=booking,
-            so_hop_dong="P4-HD",
-            ngay_bat_dau=today,
-            ngay_ket_thuc=today + timedelta(days=90),
-            tien_thue_thang=Decimal("2800000"),
-            trang_thai="dang_hieu_luc",
-        )
-
-        self.client.force_login(user)
-        response = self.client.get(reverse("home"))
-        self.assertContains(response, reverse("nhan_dien_su_dung_phong"))
-        self.assertContains(response, reverse("yeu_cau_sua_chua_cua_toi"))
-        self.assertContains(response, reverse("tao_yeu_cau_sua_chua"))
-
-        admin = User.objects.create_user("p4-smart-admin", is_staff=True)
-        self.client.force_login(admin)
-        response = self.client.get(reverse("home"))
-        self.assertContains(response, reverse("smart_room_dashboard"))
-        self.assertContains(response, reverse("quan_ly_sua_chua"))
-        self.assertNotContains(response, reverse("nhan_dien_su_dung_phong"))
 
     def test_empty_state_keeps_catalog_destination(self):
         response = self.client.get(reverse("home"))

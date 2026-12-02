@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_POST
 
 from .dich_vu import tien_coc
@@ -26,11 +28,18 @@ def xac_nhan_dat_phong_va_tao_hop_dong(request, id):
     if guard:
         return guard
     try:
+        received_at = parse_datetime(request.POST.get('thoi_diem_thuc_nhan', ''))
+        if received_at and timezone.is_naive(received_at):
+            received_at = timezone.make_aware(received_at, timezone.get_current_timezone())
+        if not received_at:
+            raise ValidationError({'thoi_diem_thuc_nhan': 'Can thoi diem tien thuc nhan da doi soat.'})
         tien_coc.confirm_deposit(
             actor=request.user,
             booking_id=id,
             payment_id=request.POST.get("payment_id"),
             actual_amount=request.POST.get("so_tien_thuc_nhan"),
+            actual_received_at=received_at,
+            confirmed_bank_reference=request.POST.get('ma_giao_dich_ngan_hang_xac_nhan', ''),
         )
         messages.success(request, "Da xac nhan da nhan tien coc.")
     except (PermissionDenied, ValidationError) as exc:

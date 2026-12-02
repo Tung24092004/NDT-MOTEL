@@ -1,0 +1,54 @@
+{% extends "core/tenant_base.html" %}
+{% load static bo_loc %}
+
+{% block title %}Thanh toán mô phỏng - NDT MOTEL{% endblock %}
+{% block page_title %}Thanh toán hóa đơn{% endblock %}
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/thanh_toan_hoa_don_cua_toi.css' %}">
+{% endblock %}
+
+{% block tenant_content %}
+<main class="ndt-f5 ndt-invoice-management ndt-f5-page payment-page" data-invoice-screen="tenant-demo-payment">
+  <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
+    <header class="ndt-f5-page-header payment-header">
+      <div><div class="payment-eyebrow">Kiểm tra ảnh thử nghiệm</div><h1>Thanh toán hóa đơn</h1><p>HĐ-{{ hoa_don.id }} · Tháng {{ hoa_don.thang }}/{{ hoa_don.nam }}</p></div>
+      <span class="ndt-f5-badge ndt-f5-badge--warning">Không ghi nhận tiền thật</span>
+    </header>
+
+    {% if demo_unavailable %}
+      <section class="ndt-f5-panel payment-card"><h2>Không thể mở thanh toán mô phỏng</h2><p>{{ error|default:"Hóa đơn hiện không phù hợp cho thao tác này." }}</p></section>
+    {% elif demo_success %}
+      <section class="ndt-f5-panel payment-card" aria-live="polite">
+        <div class="payment-card-head"><div class="payment-eyebrow">✓ Đã lưu kết quả</div><h2>Thanh toán demo thành công</h2><p>Biên lai có số tiền và mã tham chiếu khớp với lần chuyển khoản thử nghiệm.</p></div>
+        <div class="payment-card-body"><p><strong>Tiền thật:</strong> Chưa ghi nhận; công nợ và trạng thái hóa đơn không thay đổi.</p><p>Mã tham chiếu: <strong>{{ demo_attempt.ma_tham_chieu }}</strong></p><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Về chi tiết hóa đơn</a></div>
+      </section>
+    {% else %}
+      <div class="payment-layout">
+        <section class="ndt-f5-panel payment-card">
+          <div class="payment-card-head"><div class="payment-eyebrow">Chuyển khoản thử nghiệm</div><h2>Quét mã và tải biên lai</h2><p>VietQR dùng số tiền thử nghiệm; sau khi chuyển khoản, tải ảnh biên lai hoàn tất để kiểm tra.</p></div>
+          <div class="payment-card-body">
+            <div class="qr-panel"><div class="qr-box"><div class="qr-label">VietQR chuyển khoản thử nghiệm</div><img class="qr-image" src="{{ qr_url }}" alt="VietQR chuyển khoản thử nghiệm cho hóa đơn {{ hoa_don.id }}" loading="eager" referrerpolicy="no-referrer"></div><div class="bank-details"><div class="bank-row"><span>Tổng tiền hóa đơn</span><strong>{{ tong_tien|vnd }} VNĐ</strong></div><div class="bank-row bank-amount"><span>Số tiền chuyển thử</span><strong>{{ so_tien_thu_nghiem|vnd }} VNĐ</strong></div><div class="bank-row"><span>Nội dung chuyển khoản</span><strong id="demo-reference" class="transfer-content">{{ demo_attempt.ma_tham_chieu }}</strong></div><div class="bank-row"><span>Lưu ý</span><strong>Chỉ dùng trong chế độ demo; không hạch toán công nợ.</strong></div></div></div>
+            <form method="post" enctype="multipart/form-data" class="deposit-report-form">{% csrf_token %}
+              <div class="ndt-f5-field"><label class="ndt-f5-label" for="demo-evidence">Tải ảnh giao dịch thử nghiệm</label><input class="ndt-f5-control" id="demo-evidence" type="file" name="anh_chung_tu" accept="image/jpeg,image/png,image/webp" required aria-describedby="demo-evidence-help"><small id="demo-evidence-help" class="ndt-f5-help">Ảnh PNG, JPG hoặc WebP phải hiển thị “SỐ TIỀN”, “MÃ DEMO” và trạng thái giao dịch thành công. Không dùng ảnh màn hình đang nhập lệnh.</small><span id="demo-evidence-name" class="ndt-f5-help" aria-live="polite"></span></div>
+              <button id="payment-submit" class="ndt-f5-button ndt-f5-button--primary payment-btn payment-btn-primary" type="submit">Gửi ảnh để kiểm tra</button>
+            </form>
+          </div>
+        </section>
+        <aside class="ndt-f5-panel payment-card payment-summary"><div class="payment-card-head"><h2>Cách kiểm tra</h2></div><div class="payment-card-body"><p>1. Quét VietQR hoặc dùng mã <button class="ndt-f5-button ndt-f5-button--secondary" type="button" data-copy-target="demo-reference">Sao chép mã</button>.</p><p>2. Chuyển đúng {{ so_tien_thu_nghiem|vnd }} VNĐ với mã trên, rồi chụp biên lai hoàn tất.</p><p>3. Gửi ảnh. Kết quả chỉ lưu thanh toán demo, không xác nhận tiền về ngân hàng.</p></div></aside>
+      </div>
+    {% endif %}
+  </div>
+</main>
+<script>
+  document.getElementById('demo-evidence')?.addEventListener('change', function () {
+    document.getElementById('demo-evidence-name').textContent = this.files[0] ? `Đã chọn: ${this.files[0].name}` : '';
+  });
+  document.querySelector('[data-copy-target]')?.addEventListener('click', async function () {
+    const reference = document.getElementById(this.dataset.copyTarget).textContent.trim();
+    try { await navigator.clipboard.writeText(reference); this.textContent = 'Đã sao chép'; }
+    catch (_) { this.textContent = reference; }
+  });
+</script>
+{% endblock %}

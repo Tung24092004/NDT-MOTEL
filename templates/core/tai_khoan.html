@@ -1,209 +1,152 @@
 {% extends "core/tenant_base.html" %}
-{% load static bo_loc %}
-
+{% load static %}
 {% block title %}Tài khoản - NDT MOTEL{% endblock %}
-{% block page_title %}Tổng quan{% endblock %}
-
+{% block page_title %}Tài khoản{% endblock %}
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/account_auth_p6i.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/account_center.css' %}?v=3">
 {% endblock %}
 
 {% block tenant_content %}
-<main class="ndt-foundation ndt-f5 ndt-account-auth ndt-f5-page">
-<div class="ndt-f5-container ndt-f5-container--full account-center">
-    {% url 'cap_nhat_thong_tin' as profile_url %}
-    <header class="ndt-page-header ndt-f5-page-header">
-        <div class="ndt-page-header__content ndt-f5-page-header__content">
-            <h1 class="ndt-page-header__title ndt-f5-page-header__title">Tổng quan</h1>
-            <p class="ndt-page-header__subtitle ndt-f5-page-header__description">Xem tình trạng lưu trú, việc cần làm tiếp theo và các lối tắt đến từng dịch vụ.</p>
-        </div>
-        <div class="ndt-page-header__actions ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{{ profile_url }}">Hồ sơ cá nhân</a></div>
+<main class="ndt-f5 ndt-account-auth account-hub">
+    <header class="account-hub__heading">
+        <h1>Tài khoản</h1>
     </header>
 
-    <section class="account-hero" aria-label="Lời chào tài khoản">
-        <div>
-            <span>Trung tâm khách hàng</span>
-            <h2>Xin chào, {{ nguoi_thue.ho_ten }}</h2>
-            <p>Thông tin lưu trú và các tác vụ cần xử lý được gom lại để bạn kiểm tra nhanh hơn.</p>
+    <section class="account-cover" aria-labelledby="account-name">
+        <div class="account-cover__identity">
+            <div class="account-cover__avatar" aria-hidden="true">{{ nguoi_thue.ho_ten|first|upper }}</div>
+            <div>
+                <h2 id="account-name" style="color: #ffffff !important;">{{ nguoi_thue.ho_ten }}</h2>
+                <p>@{{ request.user.username }}{% if vai_tro_luu_tru %} · {{ vai_tro_luu_tru }}{% endif %}</p>
+            </div>
         </div>
-        <div class="account-hero__actions">
-            <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'danh_sach_phong' %}">Tìm phòng</a>
-            <a class="ndt-f5-button ndt-f5-button--secondary" href="{{ profile_url }}">Cập nhật hồ sơ</a>
+        <div class="account-cover__stay">
+            {% if phong_hien_tai %}
+                <span>Đang lưu trú</span>
+                <strong>Phòng {{ phong_hien_tai.so_phong }}</strong>
+                <small>{{ phong_hien_tai.co_so.ten_co_so }}{% if ngay_ket_thuc_luu_tru %} · Đến {{ ngay_ket_thuc_luu_tru|date:"d/m/Y" }}{% endif %}</small>
+            {% else %}
+                <span>Lưu trú hiện tại</span>
+                <strong>Chưa có phòng đang thuê</strong>
+            {% endif %}
         </div>
     </section>
 
-    <section class="account-next-step account-next-step--{{ viec_tiep_theo.muc_do }}" data-next-step="{{ viec_tiep_theo.ma }}" aria-labelledby="account-next-step-title">
-        <div class="account-next-step__content">
-            <span>Việc cần làm tiếp theo</span>
-            <h2 id="account-next-step-title">{{ viec_tiep_theo.tieu_de }}</h2>
-            <p>{{ viec_tiep_theo.mo_ta }}</p>
-        </div>
-        {% if viec_tiep_theo.duong_dan %}
-        <a class="ndt-f5-button {% if viec_tiep_theo.muc_do == 'warning' %}ndt-f5-button--primary{% else %}ndt-f5-button--secondary{% endif %}" href="{{ viec_tiep_theo.duong_dan }}">{{ viec_tiep_theo.nhan_nut }}</a>
-        {% endif %}
-    </section>
-
-    <section class="account-stats" aria-label="Tổng quan tài khoản">
-        <article class="ndt-f5-panel account-stat">
-            <span>Đặt phòng chờ duyệt</span>
-            <strong>{{ so_dat_phong_cho_duyet }}</strong>
-            <p>Yêu cầu đang chờ quản lý xử lý</p>
-        </article>
-        <article class="ndt-f5-panel account-stat">
-            <span>Hợp đồng của tôi</span>
-            <strong>{{ so_hop_dong }}</strong>
-            <p>{% if hop_dong_hien_tai %}Có hợp đồng đang sử dụng{% else %}Chưa có hợp đồng đang sử dụng{% endif %}</p>
-        </article>
-        <article class="ndt-f5-panel account-stat">
-            <span>Hóa đơn cần xử lý</span>
-            <strong>{{ so_hoa_don_chua_thanh_toan }}</strong>
-            <p>Chưa thanh toán hoặc đã quá hạn</p>
-        </article>
-        <article class="ndt-f5-panel account-stat">
-            <span>Thông báo chưa đọc</span>
-            <strong>{{ so_thong_bao_chua_doc }}</strong>
-            <p>Thông tin mới dành cho tài khoản</p>
-        </article>
-    </section>
-
-    <div class="account-layout">
-        <main class="account-main">
-            <section class="ndt-f5-card account-section" aria-labelledby="current-room-title">
-                <div class="ndt-f5-card__header account-section__header">
-                    <div>
-                        <h2 id="current-room-title">Phòng và hợp đồng hiện tại</h2>
-                        <p>Thông tin lưu trú đang hiệu lực của bạn.</p>
-                    </div>
-                    <a class="ndt-f5-button ndt-f5-button--ghost ndt-f5-button--small" href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng</a>
-                </div>
-                <div class="ndt-f5-card__body">
-                    {% if phong_hien_tai and hop_dong_hien_tai %}
-                        <div class="current-room">
-                            <div>
-                                <span class="account-eyebrow">Đang thuê</span>
-                                <h3>Phòng {{ phong_hien_tai.so_phong }}</h3>
-                                <p>
-                                    {{ phong_hien_tai.co_so.ten_co_so }}
-                                    {% if phong_hien_tai.co_so.dia_chi %} · {{ phong_hien_tai.co_so.dia_chi }}{% endif %}
-                                </p>
-                                <p>
-                                    Hợp đồng {{ hop_dong_hien_tai.so_hop_dong }}
-                                    · {{ hop_dong_hien_tai.ngay_bat_dau|date:"d/m/Y" }}
-                                    - {{ hop_dong_hien_tai.ngay_ket_thuc|date:"d/m/Y" }}
-                                </p>
-                            </div>
-                            <div class="current-room__actions">
-                                <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_phong' phong_hien_tai.id %}">Xem phòng</a>
-                                <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'chi_tiet_hop_dong_cua_toi' hop_dong_hien_tai.id %}">Chi tiết hợp đồng</a>
-                            </div>
-                        </div>
-                    {% else %}
-                        <div class="ndt-f5-empty"><h3 class="ndt-f5-empty__title">Chưa có phòng đang thuê</h3><p class="ndt-f5-empty__description">Bạn chưa có phòng đang thuê hoặc hợp đồng đang hiệu lực.</p><a class="ndt-f5-button ndt-f5-button--primary ndt-f5-empty__action" href="{% url 'danh_sach_phong' %}">Tìm phòng phù hợp</a></div>
-                    {% endif %}
-                </div>
-            </section>
-
-            <section class="ndt-f5-card account-section" aria-labelledby="booking-list-title">
-                <div class="ndt-f5-card__header account-section__header">
-                    <div>
-                        <h2 id="booking-list-title">Đặt phòng</h2>
-                        <p>Tóm tắt yêu cầu gần nhất. Toàn bộ lịch sử thuộc trang Đặt phòng.</p>
-                    </div>
-                    <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'dat_phong_cua_toi' %}">Xem đặt phòng</a>
-                </div>
-                <div class="ndt-f5-card__body">
-                    {% if dat_phong_gan_nhat %}
-                        <article class="booking-card">
-                            <div class="booking-card__top">
-                                <div><h3>Phòng {{ dat_phong_gan_nhat.phong.so_phong }}</h3><p>{{ dat_phong_gan_nhat.phong.co_so.ten_co_so }} · Yêu cầu gần nhất</p></div>
-                                <span class="ndt-f5-badge">{{ dat_phong_gan_nhat.get_trang_thai_display }}</span>
-                            </div>
-                            <dl class="booking-facts"><div><dt>Ngày nhận phòng</dt><dd>{{ dat_phong_gan_nhat.ngay_nhan_phong|date:"d/m/Y"|default:"Chưa có" }}</dd></div><div><dt>Thời hạn dự kiến</dt><dd>{{ dat_phong_gan_nhat.so_thang_thue|default:"Chưa có" }}{% if dat_phong_gan_nhat.so_thang_thue %} tháng{% endif %}</dd></div></dl>
-                            <div class="booking-card__actions"><a class="ndt-f5-button ndt-f5-button--primary ndt-f5-button--small" href="{% url 'dat_phong_cua_toi' %}">Xem đặt phòng</a></div>
-                        </article>
-                    {% else %}
-                        <div class="ndt-f5-empty"><h3 class="ndt-f5-empty__title">Chưa có yêu cầu đặt phòng</h3><p class="ndt-f5-empty__description">Bạn có thể xem yêu cầu hiện có hoặc tìm phòng phù hợp.</p><a class="ndt-f5-button ndt-f5-button--primary ndt-f5-empty__action" href="{% url 'danh_sach_phong' %}">Tìm phòng</a></div>
-                    {% endif %}
-                </div>
-            </section>
-        </main>
-
-        <aside class="account-sidebar">
-            <section class="ndt-f5-card account-section" aria-labelledby="profile-summary-title">
-                <div class="ndt-f5-card__header account-section__header">
-                    <div>
-                        <h2 id="profile-summary-title">Thông tin tài khoản</h2>
-                        <p>Hồ sơ người thuê đang liên kết với tài khoản.</p>
-                    </div>
-                    <a class="ndt-f5-button ndt-f5-button--ghost ndt-f5-button--small" href="{{ profile_url }}">Chỉnh sửa</a>
-                </div>
-                <div class="ndt-f5-card__body">
-                    <dl class="profile-grid">
-                        <div><dt>Họ và tên</dt><dd>{{ nguoi_thue.ho_ten }}</dd></div>
-                        <div><dt>Tên đăng nhập</dt><dd>{{ nguoi_thue.tai_khoan.username }}</dd></div>
-                        <div><dt>Số điện thoại</dt><dd>{{ nguoi_thue.so_dien_thoai|default:"Chưa cập nhật" }}</dd></div>
-                        <div><dt>Email</dt><dd>{{ nguoi_thue.email|default:"Chưa cập nhật" }}</dd></div>
-                        <div><dt>CCCD</dt><dd>{{ nguoi_thue.cccd|default:"Chưa cập nhật" }}</dd></div>
-                        <div><dt>Nghề nghiệp</dt><dd>{{ nguoi_thue.nghe_nghiep|default:"Chưa cập nhật" }}</dd></div>
-                    </dl>
-                    <div class="account-inline-actions">
-                        <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{{ profile_url }}">Cập nhật thông tin</a>
-                        <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'doi_mat_khau_user' %}">Đổi mật khẩu</a>
-                    </div>
-                </div>
-            </section>
-
-            <section class="ndt-f5-card account-section" aria-labelledby="service-list-title">
-                <div class="ndt-f5-card__header">
-                    <h2 id="service-list-title">Dịch vụ của tôi</h2>
-                </div>
-                <div class="ndt-f5-card__body">
-                    <div class="quick-links">
-                        <a class="quick-link" href="{% url 'hop_dong_cua_toi' %}"><strong>Hợp đồng của tôi</strong><span>Xem hợp đồng và yêu cầu gia hạn</span></a>
-                        <a class="quick-link" href="{% url 'hoa_don_cua_toi' %}"><strong>Hóa đơn &amp; thanh toán</strong><span>Theo dõi và thanh toán hóa đơn</span></a>
-                        <a class="quick-link" href="{% url 'yeu_cau_sua_chua_cua_toi' %}"><strong>Sửa chữa của tôi</strong><span>Gửi và theo dõi yêu cầu hỗ trợ</span></a>
-                        <a class="quick-link" href="{% url 'yeu_cau_ghep_cua_toi' %}"><strong>Yêu cầu ở ghép</strong><span>Theo dõi yêu cầu tìm chỗ ở ghép đã gửi</span></a>
-                        <a class="quick-link" href="{% url 'quyen_va_lich_su_ra_vao_cua_toi' %}"><strong>Ra vào &amp; Face ID</strong><span>Xem quyền truy cập và lịch sử ra vào</span></a>
-                        {% if hien_thi_lien_ket_face_id %}<a class="quick-link" href="{% url 'nhan_dien_su_dung_phong' %}"><strong>Đăng ký Face ID</strong><span>Đăng ký nhận diện khi đủ điều kiện</span></a>{% endif %}
-                        <a class="quick-link" href="{% url 'thong_bao_cua_toi' %}"><strong>Thông báo</strong><span>{{ so_thong_bao_chua_doc }} thông báo chưa đọc</span></a>
-                    </div>
-
-                    {% if so_sua_chua_dang_xu_ly %}
-                        <p class="account-alert account-alert--info">Có {{ so_sua_chua_dang_xu_ly }} yêu cầu sửa chữa đang được xử lý.</p>
-                    {% endif %}
-                </div>
-            </section>
-
-            <section class="ndt-f5-card account-section" aria-labelledby="recent-notices-title">
-                <div class="ndt-f5-card__header account-section__header">
-                    <div>
-                        <h2 id="recent-notices-title">Thông báo gần đây</h2>
-                        <p>Cập nhật mới nhất dành cho tài khoản.</p>
-                    </div>
-                    <a class="ndt-f5-button ndt-f5-button--ghost ndt-f5-button--small" href="{% url 'thong_bao_cua_toi' %}">Xem tất cả</a>
-                </div>
-                <div class="ndt-f5-card__body">
-                    {% if thong_bao_gan_day %}
-                        <div class="notice-list">
-                            {% for tb in thong_bao_gan_day %}
-                                <a class="notice-item{% if not tb.da_doc %} is-unread{% endif %}" href="{% url 'chi_tiet_thong_bao_cua_toi' tb.id %}">
-                                    <strong>{{ tb.tieu_de }}</strong>
-                                    <span>{{ tb.ngay_tao|date:"d/m/Y H:i" }}</span>
-                                </a>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="ndt-f5-empty"><h3 class="ndt-f5-empty__title">Chưa có thông báo</h3><p class="ndt-f5-empty__description">Thông báo mới sẽ xuất hiện tại đây.</p></div>
-                    {% endif %}
-                </div>
-            </section>
-        </aside>
+    <div class="account-hub__columns">
+        <section class="account-group" aria-labelledby="profile-settings">
+            <h2 id="profile-settings">Cài đặt tài khoản</h2>
+            <div class="account-group__items">
+                <a class="account-service" href="{% url 'cap_nhat_thong_tin' %}" data-account-panel="profile">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg></span>
+                    <span><strong>Hồ sơ cá nhân</strong><small>Cập nhật thông tin liên hệ</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'doi_mat_khau_user' %}" data-account-panel="security">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2"/></svg></span>
+                    <span><strong>Bảo mật</strong><small>Đổi mật khẩu tài khoản</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="#giay-to">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 10h18 M7 15h4"/></svg></span>
+                    <span><strong>Giấy tờ tùy thân</strong><small>Quản lý ảnh CCCD</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+            </div>
+        </section>
+        <section class="account-group" aria-labelledby="stay-services">
+            <h2 id="stay-services">Dịch vụ lưu trú</h2>
+            <div class="account-group__items account-group__items--services">
+                <a class="account-service" href="{% url 'dat_phong_cua_toi' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7 M5 9v12h14V9 M10 21v-6h4v6"/></svg></span>
+                    <span><strong>Đặt phòng</strong><small>Theo dõi yêu cầu và tiền cọc</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'hop_dong_cua_toi' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8"/></svg></span>
+                    <span><strong>Hợp đồng</strong><small>Tra cứu thời hạn và tình trạng</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'hoa_don_cua_toi' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 10h18 M7 15h4"/></svg></span>
+                    <span><strong>Hóa đơn</strong><small>Xem hóa đơn và thanh toán</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'tenant_smart_room_overview' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5 M9 10h.01 M15 10h.01 M9 15q3 3 6 0"/></svg></span>
+                    <span><strong>Ra vào & Face ID</strong><small>Thiết lập nhận diện và xem quyền</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'nguoi_o_cung_cua_toi' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2 M18 5a4 4 0 0 1 0 7"/></svg></span>
+                    <span><strong>Người ở cùng</strong><small>Quản lý hồ sơ và yêu cầu</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'yeu_cau_sua_chua_cua_toi' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4 3-3a6 6 0 0 1-7 8l-6 6a2 2 0 0 1-3-3l6-6a6 6 0 0 1 6-8z"/></svg></span>
+                    <span><strong>Sửa chữa</strong><small>Gửi và theo dõi yêu cầu</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+                <a class="account-service" href="{% url 'thong_bao_cua_toi' %}">
+                    <span class="account-service__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 20a2 2 0 0 0 4 0"/></svg></span>
+                    <span><strong>Thông báo</strong><small>Xem cập nhật dành cho bạn</small></span>
+                    <span class="account-service__arrow" aria-hidden="true">›</span>
+                </a>
+            </div>
+        </section>
     </div>
-</div>
+
+    <details id="giay-to" class="account-group account-documents">
+        <summary>
+            <strong>Căn cước công dân (CCCD)</strong>
+            <span>{% if not cccd_da_kich_hoat %}Chưa kích hoạt{% elif cccd_da_bo_sung %}Đã bổ sung{% else %}Chưa bổ sung{% endif %}</span>
+        </summary>
+        <div class="account-documents__body">
+            {% if cccd_da_kich_hoat %}
+                <p>Ảnh do bạn cung cấp, chưa xác minh. Chấp nhận JPEG, PNG hoặc WEBP, tối đa 5 MB mỗi mặt.</p>
+                <div class="account-documents__grid">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'tai_anh_cccd' 'mat_truoc' %}" class="account-document-form">
+                        {% csrf_token %}
+                        <label for="cccd-mat_truoc">Mặt trước</label>
+                        <input id="cccd-mat_truoc" type="file" name="anh_cccd" accept="image/jpeg,image/png,image/webp" required>
+                        <div class="account-document-form__actions">
+                            {% if ho_so_cccd.mat_truoc %}<a href="{% url 'xem_anh_cccd' 'mat_truoc' %}" target="_blank" rel="noopener">Xem ảnh</a>{% endif %}
+                            <button class="account-hub__button" type="submit">{% if ho_so_cccd.mat_truoc %}Thay ảnh{% else %}Tải ảnh{% endif %}</button>
+                        </div>
+                    </form>
+                    <form method="post" enctype="multipart/form-data" action="{% url 'tai_anh_cccd' 'mat_sau' %}" class="account-document-form">
+                        {% csrf_token %}
+                        <label for="cccd-mat_sau">Mặt sau</label>
+                        <input id="cccd-mat_sau" type="file" name="anh_cccd" accept="image/jpeg,image/png,image/webp" required>
+                        <div class="account-document-form__actions">
+                            {% if ho_so_cccd.mat_sau %}<a href="{% url 'xem_anh_cccd' 'mat_sau' %}" target="_blank" rel="noopener">Xem ảnh</a>{% endif %}
+                            <button class="account-hub__button" type="submit">{% if ho_so_cccd.mat_sau %}Thay ảnh{% else %}Tải ảnh{% endif %}</button>
+                        </div>
+                    </form>
+                </div>
+            {% else %}
+                <p>Chức năng CCCD chưa được kích hoạt. Tài khoản và các dịch vụ hiện tại vẫn hoạt động bình thường.</p>
+            {% endif %}
+        </div>
+    </details>
+    <dialog class="account-dialog" id="account-settings" aria-labelledby="account-settings-title">
+        <header class="account-dialog__head">
+            <div>
+                <h2 id="account-settings-title"></h2>
+                <p data-account-description></p>
+            </div>
+            <button type="button" class="account-dialog__close" data-account-close aria-label="Đóng" autofocus>×</button>
+        </header>
+        <div class="account-dialog__scroll">
+            <p class="account-dialog__status" role="status" hidden></p>
+            <div data-account-content></div>
+            <a class="account-dialog__fallback" hidden>Mở trang đầy đủ</a>
+        </div>
+    </dialog>
 </main>
 {% include 'core/foundation/p5_dialog_root.html' %}
 <script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
-<script src="{% static 'js/tenant/booking.js' %}" defer></script>
 <script src="{% static 'js/account_auth_p6i.js' %}" defer></script>
+<script src="{% static 'js/account_center.js' %}?v=2" defer></script>
 {% endblock %}

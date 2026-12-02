@@ -1,6 +1,12 @@
 """UI Foundation V1 contracts and pilot-page regressions."""
 
+from datetime import timedelta
+from html import escape
+from mimetypes import guess_type
+import os
 from pathlib import Path
+from unittest import skipUnless
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from django.conf import settings
 from django.template.loader import get_template
@@ -172,12 +178,82 @@ class FoundationPilotRenderTests(BusinessFixture):
         self.assertContains(admin_response, "ndt-page-header")
         self.assertContains(admin_response, "ndt-empty-state")
 
+    def room_search_params(self):
+        return {
+            "ngay_nhan_phong": (self.today + timedelta(days=1)).isoformat(),
+            "so_thang_thue": "1",
+            "q": self.room.so_phong,
+            "loai_phong": self.room.loai_phong,
+            "gia_max": "9000000",
+            "page": "1",
+        }
+
     def test_public_room_back_link_preserves_selected_period(self):
-        source = (Path(settings.BASE_DIR) / "templates/core/chi_tiet_phong.html").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("ndt-contextual-back", source)
-        self.assertIn("{% if availability_query %}?{{ availability_query }}{% endif %}", source)
+        self.client.logout()
+        params = self.room_search_params()
+        query = escape(urlencode({key: value for key, value in params.items() if value}))
+        detail_path = reverse("chi_tiet_phong", args=[self.room.pk])
+        list_path = reverse("danh_sach_phong")
+        listing = self.client.get(list_path, params)
+        self.assertEqual(listing.status_code, 200)
+        self.assertIn(f'href="{detail_path}?{query}"', listing.content.decode())
+        detail = self.client.get(detail_path, {**params, "next": "//untrusted.test/"})
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn(f'class="ndt-contextual-back" href="{list_path}?{query}"', detail.content.decode())
+
+    @skipUnless(os.environ.get("NDT_PUBLIC_ROOM_BROWSER_TESTS") == "1", "Opt-in browser acceptance")
+    def test_public_room_filter_round_trip_at_supported_viewports(self):
+        from django.contrib.staticfiles import finders
+        from playwright.sync_api import expect, sync_playwright
+
+        self.client.logout()
+        params = {key: value for key, value in self.room_search_params().items() if value}
+        list_path = reverse("danh_sach_phong")
+        detail_path = reverse("chi_tiet_phong", args=[self.room.pk])
+        pages = {}
+        for path in (list_path, detail_path):
+            response = self.client.get(path, params)
+            self.assertEqual(response.status_code, 200)
+            pages[path] = response.content
+
+        def route_request(route):
+            url = urlsplit(route.request.url)
+            if url.hostname != "testserver":
+                route.abort()
+            elif url.path in pages:
+                route.fulfill(body=pages[url.path], content_type="text/html; charset=utf-8")
+            elif url.path.startswith("/static/") and (asset := finders.find(url.path[8:])):
+                route.fulfill(body=Path(asset).read_bytes(), content_type=guess_type(asset)[0])
+            elif url.path.startswith(settings.MEDIA_URL):
+                asset = (Path(settings.MEDIA_ROOT) / url.path.removeprefix(settings.MEDIA_URL)).resolve()
+                if asset.is_relative_to(Path(settings.MEDIA_ROOT).resolve()) and asset.is_file():
+                    route.fulfill(body=asset.read_bytes(), content_type=guess_type(asset)[0])
+                else:
+                    route.fulfill(status=404)
+            else:
+                route.fulfill(status=404)
+
+        evidence = os.environ.get("NDT_UI_EVIDENCE_DIR")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=os.environ.get("NDT_UI_CHROME"))
+            for width, height in ((1366, 768), (1440, 900), (1920, 1080), (768, 1024), (390, 844)):
+                with self.subTest(width=width, height=height):
+                    page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+                    page.route("**/*", route_request)
+                    page.goto(f"https://testserver{list_path}?{urlencode(params)}")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                    page.locator(f'a[href^="{detail_path}?"]').first.click()
+                    self.assertEqual(urlsplit(page.url).path, detail_path)
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                    back = page.get_by_role("link", name="Quay lại danh sách")
+                    expect(back).to_be_visible()
+                    if evidence:
+                        page.screenshot(path=Path(evidence) / f"public-room-{width}x{height}.png", full_page=True)
+                    back.click()
+                    self.assertEqual(urlsplit(page.url).path, list_path)
+                    self.assertEqual(parse_qs(urlsplit(page.url).query), {key: [value] for key, value in params.items()})
+                    page.close()
+            browser.close()
 
     def test_admin_room_pilot_keeps_filters_actions_and_permissions(self):
         guest = self.client.get(reverse("quan_ly_phong"))

@@ -1,0 +1,358 @@
+{
+  "url": "http://127.0.0.1:8000/#contact",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "exactTextMatches": {
+    "T\u00ecm ph\u00f2ng": [
+      {
+        "outerHTML": "<strong>T\u00ecm ph\u00f2ng</strong>",
+        "parentOuterHTML": "<a href=\"/phong/\" class=\"ndt-public-flyout-card\">\n                <strong>T\u00ecm ph\u00f2ng</strong><span>So s\u00e1nh gi\u00e1, v\u1ecb tr\u00ed, ti\u1ec7n \u00edch v\u00e0 t\u00ecnh tr\u1ea1ng ph\u00f2ng.</span>\n            </a>",
+        "visible": true,
+        "element": {
+          "display": "block",
+          "width": "414px",
+          "minHeight": "auto",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 391,
+            "y": 389.828125,
+            "width": 414,
+            "height": 25.59375
+          }
+        },
+        "parent": {
+          "tag": "A",
+          "className": "ndt-public-flyout-card",
+          "display": "flex",
+          "width": "450px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 373,
+            "y": 372.828125,
+            "width": 450,
+            "height": 84.09375
+          }
+        }
+      },
+      {
+        "outerHTML": "<a href=\"/phong/\">\n                T\u00ecm ph\u00f2ng\n            </a>",
+        "parentOuterHTML": "<nav class=\"ndt-home-booktabs\" aria-label=\"Truy c\u1eadp nhanh\">\n\n            <a href=\"/phong/\">\n                T\u00ecm ph\u00f2ng\n            </a>\n\n            \n                <a href=\"/dang-nhap/\" class=\"ndt-auth-open\" data-auth-mode=\"login\">\n                    Qu\u1ea3n l\u00fd \u0111\u1eb7t ph\u00f2ng\n                </a>\n            \n\n            \n\n                <a href=\"#features\">\n                    Smart Living\n                </a>\n\n                <a href=\"#support\">\n                    H\u1ed7 tr\u1ee3\n                </a>\n\n                <a href=\"/phong/\">\n                    Th\u00f4ng tin ph\u00f2ng\n                </a>\n\n            \n\n        </nav>",
+        "visible": true,
+        "element": {
+          "display": "flex",
+          "width": "204px",
+          "minHeight": "70px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 360,
+            "y": -2328,
+            "width": 204,
+            "height": 70
+          }
+        },
+        "parent": {
+          "tag": "NAV",
+          "className": "ndt-home-booktabs",
+          "display": "grid",
+          "width": "1020px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 360,
+            "y": -2328,
+            "width": 1020,
+            "height": 71
+          }
+        }
+      },
+      {
+        "outerHTML": "<button type=\"submit\">T\u00ecm ph\u00f2ng</button>",
+        "parentOuterHTML": "<form class=\"ndt-home-search\" method=\"get\" action=\"/phong/\">\n            <div><label for=\"home-q\">B\u1ea1n mu\u1ed1n t\u00ecm ph\u00f2ng \u1edf \u0111\u00e2u?</label>\n                <input id=\"home-q\" name=\"q\" type=\"search\" placeholder=\"S\u1ed1 ph\u00f2ng, c\u01a1 s\u1edf, qu\u1eadn ho\u1eb7c \u0111\u1ecba ch\u1ec9\"></div>\n            <div><label for=\"home-price\">Gi\u00e1 t\u1ed1i \u0111a (\u0111/th\u00e1ng)</label>\n                <input id=\"home-price\" name=\"gia_max\" type=\"number\" min=\"0\" step=\"any\" placeholder=\"Kh\u00f4ng gi\u1edbi h\u1ea1n\"></div>\n            <button type=\"submit\">T\u00ecm ph\u00f2ng</button>\n        </form>",
+        "visible": true,
+        "element": {
+          "display": "block",
+          "width": "124.906px",
+          "minHeight": "48px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 1231.09375,
+            "y": -2202.609375,
+            "width": 124.90625,
+            "height": 48
+          }
+        },
+        "parent": {
+          "tag": "FORM",
+          "className": "ndt-home-search",
+          "display": "grid",
+          "width": "1020px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 360,
+            "y": -2257,
+            "width": 1020,
+            "height": 110.390625
+          }
+        }
+      },
+      {
+        "outerHTML": "<a href=\"/phong/\">T\u00ecm ph\u00f2ng</a>",
+        "parentOuterHTML": "<div class=\"ndt-home-final-actions\">\n            <a href=\"/phong/\">T\u00ecm ph\u00f2ng</a>\n            \n                <a class=\"ndt-home-secondary ndt-auth-open\" data-auth-mode=\"login\" href=\"/dang-nhap/\">\u0110\u0103ng nh\u1eadp</a>\n            \n        </div>",
+        "visible": true,
+        "element": {
+          "display": "flex",
+          "width": "106.016px",
+          "minHeight": "48px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 1145.234375,
+            "y": 316.75,
+            "width": 106.015625,
+            "height": 48
+          }
+        },
+        "parent": {
+          "tag": "DIV",
+          "className": "ndt-home-final-actions",
+          "display": "flex",
+          "width": "223.766px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 1145.234375,
+            "y": 316.75,
+            "width": 223.765625,
+            "height": 48
+          }
+        }
+      },
+      {
+        "outerHTML": "<a href=\"/phong/\">\n                    T\u00ecm ph\u00f2ng\n                </a>",
+        "parentOuterHTML": "<div class=\"footer-column\">\n\n                <h4>\n                    Kh\u00e1m ph\u00e1\n                </h4>\n\n                <a href=\"/\">\n                    Trang ch\u1ee7\n                </a>\n\n                <a href=\"/phong/\">\n                    T\u00ecm ph\u00f2ng\n                </a>\n\n                <a href=\"/huong-dan-thue-phong/\">\n                    H\u01b0\u1edbng d\u1eabn thu\u00ea ph\u00f2ng\n                </a>\n\n                <a href=\"/#features\">\n                    Smart Living\n                </a>\n\n            </div>",
+        "visible": true,
+        "element": {
+          "display": "flex",
+          "width": "67.3594px",
+          "minHeight": "44px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 674.71875,
+            "y": 650.546875,
+            "width": 67.359375,
+            "height": 44
+          }
+        },
+        "parent": {
+          "tag": "DIV",
+          "className": "footer-column",
+          "display": "flex",
+          "width": "191.219px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 674.71875,
+            "y": 562.546875,
+            "width": 191.21875,
+            "height": 228
+          }
+        }
+      }
+    ],
+    "Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5": [
+      {
+        "outerHTML": "<strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong>",
+        "parentOuterHTML": "<a href=\"/#features\" class=\"ndt-public-flyout-card\">\n                <strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong><span>Kh\u00e1m ph\u00e1 c\u00e1c ti\u1ec7n \u00edch d\u00e0nh cho kh\u00e1ch thu\u00ea NDT MOTEL.</span>\n            </a>",
+        "visible": true,
+        "element": {
+          "display": "block",
+          "width": "414px",
+          "minHeight": "auto",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 391,
+            "y": 619.203125,
+            "width": 414,
+            "height": 25.59375
+          }
+        },
+        "parent": {
+          "tag": "A",
+          "className": "ndt-public-flyout-card",
+          "display": "flex",
+          "width": "450px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 373,
+            "y": 602.203125,
+            "width": 450,
+            "height": 84.09375
+          }
+        }
+      }
+    ]
+  },
+  "sidebarRoomTextNode": {
+    "outerHTML": "<strong>T\u00ecm ph\u00f2ng</strong>",
+    "parentOuterHTML": "<a href=\"/phong/\" class=\"ndt-public-flyout-card\">\n                <strong>T\u00ecm ph\u00f2ng</strong><span>So s\u00e1nh gi\u00e1, v\u1ecb tr\u00ed, ti\u1ec7n \u00edch v\u00e0 t\u00ecnh tr\u1ea1ng ph\u00f2ng.</span>\n            </a>",
+    "visible": true,
+    "element": {
+      "display": "block",
+      "width": "414px",
+      "minHeight": "auto",
+      "clear": "none",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 391,
+        "y": 389.828125,
+        "width": 414,
+        "height": 25.59375
+      }
+    },
+    "parent": {
+      "tag": "A",
+      "className": "ndt-public-flyout-card",
+      "display": "flex",
+      "width": "450px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 372.828125,
+        "width": 450,
+        "height": 84.09375
+      }
+    }
+  },
+  "sidebarFeaturesTextNode": {
+    "outerHTML": "<strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong>",
+    "parentOuterHTML": "<a href=\"/#features\" class=\"ndt-public-flyout-card\">\n                <strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong><span>Kh\u00e1m ph\u00e1 c\u00e1c ti\u1ec7n \u00edch d\u00e0nh cho kh\u00e1ch thu\u00ea NDT MOTEL.</span>\n            </a>",
+    "visible": true,
+    "element": {
+      "display": "block",
+      "width": "414px",
+      "minHeight": "auto",
+      "clear": "none",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 391,
+        "y": 619.203125,
+        "width": 414,
+        "height": 25.59375
+      }
+    },
+    "parent": {
+      "tag": "A",
+      "className": "ndt-public-flyout-card",
+      "display": "flex",
+      "width": "450px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 602.203125,
+        "width": 450,
+        "height": 84.09375
+      }
+    }
+  },
+  "sidebarRoomLink": {
+    "outerHTML": "<a href=\"/phong/\" class=\"ndt-public-flyout-card\">\n                <strong>T\u00ecm ph\u00f2ng</strong><span>So s\u00e1nh gi\u00e1, v\u1ecb tr\u00ed, ti\u1ec7n \u00edch v\u00e0 t\u00ecnh tr\u1ea1ng ph\u00f2ng.</span>\n            </a>",
+    "parentOuterHTML": "<div class=\"ndt-public-flyout-section\">\n            <h3>Kh\u00e1m ph\u00e1 ph\u00f2ng</h3>\n            <a href=\"/phong/\" class=\"ndt-public-flyout-card\">\n                <strong>T\u00ecm ph\u00f2ng</strong><span>So s\u00e1nh gi\u00e1, v\u1ecb tr\u00ed, ti\u1ec7n \u00edch v\u00e0 t\u00ecnh tr\u1ea1ng ph\u00f2ng.</span>\n            </a>\n            <span class=\"ndt-public-flyout-card is-disabled\" aria-disabled=\"true\">\n                <strong>Ph\u00f2ng \u0111ang tr\u1ed1ng</strong><span>B\u1ed9 l\u1ecdc ph\u00f2ng tr\u1ed1ng \u0111ang \u0111\u01b0\u1ee3c ho\u00e0n thi\u1ec7n.</span>\n            </span>\n        </div>",
+    "visible": true,
+    "element": {
+      "display": "flex",
+      "width": "450px",
+      "minHeight": "auto",
+      "clear": "both",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 372.828125,
+        "width": 450,
+        "height": 84.09375
+      }
+    },
+    "parent": {
+      "tag": "DIV",
+      "className": "ndt-public-flyout-section",
+      "display": "grid",
+      "width": "450px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 343.640625,
+        "width": 450,
+        "height": 207.375
+      }
+    }
+  },
+  "sidebarFeaturesLink": {
+    "outerHTML": "<a href=\"/#features\" class=\"ndt-public-flyout-card\">\n                <strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong><span>Kh\u00e1m ph\u00e1 c\u00e1c ti\u1ec7n \u00edch d\u00e0nh cho kh\u00e1ch thu\u00ea NDT MOTEL.</span>\n            </a>",
+    "parentOuterHTML": "<div class=\"ndt-public-flyout-section\">\n            <h3>Ti\u1ec7n \u00edch &amp; \u01b0u \u0111\u00e3i</h3>\n            <a href=\"/#features\" class=\"ndt-public-flyout-card\">\n                <strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong><span>Kh\u00e1m ph\u00e1 c\u00e1c ti\u1ec7n \u00edch d\u00e0nh cho kh\u00e1ch thu\u00ea NDT MOTEL.</span>\n            </a>\n            <span class=\"ndt-public-flyout-card is-disabled\" aria-disabled=\"true\">\n                <strong>\u01afu \u0111\u00e3i thu\u00ea d\u00e0i h\u1ea1n</strong><span>Th\u00f4ng tin \u01b0u \u0111\u00e3i s\u1ebd \u0111\u01b0\u1ee3c c\u1eadp nh\u1eadt t\u1ea1i \u0111\u00e2y.</span>\n            </span>\n        </div>",
+    "visible": true,
+    "element": {
+      "display": "flex",
+      "width": "450px",
+      "minHeight": "auto",
+      "clear": "both",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 602.203125,
+        "width": 450,
+        "height": 84.09375
+      }
+    },
+    "parent": {
+      "tag": "DIV",
+      "className": "ndt-public-flyout-section",
+      "display": "grid",
+      "width": "450px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 573.015625,
+        "width": 450,
+        "height": 207.375
+      }
+    }
+  },
+  "submenuParent": {
+    "outerHTML": "<div class=\"ndt-public-flyout-section\">\n            <h3>Kh\u00e1m ph\u00e1 ph\u00f2ng</h3>\n            <a href=\"/phong/\" class=\"ndt-public-flyout-card\">\n                <strong>T\u00ecm ph\u00f2ng</strong><span>So s\u00e1nh gi\u00e1, v\u1ecb tr\u00ed, ti\u1ec7n \u00edch v\u00e0 t\u00ecnh tr\u1ea1ng ph\u00f2ng.</span>\n            </a>\n            <span class=\"ndt-public-flyout-card is-disabled\" aria-disabled=\"true\">\n                <strong>Ph\u00f2ng \u0111ang tr\u1ed1ng</strong><span>B\u1ed9 l\u1ecdc ph\u00f2ng tr\u1ed1ng \u0111ang \u0111\u01b0\u1ee3c ho\u00e0n thi\u1ec7n.</span>\n            </span>\n        </div>",
+    "parentOuterHTML": "<section id=\"ndtPublicDiscoveryFlyout\" class=\"ndt-flyout ndt-public-discovery-flyout is-open\" data-panel-id=\"public-discovery\" aria-hidden=\"false\" aria-labelledby=\"ndtPublicDiscoveryTitle\" style=\"--ndt-flyout-top: 195px; --ndt-flyout-max-height: 778px;\">\n        <div class=\"ndt-flyout-head\">\n            <div><small>NDT MOTEL</small><h2 id=\"ndtPublicDiscoveryTitle\">Kh\u00e1m ph\u00e1</h2><p>T\u00ecm kh\u00f4ng gian ph\u00f9 h\u1ee3p v\u1edbi nhu c\u1ea7u l\u01b0u tr\u00fa c\u1ee7a b\u1ea1n.</p></div>\n            <button class=\"ndt-flyout-close\" type=\"button\" aria-label=\"\u0110\u00f3ng Kh\u00e1m ph\u00e1\">\u00d7</button>\n        </div>\n        <div class=\"ndt-public-flyout-section\">\n            <h3>Kh\u00e1m ph\u00e1 ph\u00f2ng</h3>\n            <a href=\"/phong/\" class=\"ndt-public-flyout-card\">\n                <strong>T\u00ecm ph\u00f2ng</strong><span>So s\u00e1nh gi\u00e1, v\u1ecb tr\u00ed, ti\u1ec7n \u00edch v\u00e0 t\u00ecnh tr\u1ea1ng ph\u00f2ng.</span>\n            </a>\n            <span class=\"ndt-public-flyout-card is-disabled\" aria-disabled=\"true\">\n                <strong>Ph\u00f2ng \u0111ang tr\u1ed1ng</strong><span>B\u1ed9 l\u1ecdc ph\u00f2ng tr\u1ed1ng \u0111ang \u0111\u01b0\u1ee3c ho\u00e0n thi\u1ec7n.</span>\n            </span>\n        </div>\n        <div class=\"ndt-public-flyout-section\">\n            <h3>Ti\u1ec7n \u00edch &amp; \u01b0u \u0111\u00e3i</h3>\n            <a href=\"/#features\" class=\"ndt-public-flyout-card\">\n                <strong>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</strong><span>Kh\u00e1m ph\u00e1 c\u00e1c ti\u1ec7n \u00edch d\u00e0nh cho kh\u00e1ch thu\u00ea NDT MOTEL.</span>\n            </a>\n            <span class=\"ndt-public-flyout-card is-disabled\" aria-disabled=\"true\">\n                <strong>\u01afu \u0111\u00e3i thu\u00ea d\u00e0i h\u1ea1n</strong><span>Th\u00f4ng tin \u01b0u \u0111\u00e3i s\u1ebd \u0111\u01b0\u1ee3c c\u1eadp nh\u1eadt t\u1ea1i \u0111\u00e2y.</span>\n            </span>\n        </div>\n        <a href=\"/phong/\" class=\"ndt-public-flyout-cta\">Xem t\u1ea5t c\u1ea3 ph\u00f2ng</a>\n    </section>",
+    "visible": true,
+    "element": {
+      "display": "grid",
+      "width": "450px",
+      "minHeight": "0px",
+      "clear": "none",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 373,
+        "y": 343.640625,
+        "width": 450,
+        "height": 207.375
+      }
+    },
+    "parent": {
+      "tag": "SECTION",
+      "className": "ndt-flyout ndt-public-discovery-flyout is-open",
+      "display": "block",
+      "width": "520px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 338,
+        "y": 195,
+        "width": 520,
+        "height": 687.390625
+      }
+    }
+  },
+  "document": {
+    "clientWidth": 1440,
+    "scrollWidth": 1440
+  }
+}

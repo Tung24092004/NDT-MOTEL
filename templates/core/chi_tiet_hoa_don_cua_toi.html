@@ -1,3 +1,4 @@
+
 {% extends "core/tenant_base.html" %}
 {% load static bo_loc %}
 
@@ -5,183 +6,1253 @@
 {% block page_title %}Chi tiết hóa đơn{% endblock %}
 
 {% block tenant_styles %}
-    <link rel="stylesheet" href="{% static 'css/tenant/chi_tiet_hoa_don_cua_toi.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-    <link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/chi_tiet_hoa_don_cua_toi.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+
+<style>
+.invoice-page.ti-compact {
+    --ti-primary: #087975;
+    --ti-dark: #103642;
+    --ti-muted: #607986;
+    --ti-line: #d5e3e5;
+    --ti-soft: #eef6f5;
+    width: 100%;
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--ti-dark);
+}
+.ti-compact * { box-sizing: border-box; }
+.ti-compact .ti-stack {
+    display: grid;
+    gap: 13px;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 auto;
+    padding: 12px 16px;
+    background: transparent !important;
+}
+.ti-compact h1, .ti-compact h2,
+.ti-compact h3, .ti-compact p,
+.ti-compact dl { margin: 0; }
+.ti-compact h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--ti-dark);
+}
+.ti-compact h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ti-dark);
+}
+.ti-compact h3 {
+    font-size: 14px;
+    color: var(--ti-dark);
+    font-weight: 750;
+}
+.ti-compact .ti-muted {
+    color: var(--ti-muted);
+    font-size: 12px;
+    line-height: 1.65;
+}
+.ti-compact .ti-header,
+.ti-compact .ti-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ti-compact .ti-header p { margin-top: 5px; }
+.ti-compact .ti-link {
+    color: var(--ti-primary) !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.ti-compact .ti-link:hover { text-decoration: underline; }
+.ti-compact .ti-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 9px 14px;
+    border: 1px solid #bdd5d8;
+    border-radius: 7px;
+    background: white;
+    color: var(--ti-primary) !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.ti-compact .ti-button:hover {
+    background: var(--ti-soft);
+}
+.ti-compact .ti-button--primary {
+    background: var(--ti-primary) !important;
+    border-color: var(--ti-primary);
+    color: white !important;
+}
+.ti-compact .ti-button--primary:hover {
+    background: #05615e !important;
+}
+
+/* Hóa đơn điện tử */
+.ti-compact .ti-document {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--ti-line);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(16,54,66,.045);
+}
+.ti-compact .ti-brandbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 21px 24px;
+    background: linear-gradient(115deg,#07434d,#087975);
+    color: white;
+}
+.ti-compact .ti-brand {
+    color: white;
+    font-size: 22px;
+    font-weight: 850;
+    letter-spacing: 1.2px;
+}
+.ti-compact .ti-brandbar small {
+    display: block;
+    margin-top: 5px;
+    color: #c4e5e5;
+    font-size: 11px;
+}
+.ti-compact .ti-document-code {
+    text-align: right;
+}
+.ti-compact .ti-document-code strong {
+    display: block;
+    color: white;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+/* Thông tin hóa đơn */
+.ti-compact .ti-info {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    padding: 17px 23px;
+    border-bottom: 1px solid var(--ti-line);
+}
+.ti-compact .ti-info h3 {
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+.ti-compact .ti-info dl {
+    display: grid;
+    gap: 6px;
+}
+.ti-compact .ti-info dl > div {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.ti-compact .ti-info dt {
+    color: var(--ti-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.ti-compact .ti-info dd {
+    margin: 0;
+    color: var(--ti-dark);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Bảng chi phí và tổng kết */
+.ti-compact .ti-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.65fr) minmax(0,1fr);
+    align-items: stretch;
+}
+.ti-compact .ti-costs {
+    min-width: 0;
+    padding: 18px 22px;
+}
+.ti-compact .ti-heading { margin-bottom: 12px; }
+.ti-compact .ti-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--ti-line);
+    border-radius: 8px;
+}
+.ti-compact .ti-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.ti-compact .ti-table th {
+    padding: 11px 13px;
+    background: #eaf3f4;
+    color: #28515c;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 750;
+}
+.ti-compact .ti-table td {
+    padding: 12px 13px;
+    border-top: 1px solid #e2ebed;
+    color: var(--ti-dark);
+    line-height: 1.6;
+    vertical-align: middle;
+}
+.ti-compact .ti-table th:last-child,
+.ti-compact .ti-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+.ti-compact .ti-table td:first-child {
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-table small {
+    display: block;
+    margin-top: 4px;
+    color: var(--ti-muted);
+    font-size: 11px;
+}
+.ti-compact .ti-total-row {
+    background: #f0f7f6;
+    font-weight: 800;
+}
+.ti-compact .ti-total-row td {
+    color: var(--ti-primary);
+}
+.ti-compact .ti-payment {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px 20px;
+    border-left: 1px solid var(--ti-line);
+    background: #f8fbfb;
+}
+.ti-compact .ti-payment h2 {
+    margin-bottom: 12px;
+}
+.ti-compact .ti-facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ti-line);
+}
+.ti-compact .ti-facts dt {
+    color: var(--ti-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.ti-compact .ti-facts dd {
+    margin: 0;
+    color: var(--ti-dark);
+    font-size: 13px;
+    font-weight: 750;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-due {
+    margin-top: 13px;
+    padding: 14px 15px;
+    border: 1px solid #cbe1de;
+    border-radius: 8px;
+    background: var(--ti-soft);
+}
+.ti-compact .ti-due small {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ti-muted);
+    font-size: 12px;
+}
+.ti-compact .ti-due strong {
+    display: block;
+    color: var(--ti-primary);
+    font-size: 28px;
+    line-height: 1.3;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-payment-actions {
+    display: grid;
+    gap: 8px;
+    padding-top: 13px;
+    margin-top: auto;
+}
+.ti-compact .ti-payment-actions .ti-button {
+    width: 100%;
+}
+
+/* Trạng thái */
+.ti-compact .ti-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ti-muted);
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+.ti-compact .ti-status::before {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+.ti-compact .ti-success { color: #087454; }
+.ti-compact .ti-warning { color: #a16a0c; }
+.ti-compact .ti-danger { color: #b42332; }
+
+.ti-compact .ti-notice {
+    display: grid;
+    gap: 5px;
+    margin-top: 11px;
+    padding: 11px 13px;
+    border-left: 3px solid var(--ti-primary);
+    border-radius: 6px;
+    background: var(--ti-soft);
+    color: var(--ti-dark);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-notice--warning {
+    border-left-color: #c58b29;
+    background: #fff8e9;
+}
+.ti-compact .ti-notice--danger {
+    border-left-color: #b42332;
+    background: #fff3f3;
+}
+
+/* Nội dung bổ sung */
+.ti-compact .ti-note {
+    padding: 11px 13px;
+    margin-top: 12px;
+    background: #f4f8f8;
+    border-radius: 7px;
+    color: var(--ti-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-note strong {
+    display: block;
+    color: var(--ti-dark);
+    margin-bottom: 4px;
+}
+.ti-compact .ti-extra {
+    border-top: 1px solid var(--ti-line);
+}
+.ti-compact .ti-extra > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 22px;
+    color: var(--ti-primary);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.ti-compact .ti-extra > summary::-webkit-details-marker {
+    display: none;
+}
+.ti-compact .ti-extra > summary::after {
+    content: "+";
+    font-size: 18px;
+}
+.ti-compact .ti-extra[open] > summary::after {
+    content: "−";
+}
+.ti-compact .ti-extra-body {
+    padding: 0 22px 16px;
+    color: var(--ti-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-adjustment {
+    padding: 10px 0;
+    border-top: 1px solid var(--ti-line);
+}
+.ti-compact .ti-adjustment strong {
+    color: var(--ti-dark);
+}
+
+/* Giao dịch gần nhất */
+.ti-compact .ti-receipt {
+    display: grid;
+    gap: 5px;
+    padding: 13px 15px;
+    margin-top: 12px;
+    border: 1px solid var(--ti-line);
+    border-radius: 7px;
+    background: white;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.ti-compact .ti-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--ti-line);
+    background: #f5f9f9;
+    font-size: 11px;
+    color: var(--ti-muted);
+}
+.ti-compact :focus-visible {
+    outline: 2px solid var(--ti-primary);
+    outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 950px) {
+    .ti-compact .ti-grid {
+        grid-template-columns: 1fr;
+    }
+    .ti-compact .ti-payment {
+        border-left: 0;
+        border-top: 1px solid var(--ti-line);
+    }
+}
+@media (max-width: 600px) {
+    .ti-compact .ti-stack { padding: 10px; }
+    .ti-compact .ti-info {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    .ti-compact .ti-brandbar,
+    .ti-compact .ti-info,
+    .ti-compact .ti-costs,
+    .ti-compact .ti-payment {
+        padding: 15px;
+    }
+    .ti-compact .ti-document-code {
+        text-align: left;
+    }
+    .ti-compact h1 { font-size: 23px; }
+    .ti-compact .ti-due strong { font-size: 24px; }
+}
+
+/* NDT INVOICE PREMIUM V1 */
+
+[data-invoice-screen="tenant-detail"] .ti-stack {
+    gap: 10px !important;
+    padding: 8px 14px !important;
+    max-width: none !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-header {
+    margin: 0 !important;
+    gap: 8px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-header h1 {
+    font-size: 27px !important;
+    line-height: 1.25 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-header p {
+    margin-top: 3px !important;
+}
+
+/* Premium invoice banner */
+
+[data-invoice-screen="tenant-detail"] .ti-document {
+    display: grid !important;
+    gap: 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brandbar {
+    display: grid !important;
+    grid-template-columns: 1.4fr .8fr 1fr 1fr 1.2fr;
+    align-items: center !important;
+    padding: 13px 18px !important;
+    gap: 13px !important;
+    border-radius: 10px !important;
+    background: linear-gradient(115deg,#07434d,#087975) !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brandbar > div {
+    min-width: 0;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brandbar > div:not(:first-child) {
+    padding-left: 13px;
+    border-left: 1px solid rgba(255,255,255,.25);
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brandbar strong {
+    display: block;
+    font-size: 15px !important;
+    color: #ffffff !important;
+    line-height: 1.5 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brand {
+    font-size: 21px !important;
+    color: white !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brandbar small {
+    font-size: 11px !important;
+    color: #cde8e8 !important;
+    margin: 2px 0 4px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-brandbar .ti-status {
+    padding: 5px 9px;
+    background: #ffffff;
+    border-radius: 20px;
+    font-size: 11px !important;
+}
+
+/* Tenant and invoice information */
+
+[data-invoice-screen="tenant-detail"] .ti-info {
+    gap: 10px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+[data-invoice-screen="tenant-detail"] .ti-info > section {
+    min-width: 0;
+    padding: 11px 15px;
+    border: 1px solid #d5e3e5;
+    border-radius: 9px;
+    background: white;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-info h3 {
+    font-size: 16px !important;
+    margin-bottom: 6px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-info dl {
+    gap: 0 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-info dl > div {
+    padding: 4px 0 !important;
+    align-items: center !important;
+    border-bottom: 1px solid #e8eff0;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-info dl > div:last-child {
+    border-bottom: 0;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-info dt,
+[data-invoice-screen="tenant-detail"] .ti-info dd {
+    line-height: 1.35 !important;
+    font-size: 12px !important;
+}
+
+/* Charges and payment summary */
+
+[data-invoice-screen="tenant-detail"] .ti-grid {
+    gap: 10px !important;
+    grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+    align-items: stretch !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-costs,
+[data-invoice-screen="tenant-detail"] .ti-payment {
+    padding: 12px 15px !important;
+    min-width: 0 !important;
+    border: 1px solid #d5e3e5 !important;
+    border-radius: 10px !important;
+    background: white !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-heading,
+[data-invoice-screen="tenant-detail"] .ti-payment h2 {
+    margin-bottom: 8px !important;
+}
+
+[data-invoice-screen="tenant-detail"] h2 {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-table th {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-table td {
+    padding: 8px 12px !important;
+    line-height: 1.4 !important;
+    font-size: 13px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-table small {
+    display: inline !important;
+    margin: 0 0 0 5px !important;
+    font-size: 11px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-total-row {
+    background: #e5f3f1 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-total-row td:last-child {
+    font-size: 18px !important;
+    font-weight: 850 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-facts > div {
+    padding: 6px 0 !important;
+    align-items: center !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-facts dt,
+[data-invoice-screen="tenant-detail"] .ti-facts dd {
+    line-height: 1.4 !important;
+}
+
+/* Outstanding amount */
+
+[data-invoice-screen="tenant-detail"] .ti-due {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 9px !important;
+    padding: 9px 12px !important;
+    background: #e6f3f1 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-due small {
+    margin: 0 !important;
+    font-size: 12px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-due strong {
+    font-size: 25px !important;
+    line-height: 1.25 !important;
+}
+
+/* Payment states and actual receipt */
+
+[data-invoice-screen="tenant-detail"] .ti-notice {
+    margin-top: 8px !important;
+    padding: 8px 11px !important;
+    gap: 3px !important;
+    line-height: 1.45 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-receipt {
+    margin-top: 8px !important;
+    padding: 9px 12px !important;
+    gap: 3px !important;
+    line-height: 1.45 !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-payment-actions {
+    padding-top: 8px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-payment-actions:empty {
+    display: none !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-button {
+    min-height: 34px !important;
+    padding: 7px 12px !important;
+}
+
+/* Collapsible secondary information */
+
+[data-invoice-screen="tenant-detail"] .ti-note {
+    margin-top: 8px !important;
+    padding: 0 !important;
+    border: 1px solid #d5e3e5 !important;
+    background: #f8fbfb !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-note > summary {
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 750;
+    color: #087975;
+    list-style: none;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-note > summary::-webkit-details-marker {
+    display: none;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-note > summary::after {
+    content: "+";
+    font-size: 17px;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-note[open] > summary::after {
+    content: "-";
+}
+
+[data-invoice-screen="tenant-detail"] .ti-note-body {
+    padding: 10px 12px;
+    border-top: 1px solid #d5e3e5;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-extra {
+    border: 1px solid #d5e3e5 !important;
+    border-radius: 8px !important;
+    background: white !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-extra > summary {
+    padding: 9px 13px !important;
+}
+
+[data-invoice-screen="tenant-detail"] .ti-footer {
+    padding: 6px 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+@media(max-width:1100px) {
+    [data-invoice-screen="tenant-detail"] .ti-brandbar {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:950px) {
+    [data-invoice-screen="tenant-detail"] .ti-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+@media(max-width:600px) {
+    [data-invoice-screen="tenant-detail"] .ti-brandbar,
+    [data-invoice-screen="tenant-detail"] .ti-info {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    [data-invoice-screen="tenant-detail"] .ti-brandbar > div {
+        border-left: 0 !important;
+        padding-left: 0 !important;
+    }
+}
+
+/* END NDT INVOICE PREMIUM V1 */
+
+</style>
 {% endblock %}
 
 {% block tenant_content %}
-<main class="ndt-f5 ndt-invoice-management ndt-f5-page invoice-page" data-invoice-screen="tenant-detail">
-  <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
-    <nav class="invoice-breadcrumb" aria-label="Điều hướng">
-        <a href="{% url 'hoa_don_cua_toi' %}">Hóa đơn của tôi</a>
-        <span>/</span>
-        <span>HĐ-{{ hoa_don.id }}</span>
-    </nav>
+<main class="ndt-f5 ndt-invoice-management ndt-f5-page invoice-page ti-compact"
+      data-invoice-screen="tenant-detail">
 
-    <header class="ndt-f5-page-header invoice-header">
-        <div class="invoice-header__identity">
-            <p class="invoice-kicker">Hóa đơn HĐ-{{ hoa_don.id }}</p>
-            <h1>Tháng {{ hoa_don.thang }}/{{ hoa_don.nam }}</h1>
-            <p>{{ hoa_don.hop_dong.dat_phong.phong.co_so.ten_co_so }} · Phòng {{ hoa_don.hop_dong.dat_phong.phong.so_phong }}</p>
+<div class="ndt-f5-container ndt-f5-container--full ti-stack">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="ti-header">
+        <div>
+            <h1>Chi tiết hóa đơn</h1>
+            <p class="ti-muted">
+                HĐ-{{ hoa_don.id }} · Tháng {{ hoa_don.thang }}/{{ hoa_don.nam }}
+            </p>
         </div>
-        <div class="invoice-header-total">
-            <span>Cần thanh toán</span>
-            <strong>{{ hoa_don.con_no|vnd }} VNĐ</strong>
-            {% if hoa_don.trang_thai == "da_thanh_toan" %}
-                <em class="ndt-f5-badge ndt-f5-badge--success status status--paid">Đã thanh toán</em>
-            {% elif hoa_don.trang_thai == "cho_xac_nhan" %}
-                <em class="ndt-f5-badge ndt-f5-badge--pending status status--pending">Chờ Admin xác nhận</em>
-            {% elif hoa_don.trang_thai == "qua_han" %}
-                <em class="ndt-f5-badge ndt-f5-badge--danger status status--overdue">Quá hạn</em>
-            {% elif hoa_don.trang_thai == "chua_thanh_toan" %}
-                <em class="ndt-f5-badge ndt-f5-badge--warning status status--unpaid">Chưa thanh toán</em>
-            {% elif hoa_don.trang_thai == "huy" %}
-                <em class="ndt-f5-badge status status--cancelled">Đã hủy</em>
-            {% else %}
-                <em class="ndt-f5-badge status">{{ hoa_don.get_trang_thai_display }}</em>
-            {% endif %}
-        </div>
+
+        <a class="ti-button" href="{% url 'hoa_don_cua_toi' %}">
+            ← Danh sách hóa đơn
+        </a>
     </header>
 
-    <dl class="invoice-dates">
-        <div><dt>Mã hóa đơn</dt><dd>HĐ-{{ hoa_don.id }}</dd></div>
-        <div><dt>Kỳ hóa đơn</dt><dd>{{ hoa_don.thang }}/{{ hoa_don.nam }}</dd></div>
-        <div><dt>Ngày lập</dt><dd>{{ hoa_don.ngay_tao|date:"d/m/Y" }}</dd></div>
-        <div><dt>Hạn thanh toán</dt><dd>{{ hoa_don.han_thanh_toan|date:"d/m/Y" }}</dd></div>
-    </dl>
-
-    <section class="invoice-priority" aria-labelledby="invoice-next-step-title">
-        <div class="invoice-next-step">
-            <p class="section-eyebrow">Bước tiếp theo</p>
-            {% if hoa_don.trang_thai == "chua_thanh_toan" %}
-                <h2 id="invoice-next-step-title">Thanh toán trước ngày {{ hoa_don.han_thanh_toan|date:"d/m/Y" }}</h2>
-                <p>Mở hướng dẫn chuyển khoản hoặc VietQR, kiểm tra đúng số tiền và nội dung trước khi báo đã thanh toán.</p>
-            {% elif hoa_don.trang_thai == "qua_han" %}
-                <h2 id="invoice-next-step-title">Hóa đơn đang quá hạn</h2>
-                <p>Vui lòng mở hướng dẫn thanh toán và hoàn tất chuyển khoản sớm.</p>
-            {% elif hoa_don.trang_thai == "cho_xac_nhan" %}
-                <h2 id="invoice-next-step-title">Chờ Admin đối soát</h2>
-                <p>Yêu cầu đã được gửi — chờ Admin xác nhận. Không cần gửi lại hoặc thanh toán thêm; hóa đơn chỉ được ghi nhận đã thanh toán khi Admin xác nhận tiền về.</p>
-            {% elif hoa_don.trang_thai == "da_thanh_toan" %}
-                <h2 id="invoice-next-step-title">Thanh toán đã được xác nhận</h2>
-                <p>Admin đã đối soát hóa đơn. Bạn không cần thực hiện thêm thao tác.</p>
-            {% elif hoa_don.trang_thai == "huy" %}
-                <h2 id="invoice-next-step-title">Hóa đơn đã hủy</h2>
-                <p>Hóa đơn này không còn yêu cầu thanh toán.</p>
-            {% else %}
-                <h2 id="invoice-next-step-title">Theo dõi trạng thái hóa đơn</h2>
-                <p>Xem lại thông tin và liên hệ quản lý khi cần hỗ trợ.</p>
-            {% endif %}
+    <!-- CẢNH BÁO MÔ PHỎNG NẾU CÓ -->
+    {% if thousand_test_result %}
+        <div class="ti-notice ti-notice--warning">
+            <strong>Giao dịch kiểm thử</strong>
+            <span>
+                OCR đã xác nhận chứng từ lúc
+                {{ thousand_test_result.thoi_diem_ocr|date:"d/m/Y H:i" }}.
+                Đây không phải khoản thanh toán thực tế.
+                Công nợ hóa đơn không thay đổi.
+            </span>
         </div>
-
-        <div class="invoice-action-summary">
-            <dl>
-                <div><dt>Tổng tiền</dt><dd>{{ tong_tien|vnd }} VNĐ</dd></div>
-                <div><dt>Còn phải trả</dt><dd>{{ hoa_don.con_no|vnd }} VNĐ</dd></div>
-            </dl>
-            <div class="invoice-primary-actions">
-                {% if co_the_thanh_toan %}
-                    <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'thanh_toan_hoa_don_cua_toi' hoa_don.id %}">Thanh toán / QR</a>
-                {% endif %}
-                <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'hoa_don_cua_toi' %}">Danh sách</a>
-            </div>
+    {% elif demo_thanh_cong %}
+        <div class="ti-notice ti-notice--warning">
+            <strong>Thanh toán mô phỏng thành công</strong>
+            <span>Chưa ghi nhận tiền thật cho hóa đơn.</span>
         </div>
-    </section>
+    {% endif %}
 
-    <div class="invoice-layout">
-        <div class="invoice-main">
-            <section class="ndt-f5-panel document-section" aria-labelledby="invoice-cost-title">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-eyebrow">Các khoản thu</p>
-                        <h2 id="invoice-cost-title">Chi tiết hóa đơn</h2>
-                    </div>
-                    <span>Đơn vị: VNĐ</span>
-                </div>
-                <div class="cost-table" role="table" aria-label="Chi tiết các khoản thu">
-                    <div class="cost-row cost-head" role="row"><span>Khoản thu</span><span>Thành tiền</span></div>
-                    <div class="cost-row" role="row"><span>Tiền thuê phòng</span><strong>{{ hoa_don.tien_phong|vnd }} VNĐ</strong></div>
-                    <div class="cost-row" role="row"><span>Tiền điện{% if hoa_don.chi_so_dien_cu is not None and hoa_don.chi_so_dien_moi is not None and hoa_don.don_gia_dien is not None %}<small>{{ hoa_don.chi_so_dien_moi|vnd }} − {{ hoa_don.chi_so_dien_cu|vnd }} kWh × {{ hoa_don.don_gia_dien|vnd }} VNĐ/kWh</small>{% endif %}</span><strong>{{ hoa_don.tien_dien|vnd }} VNĐ</strong></div>
-                    <div class="cost-row" role="row"><span>Tiền nước</span><strong>{{ hoa_don.tien_nuoc|vnd }} VNĐ</strong></div>
-                    <div class="cost-row" role="row"><span>Phí dịch vụ</span><strong>{{ hoa_don.tien_dich_vu|vnd }} VNĐ</strong></div>
-                    <div class="cost-row" role="row"><span>Khoản khác</span><strong>{{ hoa_don.phi_khac|vnd }} VNĐ</strong></div>
-                    <div class="cost-row cost-total" role="row"><span>Tổng cộng</span><strong>{{ tong_tien|vnd }} VNĐ</strong></div>
-                </div>
-                {% if hoa_don.chi_tiet_phi %}
-                    <div class="invoice-note">
-                        <strong>Diễn giải chi phí</strong>
-                        <p>{{ hoa_don.chi_tiet_phi|linebreaksbr }}</p>
-                    </div>
-                {% endif %}
-            </section>
+    <!-- HÓA ĐƠN ĐIỆN TỬ -->
+    <article class="ti-document">
 
-            <section class="ndt-f5-panel document-section" aria-labelledby="payment-history-title">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-eyebrow">Đối soát</p>
-                        <h2 id="payment-history-title">Lịch sử thanh toán</h2>
-                    </div>
-                </div>
-                {% if lich_su_thanh_toan %}
-                    <div class="payment-history">
-                        {% for lich_su in lich_su_thanh_toan %}
-                            <article>
-                                <time>{{ lich_su.thoi_diem|date:"d/m/Y H:i" }}</time>
-                                <strong>{{ lich_su.so_tien|vnd }} VNĐ</strong>
-                                <span>{{ lich_su.get_phuong_thuc_display }}{% if lich_su.ma_giao_dich %} · {{ lich_su.ma_giao_dich }}{% endif %}</span>
-                                {% if lich_su.noi_dung %}<p>{{ lich_su.noi_dung }}</p>{% endif %}
-                            </article>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty-history">Chưa có giao dịch được Admin xác nhận cho hóa đơn này.</p>
-                {% endif %}
-            </section>
-
-            <section class="ndt-f5-panel document-section" aria-labelledby="payment-attempt-title" data-invoice-payment-attempts>
-                <div class="section-heading"><div><p class="section-eyebrow">Chứng từ</p><h2 id="payment-attempt-title">Lần gửi thanh toán</h2></div></div>
-                {% if payment_attempts %}
-                    <div class="payment-history">
-                    {% for attempt in payment_attempts %}
-                        <article><time>Lần {{ attempt.so_lan }} · {{ attempt.ngay_tao|date:"d/m/Y H:i" }}</time><strong>{{ attempt.get_trang_thai_display }}</strong><span>{{ attempt.ma_doi_chieu }}</span><p><a href="{% url 'anh_chung_tu_thanh_toan' attempt.id %}" target="_blank" rel="noopener">Xem chứng từ riêng tư</a>{% if attempt.ghi_chu_doi_soat %}<br>Lý do đối soát: {{ attempt.ghi_chu_doi_soat }}{% endif %}</p></article>
-                    {% endfor %}
-                    </div>
-                {% else %}<p class="empty-history">Chưa có chứng từ chuyển khoản.</p>{% endif %}
-            </section>
-
-            {% if hoa_don.ghi_chu %}
-                <section class="ndt-f5-panel document-section invoice-note invoice-note--standalone">
-                    <strong>Ghi chú hóa đơn</strong>
-                    <p>{{ hoa_don.ghi_chu|linebreaksbr }}</p>
-                </section>
-            {% endif %}
-        </div>
-
-        <aside class="invoice-side">
-            <section class="side-section">
-                <p class="side-label">Thông tin lưu trú</p>
-                <dl class="fact-list">
-                    <div><dt>Người thuê</dt><dd>{{ nguoi_thue.ho_ten }}</dd></div>
-                    <div><dt>Phòng</dt><dd>{{ hoa_don.hop_dong.dat_phong.phong.so_phong }}</dd></div>
-                    <div><dt>Cơ sở</dt><dd>{{ hoa_don.hop_dong.dat_phong.phong.co_so.ten_co_so }}</dd></div>
-                    <div><dt>Hợp đồng</dt><dd>{{ hoa_don.hop_dong.so_hop_dong }}</dd></div>
-                </dl>
-            </section>
-
-            <section class="side-section payment-summary">
-                <p class="side-label">Đối chiếu thanh toán</p>
-                <dl>
-                    <div><dt>Tổng tiền</dt><dd>{{ tong_tien|vnd }} VNĐ</dd></div>
-                    <div><dt>Đã xác nhận</dt><dd>{% if hoa_don.trang_thai == "da_thanh_toan" %}{{ tong_tien|vnd }}{% else %}0{% endif %} VNĐ</dd></div>
-                    <div><dt>Còn phải trả</dt><dd>{{ hoa_don.con_no|vnd }} VNĐ</dd></div>
-                </dl>
-                {% if hoa_don.trang_thai == "cho_xac_nhan" %}
-                    <p class="pending-message">Yêu cầu đã được gửi — chờ Admin xác nhận. Không cần gửi lại hoặc thanh toán thêm; số tiền chỉ được ghi nhận sau khi Admin xác nhận.</p>
-                {% endif %}
-            </section>
-        </aside>
+        <div class="ti-brandbar">
+    <div>
+        <div class="ti-brand">NDT MOTEL</div>
+        <small>H&#211;A &#272;&#416;N TI&#7872;N THU&#202; &amp; D&#7882;CH V&#7908;</small>
     </div>
-  </div>
+    <div>
+        <small>M&#227; h&#243;a &#273;&#417;n</small>
+        <strong>H&#272;-{{ hoa_don.id }}</strong>
+    </div>
+    <div>
+        <small>K&#7923; h&#243;a &#273;&#417;n</small>
+        <strong>Th&#225;ng {{ hoa_don.thang }}/{{ hoa_don.nam }}</strong>
+    </div>
+    <div>
+        <small>H&#7841;n thanh to&#225;n</small>
+        <strong>{{ hoa_don.han_thanh_toan|date:"d/m/Y"|default:"—" }}</strong>
+    </div>
+    <div>
+        <small>Tr&#7841;ng th&#225;i</small>
+        {% if hoa_don.trang_thai == "da_thanh_toan" %}
+
+                                <span class="ti-status ti-success">Đã thanh toán</span>
+
+                            {% elif hoa_don.trang_thai == "huy" %}
+
+                                <span class="ti-status">Đã hủy</span>
+
+                            {% elif hoa_don.con_no <= 0 and hoa_don.tien_bu_tru_coc > 0 %}
+
+                                <span class="ti-status ti-success">Đã cấn trừ đủ</span>
+
+                            {% elif hoa_don.trang_thai == "cho_xac_nhan" %}
+
+                                <span class="ti-status ti-warning">Chờ xác nhận</span>
+
+                            {% elif hoa_don.trang_thai == "qua_han" %}
+
+                                <span class="ti-status ti-danger">Quá hạn</span>
+
+                            {% elif hoa_don.da_thu > 0 and hoa_don.con_no > 0 %}
+
+                                <span class="ti-status ti-warning">Thanh toán một phần</span>
+
+                            {% elif hoa_don.trang_thai == "chua_thanh_toan" %}
+
+                                <span class="ti-status ti-warning">Chưa thanh toán</span>
+
+                            {% else %}
+
+                                <span class="ti-status">{{ hoa_don.get_trang_thai_display }}</span>
+
+                            {% endif %}
+    </div>
+</div>
+
+        <!-- THÔNG TIN NGƯỜI THUÊ VÀ HÓA ĐƠN -->
+        <div class="ti-info">
+
+            <section>
+                <h3>Thông tin người thuê</h3>
+
+                <dl>
+                    <div>
+                        <dt>Người thuê</dt>
+                        <dd>{{ nguoi_thue.ho_ten }}</dd>
+                    </div>
+                    <div>
+                        <dt>Phòng</dt>
+                        <dd>{{ hoa_don.hop_dong.dat_phong.phong.so_phong }}</dd>
+                    </div>
+                    <div>
+                        <dt>Cơ sở</dt>
+                        <dd>{{ hoa_don.hop_dong.dat_phong.phong.co_so.ten_co_so }}</dd>
+                    </div>
+                    <div>
+                        <dt>Hợp đồng</dt>
+                        <dd>{{ hoa_don.hop_dong.so_hop_dong }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section>
+                <h3>Thông tin hóa đơn</h3>
+
+                <dl>
+                    <div>
+                        <dt>Kỳ hóa đơn</dt>
+                        <dd>Tháng {{ hoa_don.thang }}/{{ hoa_don.nam }}</dd>
+                    </div>
+                    <div>
+                        <dt>Ngày phát hành</dt>
+                        <dd>{{ hoa_don.ngay_phat_hanh|date:"d/m/Y"|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Hạn thanh toán</dt>
+                        <dd>{{ hoa_don.han_thanh_toan|date:"d/m/Y"|default:"Chưa xác định" }}</dd>
+                    </div>
+                    
+                </dl>
+            </section>
+
+        </div>
+
+        <!-- BẢNG CHI PHÍ VÀ THANH TOÁN -->
+        <div class="ti-grid">
+
+            <section class="ti-costs" aria-labelledby="invoice-cost-title">
+
+                <div class="ti-heading">
+                    <h2 id="invoice-cost-title">Chi tiết các khoản thu</h2>
+                    <span class="ti-muted">Đơn vị: VNĐ</span>
+                </div>
+
+                <div class="ti-table-wrap">
+
+                    <table class="ti-table">
+                        <thead>
+                            <tr>
+                                <th>Khoản thu</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>Tiền thuê phòng</td>
+                                <td><strong>{{ hoa_don.tien_phong|vnd }}</strong></td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    Tiền điện
+
+                                    {% if hoa_don.chi_so_dien_cu is not None and hoa_don.chi_so_dien_moi is not None and hoa_don.don_gia_dien is not None %}
+                                        <small>
+                                            ({{ hoa_don.chi_so_dien_moi|vnd }} − {{ hoa_don.chi_so_dien_cu|vnd }})
+                                            kWh × {{ hoa_don.don_gia_dien|vnd }} đ/kWh
+                                        </small>
+                                    {% endif %}
+                                </td>
+
+                                <td><strong>{{ hoa_don.tien_dien|vnd }}</strong></td>
+                            </tr>
+
+                            <tr>
+                                <td>Tiền nước</td>
+                                <td><strong>{{ hoa_don.tien_nuoc|vnd }}</strong></td>
+                            </tr>
+
+                            <tr>
+                                <td>Phí dịch vụ</td>
+                                <td><strong>{{ hoa_don.tien_dich_vu|vnd }}</strong></td>
+                            </tr>
+
+                            {% if hoa_don.phi_khac %}
+                            <tr>
+                                <td>Khoản phí khác</td>
+                                <td><strong>{{ hoa_don.phi_khac|vnd }}</strong></td>
+                            </tr>
+                            {% endif %}
+
+                            <tr class="ti-total-row">
+                                <td>Tổng hóa đơn gốc</td>
+                                <td>{{ hoa_don.tong_tien|vnd }}</td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+                {% if hoa_don.chi_tiet_phi %}
+                    <details class="ti-note"><summary>Diễn giải chi phí</summary><div class="ti-note-body">
+
+                        {% if "Chốt chỉ số điện hàng loạt" in hoa_don.chi_tiet_phi %}
+                            Lập hóa đơn định kỳ từ thông tin tiền thuê và chỉ số điện.
+                        {% else %}
+                            {{ hoa_don.chi_tiet_phi|linebreaksbr }}
+                        {% endif %}
+                    </div></details>
+                {% endif %}
+
+                {% if hoa_don.ghi_chu %}
+                    <details class="ti-note"><summary>Ghi chú hóa đơn</summary><div class="ti-note-body">
+                        {{ hoa_don.ghi_chu|linebreaksbr }}
+                    </div></details>
+                {% endif %}
+
+            </section>
+
+            <!-- TỔNG KẾT THANH TOÁN -->
+            <aside class="ti-payment">
+
+                <h2>Tổng kết thanh toán</h2>
+
+                <dl class="ti-facts">
+
+                    <div>
+                        <dt>Tổng hóa đơn gốc</dt>
+                        <dd>{{ hoa_don.tong_tien|vnd }} ₫</dd>
+                    </div>
+
+                    {% if hoa_don.dieu_chinh_giam_da_ap_dung > 0 %}
+                        <div>
+                            <dt>Điều chỉnh giảm</dt>
+                            <dd>−{{ hoa_don.dieu_chinh_giam_da_ap_dung|vnd }} ₫</dd>
+                        </div>
+                    {% endif %}
+
+                    {% if hoa_don.tien_bu_tru_coc > 0 %}
+                        <div>
+                            <dt>Tiền cọc cấn trừ</dt>
+                            <dd>−{{ hoa_don.tien_bu_tru_coc|vnd }} ₫</dd>
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <dt>Đã thanh toán</dt>
+                        <dd>{{ hoa_don.da_thu|vnd }} ₫</dd>
+                    </div>
+
+                </dl>
+
+                <div class="ti-due">
+
+                    <small>
+                        {% if hoa_don.trang_thai == "huy" %}
+                            Công nợ ghi nhận
+                        {% else %}
+                            Còn phải thanh toán
+                        {% endif %}
+                    </small>
+
+                    <strong>{{ hoa_don.con_no|vnd }} ₫</strong>
+
+                </div>
+
+                <!-- THÔNG BÁO THEO TRẠNG THÁI -->
+
+                {% if hoa_don.trang_thai == "huy" %}
+
+                    <div class="ti-notice">
+                        <strong>Hóa đơn đã hủy</strong>
+                        <span>Không cần thực hiện thanh toán.</span>
+                    </div>
+
+                {% elif hoa_don.trang_thai == "cho_xac_nhan" %}
+
+                    <div class="ti-notice ti-notice--warning">
+                        <strong>Đang chờ xác nhận thanh toán</strong>
+                        <span>Không cần gửi lại hoặc thanh toán thêm trong thời gian chờ.</span>
+                    </div>
+
+                {% elif hoa_don.con_no <= 0 and hoa_don.tien_bu_tru_coc > 0 %}
+
+                    <div class="ti-notice">
+                        <strong>Đã cấn trừ đủ tiền cọc</strong>
+                        <span>Không còn khoản tiền phải thanh toán.</span>
+                    </div>
+
+                {% elif hoa_don.trang_thai == "da_thanh_toan" %}
+
+                    <div class="ti-notice">
+                        <strong>✓ Thanh toán đã được xác nhận</strong>
+                        <span>Bạn không cần thực hiện thêm thao tác.</span>
+                    </div>
+
+                {% elif payment_attempts.0.trang_thai == "tu_choi" and hoa_don.con_no > 0 %}
+
+                    <div class="ti-notice ti-notice--danger">
+                        <strong>Thanh toán chưa được chấp nhận</strong>
+
+                        {% if payment_attempts.0.ghi_chu_doi_soat %}
+                            <span>{{ payment_attempts.0.ghi_chu_doi_soat }}</span>
+                        {% endif %}
+
+                        <span>Kiểm tra thông tin trước khi thanh toán lại.</span>
+                    </div>
+
+                {% elif hoa_don.trang_thai == "qua_han" %}
+
+                    <div class="ti-notice ti-notice--danger">
+                        <strong>Hóa đơn đang quá hạn</strong>
+                        <span>Vui lòng hoàn tất khoản thanh toán còn lại.</span>
+                    </div>
+
+                {% elif hoa_don.da_thu > 0 and hoa_don.con_no > 0 %}
+
+                    <div class="ti-notice ti-notice--warning">
+                        <strong>Đã thanh toán một phần</strong>
+                        <span>Bạn chỉ cần thanh toán số tiền còn lại.</span>
+                    </div>
+
+                {% endif %}
+
+                {% if hoa_don.du_thua %}
+                    <div class="ti-notice ti-notice--warning">
+                        <strong>Có khoản thanh toán dư</strong>
+                        <span>Khoản tiền dư đang hoặc đã được xử lý.</span>
+                    </div>
+                {% endif %}
+
+                <!-- GIAO DỊCH ĐÃ XÁC NHẬN GẦN NHẤT -->
+                {% if lich_su_thanh_toan %}
+                    {% with giao_dich=lich_su_thanh_toan.0 %}
+                    <div class="ti-receipt">
+
+                        <strong>Thông tin giao dịch đã ghi nhận</strong>
+
+                        <span class="ti-muted">
+                            {{ giao_dich.thoi_diem|date:"d/m/Y H:i" }}
+                            · {{ giao_dich.get_phuong_thuc_display }}
+                        </span>
+
+                        {% if giao_dich.ma_giao_dich %}
+                            <span>
+                                Mã giao dịch: <strong>{{ giao_dich.ma_giao_dich }}</strong>
+                            </span>
+                        {% endif %}
+
+                        <a class="ti-link" href="{% url 'giao_dich_cua_toi' %}">
+                            Xem lịch sử giao dịch →
+                        </a>
+
+                    </div>
+                    {% endwith %}
+                {% endif %}
+
+                <!-- THAO TÁC THANH TOÁN -->
+                <div class="ti-payment-actions">
+
+                    {% if co_the_thanh_toan %}
+                        {% load ndt_payos_checkout %}{% ndt_payos_enabled as ndt_payos_active %}{% if ndt_payos_active %}<form method="post" action="{% url 'payos_start' 'invoice' hoa_don.id %}" style="display:inline-flex;margin:0">{% csrf_token %}<button type="submit" class="ti-button ti-button--primary"
+                           >
+
+                            {% if hoa_don.da_thu > 0 and hoa_don.con_no > 0 %}
+                                Thanh toán phần còn lại →
+                            {% else %}
+                                Thanh toán hóa đơn →
+                            {% endif %}
+
+                        </button></form>{% else %}<a class="ti-button ti-button--primary"
+                           href="{% url 'thanh_toan_hoa_don_cua_toi' hoa_don.id %}">
+
+                            {% if hoa_don.da_thu > 0 and hoa_don.con_no > 0 %}
+                                Thanh toán phần còn lại →
+                            {% else %}
+                                Thanh toán hóa đơn →
+                            {% endif %}
+
+                        </a>{% endif %}
+                    {% endif %}
+
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- CHỨNG TỪ ĐIỀU CHỈNH -->
+        {% if hoa_don.chung_tu_dieu_chinh_giam.all %}
+
+            <details class="ti-extra">
+
+                <summary>Chi tiết điều chỉnh giảm hóa đơn</summary>
+
+                <div class="ti-extra-body">
+
+                    {% for adjustment in hoa_don.chung_tu_dieu_chinh_giam.all %}
+
+                        <div class="ti-adjustment">
+
+                            <strong>
+                                {{ adjustment.ma_chung_tu }}
+                                · {{ adjustment.so_tien|vnd }} ₫
+                            </strong>
+
+                            <p>{{ adjustment.ly_do }}</p>
+
+                            <small>
+                                {{ adjustment.nguoi_thuc_hien.get_full_name|default:adjustment.nguoi_thuc_hien.username }}
+                                · {{ adjustment.thoi_diem|date:"d/m/Y H:i" }}
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </details>
+
+        {% endif %}
+
+        <!-- CHỨNG TỪ CHỈ HIỆN KHI CẦN ĐỐI SOÁT -->
+        {% if hoa_don.trang_thai == "cho_xac_nhan" and payment_attempts %}
+
+            <details class="ti-extra" data-invoice-payment-attempts>
+
+                <summary>Chứng từ đang chờ xác nhận</summary>
+
+                <div class="ti-extra-body">
+
+                    {% for attempt in payment_attempts %}
+
+                        {% if attempt.trang_thai == "cho_doi_soat" and attempt.nguon_chap_nhan != "ocr_thousand_test" %}
+
+                            <div class="ti-adjustment">
+
+                                <strong>Chứng từ lần {{ attempt.so_lan }}</strong>
+
+                                <p>{{ attempt.ngay_tao|date:"d/m/Y H:i" }}</p>
+
+                                <p>Nội dung chuyển khoản: {{ attempt.ma_doi_chieu }}</p>
+
+                                <a class="ti-link"
+                                   href="{% url 'anh_chung_tu_thanh_toan' attempt.id %}"
+                                   target="_blank"
+                                   rel="noopener">
+                                    Xem chứng từ →
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+            </details>
+
+        {% endif %}
+
+        <footer class="ti-footer">
+            <span>NDT MOTEL · Hóa đơn tiền thuê và dịch vụ</span>
+            <span>HĐ-{{ hoa_don.id }}</span>
+        </footer>
+
+    </article>
+
+</div>
 </main>
 {% endblock %}

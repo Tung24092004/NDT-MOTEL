@@ -1,3 +1,4 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
 
@@ -7,108 +8,1074 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/admin_dashboard_p6g.css' %}">
+
+<style>
+/* NDT MOTEL - Executive Dashboard */
+.ndt-admin-dashboard.ex-dashboard {
+    --ex-primary: #087975;
+    --ex-dark: #103642;
+    --ex-muted: #607986;
+    --ex-border: #d5e3e5;
+    --ex-soft: #eaf3f4;
+    --ex-warning: #a66b0a;
+    padding: 12px 18px;
+    min-height: 0;
+    background: transparent !important;
+    color: var(--ex-dark);
+}
+.ex-dashboard * {
+    box-sizing: border-box;
+}
+.ex-dashboard .ex-container {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.ex-dashboard a {
+    text-decoration: none;
+}
+.ex-dashboard .ex-link {
+    color: var(--ex-primary);
+    font-size: 13px;
+    font-weight: 750;
+}
+.ex-dashboard .ex-link:hover {
+    text-decoration: underline;
+}
+.ex-dashboard .ex-icon {
+    display: block;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Tổng quan điều hành */
+.ex-dashboard .ex-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 20px 24px;
+    border: 1px solid #126970;
+    border-radius: 13px;
+    background: linear-gradient(115deg,#084e58 0%,#09646b 65%,#087975 100%);
+    box-shadow: 0 6px 20px rgba(8,79,88,.13);
+    color: #fff;
+}
+.ex-dashboard .ex-hero::after {
+    content: "";
+    position: absolute;
+    top: -170px;
+    right: -100px;
+    width: 430px;
+    height: 430px;
+    border: 55px solid rgba(255,255,255,.035);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.ex-dashboard .ex-hero-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+.ex-dashboard .ex-brand {
+    margin: 0 0 5px;
+    color: #b9e1e0;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.7px;
+}
+.ex-dashboard .ex-hero h1 {
+    margin: 0;
+    color: #fff !important;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.ex-dashboard .ex-hero-description {
+    margin: 5px 0 0;
+    color: #cce4e6;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.ex-dashboard .ex-hero-symbol {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.19);
+    border-radius: 13px;
+    background: rgba(255,255,255,.08);
+    color: #dbf1ee;
+}
+.ex-dashboard .ex-hero-symbol svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* Chỉ số điều hành */
+.ex-dashboard .ex-kpis {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 0;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid rgba(255,255,255,.17);
+}
+.ex-dashboard .ex-kpi {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+    padding: 0 20px;
+    border-right: 1px solid rgba(255,255,255,.17);
+    color: white;
+}
+.ex-dashboard .ex-kpi:first-child {
+    padding-left: 0;
+}
+.ex-dashboard .ex-kpi:last-child {
+    border-right: 0;
+    padding-right: 0;
+}
+.ex-dashboard .ex-kpi-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #c9e3e5;
+    font-size: 12px;
+    font-weight: 600;
+}
+.ex-dashboard .ex-kpi-label .ex-icon {
+    width: 16px;
+    height: 16px;
+}
+.ex-dashboard .ex-kpi-value {
+    color: #fff;
+    font-size: 32px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+.ex-dashboard .ex-kpi-note {
+    color: #c1dedf;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.ex-dashboard .ex-kpi:hover .ex-kpi-value {
+    color: #c3f2e9;
+}
+.ex-dashboard .ex-kpi-alert {
+    color: #ffda96 !important;
+}
+
+/* Bố cục phân tích */
+.ex-dashboard .ex-analysis {
+    display: grid;
+    grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+    gap: 14px;
+    align-items: stretch;
+}
+.ex-dashboard .ex-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 16px 18px;
+    background: #fff;
+    border: 1px solid var(--ex-border);
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.ex-dashboard .ex-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.ex-dashboard .ex-panel-head h2 {
+    margin: 0;
+    color: var(--ex-dark);
+    font-size: 17px;
+    line-height: 1.4;
+    font-weight: 800;
+}
+.ex-dashboard .ex-muted {
+    color: var(--ex-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Biểu đồ công suất */
+.ex-dashboard .ex-chart-layout {
+    display: grid;
+    grid-template-columns: 170px minmax(0,1fr);
+    align-items: center;
+    gap: 22px;
+}
+.ex-dashboard .ex-donut {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: #e9f0f1;
+    isolation: isolate;
+}
+.ex-dashboard .ex-donut::before {
+    content: "";
+    position: absolute;
+    inset: 19px;
+    border-radius: 50%;
+    background: white;
+    z-index: -1;
+}
+.ex-dashboard .ex-donut-center {
+    text-align: center;
+}
+.ex-dashboard .ex-donut-center strong {
+    display: block;
+    color: var(--ex-primary);
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+.ex-dashboard .ex-donut-center strong small {
+    font-size: 16px;
+}
+.ex-dashboard .ex-donut-center span {
+    display: block;
+    margin-top: 5px;
+    color: var(--ex-muted);
+    font-size: 11px;
+}
+.ex-dashboard .ex-legend {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.ex-dashboard .ex-legend-row {
+    display: grid;
+    grid-template-columns: 9px minmax(0,1fr) auto 48px;
+    align-items: center;
+    gap: 9px;
+    min-height: 39px;
+    border-bottom: 1px solid #e4ecee;
+}
+.ex-dashboard .ex-legend-row:last-child {
+    border-bottom: 0;
+}
+.ex-dashboard .ex-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #b8d2d6;
+}
+.ex-dashboard .ex-legend-label {
+    color: var(--ex-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+.ex-dashboard .ex-legend-value {
+    color: var(--ex-dark);
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.ex-dashboard .ex-legend-percent {
+    color: var(--ex-muted);
+    font-size: 11px;
+    text-align: right;
+}
+.ex-dashboard .ex-chart-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid var(--ex-border);
+}
+
+/* Công việc ưu tiên */
+.ex-dashboard .ex-queue-count {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--ex-muted);
+    font-size: 11px;
+}
+.ex-dashboard .ex-queue-count strong {
+    color: var(--ex-primary);
+    font-size: 21px;
+    font-weight: 800;
+}
+.ex-dashboard .ex-queue-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 245px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.ex-dashboard .ex-queue-item {
+    display: grid;
+    grid-template-columns: 34px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #e1e9eb;
+}
+.ex-dashboard .ex-queue-item:first-child {
+    padding-top: 0;
+}
+.ex-dashboard .ex-queue-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.ex-dashboard .ex-queue-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d6e5e5;
+    border-radius: 8px;
+    background: #edf6f5;
+    color: var(--ex-primary);
+}
+.ex-dashboard .ex-queue-icon .ex-icon {
+    width: 18px;
+    height: 18px;
+}
+.ex-dashboard .ex-queue-main {
+    min-width: 0;
+}
+.ex-dashboard .ex-queue-kind {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ex-primary);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.ex-dashboard .ex-queue-main h3 {
+    margin: 0;
+    color: var(--ex-dark);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+}
+.ex-dashboard .ex-queue-main p {
+    margin: 3px 0 0;
+    color: var(--ex-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.ex-dashboard .ex-queue-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    text-align: right;
+}
+.ex-dashboard .ex-queue-side .ex-link {
+    font-size: 12px;
+}
+.ex-dashboard .ex-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ex-muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.ex-dashboard .ex-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.ex-dashboard .ex-success {
+    color: #087454 !important;
+}
+.ex-dashboard .ex-warning {
+    color: #a66b0a !important;
+}
+.ex-dashboard .ex-danger {
+    color: #b42332 !important;
+}
+
+/* Bảng đặt phòng */
+.ex-dashboard .ex-table-wrap {
+    width: 100%;
+    max-height: 300px;
+    overflow: auto;
+    border: 1px solid var(--ex-border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+.ex-dashboard .ex-table {
+    display: table;
+    width: 100%;
+    min-width: 710px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+.ex-dashboard .ex-table thead {
+    display: table-header-group;
+}
+.ex-dashboard .ex-table tbody {
+    display: table-row-group;
+}
+.ex-dashboard .ex-table tr {
+    display: table-row;
+}
+.ex-dashboard .ex-table td,
+.ex-dashboard .ex-table th {
+    display: table-cell;
+    padding: 9px 12px;
+    border-bottom: 1px solid #dce7e9;
+    color: var(--ex-dark);
+    font-size: 13px;
+    line-height: 1.5;
+    vertical-align: middle;
+    text-align: left;
+}
+.ex-dashboard .ex-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    color: #224e59 !important;
+    background: var(--ex-soft) !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.ex-dashboard .ex-table td::before {
+    display: none;
+    content: none;
+}
+.ex-dashboard .ex-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.ex-dashboard .ex-table tbody tr:hover td {
+    background: #f4f9f8;
+}
+.ex-dashboard .ex-table strong {
+    color: var(--ex-dark);
+    font-weight: 750;
+}
+.ex-dashboard .ex-table-sub {
+    display: block;
+    margin-top: 3px;
+    color: var(--ex-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.ex-dashboard .ex-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 26px 12px;
+    min-height: 125px;
+    border: 1px dashed var(--ex-border);
+    border-radius: 8px;
+    background: #f8fbfb;
+    color: var(--ex-muted);
+    text-align: center;
+    font-size: 13px;
+}
+.ex-dashboard .ex-empty-mark {
+    font-size: 25px;
+    color: var(--ex-primary);
+}
+.ex-dashboard :focus-visible {
+    outline: 2px solid #35a49d;
+    outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+    .ex-dashboard .ex-analysis {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 700px) {
+    .ndt-admin-dashboard.ex-dashboard {
+        padding: 10px;
+    }
+    .ex-dashboard .ex-hero {
+        padding: 16px;
+    }
+    .ex-dashboard .ex-hero h1 {
+        font-size: 23px;
+    }
+    .ex-dashboard .ex-kpis {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        row-gap: 16px;
+    }
+    .ex-dashboard .ex-kpi {
+        padding: 0 12px;
+    }
+    .ex-dashboard .ex-kpi:nth-child(2) {
+        border-right: 0;
+    }
+    .ex-dashboard .ex-kpi:nth-child(3) {
+        padding-left: 0;
+    }
+    .ex-dashboard .ex-kpi-value {
+        font-size: 27px;
+    }
+    .ex-dashboard .ex-panel {
+        padding: 13px;
+    }
+    .ex-dashboard .ex-chart-layout {
+        grid-template-columns: 130px minmax(0,1fr);
+        gap: 13px;
+    }
+    .ex-dashboard .ex-donut {
+        width: 130px;
+        height: 130px;
+    }
+    .ex-dashboard .ex-donut::before {
+        inset: 15px;
+    }
+    .ex-dashboard .ex-donut-center strong {
+        font-size: 23px;
+    }
+}
+@media (max-width: 420px) {
+    .ex-dashboard .ex-chart-layout {
+        grid-template-columns: minmax(0,1fr);
+        justify-items: center;
+    }
+    .ex-dashboard .ex-legend {
+        width: 100%;
+    }
+    .ex-dashboard .ex-queue-item {
+        grid-template-columns: minmax(0,1fr) auto;
+    }
+    .ex-dashboard .ex-queue-icon {
+        display: none;
+    }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-admin-dashboard" data-dashboard-screen="admin-overview">
-    <div class="ndt-f5-container ndt-f5-container--full">
-        <header class="ndt-f5-page-header ndt-admin-dashboard__header">
-            <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Tổng quan vận hành</p>
-                <h1 class="ndt-f5-page-header__title">Tổng quan vận hành</h1>
-                <p class="ndt-f5-page-header__description">Số liệu hiện tại, công việc cần xử lý và hoạt động đặt phòng gần nhất.</p>
+<main class="ndt-f5 ndt-f5-page ndt-admin-dashboard ex-dashboard"
+      data-dashboard-screen="admin-overview">
+
+<div class="ndt-f5-container ndt-f5-container--full ex-container">
+
+    <!-- TỔNG QUAN ĐIỀU HÀNH -->
+    <section class="ex-hero">
+
+        <header class="ex-hero-head">
+
+            <div>
+                <p class="ex-brand">NDT MOTEL · TRUNG TÂM ĐIỀU HÀNH</p>
+                <h1>Tổng quan vận hành</h1>
+                <p class="ex-hero-description">
+                    Theo dõi tình hình khai thác phòng và hoạt động vận hành hệ thống.
+                </p>
             </div>
-            <div class="ndt-admin-dashboard__account" aria-label="Tài khoản đang đăng nhập">
-                <span aria-hidden="true">{{ request.user.username|slice:':1'|upper }}</span>
-                <div><small>Quản trị viên</small><strong>{{ request.user.username }}</strong></div>
-            </div>
+
+            <span class="ex-hero-symbol" aria-hidden="true">
+                <svg class="ex-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="8" height="11" rx="2"/>
+                    <rect x="14" y="3" width="7" height="6" rx="2"/>
+                    <rect x="14" y="12" width="7" height="9" rx="2"/>
+                    <rect x="3" y="17" width="8" height="4" rx="2"/>
+                </svg>
+            </span>
+
         </header>
 
-        <section class="ndt-admin-dashboard__metrics" aria-label="Chỉ số vận hành chính">
-            <a class="ndt-f5-panel ndt-admin-dashboard__metric" href="{% url 'quan_ly_phong' %}"><span>Tổng số phòng</span><strong data-dashboard-metric="tong_phong">{{ tong_phong }}</strong><small>{{ phong_trong }} phòng đang trống</small></a>
-            <a class="ndt-f5-panel ndt-admin-dashboard__metric ndt-admin-dashboard__metric--success" href="{% url 'quan_ly_phong' %}"><span>Phòng đang thuê</span><strong data-dashboard-metric="phong_dang_thue">{{ phong_dang_thue }}</strong><small>Đang có hợp đồng lưu trú</small></a>
-            <a class="ndt-f5-panel ndt-admin-dashboard__metric ndt-admin-dashboard__metric--warning" href="{% url 'quan_ly_dat_phong' %}"><span>Đặt phòng chờ duyệt</span><strong data-dashboard-metric="dat_phong_cho_duyet">{{ dat_phong_cho_duyet }}</strong><small>Cần kiểm tra và xử lý</small></a>
-            <a class="ndt-f5-panel ndt-admin-dashboard__metric" href="{% url 'quan_ly_hop_dong' %}"><span>Hợp đồng đang hiệu lực</span><strong data-dashboard-metric="hop_dong_dang_hieu_luc">{{ hop_dong_dang_hieu_luc }}</strong><small>{{ hop_dong_sap_het_han }} hợp đồng sắp hết hạn</small></a>
-        </section>
+        <div class="ex-kpis">
 
-        <div class="ndt-admin-dashboard__operations">
-            <section class="ndt-f5-panel ndt-admin-dashboard__panel" aria-labelledby="room-status-title">
-                <div class="ndt-admin-dashboard__section-heading">
-                    <div><span class="ndt-f5-eyebrow">Vận hành phòng</span><h2 id="room-status-title">Phân bổ trạng thái</h2><p>Mỗi nhóm được tính trực tiếp từ trạng thái phòng hiện tại.</p></div>
-                    <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'quan_ly_phong' %}">Quản lý phòng</a>
-                </div>
-                <div class="ndt-admin-dashboard__room-status">
-                    <div><span class="ndt-admin-dashboard__status-mark ndt-admin-dashboard__status-mark--empty" aria-hidden="true"></span><span><strong>Phòng trống</strong><small>Sẵn sàng tiếp nhận đặt phòng</small></span><b data-dashboard-metric="phong_trong">{{ phong_trong }}</b></div>
-                    <div><span class="ndt-admin-dashboard__status-mark ndt-admin-dashboard__status-mark--booked" aria-hidden="true"></span><span><strong>Đã đặt</strong><small>Đang giữ cho booking</small></span><b data-dashboard-metric="phong_da_dat">{{ phong_da_dat }}</b></div>
-                    <div><span class="ndt-admin-dashboard__status-mark ndt-admin-dashboard__status-mark--occupied" aria-hidden="true"></span><span><strong>Đang thuê</strong><small>Đang có người lưu trú</small></span><b data-dashboard-metric="phong_dang_thue">{{ phong_dang_thue }}</b></div>
-                    <div><span class="ndt-admin-dashboard__status-mark ndt-admin-dashboard__status-mark--maintenance" aria-hidden="true"></span><span><strong>Bảo trì</strong><small>Chưa sẵn sàng khai thác</small></span><b data-dashboard-metric="phong_bao_tri">{{ phong_bao_tri }}</b></div>
-                </div>
-            </section>
+            <a class="ex-kpi" href="{% url 'quan_ly_phong' %}">
 
-            <aside class="ndt-f5-panel ndt-admin-dashboard__panel ndt-admin-dashboard__actions" aria-labelledby="action-center-title">
-                <div class="ndt-admin-dashboard__section-heading"><div><span class="ndt-f5-eyebrow">Ưu tiên hôm nay</span><h2 id="action-center-title">Việc cần theo dõi</h2><p>Đi thẳng tới màn nghiệp vụ tương ứng.</p></div></div>
-                <nav class="ndt-admin-dashboard__action-list" aria-label="Các việc cần theo dõi">
-                    <a href="{% url 'quan_ly_dat_phong' %}"{% if dat_phong_cho_duyet %} class="is-priority"{% endif %}><span><strong>Đặt phòng chờ duyệt</strong><small>Kiểm tra yêu cầu mới</small></span><b data-dashboard-metric="dat_phong_cho_duyet">{{ dat_phong_cho_duyet }}</b></a>
-                    <a href="{% url 'quan_ly_hop_dong' %}"{% if hop_dong_sap_het_han %} class="is-warning"{% endif %}><span><strong>Hợp đồng sắp hết hạn</strong><small>Theo dõi nhu cầu gia hạn</small></span><b data-dashboard-metric="hop_dong_sap_het_han">{{ hop_dong_sap_het_han }}</b></a>
-                    <a href="{% url 'quan_ly_hop_dong' %}"><span><strong>Hợp đồng chờ hiệu lực</strong><small>Chuẩn bị bắt đầu lưu trú</small></span><b data-dashboard-metric="hop_dong_cho_hieu_luc">{{ hop_dong_cho_hieu_luc }}</b></a>
-                    <a href="{% url 'quan_ly_phong' %}"{% if phong_bao_tri %} class="is-warning"{% endif %}><span><strong>Phòng đang bảo trì</strong><small>Theo dõi khả năng khai thác</small></span><b data-dashboard-metric="phong_bao_tri">{{ phong_bao_tri }}</b></a>
-                </nav>
-            </aside>
+                <span class="ex-kpi-label">
+                    <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                        <path d="M8 7h2m4 0h2M8 11h2m4 0h2M10 21v-6h4v6"/>
+                    </svg>
+                    Tổng số phòng
+                </span>
+
+                <strong class="ex-kpi-value" data-dashboard-metric="tong_phong">
+                    {{ tong_phong }}
+                </strong>
+
+                <span class="ex-kpi-note">
+                    {{ phong_trong|default:"" }}{% if phong_trong != None and phong_trong != "" %} phòng trống{% endif %}
+                </span>
+
+            </a>
+
+            <a class="ex-kpi" href="{% url 'quan_ly_phong' %}">
+
+                <span class="ex-kpi-label">
+                    <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>
+                    </svg>
+                    Phòng đang thuê
+                </span>
+
+                <strong class="ex-kpi-value" data-dashboard-metric="phong_dang_thue">
+                    {{ phong_dang_thue }}
+                </strong>
+
+                <span class="ex-kpi-note">
+                    Công suất {{ phong_dang_thue_percent|floatformat:1 }}%
+                </span>
+
+            </a>
+
+            <a class="ex-kpi" href="{% url 'quan_ly_hop_dong' %}">
+
+                <span class="ex-kpi-label">
+                    <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="3" width="14" height="18" rx="2"/>
+                        <path d="M9 8h6M9 12h6m-6 4 2 2 4-4"/>
+                    </svg>
+                    Hợp đồng hiệu lực
+                </span>
+
+                <strong class="ex-kpi-value"
+                        data-dashboard-metric="hop_dong_dang_hieu_luc">
+                    {{ hop_dong_dang_hieu_luc }}
+                </strong>
+
+                <span class="ex-kpi-note {% if hop_dong_sap_het_han %}ex-kpi-alert{% endif %}">
+                    {% if hop_dong_sap_het_han %}
+                        {{ hop_dong_sap_het_han }} hợp đồng sắp hết hạn
+                    {% else %}
+                        Không có hợp đồng sắp hết hạn
+                    {% endif %}
+                </span>
+
+            </a>
+
+            <a class="ex-kpi" href="{% url 'quan_ly_dat_phong' %}">
+
+                <span class="ex-kpi-label">
+                    <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M7 3v4m10-4v4M3 10h18"/>
+                        <circle cx="12" cy="15" r="3"/>
+                        <path d="M12 13v2l1 1"/>
+                    </svg>
+                    Đặt phòng chờ duyệt
+                </span>
+
+                <strong class="ex-kpi-value {% if dat_phong_cho_duyet %}ex-kpi-alert{% endif %}"
+                        data-dashboard-metric="dat_phong_cho_duyet">
+                    {{ dat_phong_cho_duyet }}
+                </strong>
+
+                <span class="ex-kpi-note">
+                    {% if dat_phong_cho_duyet %}
+                        Cần xét duyệt yêu cầu
+                    {% else %}
+                        Không có yêu cầu đang chờ
+                    {% endif %}
+                </span>
+
+            </a>
+
         </div>
 
-        <section class="ndt-admin-dashboard__secondary-metrics" aria-label="Quy mô dữ liệu vận hành">
-            <div><span>Người thuê</span><strong data-dashboard-metric="tong_nguoi_thue">{{ tong_nguoi_thue }}</strong></div>
-            <div><span>Tổng lượt đặt phòng</span><strong data-dashboard-metric="tong_dat_phong">{{ tong_dat_phong }}</strong></div>
-            <div><span>Tổng hợp đồng</span><strong data-dashboard-metric="tong_hop_dong">{{ tong_hop_dong }}</strong></div>
-            <div><span>Booking đã duyệt</span><strong data-dashboard-metric="dat_phong_da_duyet">{{ dat_phong_da_duyet }}</strong></div>
+    </section>
+
+    <!-- PHÂN TÍCH VÀ CÔNG VIỆC -->
+    <div class="ex-analysis">
+
+        <!-- Biểu đồ công suất -->
+        <section class="ex-panel" aria-labelledby="property-overview-title">
+
+            <div class="ex-panel-head">
+
+                <h2 id="property-overview-title">Công suất khai thác</h2>
+
+                <a class="ex-link" href="{% url 'quan_ly_phong' %}">
+                    Quản lý phòng →
+                </a>
+
+            </div>
+
+            <div class="ex-chart-layout">
+
+                <div class="ex-donut"
+                     id="ex-room-donut"
+                     role="img"
+                     aria-label="Tỷ lệ đang thuê {{ phong_dang_thue_percent|floatformat:1 }} phần trăm">
+
+                    <div class="ex-donut-center">
+
+                        <strong>
+                            {{ phong_dang_thue_percent|floatformat:1 }}<small>%</small>
+                        </strong>
+
+                        <span>Tỷ lệ đang thuê</span>
+
+                    </div>
+
+                </div>
+
+                <div class="ex-legend" id="ex-room-legend">
+
+                    {% for status in room_status_distribution %}
+
+                        <div class="ex-legend-row"
+                             data-status-key="{{ status.key }}"
+                             data-percent="{{ status.percent|stringformat:'g' }}">
+
+                            <span class="ex-legend-dot" aria-hidden="true"></span>
+
+                            <span class="ex-legend-label">
+                                {{ status.label }}
+                            </span>
+
+                            <strong class="ex-legend-value">
+                                {{ status.count }}
+                            </strong>
+
+                            <span class="ex-legend-percent">
+                                {{ status.percent|floatformat:1 }}%
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="ex-chart-footer">
+
+                <span class="ex-muted">
+                    Phân bố trạng thái {{ tong_phong }} phòng
+                </span>
+
+                <span class="ex-muted">
+                    {{ phong_da_dat }} phòng đã đặt
+                </span>
+
+            </div>
+
         </section>
 
-        <section class="ndt-admin-dashboard__bookings" aria-labelledby="recent-bookings-title">
-            <div class="ndt-admin-dashboard__section-heading">
-                <div><span class="ndt-f5-eyebrow">Hoạt động mới</span><h2 id="recent-bookings-title">Đặt phòng gần nhất</h2><p>5 yêu cầu mới nhất, sắp xếp theo bản ghi vừa tạo.</p></div>
-                <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'quan_ly_dat_phong' %}">Xem tất cả</a>
+        <!-- Công việc ưu tiên -->
+        <section class="ex-panel" aria-labelledby="action-queue-title">
+
+            <div class="ex-panel-head">
+
+                <h2 id="action-queue-title">Công việc ưu tiên</h2>
+
+                <span class="ex-queue-count">
+                    <strong>{{ action_queue|length }}</strong>
+                    việc hiển thị
+                </span>
+
             </div>
-            {% if danh_sach_dat_phong %}
-            <div class="ndt-f5-table-wrap">
-                <table class="ndt-f5-table ndt-admin-dashboard__booking-table">
-                    <thead><tr><th>Người thuê</th><th>Phòng</th><th>Ngày nhận</th><th>Tiền cọc dự kiến</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-                    <tbody>
-                        {% for dat_phong in danh_sach_dat_phong %}
-                        <tr data-booking-id="{{ dat_phong.id }}">
-                            <td data-label="Người thuê"><strong>{{ dat_phong.nguoi_thue.ho_ten }}</strong><span class="ndt-admin-dashboard__meta">{{ dat_phong.nguoi_thue.so_dien_thoai|default:'Chưa cập nhật' }}</span></td>
-                            <td data-label="Phòng"><strong>Phòng {{ dat_phong.phong.so_phong }}</strong><span class="ndt-admin-dashboard__meta">{{ dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</span></td>
-                            <td data-label="Ngày nhận">{{ dat_phong.ngay_nhan_phong|date:'d/m/Y' }}</td>
-                            <td data-label="Tiền cọc dự kiến"><strong>{{ dat_phong.tien_coc_du_kien|vnd }} đ</strong></td>
-                            <td data-label="Trạng thái">
-                                {% if dat_phong.trang_thai == 'da_duyet' %}<span class="ndt-f5-badge ndt-f5-badge--success">{{ dat_phong.get_trang_thai_display }}</span>
-                                {% elif dat_phong.trang_thai == 'cho_duyet' %}<span class="ndt-f5-badge ndt-f5-badge--pending">{{ dat_phong.get_trang_thai_display }}</span>
-                                {% elif dat_phong.trang_thai == 'tu_choi' or dat_phong.trang_thai == 'da_huy' %}<span class="ndt-f5-badge ndt-f5-badge--danger">{{ dat_phong.get_trang_thai_display }}</span>
-                                {% else %}<span class="ndt-f5-badge">{{ dat_phong.get_trang_thai_display }}</span>{% endif %}
-                            </td>
-                            <td data-label="Thao tác"><div class="ndt-f5-table__actions"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_dat_phong' dat_phong.id %}">Xem</a></div></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+
+            {% if action_queue %}
+
+                <div class="ex-queue-list">
+
+                    {% for item in action_queue %}
+
+                        <article class="ex-queue-item">
+
+                            <span class="ex-queue-icon" aria-hidden="true">
+
+                                <svg class="ex-icon" viewBox="0 0 24 24">
+                                    <rect x="5" y="3" width="14" height="18" rx="2"/>
+                                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                                </svg>
+
+                            </span>
+
+                            <div class="ex-queue-main">
+
+                                <span class="ex-queue-kind">
+                                    {{ item.kind }}
+                                </span>
+
+                                <h3>{{ item.title }}</h3>
+
+                                <p>{{ item.detail }}</p>
+
+                            </div>
+
+                            <div class="ex-queue-side">
+
+                                <span class="ex-status ex-warning">
+                                    {{ item.status }}
+                                </span>
+
+                                <time class="ex-muted"
+                                      datetime="{{ item.when|date:'c' }}">
+                                    {{ item.when|date:'d/m/Y H:i' }}
+                                </time>
+
+                                <a class="ex-link" href="{{ item.url }}">
+                                    {{ item.action_label }} →
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
             {% else %}
-            <div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">○</div><h2 class="ndt-f5-empty__title">Chưa có dữ liệu đặt phòng</h2><p class="ndt-f5-empty__description">Yêu cầu đặt phòng mới sẽ xuất hiện tại đây.</p></div>
+
+                <div class="ex-empty" role="status">
+                    <span class="ex-empty-mark" aria-hidden="true">✓</span>
+                    <strong>Không có công việc đang chờ xử lý</strong>
+                </div>
+
             {% endif %}
+
         </section>
 
-        <section class="ndt-admin-dashboard__shortcuts" aria-labelledby="dashboard-shortcuts-title">
-            <div class="ndt-admin-dashboard__section-heading"><div><span class="ndt-f5-eyebrow">Lối tắt</span><h2 id="dashboard-shortcuts-title">Nghiệp vụ thường dùng</h2><p>Các màn quản trị có route đang hoạt động.</p></div></div>
-            <nav class="ndt-admin-dashboard__shortcut-grid" aria-label="Nghiệp vụ quản trị thường dùng">
-                <a href="{% url 'quan_ly_phong' %}"><strong>Phòng</strong><span>Giá thuê và trạng thái</span></a>
-                <a href="{% url 'quan_ly_dat_phong' %}"><strong>Đặt phòng</strong><span>Duyệt và đối soát cọc</span></a>
-                <a href="{% url 'quan_ly_hop_dong' %}"><strong>Hợp đồng</strong><span>Hiệu lực và gia hạn</span></a>
-                <a href="{% url 'quan_ly_hoa_don' %}"><strong>Hóa đơn</strong><span>Chi phí và thanh toán</span></a>
-                <a href="{% url 'quan_ly_nguoi_thue' %}"><strong>Người thuê</strong><span>Hồ sơ lưu trú</span></a>
-                <a href="{% url 'quan_ly_sua_chua' %}"><strong>Sửa chữa</strong><span>Yêu cầu và tiến độ</span></a>
-                <a href="{% url 'quan_ly_thong_bao' %}"><strong>Thông báo</strong><span>Gửi và quản lý nội dung</span></a>
-                <a href="{% url 'smart_room_dashboard' %}"><strong>Ra vào &amp; Face ID</strong><span>Nhận diện và quyền ra vào</span></a>
-            </nav>
-        </section>
     </div>
+
+    <!-- ĐẶT PHÒNG GẦN NHẤT -->
+    <section class="ex-panel" aria-labelledby="recent-bookings-title">
+
+        <div class="ex-panel-head">
+
+            <h2 id="recent-bookings-title">Đặt phòng gần nhất</h2>
+
+            <a class="ex-link" href="{% url 'quan_ly_dat_phong' %}">
+                Xem tất cả →
+            </a>
+
+        </div>
+
+        {% if danh_sach_dat_phong %}
+
+            <div class="ex-table-wrap"
+                 role="region"
+                 aria-label="Danh sách đặt phòng gần nhất"
+                 tabindex="0">
+
+                <table class="ex-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Người thuê</th>
+                            <th scope="col">Phòng / Cơ sở</th>
+                            <th scope="col">Ngày nhận</th>
+                            <th scope="col">Tiền cọc dự kiến</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for dat_phong in danh_sach_dat_phong %}
+
+                            <tr data-booking-id="{{ dat_phong.id }}">
+
+                                <td>
+                                    <strong>
+                                        {{ dat_phong.nguoi_thue.ho_ten }}
+                                    </strong>
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        {{ dat_phong.phong.so_phong }}
+                                    </strong>
+
+                                    <span class="ex-table-sub">
+                                        {{ dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+                                    {{ dat_phong.ngay_nhan_phong|date:'d/m/Y' }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ dat_phong.tien_coc_du_kien|nghin_dong }}
+                                    </strong>
+                                    nghìn đồng
+                                </td>
+
+                                <td>
+
+                                    {% if dat_phong.trang_thai == 'da_duyet' %}
+
+                                        <span class="ex-status ex-success">
+                                            {{ dat_phong.get_trang_thai_display }}
+                                        </span>
+
+                                    {% elif dat_phong.trang_thai == 'cho_duyet' %}
+
+                                        <span class="ex-status ex-warning">
+                                            {{ dat_phong.get_trang_thai_display }}
+                                        </span>
+
+                                    {% elif dat_phong.trang_thai == 'tu_choi' or dat_phong.trang_thai == 'da_huy' %}
+
+                                        <span class="ex-status ex-danger">
+                                            {{ dat_phong.get_trang_thai_display }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="ex-status">
+                                            {{ dat_phong.get_trang_thai_display }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <a class="ex-link"
+                                       href="{% url 'chi_tiet_dat_phong' dat_phong.id %}">
+                                        Chi tiết →
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="ex-empty" role="status">
+                <span class="ex-empty-mark" aria-hidden="true">○</span>
+                <strong>Chưa có dữ liệu đặt phòng</strong>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
 </main>
+
+<script>
+(function () {
+    const donut = document.getElementById('ex-room-donut');
+    const legend = document.getElementById('ex-room-legend');
+
+    if (!donut || !legend) return;
+
+    const colors = {
+        trong: '#c4dce0',
+        dang_thue: '#087975',
+        da_dat: '#d6a24e',
+        bao_tri: '#859aa5'
+    };
+
+    const fallback = [
+        '#c4dce0',
+        '#087975',
+        '#d6a24e',
+        '#859aa5'
+    ];
+
+    const rows = Array.from(
+        legend.querySelectorAll('.ex-legend-row')
+    );
+
+    const segments = rows.map(function (row, index) {
+        const raw = Number(row.dataset.percent);
+        const value = Number.isFinite(raw)
+            ? Math.max(0, raw)
+            : 0;
+
+        const color = colors[row.dataset.statusKey]
+            || fallback[index % fallback.length];
+
+        const dot = row.querySelector('.ex-legend-dot');
+
+        if (dot) {
+            dot.style.backgroundColor = color;
+        }
+
+        return {
+            value: value,
+            color: color
+        };
+    });
+
+    const total = segments.reduce(function (sum, segment) {
+        return sum + segment.value;
+    }, 0);
+
+    if (total <= 0) {
+        donut.style.background = '#e9f0f1';
+        return;
+    }
+
+    let offset = 0;
+    const stops = [];
+
+    segments
+        .filter(function (segment) {
+            return segment.value > 0;
+        })
+        .forEach(function (segment) {
+            const start = offset;
+
+            offset += segment.value / total * 100;
+
+            stops.push(
+                segment.color + ' ' +
+                start.toFixed(4) + '% ' +
+                Math.min(offset, 100).toFixed(4) + '%'
+            );
+        });
+
+    donut.style.background =
+        'conic-gradient(' + stops.join(', ') + ')';
+})();
+</script>
+
 {% endblock %}

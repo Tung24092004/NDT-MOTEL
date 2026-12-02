@@ -5,325 +5,1134 @@
 {% block page_title %}Chi tiết phòng{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
-    <link rel="stylesheet" href="{% static 'css/room_detail.css' %}">
-    {% if user.is_staff or user.is_superuser %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-    <link rel="stylesheet" href="{% static 'css/room_management_p6a.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-    <link rel="stylesheet" href="{% static 'css/public_discovery_support_post_p6.css' %}?v=post-p6-public-1">{% endif %}
+<link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+
+<style>
+.room-page {
+    --r-primary: #087975;
+    --r-text: #103642;
+    --r-muted: #607986;
+    --r-border: #d5e3e5;
+    --r-soft: #edf5f5;
+    width: 100%;
+    min-width: 0;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 6px 16px 16px;
+    color: var(--r-text);
+}
+
+.room-page * {
+    box-sizing: border-box;
+}
+
+.room-page a {
+    text-decoration: none;
+}
+
+/* Đường dẫn */
+
+.room-page .room-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--r-muted);
+}
+
+.room-page .room-breadcrumb a {
+    color: var(--r-primary);
+}
+
+/* Tiêu đề */
+
+.room-page .room-heading,
+.room-page .room-card-heading,
+.room-page .room-actions,
+.room-page .room-admin-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.room-page .room-heading {
+    margin-bottom: 14px;
+}
+
+.room-page .room-heading h1 {
+    margin: 0 0 4px;
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 800;
+    color: var(--r-text);
+}
+
+.room-page .room-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    color: var(--r-muted);
+    font-size: 13px;
+}
+
+.room-page .room-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--r-muted);
+}
+
+.room-page .room-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.room-page .status-green {
+    color: #087454;
+}
+
+.room-page .status-blue {
+    color: #1674a7;
+}
+
+.room-page .status-warning {
+    color: #a66b0a;
+}
+
+.room-page .status-danger {
+    color: #b42332;
+}
+
+/* Nút thao tác */
+
+.room-page .room-primary-button,
+.room-page .room-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--r-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--r-primary);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    text-align: center;
+}
+
+.room-page .room-primary-button {
+    background: var(--r-primary);
+    border-color: var(--r-primary);
+    color: #fff;
+}
+
+.room-page .room-primary-button:hover {
+    background: #056460;
+}
+
+.room-page .room-secondary-button:hover {
+    background: var(--r-soft);
+}
+
+/* Bố cục chính */
+
+.room-page .room-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.room-page .room-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.room-page .room-card {
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--r-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(15, 63, 58, .04);
+}
+
+.room-page .room-card-heading {
+    margin-bottom: 10px;
+}
+
+.room-page .room-card h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--r-text);
+}
+
+.room-page .room-card p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--r-muted);
+    overflow-wrap: anywhere;
+}
+
+.room-page .room-muted {
+    font-size: 12px;
+    color: var(--r-muted);
+}
+
+/* Thư viện ảnh */
+
+.room-page .room-main-image {
+    display: block;
+    width: 100%;
+    height: clamp(180px, 27vh, 290px);
+    object-fit: cover;
+    object-position: center;
+    border-radius: 9px;
+    background: #f1f6f6;
+}
+
+.room-page .room-thumbnails {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    margin-top: 8px;
+    padding: 2px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+
+.room-page .room-thumb {
+    flex: 0 0 68px;
+    width: 68px;
+    height: 46px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #eef4f4;
+    cursor: pointer;
+}
+
+.room-page .room-thumb.is-active {
+    border-color: var(--r-primary);
+}
+
+.room-page .room-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Giá thuê */
+
+.room-page .room-price-box {
+    padding: 11px 14px;
+    margin-bottom: 10px;
+    border: 1px solid #c8e2dd;
+    border-radius: 9px;
+    background: #eaf6f2;
+}
+
+.room-page .room-price-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: var(--r-muted);
+    font-weight: 650;
+}
+
+.room-page .room-price {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--r-primary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.room-page .room-price small {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--r-muted);
+}
+
+/* Thông số phòng */
+
+.room-page .room-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.room-page .room-facts > div {
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--r-border);
+    border-radius: 8px;
+    background: #f5f8f9;
+}
+
+.room-page dt {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--r-muted);
+}
+
+.room-page dd {
+    margin: 3px 0 0;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.4;
+    color: var(--r-text);
+    overflow-wrap: anywhere;
+}
+
+/* Chi phí sử dụng */
+
+.room-page .room-cost-list {
+    margin: 0;
+}
+
+.room-page .room-cost-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.room-page .room-cost-row:last-child {
+    border: 0;
+    padding-bottom: 0;
+}
+
+.room-page .room-cost-row dd {
+    margin: 0;
+    font-size: 13px;
+    text-align: right;
+}
+
+/* Thông tin mở rộng */
+
+.room-page .room-details {
+    min-width: 0;
+    border: 1px solid var(--r-border);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.room-page .room-details summary {
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--r-primary);
+    cursor: pointer;
+}
+
+.room-page .room-details-body {
+    padding: 10px 14px;
+    border-top: 1px solid var(--r-border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--r-text);
+    overflow-wrap: anywhere;
+}
+
+/* Trạng thái đặt phòng */
+
+.room-page .room-booking-state {
+    margin: 7px 0 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--r-border);
+    border-radius: 8px;
+    background: #f4f8f8;
+}
+
+.room-page .room-booking-state strong {
+    display: block;
+    font-size: 15px;
+    color: var(--r-text);
+}
+
+.room-page .room-booking-state span {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--r-muted);
+}
+
+.room-page .room-booking-state--success {
+    border-color: #cce6dc;
+    background: #eef8f3;
+}
+
+.room-page .room-booking-state--warning {
+    border-color: #ecdcb9;
+    background: #fffbf1;
+}
+
+.room-page .room-booking-state--danger {
+    border-color: #efd1d4;
+    background: #fff5f5;
+}
+
+.room-page .room-booking-form,
+.room-page .room-sharing-form {
+    margin: 7px 0 0;
+}
+
+.room-page .room-sharing-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.room-page .room-sharing-choice input {
+    accent-color: var(--r-primary);
+}
+
+.room-page .room-card > .room-primary-button,
+.room-page .room-booking-form > .room-primary-button {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    font-size: 14px;
+}
+
+.room-page .room-actions {
+    justify-content: flex-start;
+    margin-top: 10px;
+}
+
+.room-page :focus-visible {
+    outline: 2px solid var(--r-primary);
+    outline-offset: 3px;
+}
+
+/* Desktop có chiều cao hạn chế */
+
+@media (min-width: 901px) and (max-height: 850px) {
+    .room-page .room-card {
+        padding: 11px 12px;
+    }
+
+    .room-page .room-column {
+        gap: 9px;
+    }
+
+    .room-page .room-main-image {
+        height: clamp(160px, 25vh, 230px);
+    }
+
+    .room-page .room-thumb {
+        flex-basis: 60px;
+        width: 60px;
+        height: 40px;
+    }
+
+    .room-page .room-price {
+        font-size: 28px;
+    }
+
+    .room-page .room-facts > div {
+        padding: 7px 9px;
+    }
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    .room-page .room-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .room-page .room-main-image {
+        height: clamp(200px, 35vh, 320px);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .room-page {
+        padding: 8px;
+    }
+
+    .room-page .room-heading h1 {
+        font-size: 24px;
+    }
+
+    .room-page .room-card {
+        padding: 11px;
+    }
+
+    .room-page .room-price {
+        font-size: 25px;
+    }
+
+    .room-page .room-cost-row {
+        flex-wrap: wrap;
+    }
+
+    .room-page .room-cost-row dd {
+        text-align: left;
+    }
+}
+</style>
 {% endblock %}
 
-{% block content %}
-<div class="stay-detail ndt-foundation ndt-f5{% if user.is_staff or user.is_superuser %} ndt-f5-page ndt-room-admin-detail{% else %} ndt-public-discovery ndt-public-room-detail{% endif %}"{% if user.is_staff or user.is_superuser %} data-room-admin-detail{% else %} data-public-context="room-detail"{% endif %}>
-    {% if user.is_staff or user.is_superuser %}
-    <header class="ndt-f5-page-header">
-        <div class="ndt-f5-page-header__content">
-            <h1 class="ndt-f5-page-header__title">Phòng {{ phong.so_phong }}</h1>
-            <p class="ndt-f5-page-header__description">{{ phong.get_loai_phong_display }} · Tầng {{ phong.tang }} · {{ phong.dien_tich }} m² tại {{ phong.co_so.ten_co_so }}</p>
-            <div class="ndt-f5-page-header__meta"><span>Giá thuê {{ phong.gia_thue|vnd }} VNĐ/tháng</span><span>Sức chứa {% if suc_chua_da_cau_hinh %}{{ suc_chua }} người{% else %}chưa cấu hình{% endif %}</span></div>
-        </div>
-        <div class="ndt-f5-page-header__actions">
-            {% if phong.trang_thai == "trong" %}<span class="ndt-f5-badge ndt-f5-badge--success">{{ phong.get_trang_thai_display }}</span>{% elif phong.trang_thai == "da_dat" %}<span class="ndt-f5-badge ndt-f5-badge--warning">{{ phong.get_trang_thai_display }}</span>{% elif phong.trang_thai == "dang_thue" %}<span class="ndt-f5-badge ndt-f5-badge--info">{{ phong.get_trang_thai_display }}</span>{% elif phong.trang_thai == "bao_tri" %}<span class="ndt-f5-badge ndt-f5-badge--danger">{{ phong.get_trang_thai_display }}</span>{% else %}<span class="ndt-f5-badge">{{ phong.get_trang_thai_display }}</span>{% endif %}
-            <a href="{% url 'sua_phong' phong.id %}" class="ndt-f5-button ndt-f5-button--primary">Sửa thông tin phòng</a>
-        </div>
-    </header>
-    {% else %}
-    <nav class="stay-breadcrumb" aria-label="Đường dẫn trang">
-        <a href="{% url 'home' %}">Trang chủ</a>
-        <span aria-hidden="true">/</span>
-        <a href="{% url 'danh_sach_phong' %}">Tìm phòng</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Phòng {{ phong.so_phong }}</span>
-    </nav>
 
-    <header class="stay-heading">
-        <div class="stay-heading__content">
-            <p class="stay-kicker">
-                {{ phong.co_so.ten_co_so }}
-                {% if phong.co_so.quan %} · {{ phong.co_so.quan }}{% endif %}
-            </p>
-            <h1 class="stay-heading__title">Phòng {{ phong.so_phong }}</h1>
-            <p class="stay-heading__meta">
-                {{ phong.get_loai_phong_display }} · Tầng {{ phong.tang }} · {{ phong.dien_tich }} m²
-            </p>
-        </div>
-        <span class="ndt-badge stay-status stay-status--{{ phong.lop_trang_thai_cong_khai }}">
-            {{ phong.trang_thai_hien_thi }}
-        </span>
-    </header>
+{% block content %}
+
+<div class="room-page">
+
+    {% if not user.is_staff and not user.is_superuser %}
+        <nav class="room-breadcrumb" aria-label="Đường dẫn trang">
+            <a href="{% url 'home' %}">Trang chủ</a>
+            <span>›</span>
+            <a href="{{ room_list_url }}">Tìm phòng</a>
+            <span>›</span>
+            <span>Phòng {{ phong.so_phong }}</span>
+        </nav>
     {% endif %}
 
-    <section class="stay-gallery" aria-label="Thư viện ảnh phòng">
-        {% if anh_dai_dien %}
-            <img
-                id="stay-main-image"
-                src="{{ anh_dai_dien.anh.url }}"
-                alt="Phòng {{ phong.so_phong }} tại {{ phong.co_so.ten_co_so }}"
-            >
-            {% if hinh_anh_phong|length > 1 %}
-                <div class="stay-thumbnails" aria-label="Chọn ảnh phòng">
-                    {% for hinh in hinh_anh_phong %}
-                        <button
-                            type="button"
-                            data-gallery-src="{{ hinh.anh.url }}"
-                            aria-label="Xem ảnh {{ forloop.counter }} của phòng {{ phong.so_phong }}"
-                            aria-pressed="{% if hinh.id == anh_dai_dien.id %}true{% else %}false{% endif %}"
-                            {% if hinh.id == anh_dai_dien.id %}class="is-active"{% endif %}
-                        >
-                            <img src="{{ hinh.anh.url }}" alt="" loading="lazy">
-                        </button>
-                    {% endfor %}
-                </div>
-            {% endif %}
+    <!-- TIÊU ĐỀ PHÒNG -->
+
+    <header class="room-heading">
+
+        <div>
+            <h1>Phòng {{ phong.so_phong }}</h1>
+
+            <div class="room-meta">
+                <span>{{ phong.co_so.ten_co_so }}</span>
+                <span>·</span>
+                <span>Tầng {{ phong.tang }}</span>
+                <span>·</span>
+                <span>{{ phong.get_loai_phong_display }}</span>
+            </div>
+        </div>
+
+        {% if user.is_staff or user.is_superuser %}
+
+            <div class="room-admin-actions">
+
+                <span class="room-status
+                    {% if phong.trang_thai == 'trong' %}status-green
+                    {% elif phong.trang_thai == 'dang_thue' %}status-blue
+                    {% elif phong.trang_thai == 'da_dat' %}status-warning
+                    {% elif phong.trang_thai == 'bao_tri' %}status-danger
+                    {% endif %}">
+                    {{ phong.get_trang_thai_display }}
+                </span>
+
+                <a class="room-secondary-button"
+                   href="{% url 'quan_ly_phong' %}">
+                    ← Danh sách
+                </a>
+
+                <a class="room-primary-button"
+                   href="{% url 'sua_phong' phong.id %}">
+                    Sửa phòng
+                </a>
+
+            </div>
+
         {% else %}
-            <img
-                id="stay-main-image"
-                src="{% static 'images/room-placeholder.svg' %}"
-                alt="Ảnh mặc định cho phòng {{ phong.so_phong }}"
-            >
+
+            <span class="room-status">
+                {{ phong.trang_thai_hien_thi }}
+            </span>
+
         {% endif %}
-    </section>
 
-    <dl class="stay-facts" aria-label="Thông số chính của phòng">
-        <div>
-            <dt>Sức chứa</dt>
-            <dd>{% if suc_chua_da_cau_hinh %}{{ suc_chua }} người{% else %}Chưa cấu hình{% endif %}</dd>
-        </div>
-        <div>
-            <dt>Đang ở</dt>
-            <dd>{{ so_nguoi_hien_tai|default:0 }} người</dd>
-        </div>
-        <div>
-            <dt>Chỗ còn lại</dt>
-            <dd>{% if suc_chua_da_cau_hinh %}{{ cho_con_lai }} chỗ{% else %}Chưa xác định{% endif %}</dd>
-        </div>
-        <div>
-            <dt>Giá thuê</dt>
-            <dd>{% if user.is_staff or user.is_superuser or phong.gia_thue_hop_le %}{{ phong.gia_thue|vnd }} VNĐ{% else %}Liên hệ quản lý{% endif %}</dd>
-        </div>
-        <div>
-            <dt>Tiền cọc</dt>
-            <dd>{{ phong.tien_coc_mac_dinh|vnd }} VNĐ</dd>
-        </div>
-    </dl>
+    </header>
 
-    <div class="stay-layout">
-        <main class="stay-content">
-            <div class="stay-intro-grid">
-                <section class="stay-section">
-                    <p class="stay-section-label">Không gian</p>
-                    <h2>Về phòng {{ phong.so_phong }}</h2>
-                    <p class="stay-prose">
-                        {{ phong.mo_ta|default:"Thông tin mô tả phòng đang được cập nhật."|linebreaksbr }}
-                    </p>
-                </section>
 
-                <section class="stay-section stay-amenities">
-                    <p class="stay-section-label">Tiện nghi</p>
+    <div class="room-layout">
+
+        <!-- CỘT TRÁI -->
+
+        <div class="room-column">
+
+            <!-- Hình ảnh phòng -->
+
+            <section class="room-card" aria-label="Hình ảnh phòng">
+
+                <div class="room-card-heading">
+                    <h2>Hình ảnh phòng</h2>
+
+                    {% if hinh_anh_phong %}
+                        <span class="room-muted">
+                            {{ hinh_anh_phong|length }} ảnh
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% if anh_dai_dien %}
+
+                    <img id="stay-main-image"
+                         class="room-main-image"
+                         src="{{ anh_dai_dien.anh.url }}"
+                         alt="Phòng {{ phong.so_phong }} tại {{ phong.co_so.ten_co_so }}">
+
+                {% else %}
+
+                    <img id="stay-main-image"
+                         class="room-main-image"
+                         src="{% static 'images/room-placeholder.svg' %}"
+                         alt="Ảnh mặc định của phòng {{ phong.so_phong }}">
+
+                {% endif %}
+
+                {% if hinh_anh_phong|length > 1 %}
+
+                    <div class="room-thumbnails" aria-label="Chọn ảnh phòng">
+
+                        {% for hinh in hinh_anh_phong %}
+
+                            <button type="button"
+                                    class="room-thumb{% if hinh.id == anh_dai_dien.id %} is-active{% endif %}"
+                                    data-gallery-src="{{ hinh.anh.url }}"
+                                    aria-label="Xem ảnh {{ forloop.counter }}"
+                                    aria-pressed="{% if hinh.id == anh_dai_dien.id %}true{% else %}false{% endif %}">
+
+                                <img src="{{ hinh.anh.url }}"
+                                     alt=""
+                                     loading="lazy">
+
+                            </button>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- Tiện ích -->
+
+            {% if phong.tien_ich %}
+
+                <section class="room-card">
+
                     <h2>Tiện ích trong phòng</h2>
-                    <p class="stay-prose">
-                        {{ phong.tien_ich|default:"Thông tin tiện ích đang được cập nhật."|linebreaksbr }}
-                    </p>
+
+                    <p>{{ phong.tien_ich|linebreaksbr }}</p>
+
                 </section>
-            </div>
 
-            <section class="stay-section stay-cost-section">
-                <div class="stay-section-heading">
-                    <p class="stay-section-label">Chi phí hàng tháng</p>
-                    <h2>Chi phí sử dụng</h2>
-                </div>
-                <dl class="stay-costs">
-                    <div>
-                        <dt>Tiền điện</dt>
-                        <dd>{{ phong.tien_dien_moi_so|vnd }} VNĐ/số</dd>
-                    </div>
-                    <div>
-                        <dt>Tiền nước</dt>
-                        <dd>{{ phong.tien_nuoc_moi_khoi|vnd }} VNĐ/người/tháng</dd>
-                    </div>
-                    <div>
-                        <dt>Phí dịch vụ</dt>
-                        <dd>{{ phong.phi_dich_vu|vnd }} VNĐ/tháng</dd>
-                    </div>
-                </dl>
-            </section>
-
-            <section class="stay-section stay-facility">
-                <div class="stay-facility__summary">
-                    <p class="stay-section-label">Cơ sở</p>
-                    <h2>{{ phong.co_so.ten_co_so }}</h2>
-                    <p class="stay-address">
-                        {{ phong.co_so.dia_chi }}{% if phong.co_so.quan %}, {{ phong.co_so.quan }}{% endif %}
-                    </p>
-                    {% if phong.co_so.mo_ta %}
-                        <p class="stay-prose">{{ phong.co_so.mo_ta|linebreaksbr }}</p>
-                    {% endif %}
-                </div>
-                <dl class="stay-facility__details">
-                    {% if phong.co_so.so_dien_thoai %}
-                        <div><dt>Liên hệ</dt><dd>{{ phong.co_so.so_dien_thoai }}</dd></div>
-                    {% endif %}
-                    {% if phong.co_so.email %}
-                        <div><dt>Email</dt><dd>{{ phong.co_so.email }}</dd></div>
-                    {% endif %}
-                    {% if phong.co_so.tien_ich_chung %}
-                        <div><dt>Tiện ích chung</dt><dd>{{ phong.co_so.tien_ich_chung }}</dd></div>
-                    {% endif %}
-                </dl>
-            </section>
-
-            {% if hop_dong_hien_tai or phong.trang_thai == 'da_dat' or ly_do_khong_the_ghep %}
-                <section class="stay-section stay-sharing" data-room-sharing-state>
-                    <p class="stay-section-label">Lưu trú dài hạn</p>
-                    <h2>Tình trạng ở ghép</h2>
-
-                    {% if ly_do_khong_the_ghep %}<p class="stay-notice">{{ ly_do_khong_the_ghep }}</p>{% endif %}
-                    {% if phong.trang_thai == 'da_dat' and not hop_dong_hien_tai %}
-                        <p class="stay-notice">
-                            Phòng đã được đặt và chưa có hợp đồng đang hiệu lực nên chức năng ở ghép chưa được mở.
-                        </p>
-                    {% endif %}
-
-                    {% if hop_dong_hien_tai %}
-                        {% if not suc_chua_da_cau_hinh %}
-                            <p class="stay-notice">Chưa thể xác định khả năng ở ghép vì sức chứa chưa được cấu hình.</p>
-                        {% elif not phong_con_cho_ghep %}
-                            <p class="stay-notice">Phòng đã đủ sức chứa và không thể tiếp nhận thêm người.</p>
-                        {% elif phong_co_the_ghep %}
-                            <p class="stay-notice stay-notice--success">
-                                Phòng đang mở đăng ký ở ghép, còn {{ cho_con_lai }} chỗ.
-                            </p>
-                        {% else %}
-                            <p class="stay-notice">
-                                Phòng còn {{ cho_con_lai }} chỗ nhưng chủ hợp đồng chưa mở đăng ký ở ghép.
-                            </p>
-                        {% endif %}
-
-                        {% if la_chu_phong and suc_chua_da_cau_hinh and cho_con_lai > 0 %}
-                            <form
-                                method="post"
-                                action="{% url 'bat_tat_cho_phep_ghep' hop_dong_hien_tai.id %}"
-                                class="stay-sharing-form"
-                            >
-                                {% csrf_token %}
-                                <label class="ndt-choice">
-                                    <input
-                                        type="checkbox"
-                                        name="cho_phep_ghep"
-                                        value="1"
-                                        {% if hop_dong_hien_tai.cho_phep_ghep %}checked{% endif %}
-                                    >
-                                    Cho phép đăng ký ở ghép
-                                </label>
-                                <button type="submit" class="ndt-button ndt-button--secondary">
-                                    {% if hop_dong_hien_tai.cho_phep_ghep %}Tắt nhận ở ghép{% else %}Bật nhận ở ghép{% endif %}
-                                </button>
-                            </form>
-                        {% endif %}
-
-                        {% if co_the_dang_ky_ghep %}
-                            <a
-                                href="{% url 'dang_ky_ghep_phong' phong.id %}"
-                                class="ndt-button ndt-button--primary stay-inline-action"
-                            >Đăng ký ở ghép</a>
-                        {% elif not user.is_authenticated and phong_co_the_ghep %}
-                            <a
-                                href="{% url 'dang_nhap' %}?next={% url 'dang_ky_ghep_phong' phong.id %}"
-                                class="ndt-button ndt-button--primary stay-inline-action"
-                            >Đăng nhập để đăng ký ở ghép</a>
-                        {% endif %}
-                    {% endif %}
-                </section>
             {% endif %}
-        </main>
 
-        <aside class="stay-booking{% if user.is_staff or user.is_superuser %} ndt-f5-panel{% endif %}" aria-label="Giá và hành động phòng">
-            <p class="stay-booking-label">Giá thuê hàng tháng</p>
-            <p class="stay-booking-price">{% if user.is_staff or user.is_superuser or phong.gia_thue_hop_le %}{{ phong.gia_thue|vnd }} <span>VNĐ</span>{% else %}Liên hệ quản lý{% endif %}</p>
-            <div class="stay-booking-deposit">
-                <span>Tiền cọc</span>
-                <strong>{{ phong.tien_coc_mac_dinh|vnd }} VNĐ</strong>
-            </div>
+
+            <!-- Mô tả -->
+
+            {% if phong.mo_ta %}
+
+                <section class="room-card">
+
+                    <h2>Mô tả phòng</h2>
+
+                    <p>{{ phong.mo_ta|linebreaksbr }}</p>
+
+                </section>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- CỘT PHẢI -->
+
+        <div class="room-column">
+
+            <!-- Thông tin phòng -->
+
+            <section class="room-card">
+
+                <div class="room-card-heading">
+                    <h2>Thông tin phòng</h2>
+                </div>
+
+                <div class="room-price-box">
+
+                    <span class="room-price-label">
+                        Giá thuê hàng tháng
+                    </span>
+
+                    <strong class="room-price">
+                        {{ phong.gia_thue|vnd }}
+                        <small>VNĐ/tháng</small>
+                    </strong>
+
+                </div>
+
+                <dl class="room-facts">
+
+                    <div>
+                        <dt>Diện tích</dt>
+                        <dd>{{ phong.dien_tich }} m²</dd>
+                    </div>
+
+                    <div>
+                        <dt>Sức chứa tối đa</dt>
+
+                        <dd>
+                            {% if suc_chua_da_cau_hinh %}
+                                {{ suc_chua }} người
+                            {% else %}
+                                Chưa cấu hình
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Số người đang ở</dt>
+                        <dd>{{ so_nguoi_hien_tai|default:0 }} người</dd>
+                    </div>
+
+                    <div>
+                        <dt>Chỗ còn lại</dt>
+
+                        <dd>
+                            {% if suc_chua_da_cau_hinh %}
+                                {{ cho_con_lai }} chỗ
+                            {% else %}
+                                Chưa xác định
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                </dl>
+
+            </section>
+
+
+            <!-- CHỨC NĂNG THEO QUYỀN -->
 
             {% if user.is_staff or user.is_superuser %}
-            {% if availability_period %}
-                <p class="stay-availability stay-availability--ready">Có thể thuê theo thời gian đã chọn</p>
-                <p>Ngày nhận phòng {{ availability_period.ngay_nhan_phong|date:'d/m/Y' }}, thời hạn {{ availability_period.so_thang_thue }} tháng.</p>
-                {% if not user.is_staff and not user.is_superuser %}
-                <a href="{% url 'dat_phong' phong.id %}?{{ availability_query }}" class="ndt-button ndt-button--primary">Tiếp tục đặt phòng</a>
+
+                <!-- Quản trị viên -->
+
+                {% if hop_dong_hien_tai or phong.trang_thai == 'da_dat' or ly_do_khong_the_ghep %}
+
+                    <details class="room-details" data-room-sharing-state>
+
+                        <summary>Tình trạng lưu trú và ở ghép</summary>
+
+                        <div class="room-details-body">
+
+                            {% if hop_dong_hien_tai %}
+
+                                <p>
+                                    Hợp đồng:
+                                    <strong>{{ hop_dong_hien_tai.so_hop_dong }}</strong>
+                                </p>
+
+                                {% if not suc_chua_da_cau_hinh %}
+
+                                    <p>Phòng chưa được cấu hình sức chứa.</p>
+
+                                {% elif not phong_con_cho_ghep %}
+
+                                    <p>Phòng đã đủ sức chứa.</p>
+
+                                {% elif phong_co_the_ghep %}
+
+                                    <p class="status-green">
+                                        Đang nhận ở ghép · Còn {{ cho_con_lai }} chỗ.
+                                    </p>
+
+                                {% else %}
+
+                                    <p>
+                                        Còn {{ cho_con_lai }} chỗ nhưng chưa mở nhận ở ghép.
+                                    </p>
+
+                                {% endif %}
+
+                                {% if la_chu_phong and suc_chua_da_cau_hinh and cho_con_lai > 0 %}
+
+                                    <form method="post"
+                                          action="{% url 'bat_tat_cho_phep_ghep' hop_dong_hien_tai.id %}"
+                                          class="room-sharing-form">
+
+                                        {% csrf_token %}
+
+                                        <label class="room-sharing-choice">
+
+                                            <input type="checkbox"
+                                                   name="cho_phep_ghep"
+                                                   value="1"
+                                                   {% if hop_dong_hien_tai.cho_phep_ghep %}checked{% endif %}>
+
+                                            Cho phép đăng ký ở ghép
+
+                                        </label>
+
+                                        <button type="submit"
+                                                class="room-secondary-button">
+
+                                            {% if hop_dong_hien_tai.cho_phep_ghep %}
+                                                Tắt nhận ở ghép
+                                            {% else %}
+                                                Bật nhận ở ghép
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            {% elif phong.trang_thai == 'da_dat' %}
+
+                                <p>Phòng đã được đặt, chưa có hợp đồng hiệu lực.</p>
+
+                            {% endif %}
+
+                            {% if ly_do_khong_the_ghep %}
+                                <p>{{ ly_do_khong_the_ghep }}</p>
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
                 {% endif %}
-            {% elif phong.trang_thai == 'trong' and suc_chua_da_cau_hinh %}
-                <p class="stay-availability stay-availability--ready">Phòng đang sẵn sàng</p>
-                <p>Phòng chưa có người thuê và có thể gửi yêu cầu đặt phòng.</p>
-                {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
-                    <a href="{% url 'dat_phong' phong.id %}" class="ndt-button ndt-button--primary">Đặt phòng</a>
-                {% elif not user.is_authenticated %}
-                    <a
-                        href="{% url 'dang_nhap' %}?next={% url 'dat_phong' phong.id %}"
-                        class="ndt-button ndt-button--primary"
-                    >Đăng nhập để đặt phòng</a>
-                {% endif %}
-            {% elif phong.trang_thai == 'trong' %}
-                <p class="stay-availability">Chưa thể tiếp nhận đặt phòng</p>
-                <p>Phòng chưa được cấu hình sức chứa tối đa.</p>
-            {% elif phong.trang_thai == 'da_dat' %}
-                <p class="stay-availability">Phòng đã được đặt</p>
-                <p>Phòng chưa thể tiếp nhận lượt đặt mới.</p>
-            {% elif phong.trang_thai == 'dang_thue' %}
-                <p class="stay-availability">Phòng đang có người thuê</p>
-                <p>
-                    {% if not suc_chua_da_cau_hinh %}
-                        Chưa xác định khả năng tiếp nhận thêm người.
-                    {% elif cho_con_lai <= 0 %}
-                        Phòng đã đủ số người tối đa.
-                    {% elif hop_dong_hien_tai and hop_dong_hien_tai.cho_phep_ghep %}
-                        Còn {{ cho_con_lai }} chỗ và đang nhận yêu cầu ở ghép.
-                    {% else %}
-                        Còn {{ cho_con_lai }} chỗ nhưng chưa mở đăng ký ở ghép.
-                    {% endif %}
-                </p>
-                {% if co_the_dang_ky_ghep %}
-                    <a href="{% url 'dang_ky_ghep_phong' phong.id %}" class="ndt-button ndt-button--primary">
-                        Đăng ký ở ghép
-                    </a>
-                {% endif %}
-            {% elif phong.trang_thai == 'bao_tri' %}
-                <p class="stay-availability stay-availability--maintenance">Phòng đang bảo trì</p>
-                <p>Phòng tạm thời không tiếp nhận khách thuê.</p>
-            {% endif %}
+
             {% else %}
-                {% if availability_period %}
-                    <p class="stay-availability stay-availability--ready">Có thể đặt cho thời gian đã chọn</p>
-                    <p>Ngày nhận phòng {{ availability_period.ngay_nhan_phong|date:'d/m/Y' }}, thời hạn {{ availability_period.so_thang_thue }} tháng.</p>
-                    <div class="room-actions">
-                        <a href="{% url 'dat_phong' phong.id %}?{{ availability_query }}" class="ndt-button ndt-button--primary room-primary-action">Tiếp tục đặt phòng</a>
+
+                <!-- ĐẶT PHÒNG DÀNH CHO KHÁCH -->
+
+                <section class="room-card">
+
+                    <div class="room-card-heading">
+                        <h2>Đặt phòng</h2>
                     </div>
-                {% else %}
-                <p class="stay-availability stay-availability--{{ phong.lop_trang_thai_cong_khai }}">{{ phong.trang_thai_hien_thi }}</p>
-                {% if phong.co_the_thue_cong_khai %}
-                    <p>{{ phong.ly_do_trang_thai_cong_khai }}</p>
+
+                    {% if availability_period %}
+
+                        <div class="room-booking-state room-booking-state--success">
+
+                            <strong>Có thể đặt cho thời gian đã chọn</strong>
+
+                            <span>
+                                Nhận phòng {{ availability_period.ngay_nhan_phong|date:'d/m/Y' }},
+                                thuê {{ availability_period.so_thang_thue }} tháng.
+                            </span>
+
+                        </div>
+
+                        {% url 'dat_phong' phong.id as booking_url %}
+
+                        {% if user.is_authenticated %}
+
+                            <a href="{% url 'dat_phong' phong.id %}?{{ availability_query }}"
+                               class="room-primary-button">
+                                Tiếp tục đặt phòng
+                            </a>
+
+                        {% else %}
+
+                            <a href="{% url 'dang_nhap' %}?next={{ booking_url|urlencode }}%3F{{ availability_query|urlencode }}"
+                               class="room-primary-button ndt-auth-open"
+                               data-auth-mode="login"
+                               data-auth-context="booking"
+                               data-auth-room="{{ phong.so_phong }}">
+                                Tiếp tục đặt phòng
+                            </a>
+
+                        {% endif %}
+
+
+                    {% elif phong.trang_thai == 'dang_thue' %}
+
+                        <div class="room-booking-state">
+
+                            <strong>Phòng đang có người thuê</strong>
+
+                            <span>
+
+                                {% if not suc_chua_da_cau_hinh %}
+
+                                    Chưa xác định khả năng tiếp nhận thêm người.
+
+                                {% elif cho_con_lai <= 0 %}
+
+                                    Phòng đã đủ số người tối đa.
+
+                                {% elif hop_dong_hien_tai and hop_dong_hien_tai.cho_phep_ghep %}
+
+                                    Còn {{ cho_con_lai }} chỗ và đang nhận yêu cầu ở ghép.
+
+                                {% else %}
+
+                                    Còn {{ cho_con_lai }} chỗ nhưng chưa mở nhận ở ghép.
+
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+                        {% if yeu_cau_o_chung_hien_tai %}
+
+                            <div class="room-booking-state room-booking-state--success">
+
+                                <strong>Đã gửi yêu cầu ở ghép</strong>
+
+                                <span>Yêu cầu của bạn đang được xử lý.</span>
+
+                            </div>
+
+                            <a href="{% url 'yeu_cau_o_chung_cua_toi' %}"
+                               class="room-secondary-button">
+                                Xem yêu cầu của tôi
+                            </a>
+
+                        {% elif co_the_gui_yeu_cau_o_chung %}
+
+                            <form method="post"
+                                  action="{% url 'gui_yeu_cau_o_chung' hop_dong_hien_tai.id %}"
+                                  class="room-booking-form">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="room-primary-button">
+                                    Gửi yêu cầu ở ghép
+                                </button>
+
+                            </form>
+
+                        {% elif not user.is_authenticated and phong_co_the_ghep %}
+
+                            <a href="{% url 'dang_nhap' %}?next={% url 'chi_tiet_phong' phong.id %}"
+                               class="room-primary-button">
+                                Đăng nhập để gửi yêu cầu ở ghép
+                            </a>
+
+                        {% elif la_chu_phong %}
+
+                            <div class="room-booking-state room-booking-state--success">
+
+                                <strong>Phòng của bạn</strong>
+
+                                <span>
+                                    Bạn đang là người thuê chính của phòng này.
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+
+                    {% elif phong.trang_thai == 'trong' and suc_chua_da_cau_hinh %}
+
+                        <div class="room-booking-state room-booking-state--success">
+
+                            <strong>Phòng đang sẵn sàng</strong>
+
+                            <span>Có thể tiếp nhận yêu cầu đặt phòng.</span>
+
+                        </div>
+
+                        {% if user.is_authenticated %}
+
+                            <a href="{% url 'dat_phong' phong.id %}"
+                               class="room-primary-button">
+                                Đặt phòng
+                            </a>
+
+                        {% else %}
+
+                            <a href="{% url 'dang_nhap' %}?next={% url 'dat_phong' phong.id %}"
+                               class="room-primary-button">
+                                Đăng nhập để đặt phòng
+                            </a>
+
+                        {% endif %}
+
+
+                    {% elif phong.trang_thai == 'trong' %}
+
+                        <div class="room-booking-state room-booking-state--warning">
+
+                            <strong>Chưa thể đặt phòng</strong>
+
+                            <span>
+                                Phòng chưa được cấu hình sức chứa tối đa.
+                            </span>
+
+                        </div>
+
+
+                    {% elif phong.trang_thai == 'da_dat' %}
+
+                        <div class="room-booking-state room-booking-state--warning">
+
+                            <strong>Phòng đã được đặt</strong>
+
+                            <span>Chưa thể tiếp nhận lượt đặt mới.</span>
+
+                        </div>
+
+
+                    {% elif phong.trang_thai == 'bao_tri' %}
+
+                        <div class="room-booking-state room-booking-state--danger">
+
+                            <strong>Phòng đang bảo trì</strong>
+
+                            <span>Tạm thời không tiếp nhận khách thuê.</span>
+
+                        </div>
+
+
+                    {% else %}
+
+                        <div class="room-booking-state">
+
+                            <strong>{{ phong.trang_thai_hien_thi }}</strong>
+
+                            <span>{{ phong.ly_do_trang_thai_cong_khai }}</span>
+
+                        </div>
+
+                    {% endif %}
+
+
                     <div class="room-actions">
-                    <a href="{% url 'dat_phong' phong.id %}{% if availability_query %}?{{ availability_query }}{% endif %}" class="ndt-button ndt-button--primary room-primary-action">Chọn phòng</a>
+
+                        {% include "core/foundation/contextual_back.html" with back_url=room_list_url back_label="Quay lại danh sách" %}
+
                     </div>
-                {% else %}
-                    <p class="room-unavailable-reason">{{ phong.ly_do_trang_thai_cong_khai }}</p>
-                {% endif %}
-                {% endif %}
+
+                </section>
+
             {% endif %}
 
-            <div class="stay-actions">
-                <a href="{% if user.is_staff or user.is_superuser %}{% url 'quan_ly_phong' %}{% else %}{% url 'danh_sach_phong' %}{% if availability_query %}?{{ availability_query }}{% endif %}{% endif %}" class="{% if user.is_staff or user.is_superuser %}ndt-f5-button ndt-f5-button--neutral{% else %}ndt-contextual-back{% endif %}">
-                    Quay lại danh sách
-                </a>
-                {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
-                    <a href="{% url 'yeu_cau_sua_chua_cua_toi' %}" class="ndt-button ndt-button--ghost">
-                        Liên hệ hỗ trợ
-                    </a>
-                {% endif %}
-            </div>
-        </aside>
+
+            <!-- CHI PHÍ SỬ DỤNG -->
+
+            <details class="room-details room-cost-details">
+
+                <summary>Chi phí sử dụng</summary>
+
+                <div class="room-details-body">
+
+                    <dl class="room-cost-list">
+
+                        <div class="room-cost-row">
+
+                            <dt>Tiền cọc mặc định</dt>
+
+                            <dd>
+                                {{ phong.tien_coc_mac_dinh|nghin_dong }}
+                                nghìn đồng
+                            </dd>
+
+                        </div>
+
+                        <div class="room-cost-row">
+
+                            <dt>Chế độ tính điện</dt>
+
+                            <dd>{{ phong.get_che_do_dien_display }}</dd>
+
+                        </div>
+
+                        <div class="room-cost-row">
+
+                            <dt>Đơn giá điện công tơ</dt>
+
+                            <dd>
+                                {{ phong.tien_dien_moi_so|nghin_dong }}
+                                nghìn đồng/kWh
+                            </dd>
+
+                        </div>
+
+                        {% if phong.phi_dien_co_dinh is not None %}
+
+                            <div class="room-cost-row">
+
+                                <dt>Phí điện cố định (cấu hình)</dt>
+
+                                <dd>
+                                    {{ phong.phi_dien_co_dinh|nghin_dong }}
+                                    nghìn đồng/phòng/tháng
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="room-cost-row">
+
+                            <dt>Tiền nước</dt>
+
+                            <dd>
+                                {{ phong.tien_nuoc_moi_khoi|nghin_dong }}
+                                nghìn đồng/người/tháng
+                            </dd>
+
+                        </div>
+
+                        <div class="room-cost-row">
+
+                            <dt>Phí dịch vụ</dt>
+
+                            <dd>
+                                {{ phong.phi_dich_vu|nghin_dong }}
+                                nghìn đồng/tháng
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </details>
+
+        </div>
+
     </div>
+
 </div>
 
 <script src="{% static 'js/room_detail.js' %}" defer></script>
+
 {% endblock %}

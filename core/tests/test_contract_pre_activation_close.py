@@ -21,7 +21,7 @@ from core.models import ChungTuThanhToan, HopDong, NhatKyThaoTac, ThongBao
 
 
 class PreActivationContractCloseTests(Phase5BookingFixture):
-    def confirmed_contract(self, state="nhap"):
+    def confirmed_contract(self, state="nhap", money_safe=True):
         booking, payment = self.new_booking()
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction=f"CLOSE-{state}")
         ChungTuThanhToan.objects.create(
@@ -29,7 +29,9 @@ class PreActivationContractCloseTests(Phase5BookingFixture):
             anh="payment_evidence/close-test.png", mime_type="image/png",
             ma_doi_chieu=payment.ma_tham_chieu,
         )
-        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien)
+        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=timezone.now(),
+            confirmed_bank_reference=f"CLOSE-RECEIVER-{payment.pk}")
         contract, _ = create_draft_contract(actor=self.admin, booking_id=booking.pk)
         if state != "nhap":
             version, _ = send_contract_for_tenant_confirmation(actor=self.admin, contract_id=contract.pk)
@@ -39,12 +41,18 @@ class PreActivationContractCloseTests(Phase5BookingFixture):
                     version_hash=version.ma_bam_sha256, action="yeu_cau_chinh_sua", reason="Can sua",
                 )
             contract.refresh_from_db()
+        if money_safe:
+            # This fixture models an already money-safe legacy/pre-activation
+            # case.  Confirmed money itself must not make close permissible.
+            payment.refresh_from_db()
+            payment.trang_thai = "da_hoan_tien"
+            payment.save()
         return booking, payment, contract
 
     def assert_closed(self, booking, payment, contract):
         booking.refresh_from_db(); payment.refresh_from_db(); contract.refresh_from_db(); self.room.refresh_from_db()
         self.assertEqual((contract.trang_thai, booking.trang_thai), ("da_huy", "da_huy"))
-        self.assertEqual(payment.trang_thai, "da_xac_nhan")
+        self.assertEqual(payment.trang_thai, "da_hoan_tien")
         self.assertIsNotNone(ChungTuThanhToan.objects.get(giao_dich_coc=payment))
         self.assertFalse(room_has_hold(self.room))
         self.assertEqual(self.room.trang_thai, "trong")
@@ -78,10 +86,10 @@ class PreActivationContractCloseTests(Phase5BookingFixture):
         booking.trang_thai = "cho_duyet"; booking.save(update_fields=["trang_thai"])
         with self.assertRaises(ValidationError):
             close_pre_activation_contract(actor=self.admin, contract_id=contract.pk)
-        payment.refresh_from_db(); self.assertEqual(payment.trang_thai, "da_xac_nhan")
+        payment.refresh_from_db(); self.assertEqual(payment.trang_thai, "da_hoan_tien")
 
     def test_accepted_contract_and_non_admin_are_rejected(self):
-        booking, _payment, contract = self.confirmed_contract("cho_nguoi_thue_xac_nhan")
+        booking, _payment, contract = self.confirmed_contract("cho_nguoi_thue_xac_nhan", money_safe=False)
         version = contract.phien_ban_hien_tai
         self.user.set_password("current-password"); self.user.save(update_fields=["password"])
         respond_to_contract_review(
@@ -108,7 +116,9 @@ class PreActivationCloseActivationConcurrencyTests(TransactionTestCase):
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction="CLOSE-RACE")
         ChungTuThanhToan.objects.create(giao_dich_coc=payment, nguoi_tai_len=self.user,
             anh="payment_evidence/close-race.png", mime_type="image/png", ma_doi_chieu=payment.ma_tham_chieu)
-        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien)
+        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=timezone.now(),
+            confirmed_bank_reference=f"CLOSE-RACE-RECEIVER-{payment.pk}")
         self.contract, _ = create_draft_contract(actor=self.admin, booking_id=booking.pk)
         version, _ = send_contract_for_tenant_confirmation(actor=self.admin, contract_id=self.contract.pk)
         self.user.set_password("current-password"); self.user.save(update_fields=["password"])

@@ -1,131 +1,1353 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
 
-{% block title %}Chi tiết sửa chữa - NDT MOTEL{% endblock %}
-{% block page_title %}Chi tiết sửa chữa{% endblock %}
+{% block title %}Chi tiết yêu cầu sửa chữa - NDT MOTEL{% endblock %}
+{% block page_title %}Chi tiết yêu cầu sửa chữa{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/repair_management_p6e.css' %}">
+
+<style>
+/* =========================================
+   NDT MOTEL - CHI TIẾT SỬA CHỮA
+   ========================================= */
+
+.repair-detail-compact[data-repair-screen="admin-detail"] {
+    --rd-ink: #103642;
+    --rd-primary: #087975;
+    --rd-muted: #607986;
+    --rd-border: #d5e3e5;
+    --rd-soft: #eaf3f4;
+    padding: 12px 18px;
+    min-height: 0;
+    background: transparent !important;
+    color: var(--rd-ink);
+}
+
+.repair-detail-compact *,
+.repair-detail-compact *::before,
+.repair-detail-compact *::after {
+    box-sizing: border-box;
+}
+
+.repair-detail-compact[data-repair-screen="admin-detail"] .rd-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+/* Tiêu đề */
+.repair-detail-compact .rd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+}
+
+.repair-detail-compact .rd-title {
+    margin: 0 0 5px;
+    color: var(--rd-ink) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.repair-detail-compact .rd-subtitle {
+    margin: 0;
+    color: var(--rd-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rd-icon {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Nút thao tác */
+.repair-detail-compact .rd-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 14px;
+    margin: 0;
+    border: 1px solid var(--rd-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--rd-primary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.repair-detail-compact .rd-button:hover {
+    background: var(--rd-soft);
+    border-color: #aacbd0;
+}
+
+.repair-detail-compact .rd-button--primary {
+    background: var(--rd-primary) !important;
+    border-color: var(--rd-primary) !important;
+    color: #fff !important;
+}
+
+.repair-detail-compact .rd-button--primary:hover {
+    background: #056460 !important;
+    border-color: #056460 !important;
+}
+
+/* Bố cục hai cột */
+.repair-detail-compact .rd-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 15px;
+    min-width: 0;
+}
+
+.repair-detail-compact .rd-panel {
+    min-width: 0;
+    padding: 17px 19px;
+    margin: 0;
+    border: 1px solid var(--rd-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15,63,58,.035);
+}
+
+.repair-detail-compact .rd-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 13px;
+    padding: 0;
+}
+
+.repair-detail-compact .rd-panel-title {
+    color: var(--rd-ink);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0;
+}
+
+/* Thông tin yêu cầu và nội dung xem nhanh */
+.repair-detail-compact .repair-preview {
+    color: var(--rd-ink);
+    min-width: 0;
+}
+
+.repair-detail-compact .rp-request-title {
+    margin: 0 0 8px;
+    color: var(--rd-ink) !important;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail-compact .rp-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--rd-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rp-status::before {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.repair-detail-compact .rp-success { color: #087454; }
+.repair-detail-compact .rp-warning { color: #a66b0a; }
+.repair-detail-compact .rp-info { color: #236b91; }
+.repair-detail-compact .rp-danger { color: #b42332; }
+.repair-detail-compact .rp-neutral { color: #607986; }
+
+/* Thông tin người thuê và phòng */
+.repair-detail-compact .rp-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    margin: 0 0 14px;
+    border: 1px solid var(--rd-border);
+    border-radius: 9px;
+    background: #f7fafb;
+    overflow: hidden;
+}
+
+.repair-detail-compact .rp-fact {
+    min-width: 0;
+    padding: 10px 12px;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.repair-detail-compact .rp-fact:nth-child(odd) {
+    border-right: 1px solid #dce7e9;
+}
+
+.repair-detail-compact .rp-fact:nth-last-child(-n+2) {
+    border-bottom: 0;
+}
+
+.repair-detail-compact .rp-fact dt {
+    color: var(--rd-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin: 0 0 4px;
+}
+
+.repair-detail-compact .rp-fact dd {
+    margin: 0;
+    color: var(--rd-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail-compact .rp-fact--money dd {
+    color: var(--rd-primary);
+    font-weight: 800;
+}
+
+/* Nội dung phản ánh và ảnh */
+.repair-detail-compact .rp-section-title {
+    margin: 0 0 8px;
+    color: var(--rd-ink);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.repair-detail-compact .rp-content {
+    color: var(--rd-ink);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail-compact .rp-content p {
+    margin: 0 0 6px;
+}
+
+.repair-detail-compact .rp-image {
+    display: block;
+    padding: 8px;
+    margin: 10px 0 0;
+    border: 1px solid var(--rd-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+
+.repair-detail-compact .rp-image a {
+    display: block;
+}
+
+.repair-detail-compact .rp-image img {
+    display: block;
+    width: 100%;
+    max-height: 165px;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.repair-detail-compact .rp-image figcaption {
+    padding-top: 6px;
+    color: var(--rd-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Kết quả xử lý */
+.repair-detail-compact .rd-result-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    margin: 0 0 12px;
+    border: 1px solid #cde7dd;
+    border-radius: 9px;
+    background: #f0faf5;
+}
+
+.repair-detail-compact .rd-result-state--new {
+    border-color: #efdfbd;
+    background: #fffbf1;
+}
+
+.repair-detail-compact .rd-result-state--processing {
+    border-color: #c8e5ed;
+    background: #f0f8fb;
+}
+
+.repair-detail-compact .rd-result-state--rejected {
+    border-color: #efd1d4;
+    background: #fff5f5;
+}
+
+.repair-detail-compact .rd-state-symbol {
+    color: #087454;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rd-result-state--new .rd-state-symbol {
+    color: #a66b0a;
+}
+
+.repair-detail-compact .rd-result-state--processing .rd-state-symbol {
+    color: #236b91;
+}
+
+.repair-detail-compact .rd-result-state--rejected .rd-state-symbol {
+    color: #b42332;
+}
+
+.repair-detail-compact .rd-state-title {
+    margin: 0 0 4px;
+    color: var(--rd-ink);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.repair-detail-compact .rd-state-description {
+    margin: 0;
+    color: var(--rd-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rd-results {
+    padding: 0;
+    margin: 0;
+}
+
+.repair-detail-compact .rd-result-row {
+    display: grid;
+    grid-template-columns: minmax(105px, .85fr) minmax(0, 1.25fr);
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.repair-detail-compact .rd-result-row:last-child {
+    border-bottom: 0;
+}
+
+.repair-detail-compact .rd-result-row dt {
+    color: var(--rd-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rd-result-row dd {
+    color: var(--rd-ink);
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail-compact .rd-result-content {
+    padding: 12px;
+    margin-top: 11px;
+    border: 1px solid var(--rd-border);
+    border-radius: 9px;
+    background: #f5f9f9;
+}
+
+.repair-detail-compact .rd-result-content strong {
+    display: block;
+    color: var(--rd-ink);
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.repair-detail-compact .rd-result-content div {
+    color: var(--rd-ink);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+/* Biểu mẫu xử lý */
+.repair-detail-compact .rd-compact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+}
+
+.repair-detail-compact .rd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
+}
+
+.repair-detail-compact .rd-field label {
+    color: var(--rd-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.repair-detail-compact .rd-field textarea {
+    width: 100%;
+    min-height: 95px;
+    padding: 10px 12px;
+    border: 1px solid #cbdde1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--rd-ink);
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.repair-detail-compact .rd-field textarea:focus {
+    border-color: var(--rd-primary);
+    outline: 2px solid rgba(8,121,117,.12);
+}
+
+.repair-detail-compact .rd-note {
+    margin: 10px 0 0;
+    color: var(--rd-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.repair-detail-compact .rd-help {
+    margin: 0;
+    color: var(--rd-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.repair-detail-compact .rd-required {
+    color: #b42332;
+}
+
+.repair-detail-compact .rd-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Lịch sử xử lý dạng bảng */
+.repair-detail-compact .rd-history {
+    padding: 15px 19px;
+}
+
+.repair-detail-compact .rd-history-count {
+    color: var(--rd-muted);
+    font-size: 13px;
+}
+
+.repair-detail-compact .rd-history-wrap {
+    width: 100%;
+    max-width: 100%;
+    max-height: 180px;
+    overflow: auto;
+    border: 1px solid var(--rd-border);
+    border-radius: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+
+.repair-detail-compact .rd-history-table {
+    display: table;
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: #fff;
+}
+
+.repair-detail-compact .rd-history-table thead {
+    display: table-header-group;
+}
+
+.repair-detail-compact .rd-history-table tbody {
+    display: table-row-group;
+}
+
+.repair-detail-compact .rd-history-table tr {
+    display: table-row;
+}
+
+.repair-detail-compact .rd-history-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: table-cell;
+    padding: 10px 12px;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    border-bottom: 1px solid #cddfe3;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.repair-detail-compact .rd-history-table td {
+    display: table-cell;
+    padding: 10px 12px;
+    border-bottom: 1px solid #dce7e9;
+    background: #fff;
+    color: var(--rd-ink);
+    font-size: 13px;
+    line-height: 1.5;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail-compact .rd-history-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.repair-detail-compact .rd-history-table td::before {
+    display: none;
+    content: none;
+}
+
+.repair-detail-compact .rd-history-table tbody tr:hover td {
+    background: #f1f8f8;
+}
+
+.repair-detail-compact .rd-history-time {
+    color: var(--rd-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Focus và responsive */
+.repair-detail-compact a:focus-visible,
+.repair-detail-compact button:focus-visible,
+.repair-detail-compact .rd-history-wrap:focus-visible {
+    outline: 2px solid var(--rd-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+    .repair-detail-compact .rd-main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .repair-detail-compact[data-repair-screen="admin-detail"] {
+        padding: 12px;
+    }
+
+    .repair-detail-compact .rd-panel {
+        padding: 13px;
+    }
+
+    .repair-detail-compact .rd-title {
+        font-size: 24px;
+    }
+
+    .repair-detail-compact .rp-request-title {
+        font-size: 19px;
+    }
+
+    .repair-detail-compact .rd-result-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .repair-detail-compact .rd-form-actions .rd-button {
+        width: 100%;
+    }
+}
+</style>
+<style>
+.repair-detail-compact .rd-main-grid {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.repair-detail-compact .rp-feedback {
+    margin-top: 14px;
+    border: 1px solid #d5e3e5;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.repair-detail-compact .rp-feedback > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px;
+    color: #087975;
+    font-size: 14px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+
+.rp-feedback > summary::-webkit-details-marker {
+    display: none;
+}
+
+.rp-feedback > summary::marker {
+    content: "";
+}
+
+.rp-feedback-arrow {
+    font-size: 20px;
+    transition: transform .18s ease;
+}
+
+.rp-feedback[open] .rp-feedback-arrow {
+    transform: rotate(180deg);
+}
+
+.rp-feedback-body {
+    padding: 13px;
+    border-top: 1px solid #d5e3e5;
+}
+
+.rp-feedback:not([open]) .rp-feedback-body {
+    display: none;
+}
+
+.repair-detail-compact .rd-inline-history {
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #d5e3e5;
+}
+
+.repair-detail-compact .rd-inline-history .rd-history {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.repair-detail-compact .rd-inline-history .rd-history-wrap {
+    max-height: 240px;
+}
+
+.repair-detail-compact .rd-inline-history .rd-history-table {
+    min-width: 0;
+    width: 100%;
+}
+
+.repair-detail-compact .rd-inline-history th,
+.repair-detail-compact .rd-inline-history td {
+    padding: 9px 7px;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ndt-f5-window--drawer .rp-feedback > summary {
+    display: none;
+}
+
+.ndt-f5-window--drawer .rp-feedback-body {
+    display: block !important;
+}
+
+@media (max-width: 1000px) {
+    .repair-detail-compact .rd-main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-repair-management" data-repair-screen="admin-detail">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
-            <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Quản trị / Sửa chữa / #{{ yeu_cau.id }}</p>
-                <h1 class="ndt-f5-page-header__title">{{ yeu_cau.tieu_de }}</h1>
-                <p class="ndt-f5-page-header__description">Chi tiết sự cố, tiến độ và thông tin xử lý của yêu cầu.</p>
+<main class="ndt-f5 ndt-f5-page ndt-repair-management repair-detail-compact"
+      data-repair-screen="admin-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full rd-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="rd-header">
+            <div>
+                <h1 class="rd-title">
+                    Chi tiết yêu cầu sửa chữa
+                </h1>
+
+                <p class="rd-subtitle">
+                    Thông tin phản ánh, tiến độ và kết quả xử lý.
+                </p>
             </div>
-            <div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_sua_chua' %}">Về danh sách</a></div>
+
+            <a class="rd-button"
+               href="{% url 'quan_ly_sua_chua' %}">
+
+                <svg class="rd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+                </svg>
+
+                Về danh sách
+
+            </a>
         </header>
 
-        <section class="repair-detail-hero repair-detail-hero--{{ yeu_cau.trang_thai }}" aria-label="Tổng quan xử lý">
-            <div>
-                <p class="ndt-f5-eyebrow">Phòng {{ yeu_cau.phong.so_phong }} · {{ yeu_cau.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</p>
-                <h2>{{ yeu_cau.get_loai_su_co_display }}</h2>
-                <p>Gửi {{ yeu_cau.ngay_tao|date:'d/m/Y H:i' }} · Cập nhật {{ yeu_cau.ngay_cap_nhat|date:'d/m/Y H:i' }}</p>
-            </div>
-            <div class="repair-badge-group">
-                {% include 'core/partials/repair_status_badge.html' with repair=yeu_cau %}
-                {% include 'core/partials/repair_priority_badge.html' with repair=yeu_cau %}
-            </div>
-        </section>
+        <!-- NỘI DUNG CHÍNH -->
 
-        <div class="repair-detail-layout">
-            <div class="repair-detail-main">
-                <section class="ndt-f5-panel">
-                    <h2 class="repair-section-heading">Mô tả sự cố</h2>
-                    <div class="repair-prose">{{ yeu_cau.noi_dung|linebreaks }}</div>
-                    {% if yeu_cau.hinh_anh %}<figure class="repair-image"><img src="{{ yeu_cau.hinh_anh.url }}" alt="Hình ảnh sự cố {{ yeu_cau.tieu_de }}"></figure>{% endif %}
-                </section>
+        <div class="rd-main-grid">
 
-                <section class="ndt-f5-panel">
-                    <h2 class="repair-section-heading">Người thuê và phòng</h2>
-                    <dl class="repair-facts repair-facts--two">
-                        <div><dt>Người thuê</dt><dd>{{ yeu_cau.nguoi_thue.ho_ten }}</dd></div>
-                        <div><dt>Số điện thoại</dt><dd>{{ yeu_cau.nguoi_thue.so_dien_thoai|default:'Chưa cập nhật' }}</dd></div>
-                        <div><dt>Phòng</dt><dd>{{ yeu_cau.phong.so_phong }}</dd></div>
-                        <div><dt>Cơ sở</dt><dd>{{ yeu_cau.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</dd></div>
-                        <div><dt>Loại sự cố</dt><dd>{{ yeu_cau.get_loai_su_co_display }}</dd></div>
-                        <div><dt>Mức độ</dt><dd>{{ yeu_cau.get_muc_do_display }}</dd></div>
+            <!-- THÔNG TIN YÊU CẦU -->
+
+            <section class="rd-panel"
+                     data-ndt-f5-detail
+                     data-ndt-f5-detail-heading="Yêu cầu sửa chữa #{{ yeu_cau.id }}">
+
+                <div class="repair-preview">
+
+                    <h2 class="rp-request-title">
+                        {{ yeu_cau.tieu_de }}
+                    </h2>
+
+                    <div class="rp-meta">
+
+                        <span>
+                            #{{ yeu_cau.id }} ·
+                            {{ yeu_cau.get_loai_su_co_display }}
+                        </span>
+
+                        <span class="rp-status
+                            {% if yeu_cau.trang_thai == 'hoan_thanh' %}rp-success
+                            {% elif yeu_cau.trang_thai == 'tu_choi' %}rp-danger
+                            {% elif yeu_cau.trang_thai == 'moi' or yeu_cau.trang_thai == 'cho_thay_the' %}rp-warning
+                            {% elif yeu_cau.trang_thai == 'dang_xu_ly' %}rp-info
+                            {% else %}rp-neutral{% endif %}">
+
+                            {{ yeu_cau.get_trang_thai_display }}
+
+                        </span>
+
+                    </div>
+
+                    <!-- THÔNG TIN NGƯỜI THUÊ VÀ PHÒNG -->
+
+                    <dl class="rp-facts">
+
+                        <div class="rp-fact">
+                            <dt>Người thuê</dt>
+                            <dd>{{ yeu_cau.nguoi_thue.ho_ten }}</dd>
+                        </div>
+
+                        <div class="rp-fact">
+                            <dt>Số điện thoại</dt>
+                            <dd>
+                                {{ yeu_cau.nguoi_thue.so_dien_thoai|default:'Chưa cập nhật' }}
+                            </dd>
+                        </div>
+
+                        <div class="rp-fact">
+                            <dt>Phòng</dt>
+                            <dd>{{ yeu_cau.phong.so_phong }}</dd>
+                        </div>
+
+                        <div class="rp-fact">
+                            <dt>Cơ sở</dt>
+                            <dd>
+                                {{ yeu_cau.phong.co_so.ten_co_so|default:'NDT MOTEL' }}
+                            </dd>
+                        </div>
+
+                        <div class="rp-fact">
+                            <dt>Mức độ</dt>
+                            <dd>
+                                <span class="rp-status
+                                    {% if yeu_cau.muc_do == 'khan_cap' %}rp-danger
+                                    {% elif yeu_cau.muc_do == 'cao' %}rp-warning
+                                    {% elif yeu_cau.muc_do == 'trung_binh' %}rp-info
+                                    {% else %}rp-neutral{% endif %}">
+
+                                    {{ yeu_cau.get_muc_do_display }}
+
+                                </span>
+                            </dd>
+                        </div>
+
+                        <div class="rp-fact rp-fact--money">
+                            <dt>Chi phí sửa chữa</dt>
+                            <dd>
+                                {{ yeu_cau.chi_phi_hien_thi|nghin_dong }} nghìn đồng
+                            </dd>
+                        </div>
+
+                        <div class="rp-fact">
+                            <dt>Ngày gửi</dt>
+                            <dd>{{ yeu_cau.ngay_tao|date:'d/m/Y' }}</dd>
+                        </div>
+
+                        <div class="rp-fact">
+                            <dt>Thời gian gửi</dt>
+                            <dd>{{ yeu_cau.ngay_tao|date:'H:i' }}</dd>
+                        </div>
+
                     </dl>
-                </section>
 
-                {% with lich_su=yeu_cau.lich_su.all %}
-                    {% if lich_su %}
-                        <section class="ndt-f5-panel">
-                            <h2 class="repair-section-heading">Lịch sử xử lý</h2>
-                            <div class="repair-timeline">
-                                {% for item in lich_su %}
-                                    <div class="repair-timeline__item">
-                                        <span class="repair-timeline__dot" aria-hidden="true"></span>
-                                        <strong>{{ item.get_hanh_dong_display }}</strong>
-                                        <small>{{ item.thoi_diem|date:'d/m/Y H:i' }}{% if item.nguoi_thuc_hien %} · {{ item.nguoi_thuc_hien.username }}{% endif %}</small>
-                                        {% if item.noi_dung %}<div>{{ item.noi_dung }}</div>{% endif %}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </section>
+                    <!-- NỘI DUNG PHẢN ÁNH -->
+
+                    <details class="rp-feedback">
+    <summary>
+        <span>Nội dung phản ánh và ảnh đính kèm</span>
+        <span class="rp-feedback-arrow">⌄</span>
+    </summary>
+    <div class="rp-feedback-body">
+
+
+                    <div class="rp-content">
+
+                        {{ yeu_cau.noi_dung|linebreaks }}
+
+                    </div>
+
+                    {% if yeu_cau.hinh_anh %}
+
+                        <figure class="rp-image">
+
+                            <a href="{{ yeu_cau.hinh_anh.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               title="Mở ảnh kích thước đầy đủ">
+
+                                <img src="{{ yeu_cau.hinh_anh.url }}"
+                                     alt="Ảnh đính kèm của yêu cầu sửa chữa">
+
+                            </a>
+
+                            <figcaption>
+                                Ảnh phản ánh · Nhấn vào ảnh để xem đầy đủ
+                            </figcaption>
+
+                        </figure>
+
                     {% endif %}
-                {% endwith %}
-            </div>
 
-            <aside class="repair-detail-side">
-                <section class="ndt-f5-panel" id="repair-update-form">
-                    <p class="ndt-f5-eyebrow">Thao tác chính</p>
-                    <h2 class="repair-section-heading">Cập nhật xử lý</h2>
-                    <form class="ndt-f5-stack" method="post" action="{% url 'xu_ly_sua_chua' yeu_cau.id %}" data-repair-confirm data-dialog-title="Xác nhận cập nhật yêu cầu" data-dialog-message="Trạng thái, người xử lý, chi phí và ghi chú sẽ được lưu vào yêu cầu #{{ yeu_cau.id }}." data-dialog-confirm-label="Lưu cập nhật">
-                        {% csrf_token %}
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="trang_thai">Trạng thái <span class="ndt-f5-required">*</span></label>
-                            <select class="ndt-f5-control" id="trang_thai" name="trang_thai" required>
-                                <option value="moi" {% if yeu_cau.trang_thai == 'moi' %}selected{% endif %}>Mới</option>
-                                <option value="dang_xu_ly" {% if yeu_cau.trang_thai == 'dang_xu_ly' %}selected{% endif %}>Đang xử lý</option>
-                                <option value="cho_thay_the" {% if yeu_cau.trang_thai == 'cho_thay_the' %}selected{% endif %}>Chờ thay thế</option>
-                                <option value="hoan_thanh" {% if yeu_cau.trang_thai == 'hoan_thanh' %}selected{% endif %}>Hoàn thành</option>
-                                <option value="tu_choi" {% if yeu_cau.trang_thai == 'tu_choi' %}selected{% endif %}>Từ chối</option>
-                            </select>
-                        </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="nguoi_xu_ly">Người xử lý</label>
-                            <input class="ndt-f5-control" id="nguoi_xu_ly" name="nguoi_xu_ly" value="{{ yeu_cau.nguoi_xu_ly }}" maxlength="150" aria-describedby="handler-help">
-                            <p class="ndt-f5-help" id="handler-help">Bắt buộc khi chuyển sang Đang xử lý.</p>
-                        </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="chi_phi">Chi phí</label>
-                            <input class="ndt-f5-control" id="chi_phi" name="chi_phi" type="number" min="0" step="1000" value="{{ yeu_cau.chi_phi|default:0 }}">
-                        </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="chi_tiet_chi_phi">Chi tiết chi phí</label>
-                            <textarea class="ndt-f5-control" id="chi_tiet_chi_phi" name="chi_tiet_chi_phi" rows="3">{{ yeu_cau.chi_tiet_chi_phi }}</textarea>
-                        </div>
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="ghi_chu_admin">Ghi chú quản lý</label>
-                            <textarea class="ndt-f5-control" id="ghi_chu_admin" name="ghi_chu_admin" rows="3">{{ yeu_cau.ghi_chu_admin }}</textarea>
-                        </div>
-                        <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu cập nhật</button>
-                    </form>
-                </section>
-
-                <section class="ndt-f5-panel">
-                    <h2 class="repair-section-heading">Tiến độ hiện tại</h2>
-                    <dl class="repair-facts repair-facts--stack">
-                        <div><dt>Trạng thái</dt><dd>{% include 'core/partials/repair_status_badge.html' with repair=yeu_cau %}</dd></div>
-                        <div><dt>Người xử lý</dt><dd>{{ yeu_cau.nguoi_xu_ly|default:'Chưa phân công' }}</dd></div>
-                        <div><dt>Bắt đầu xử lý</dt><dd>{{ yeu_cau.ngay_bat_dau_xu_ly|date:'d/m/Y H:i'|default:'Chưa bắt đầu' }}</dd></div>
-                        <div><dt>Hoàn thành</dt><dd>{{ yeu_cau.ngay_hoan_thanh|date:'d/m/Y H:i'|default:'Chưa hoàn thành' }}</dd></div>
-                        <div><dt>Chi phí</dt><dd>{{ yeu_cau.chi_phi|vnd }} đ</dd></div>
-                    </dl>
-                    {% if yeu_cau.chi_tiet_chi_phi %}<div class="repair-callout"><strong>Chi tiết chi phí</strong><p>{{ yeu_cau.chi_tiet_chi_phi|linebreaksbr }}</p></div>{% endif %}
-                    {% if yeu_cau.ghi_chu_admin %}<div class="repair-callout"><strong>Ghi chú quản lý</strong><p>{{ yeu_cau.ghi_chu_admin|linebreaksbr }}</p></div>{% endif %}
-                </section>
-            </aside>
-        </div>
+                
     </div>
+</details>
+</div>
+</section>
+
+            <!-- KẾT QUẢ VÀ THAO TÁC XỬ LÝ -->
+
+            <section class="rd-panel" id="repair-update-form">
+
+                <div class="rd-panel-heading">
+
+                    <h2 class="rd-panel-title">
+
+                        {% if yeu_cau.trang_thai == 'moi' %}
+
+                            Tiếp nhận yêu cầu
+
+                        {% elif yeu_cau.trang_thai == 'dang_xu_ly' or yeu_cau.trang_thai == 'cho_thay_the' %}
+
+                            Xử lý yêu cầu
+
+                        {% else %}
+
+                            Kết quả xử lý
+
+                        {% endif %}
+
+                    </h2>
+
+                </div>
+
+                <!-- TRẠNG THÁI MỚI -->
+
+                {% if yeu_cau.trang_thai == 'moi' %}
+
+                    <div class="rd-result-state rd-result-state--new">
+
+                        <span class="rd-state-symbol" aria-hidden="true">●</span>
+
+                        <div>
+                            <h3 class="rd-state-title">
+                                Đang chờ tiếp nhận
+                            </h3>
+
+                            <p class="rd-state-description">
+                                Yêu cầu đã được ghi nhận và đang chờ xử lý.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <p class="rd-note">
+                        Khi tiếp nhận, hệ thống tự ghi nhận tài khoản Admin hiện tại là người phụ trách.
+                    </p>
+
+                    <form class="rd-form rd-compact-form"
+                          method="post"
+                          action="{% url 'xu_ly_sua_chua' yeu_cau.id %}"
+                          data-repair-confirm
+                          data-dialog-title="Bắt đầu xử lý?"
+                          data-dialog-message="Yêu cầu sẽ chuyển sang Đang xử lý và người thuê sẽ được cập nhật tiến độ."
+                          data-dialog-confirm-label="Bắt đầu xử lý">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="hanh_dong"
+                               value="bat_dau_xu_ly">
+
+                        <div class="rd-form-actions">
+
+                            <button class="ndt-f5-button rd-button rd-button--primary"
+                                    type="submit">
+
+                                <svg class="rd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m8 5 12 7-12 7z"/>
+                                </svg>
+
+                                Bắt đầu xử lý
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                <!-- ĐANG XỬ LÝ / CHỜ THAY THẾ -->
+
+                {% elif yeu_cau.trang_thai == 'dang_xu_ly' or yeu_cau.trang_thai == 'cho_thay_the' %}
+
+                    <div class="rd-result-state rd-result-state--processing">
+
+                        <span class="rd-state-symbol" aria-hidden="true">●</span>
+
+                        <div>
+
+                            <h3 class="rd-state-title">
+
+                                {% if yeu_cau.trang_thai == 'cho_thay_the' %}
+
+                                    Đang chờ thay thế
+
+                                {% else %}
+
+                                    Đang xử lý yêu cầu
+
+                                {% endif %}
+
+                            </h3>
+
+                            <p class="rd-state-description">
+                                Nhập kết quả thực tế sau khi hoàn tất sửa chữa.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% if yeu_cau.nguoi_xu_ly %}
+
+                        <dl class="rd-results">
+
+                            <div class="rd-result-row">
+
+                                <dt>Người phụ trách</dt>
+
+                                <dd>{{ yeu_cau.nguoi_xu_ly }}</dd>
+
+                            </div>
+
+                        </dl>
+
+                    {% endif %}
+
+                    <form class="rd-form rd-compact-form"
+                          method="post"
+                          action="{% url 'xu_ly_sua_chua' yeu_cau.id %}"
+                          data-repair-confirm
+                          data-dialog-title="Hoàn tất yêu cầu?"
+                          data-dialog-message="Kết quả xử lý sẽ được lưu và yêu cầu được chuyển sang Hoàn tất."
+                          data-dialog-confirm-label="Hoàn tất yêu cầu">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="hanh_dong"
+                               value="hoan_tat">
+
+                        <div class="ndt-f5-field rd-field">
+
+                            <label for="ket_qua_xu_ly">
+
+                                Kết quả xử lý
+
+                                <span class="rd-required">*</span>
+
+                            </label>
+
+                            <textarea class="ndt-f5-control"
+                                      id="ket_qua_xu_ly"
+                                      name="ket_qua_xu_ly"
+                                      rows="4"
+                                      required
+                                      placeholder="Ví dụ: Đã kiểm tra và khắc phục điều hòa, thiết bị hoạt động bình thường."></textarea>
+
+                            <p class="rd-help">
+                                Ghi rõ kết quả thực tế để người thuê biết.
+                            </p>
+
+                        </div>
+
+                        <div class="rd-form-actions">
+
+                            <button class="ndt-f5-button rd-button rd-button--primary"
+                                    type="submit">
+
+                                <svg class="rd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m5 12 4 4L19 6"/>
+                                </svg>
+
+                                Hoàn tất yêu cầu
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                <!-- HOÀN THÀNH -->
+
+                {% elif yeu_cau.trang_thai == 'hoan_thanh' %}
+
+                    <div class="rd-result-state">
+
+                        <span class="rd-state-symbol" aria-hidden="true">✓</span>
+
+                        <div>
+
+                            <h3 class="rd-state-title">
+                                Yêu cầu đã hoàn tất
+                            </h3>
+
+                            <p class="rd-state-description">
+                                Yêu cầu đã được xử lý xong.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <dl class="rd-results">
+
+                        {% if yeu_cau.nguoi_xu_ly %}
+
+                            <div class="rd-result-row">
+
+                                <dt>Người phụ trách</dt>
+
+                                <dd>{{ yeu_cau.nguoi_xu_ly }}</dd>
+
+                            </div>
+
+                        {% endif %}
+
+                        {% if yeu_cau.ngay_hoan_thanh %}
+
+                            <div class="rd-result-row">
+
+                                <dt>Thời gian hoàn tất</dt>
+
+                                <dd>
+                                    {{ yeu_cau.ngay_hoan_thanh|date:'H:i, d/m/Y' }}
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+                    </dl>
+
+                    {% if yeu_cau.ghi_chu_admin %}
+
+                        <div class="rd-result-content">
+
+                            <strong>Kết quả xử lý</strong>
+
+                            <div>
+                                {{ yeu_cau.ghi_chu_admin|linebreaksbr }}
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                <!-- TỪ CHỐI -->
+
+                {% elif yeu_cau.trang_thai == 'tu_choi' %}
+
+                    <div class="rd-result-state rd-result-state--rejected">
+
+                        <span class="rd-state-symbol" aria-hidden="true">×</span>
+
+                        <div>
+
+                            <h3 class="rd-state-title">
+                                Yêu cầu đã kết thúc
+                            </h3>
+
+                            <p class="rd-state-description">
+                                Yêu cầu này không tiếp tục được xử lý.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% if yeu_cau.ghi_chu_admin %}
+
+                        <div class="rd-result-content">
+
+                            <strong>Phản hồi quản lý</strong>
+
+                            <div>
+                                {{ yeu_cau.ghi_chu_admin|linebreaksbr }}
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                <!-- TRẠNG THÁI CŨ -->
+
+                {% else %}
+
+                    <div class="rd-result-state rd-result-state--processing">
+
+                        <span class="rd-state-symbol" aria-hidden="true">●</span>
+
+                        <div>
+
+                            <h3 class="rd-state-title">
+                                {{ yeu_cau.get_trang_thai_display }}
+                            </h3>
+
+                            <p class="rd-state-description">
+                                Yêu cầu đang ở trạng thái cũ của hệ thống.
+                                Không có thao tác nhanh phù hợp.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            
+<div class="rd-inline-history">
+{% with lich_su=yeu_cau.lich_su.all %}
+
+            {% if lich_su %}
+
+                <section class="rd-panel rd-history"
+                         aria-labelledby="repair-history-title">
+
+                    <div class="rd-panel-heading">
+
+                        <h2 class="rd-panel-title" id="repair-history-title">
+                            Lịch sử xử lý
+                        </h2>
+
+                        <span class="rd-history-count">
+                            {{ lich_su|length }} hoạt động
+                        </span>
+
+                    </div>
+
+                    <div class="rd-history-wrap"
+                         tabindex="0"
+                         role="region"
+                         aria-label="Lịch sử xử lý yêu cầu sửa chữa">
+
+                        <table class="ndt-f5-table rd-history-table">
+
+                            <colgroup>
+                                <col style="width:18%">
+                                <col style="width:22%">
+                                <col style="width:15%">
+                                <col style="width:45%">
+                            </colgroup>
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Thời điểm</th>
+                                    <th scope="col">Hoạt động</th>
+                                    <th scope="col">Người thực hiện</th>
+                                    <th scope="col">Nội dung</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in lich_su %}
+
+                                    <tr>
+
+                                        <td data-label="Thời điểm">
+                                            <span class="rd-history-time">
+                                                {{ item.thoi_diem|date:'d/m/Y H:i' }}
+                                            </span>
+                                        </td>
+
+                                        <td data-label="Hoạt động">
+
+                                            {% if item.trang_thai_moi == 'moi' %}
+
+                                                <span class="rp-status rp-warning">
+                                                    Đã gửi yêu cầu
+                                                </span>
+
+                                            {% elif item.trang_thai_moi == 'dang_xu_ly' %}
+
+                                                <span class="rp-status rp-info">
+                                                    Bắt đầu xử lý
+                                                </span>
+
+                                            {% elif item.trang_thai_moi == 'cho_thay_the' %}
+
+                                                <span class="rp-status rp-warning">
+                                                    Tiếp tục xử lý
+                                                </span>
+
+                                            {% elif item.trang_thai_moi == 'hoan_thanh' %}
+
+                                                <span class="rp-status rp-success">
+                                                    Hoàn tất
+                                                </span>
+
+                                            {% elif item.trang_thai_moi == 'tu_choi' %}
+
+                                                <span class="rp-status rp-danger">
+                                                    Không thể xử lý
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="rp-status rp-neutral">
+                                                    {{ item.get_hanh_dong_display }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td data-label="Người thực hiện">
+
+                                            {% if item.nguoi_thuc_hien %}
+
+                                                <strong>
+                                                    {{ item.nguoi_thuc_hien.username }}
+                                                </strong>
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td data-label="Nội dung">
+
+                                            {{ item.noi_dung|default:"—" }}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+        {% endwith %}
+</div>
+</section>
+
+        </div>
+
+        <!-- LỊCH SỬ XỬ LÝ -->
+
+        
+
+    </div>
+
 </main>
+
 {% include 'core/foundation/p5_dialog_root.html' %}
+
 <script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
 <script src="{% static 'js/repair_management_p6e.js' %}" defer></script>
+
 {% endblock %}

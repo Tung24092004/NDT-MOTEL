@@ -13,9 +13,9 @@ from django.utils import timezone
 from playwright.sync_api import sync_playwright
 
 from core.dich_vu.dat_phong import create_booking
-from core.dich_vu.hop_dong import confirm_deposit_and_create_contract
-from core.dich_vu.tien_coc import get_or_create_deposit, report_paid
-from core.models import CoSo, NguoiThue, Phong
+from core.dich_vu.hop_dong import create_draft_contract
+from core.dich_vu.tien_coc import confirm_deposit, get_or_create_deposit, report_paid
+from core.models import ChungTuThanhToan, CoSo, NguoiThue, Phong
 
 
 class ContractManagementVisualAudit(StaticLiveServerTestCase):
@@ -58,7 +58,18 @@ class ContractManagementVisualAudit(StaticLiveServerTestCase):
         )
         payment = get_or_create_deposit(actor=self.user, booking_id=booking.pk)
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction="CONTRACT-QA-20260927")
-        self.contract = confirm_deposit_and_create_contract(actor=self.admin, booking_id=booking.pk)
+        payment.refresh_from_db()
+        ChungTuThanhToan.objects.create(
+            giao_dich_coc=payment, nguoi_tai_len=self.user,
+            anh="payment_evidence/contract-visual-audit.png", mime_type="image/png",
+            ma_doi_chieu=payment.ma_tham_chieu,
+        )
+        confirm_deposit(
+            actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=payment.thoi_diem_user_bao_da_thanh_toan,
+            confirmed_bank_reference="CONTRACT-QA-20260927",
+        )
+        self.contract, _ = create_draft_contract(actor=self.admin, booking_id=booking.pk)
 
     def _session_cookie(self, user):
         client = Client()

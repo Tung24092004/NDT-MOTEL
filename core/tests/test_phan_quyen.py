@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.du_lieu_test.du_lieu_test_phan_quyen import RoleAccessFixture
+from core.dich_vu.dong_bo_hoa_don_thang import current_period
 from core.models import LichSuRaVao, NguoiThue, Phong, ThongBao
 from core.private_storage import private_payment_evidence_storage
 from core.tests.test_thanh_toan import evidence_upload
@@ -130,7 +131,22 @@ class RoleAccessMatrixTests(RoleAccessFixture):
             self.login_as(actor)
             for name, args in self.admin_pages():
                 with self.subTest(actor=actor.username, route=name):
-                    self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200)
+                    before = self.business_snapshot() if name == 'tao_hoa_don' else None
+                    response = self.client.get(reverse(name, args=args))
+                    if name == 'tao_hoa_don':
+                        canonical = reverse('quan_ly_hoa_don')
+                        period = current_period()
+                        target = f'{canonical}?review=auto&period={period}'
+                        self.assertRedirects(response, target)
+                        year, month = period.split('-')
+                        self.assertRedirects(
+                            self.client.post(reverse(name), {'nam': year, 'thang': month}),
+                            target,
+                            fetch_redirect_response=False,
+                        )
+                        self.assertEqual(self.business_snapshot(), before)
+                    else:
+                        self.assertEqual(response.status_code, 200)
 
     def test_admin_post_matrix_cannot_write_as_guest_or_tenant(self):
         for actor in [self.anonymous, self.user_a, self.user_b]:
@@ -204,23 +220,22 @@ class RoleAccessMatrixTests(RoleAccessFixture):
                               ('chi_tiet_hoa_don_cua_toi', 'invoice'),
                               ('thanh_toan_hoa_don_cua_toi', 'invoice'),
                               ('chi_tiet_yeu_cau_sua_chua_cua_toi', 'repair'),
-                              ('chi_tiet_face_profile', 'face'), ('xuat_hop_dong_pdf', 'contract')]:
+                              ('chi_tiet_face_profile', 'face')]:
                 with self.subTest(actor=actor.username, route=name):
                     pk = getattr(self, key + '_' + suffix).pk
                     before = self.business_snapshot()
                     response = self.client.get(reverse(name, args=[pk]))
-                    self.assertEqual(response.status_code, 200)
-                    if name == 'xuat_hop_dong_pdf':
-                        self.assertEqual(response['Content-Type'], 'application/pdf')
-                        after = self.business_snapshot()
-                        logs = after.pop('core.NhatKyThaoTac')
-                        old_logs = before.pop('core.NhatKyThaoTac')
-                        self.assertEqual(logs[:-1], old_logs)
-                        self.assertEqual(logs[-1]['nguoi_thuc_hien_id'], actor.pk)
-                        self.assertEqual(logs[-1]['doi_tuong_id'], pk)
-                        self.assertEqual(after, before)
+                    if name == 'thanh_toan_hoa_don_cua_toi':
+                        invoice = getattr(self, 'invoice_' + suffix)
+                        if suffix == 'a':
+                            self.assertGreater(invoice.con_no, 0)
+                            self.assertEqual(response.status_code, 200)
+                        else:
+                            self.assertEqual(invoice.con_no, 0)
+                            self.assertRedirects(response, reverse('chi_tiet_hoa_don_cua_toi', args=[pk]))
                     else:
-                        self.assertEqual(self.business_snapshot(), before)
+                        self.assertEqual(response.status_code, 200)
+                    self.assertEqual(self.business_snapshot(), before)
 
     def test_reading_own_notification_never_marks_other_tenant_notification(self):
         self.login_as(self.user_a)
@@ -244,14 +259,18 @@ class RoleAccessMatrixTests(RoleAccessFixture):
             self.assertEqual(response.context['is_owner'], owner)
             self.assertEqual(self.business_snapshot(), before)
 
-    def test_requester_cannot_approve_or_reject_their_own_sharing_request(self):
-        self.login_as(self.stranger)
-        for action in ['duyet', 'tu_choi']:
-            before = self.business_snapshot()
-            response = self.client.post(reverse('xu_ly_yeu_cau_ghep', args=[self.sharing_b.pk]),
-                                        {'hanh_dong': action})
-            self.assertEqual(response.status_code, 302)
-            self.assertEqual(self.business_snapshot(), before)
+    def test_legacy_sharing_actions_are_read_only_for_requester_owner_and_admin(self):
+        for actor in (self.stranger, self.user_b, self.admin, self.superuser):
+            self.login_as(actor)
+            for action in ('duyet', 'tu_choi'):
+                with self.subTest(actor=actor.username, action=action):
+                    before = self.business_snapshot()
+                    response = self.client.post(
+                        reverse('xu_ly_yeu_cau_ghep', args=[self.sharing_b.pk]),
+                        {'hanh_dong': action},
+                    )
+                    self.assertRedirects(response, reverse('yeu_cau_ghep_cua_toi'), fetch_redirect_response=False)
+                    self.assertEqual(self.business_snapshot(), before)
 
     def test_sharing_user_context_contains_only_owned_or_sent_requests(self):
         for actor, suffix in [(self.user_a, 'a'), (self.user_b, 'b')]:
@@ -299,7 +318,7 @@ class RoleAccessMatrixTests(RoleAccessFixture):
             self.assertNotContains(response, 'class="tenant-navigation"')
         self.login_as(self.user_a)
         response = self.client.get(reverse('chi_tiet_face_profile', args=[self.face_a.pk]))
-        self.assertContains(response, 'class="tenant-navigation"')
+        self.assertNotContains(response, 'class="tenant-navigation"')
 
     def test_admin_cannot_use_tenant_only_business_routes_even_with_tenant_profile(self):
         for index, actor in enumerate([self.admin, self.superuser], 6):
@@ -463,12 +482,18 @@ class AuditAdminAccessTests(RoleAccessFixture):
 """Role navigation and invoice/deposit workflow closeout regressions."""
 
 from html.parser import HTMLParser
+from io import BytesIO
 from urllib.parse import parse_qs, urlparse
 
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.urls import reverse
+from PIL import Image
 
+from core.dich_vu.ocr_chung_tu_thanh_toan import ReceiptFacts
 from core.models import (
+    ChungTuThanhToan,
     FaceProfile,
     HoaDon,
     LichSuThanhToan,
@@ -550,6 +575,21 @@ class RoleUiPaymentAuditTests(BusinessFixture):
             han_thanh_toan=self.today,
         )
 
+    def invoice_reference(self, invoice):
+        return f"NDTMOTEL-HD{invoice.pk}-{invoice.thang:02d}{invoice.nam % 100:02d}"
+
+    def post_invoice_receipt(self, invoice, facts, upload=None):
+        with patch("core.dich_vu.xac_minh_chung_tu_ocr.read_receipt", return_value=facts), patch.object(
+            private_payment_evidence_storage, "save",
+            side_effect=lambda name, content, max_length=None: name,
+        ):
+            return self.client.post(reverse("thanh_toan_hoa_don_cua_toi", args=[invoice.pk]), {
+                "buoc": "xac_thuc",
+                "phuong_thuc": "chuyen_khoan",
+                "xac_nhan": "dong_y",
+                "anh_chung_tu": upload if upload is not None else evidence_upload(),
+            })
+
     def test_tenant_invoice_chain_is_owned_and_qr_uses_current_invoice(self):
         self.client.force_login(self.user)
         listing = self.client.get(reverse("hoa_don_cua_toi"))
@@ -561,11 +601,15 @@ class RoleUiPaymentAuditTests(BusinessFixture):
         self.assertContains(detail, payment_url)
 
         payment = self.client.get(payment_url)
-        self.assertEqual(payment.context["tong_tien_goc"], self.invoice.tong_tien)
-        self.assertEqual(payment.context["noi_dung_chuyen_khoan"], f"NDTMOTEL HD{self.invoice.pk}")
-        query = parse_qs(urlparse(payment.context["qr_url"]).query)
-        self.assertEqual(query["amount"], [str(int(self.invoice.tong_tien))])
-        self.assertEqual(query["addInfo"], [f"NDTMOTEL HD{self.invoice.pk}"])
+        self.assertEqual(payment.status_code, 200)
+        self.assertTemplateUsed(payment, "core/tenant/payos_payment.html")
+        self.assertEqual(payment.context["invoice"].pk, self.invoice.pk)
+        self.assertEqual(payment.context["invoice"].tong_tien, self.invoice.tong_tien)
+        self.assertEqual(payment.context["due"], self.invoice.con_no)
+        self.assertFalse(payment.context["enabled"])
+        self.assertFalse(payment.context["can_start"])
+        self.assertIsNone(payment.context["order"])
+        self.assertContains(payment, payment.context["back_url"])
 
         foreign = HoaDon.objects.create(
             hop_dong=self.contract(tenant=self.other), thang=10, nam=2026,
@@ -576,48 +620,46 @@ class RoleUiPaymentAuditTests(BusinessFixture):
             404,
         )
 
+    @override_settings(DEBUG=False)
     def test_tenant_report_is_pending_deduped_and_has_no_unrelated_side_effects(self):
         self.client.force_login(self.user)
-        url = reverse("thanh_toan_hoa_don_cua_toi", args=[self.invoice.pk])
         before = (
             NguoiOCungPhong.objects.count(),
             FaceProfile.objects.count(),
             QuyenRaVao.objects.count(),
         )
-        data = {
-            "buoc": "xac_thuc",
-            "phuong_thuc": "chuyen_khoan",
-            "xac_nhan": "dong_y",
-            "anh_chung_tu": evidence_upload(),
-        }
-        with patch.object(
-            private_payment_evidence_storage,
-            "save",
-            side_effect=lambda name, content, max_length=None: name,
-        ):
-            self.client.post(url, data)
+        invoice = self.invoice
+        amount = int(invoice.con_no)
+        reference = self.invoice_reference(invoice)
+        notices = ThongBao.objects.filter(ma_tham_chieu__startswith=f"INVOICE:{invoice.pk}:")
+        attempts = ChungTuThanhToan.objects.filter(hoa_don=invoice)
+        detail_url = reverse("chi_tiet_hoa_don_cua_toi", args=[invoice.pk])
+        rejected = self.post_invoice_receipt(invoice, ReceiptFacts(amount - 1, reference, "AUDIT-SHORT-01", True))
+        self.assertRedirects(
+            rejected, reverse("thanh_toan_hoa_don_cua_toi", args=[invoice.pk]), fetch_redirect_response=False,
+        )
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.trang_thai, "chua_thanh_toan")
+        self.assertEqual(attempts.get().ly_do_ocr, "wrong_amount")
+        self.assertFalse(notices.exists())
+        facts = ReceiptFacts(amount, reference, "AUDIT-INVOICE-01", True)
+        self.assertRedirects(self.post_invoice_receipt(invoice, facts), detail_url, fetch_redirect_response=False)
         self.invoice.refresh_from_db()
         self.assertEqual(self.invoice.trang_thai, "cho_xac_nhan")
         self.assertIsNone(self.invoice.ngay_thanh_toan)
         self.assertIsNone(self.invoice.nguoi_xac_nhan)
         self.assertEqual(LichSuThanhToan.objects.filter(hoa_don=self.invoice).count(), 0)
-        self.assertEqual(
-            ThongBao.objects.filter(
-                ma_tham_chieu=f"INVOICE:{self.invoice.pk}:PAYMENT_REPORTED:USER"
-            ).count(),
-            1,
-        )
-        admin_notice = ThongBao.objects.get(
-            nguoi_nhan_user=self.admin,
-            ma_tham_chieu=f"INVOICE:{self.invoice.pk}:PAYMENT_REPORTED:{self.admin.pk}",
-        )
+        pending = attempts.get(trang_thai="cho_doi_soat")
+        self.assertEqual((pending.ket_qua_ocr, pending.ma_giao_dich_ocr), ("dat", facts.transaction_reference))
+        admin_notice = notices.get()
+        self.assertEqual(admin_notice.nguoi_nhan_user, self.admin)
+        self.assertEqual(admin_notice.ma_tham_chieu, f"INVOICE:{invoice.pk}:OCR_REVIEW:{pending.pk}:{self.admin.pk}")
         self.assertEqual(admin_notice.url_lien_ket, reverse("chi_tiet_hoa_don", args=[self.invoice.pk]))
 
-        self.client.post(url, data)
-        self.assertEqual(
-            ThongBao.objects.filter(ma_tham_chieu__startswith=f"INVOICE:{self.invoice.pk}:PAYMENT_REPORTED").count(),
-            2,
-        )
+        self.assertRedirects(self.post_invoice_receipt(invoice, facts), detail_url, fetch_redirect_response=False)
+        self.assertEqual(attempts.count(), 2)
+        self.assertEqual(notices.count(), 1)
+        self.assertFalse(LichSuThanhToan.objects.filter(hoa_don=invoice).exists())
         self.assertEqual(before, (
             NguoiOCungPhong.objects.count(),
             FaceProfile.objects.count(),
@@ -639,9 +681,9 @@ class RoleUiPaymentAuditTests(BusinessFixture):
         response = self.client.post(action, {"hanh_dong": "xac_nhan_thanh_toan"})
         self.assertEqual(response.status_code, 302)
         self.invoice.refresh_from_db()
-        self.assertEqual(self.invoice.trang_thai, "da_thanh_toan")
-        self.assertEqual(self.invoice.nguoi_xac_nhan, self.admin)
-        self.assertIsNotNone(self.invoice.ngay_thanh_toan)
+        self.assertEqual(self.invoice.trang_thai, "cho_xac_nhan")
+        self.assertIsNone(self.invoice.nguoi_xac_nhan)
+        self.assertIsNone(self.invoice.ngay_thanh_toan)
 
     def test_admin_cannot_settle_invoice_before_tenant_reports_payment(self):
         action = reverse("xu_ly_hoa_don", args=[self.invoice.pk])
@@ -664,9 +706,6 @@ class RoleUiPaymentAuditTests(BusinessFixture):
     def test_role_menus_and_tenant_management_routes_are_scoped(self):
         self.client.force_login(self.user)
         tenant_page = self.client.get(reverse("hoa_don_cua_toi"))
-        self.assertContains(tenant_page, 'class="ndt-premium-ui ndt-role-tenant"')
-        self.assertContains(tenant_page, "css/ui-system.css")
-        self.assertContains(tenant_page, "js/ui-system.js")
         for route in ("dat_phong_cua_toi", "hoa_don_cua_toi", "thong_bao_cua_toi"):
             self.assertContains(tenant_page, reverse(route))
         self.assertNotContains(tenant_page, reverse("quan_ly_hoa_don"))
@@ -679,7 +718,6 @@ class RoleUiPaymentAuditTests(BusinessFixture):
 
         self.client.force_login(self.admin)
         admin_page = self.client.get(reverse("dashboard_admin"))
-        self.assertContains(admin_page, 'class="ndt-premium-ui ndt-role-admin"')
         for route in ("quan_ly_hoa_don", "quan_ly_nguoi_thue", "thong_bao_admin"):
             self.assertContains(admin_page, reverse(route))
         self.assertNotContains(admin_page, reverse("hoa_don_cua_toi"))
@@ -700,11 +738,15 @@ class RoleUiPaymentAuditTests(BusinessFixture):
         self.assertContains(admin_page, reverse("doi_mat_khau"))
         self.assertContains(admin_page, '>Quản trị</a>')
 
+        legacy = self.sharing_request(self.contract_obj)
         sharing_page = self.client.get(reverse("quan_ly_yeu_cau_ghep"))
         self.assertEqual(sharing_page.status_code, 200)
         self.assertTrue(sharing_page.context["admin_mode"])
-        self.assertContains(sharing_page, "Khu quản trị")
-        self.assertContains(sharing_page, "Yêu cầu chờ xét duyệt")
+        self.assertContains(sharing_page, "Quản lý yêu cầu ở ghép")
+        self.assertContains(sharing_page, "Lịch sử yêu cầu ở ghép")
+        self.assertContains(sharing_page, reverse("chi_tiet_yeu_cau_ghep", args=[legacy.pk]))
+        self.assertContains(sharing_page, reverse("quan_ly_yeu_cau_nguoi_o_cung"))
+        self.assertNotContains(sharing_page, 'name="hanh_dong"')
         self.assertNotContains(sharing_page, "Yêu cầu tôi đã gửi")
 
     def test_rendered_navigation_contains_only_links_for_the_logged_in_role(self):
@@ -712,8 +754,8 @@ class RoleUiPaymentAuditTests(BusinessFixture):
             reverse(name) for name in (
                 "tai_khoan", "dat_phong_cua_toi", "hop_dong_cua_toi",
                 "hoa_don_cua_toi", "yeu_cau_sua_chua_cua_toi",
-                "yeu_cau_ghep_cua_toi", "thong_bao_cua_toi",
-                "nhan_dien_su_dung_phong",
+                "nguoi_o_cung_cua_toi", "yeu_cau_o_chung_cua_toi", "thong_bao_cua_toi",
+                "tenant_smart_room_face_id",
             )
         }
         admin_routes = {
@@ -722,16 +764,17 @@ class RoleUiPaymentAuditTests(BusinessFixture):
                 "quan_ly_dat_phong", "quan_ly_hop_dong", "quan_ly_hoa_don",
                 "quan_ly_nguoi_thue", "quan_ly_sua_chua",
                 "quan_ly_chinh_sach", "quan_ly_thong_bao",
-                "quan_ly_yeu_cau_ghep", "quan_ly_nguoi_o_cung",
+                "quan_ly_yeu_cau_ghep", "quan_ly_yeu_cau_nguoi_o_cung", "quan_ly_nguoi_o_cung",
                 "quan_ly_face_profile", "quan_ly_quyen_ra_vao",
                 "quan_ly_lich_su_ra_vao", "smart_room_dashboard",
                 "smart_access_control", "nhat_ky_thao_tac", "thong_bao_admin",
             )
         }
-        tenant_panels = {"tenant-stay", "tenant-payment", "tenant-support", "account-panel"}
+        legacy_tenant_routes = {reverse("yeu_cau_ghep_cua_toi"), reverse("nhan_dien_su_dung_phong")}
+        tenant_panels = {"tenant-booking", "tenant-stay", "tenant-smart", "tenant-support", "account-panel"}
         admin_panels = {
             "admin-operations", "admin-finance", "admin-service",
-            "admin-smart", "admin-system", "account-panel",
+            "admin-access", "admin-system", "account-panel",
         }
 
         def assert_role_clean(response, allowed_routes, forbidden_routes, role, required_panels, forbidden_panels):
@@ -799,7 +842,7 @@ class RoleUiPaymentAuditTests(BusinessFixture):
                 admin_page = self.client.get(reverse(page_name))
                 self.assertEqual(admin_page.status_code, 200)
                 assert_role_clean(
-                    admin_page, admin_routes, tenant_routes, "admin",
+                    admin_page, admin_routes, tenant_routes | legacy_tenant_routes, "admin",
                     admin_panels, tenant_panels - {"account-panel"},
                 )
                 self.assertNotContains(admin_page, 'id="adminMegaMenu"')
@@ -808,27 +851,52 @@ class RoleUiPaymentAuditTests(BusinessFixture):
         room_page = self.client.get(reverse("chi_tiet_phong", args=[self.room.pk]))
         self.assertEqual(room_page.status_code, 200)
         assert_role_clean(
-            room_page, admin_routes, tenant_routes, "admin",
+            room_page, admin_routes, tenant_routes | legacy_tenant_routes, "admin",
             admin_panels, tenant_panels - {"account-panel"},
         )
 
+    @override_settings(DEBUG=False)
     def test_all_active_admins_receive_one_invoice_notice(self):
         second_admin = User.objects.create_user("payment-admin-2", is_superuser=True)
+        User.objects.create_user("payment-admin-inactive", is_staff=True, is_active=False)
         self.client.force_login(self.user)
-        url = reverse("thanh_toan_hoa_don_cua_toi", args=[self.invoice.pk])
-        with patch.object(
-            private_payment_evidence_storage,
-            "save",
-            side_effect=lambda name, content, max_length=None: name,
-        ):
-            self.client.post(url, {
-                "buoc": "xac_thuc",
-                "phuong_thuc": "chuyen_khoan",
-                "xac_nhan": "dong_y",
-                "anh_chung_tu": evidence_upload(),
-            })
-        for admin in (self.admin, second_admin):
-            self.assertEqual(ThongBao.objects.filter(
-                nguoi_nhan_user=admin,
-                ma_tham_chieu=f"INVOICE:{self.invoice.pk}:PAYMENT_REPORTED:{admin.pk}",
-            ).count(), 1)
+        invoice = self.invoice
+        facts = ReceiptFacts(int(invoice.con_no), "UNRELATED-REFERENCE", "AUDIT-INVOICE-02", True)
+        self.assertRedirects(
+            self.post_invoice_receipt(invoice, facts),
+            reverse("chi_tiet_hoa_don_cua_toi", args=[invoice.pk]),
+            fetch_redirect_response=False,
+        )
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.trang_thai, "cho_xac_nhan")
+        pending = ChungTuThanhToan.objects.get(hoa_don=invoice, trang_thai="cho_doi_soat")
+        self.assertEqual(pending.ly_do_ocr, "wrong_reference")
+        notices = ThongBao.objects.filter(ma_tham_chieu__startswith=f"INVOICE:{invoice.pk}:")
+        self.assertCountEqual(
+            notices.values_list("nguoi_nhan_user_id", "ma_tham_chieu", "url_lien_ket"),
+            [
+                (admin.pk, f"INVOICE:{invoice.pk}:REFERENCE_REVIEW:{pending.pk}:{admin.pk}",
+                 reverse("chi_tiet_hoa_don", args=[invoice.pk]))
+                for admin in (self.admin, second_admin)
+            ],
+        )
+
+        other = HoaDon.objects.create(
+            hop_dong=self.contract_obj, thang=10, nam=2026,
+            tien_phong=invoice.tien_phong, tien_dich_vu=invoice.tien_dich_vu, han_thanh_toan=self.today,
+        )
+        image = BytesIO()
+        Image.new("RGB", (8, 8), "black").save(image, format="PNG")
+        upload = SimpleUploadedFile("other-receipt.png", image.getvalue(), content_type="image/png")
+        duplicate = ReceiptFacts(int(other.con_no), self.invoice_reference(other), facts.transaction_reference, True)
+        self.assertRedirects(
+            self.post_invoice_receipt(other, duplicate, upload),
+            reverse("thanh_toan_hoa_don_cua_toi", args=[other.pk]),
+            fetch_redirect_response=False,
+        )
+        other.refresh_from_db()
+        rejected = ChungTuThanhToan.objects.get(hoa_don=other)
+        self.assertEqual((rejected.trang_thai, rejected.ly_do_ocr), ("tu_choi", "duplicate"))
+        self.assertEqual(other.trang_thai, "chua_thanh_toan")
+        self.assertFalse(ThongBao.objects.filter(ma_tham_chieu__startswith=f"INVOICE:{other.pk}:").exists())
+        self.assertFalse(LichSuThanhToan.objects.filter(hoa_don__in=[invoice, other]).exists())

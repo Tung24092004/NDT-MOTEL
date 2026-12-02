@@ -4,7 +4,12 @@
     const root = document.querySelector(".ndt-f5.ndt-account-auth");
     if (!root) return;
 
-    root.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    const foundation = window.ndtAuthFoundation;
+
+    if (foundation) {
+        foundation.bindPasswordToggles(root);
+        foundation.bindSubmitLocks(root, "form[data-p6i-form]");
+    } else root.querySelectorAll("[data-password-toggle]").forEach((button) => {
         button.addEventListener("click", () => {
             const input = document.getElementById(button.dataset.passwordToggle);
             if (!input) return;
@@ -15,7 +20,7 @@
         });
     });
 
-    root.querySelectorAll("form[data-p6i-form]").forEach((form) => {
+    if (!foundation) root.querySelectorAll("form[data-p6i-form]").forEach((form) => {
         form.addEventListener("invalid", (event) => {
             event.target.setAttribute("aria-invalid", "true");
             window.setTimeout(() => event.target.focus({ preventScroll: false }), 0);
@@ -41,6 +46,9 @@
                 form.appendChild(preserved);
             }
             if (submitter) {
+                submitter.disabled = true;
+                submitter.dataset.originalLabel = submitter.textContent;
+                submitter.textContent = submitter.dataset.submittingLabel || "Đang xử lý…";
                 submitter.setAttribute("aria-disabled", "true");
                 submitter.setAttribute("aria-busy", "true");
             }

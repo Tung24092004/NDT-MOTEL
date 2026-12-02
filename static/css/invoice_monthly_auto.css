@@ -1,0 +1,27 @@
+/* Scoped to the automatic monthly-invoice screen; reuse the project theme. */
+.ndt-auto-monthly .auto-controls,
+.ndt-auto-monthly .auto-publish { padding: 1rem; }
+.ndt-auto-monthly .auto-scope,
+.ndt-auto-monthly .auto-publish { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; justify-content: space-between; }
+.ndt-auto-monthly .auto-scope label { display: grid; gap: .35rem; flex: 1 1 12rem; font-size: .875rem; font-weight: 600; }
+.ndt-auto-monthly .auto-scope label input,
+.ndt-auto-monthly .auto-scope label select { min-width: 0; width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid var(--ndt-border, #9ca3af); border-radius: .5rem; font: inherit; color: inherit; background: transparent; }
+.ndt-auto-monthly .auto-muted { display: block; margin: .2rem 0 0; font-size: .82rem; overflow-wrap: anywhere; font-weight: 400; }
+.ndt-auto-monthly .auto-total { display: block; font-size: 1.4rem; }
+.ndt-auto-monthly .auto-publish form { flex-shrink: 0; }
+.ndt-auto-monthly .auto-scroll { overflow-x: auto; }
+.ndt-auto-monthly .auto-table { width: 100%; min-width: 700px; }
+.ndt-auto-monthly .auto-table td { vertical-align: top; padding: .8rem; }
+.ndt-auto-monthly .auto-table th { padding: .75rem .8rem; text-align: left; }
+.ndt-auto-monthly .auto-table td:nth-child(3) { min-width: 14rem; }
+.ndt-auto-monthly .auto-table td:last-child { min-width: 12rem; }
+.ndt-auto-monthly .auto-state { display: inline-block; font-weight: 650; padding: .2rem .45rem; border-radius: .3rem; }
+.ndt-auto-monthly .auto-state--ready { background: #dcfce7; color: #166534; }
+.ndt-auto-monthly .auto-state--blocked { background: #fee2e2; color: #991b1b; }
+.ndt-auto-monthly .auto-state--stale, .ndt-auto-monthly .auto-state--missing { background: #fef3c7; color: #92400e; }
+.ndt-auto-monthly .auto-empty { padding: 1rem; }
+@media (max-width: 640px) {
+  .ndt-auto-monthly .auto-scope, .ndt-auto-monthly .auto-publish { align-items: stretch; flex-direction: column; }
+  .ndt-auto-monthly .auto-scope label { flex-basis: auto; }
+  .ndt-auto-monthly .auto-publish form button { width: 100%; }
+}

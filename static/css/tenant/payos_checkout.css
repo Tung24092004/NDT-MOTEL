@@ -1,0 +1,58 @@
+.payos-shell {
+    --payos-ink: #143438;
+    --payos-muted: #526a70;
+    --payos-teal: #075d62;
+    --payos-line: #ccdfdf;
+    width: min(100%, 1160px);
+    margin-inline: auto;
+    color: var(--payos-ink);
+    font-size: 1rem;
+}
+.payos-shell [hidden] { display: none !important; }
+.payos-head, .payos-panel-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.payos-head { margin-bottom: 14px; }
+.payos-shell h1, .payos-shell h2, .payos-shell h3, .payos-shell p { margin: 0; }
+.payos-shell .payos-head h1 { font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.2; margin-block: 4px; }
+.payos-shell h2 { font-size: 1.12rem; }
+.payos-shell h3 { font-size: 1.15rem; }
+.payos-kicker { color: #087177; font-size: .8rem; font-weight: 800; letter-spacing: .08em; }
+.payos-head p, .payos-meta { color: var(--payos-muted); font-size: .875rem; }
+.payos-grid { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.45fr); gap: 14px; align-items: start; }
+.payos-summary, .payos-panel, .payos-admin-card { min-width: 0; padding: clamp(16px, 2vw, 24px); border: 1px solid var(--payos-line); border-radius: 15px; background: #fff; }
+.payos-summary { background: #e8f4f3; }
+.payos-shell .payos-total { font-size: clamp(1.75rem, 4vw, 2.65rem); line-height: 1.25; font-weight: 850; color: var(--payos-teal); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-block: 6px 8px; }
+.payos-total small { font-size: .55em; }
+.payos-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px,100%), 1fr)); gap: 9px 12px; margin-block: 10px; }
+.payos-facts dt { font-size: .875rem; color: var(--payos-muted); }
+.payos-facts dd { margin: 2px 0 0; font-weight: 750; overflow-wrap: anywhere; }
+.payos-progress { padding: 0; display: flex; flex-wrap: wrap; gap: 7px; list-style: none; font-size: .875rem; margin: 12px 0 0; }
+.payos-progress li, .payos-badge { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--payos-line); background: #f8fbfa; font-size: .875rem; font-weight: 700; }
+.payos-progress .is-done, [data-state="paid"] .payos-badge { background: #e3f4ea; color: #156442; }
+.payos-progress [aria-current] { background: var(--payos-teal); color: #fff; }
+.payos-badge:empty { display: none; }
+.payos-panel-head { margin-bottom: 9px; }
+.payos-qr-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; }
+.payos-qr-row img { display: block; width: min(100%, 208px); height: auto; aspect-ratio: 1; background: #fff; object-fit: contain; border: 1px solid var(--payos-line); border-radius: 10px; }
+.payos-qr-row ol { padding-left: 1.2rem; margin: 7px 0; }
+.payos-result { padding: 12px; border-radius: 11px; background: #f1f7f7; }
+[data-state="paid"] .payos-result { background: #edf8f1; }
+.payos-result > :not(:first-child) { margin-top: 7px; }
+.payos-expand { padding-block: 7px; margin-top: 7px; border-top: 1px solid var(--payos-line); }
+.payos-expand summary { padding: 4px 0; min-height: 32px; font-weight: 750; cursor: pointer; }
+.payos-expand a { color: var(--payos-teal); }
+.payos-support-form { display: grid; justify-items: start; gap: 8px; margin-block: 9px; }
+.payos-support-form input[type="file"] { display: block; width: 100%; }
+.payos-shell .payos-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 7px 13px; border: 1px solid var(--payos-teal); border-radius: 9px; background: var(--payos-teal); color: white; text-decoration: none; cursor: pointer; font: inherit; font-size: .875rem; font-weight: 750; text-align: center; }
+.payos-shell .payos-button--quiet { background: #fff; color: var(--payos-teal); border-color: var(--payos-line); }
+.payos-shell .payos-button:hover { filter: brightness(.94); }
+.payos-warning { margin-block: 8px !important; padding: 8px 12px; border-radius: 8px; background: #fff4df; color: #6c4215; }
+.payos-breakdown { border-collapse: collapse; width: 100%; }
+.payos-breakdown th, .payos-breakdown td { text-align: left; padding: 6px 3px; border-bottom: 1px solid var(--payos-line); }
+.payos-breakdown td { text-align: right; }
+.payos-history { padding: 0; margin-block: 6px; list-style: none; }
+.payos-history li { display: flex; justify-content: space-between; gap: 9px; }
+.payos-admin-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 9px 13px; }
+.payos-admin-filter { margin-bottom: 10px; }
+.payos-admin-table { overflow-x: auto; }
+@media (max-width: 770px) { .payos-grid { grid-template-columns: 1fr; } }
+@media (max-width: 460px) { .payos-qr-row { grid-template-columns: 1fr; } .payos-qr-row img { margin-inline: auto; } }

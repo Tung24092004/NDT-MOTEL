@@ -1,0 +1,1 @@
+<span class="ndt-f5-badge {% if quyen.trang_thai == 'hoat_dong' %}ndt-f5-badge--success{% elif quyen.trang_thai == 'bi_thu_hoi' %}ndt-f5-badge--danger{% else %}ndt-f5-badge--pending{% endif %}">{% if quyen.trang_thai == 'hoat_dong' %}Đang hoạt động{% elif quyen.trang_thai == 'bi_thu_hoi' %}Đã thu hồi{% else %}{{ quyen.get_trang_thai_display }}{% endif %}</span>

@@ -1,0 +1,542 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+
+{% block title %}Lịch sử ra vào - NDT MOTEL{% endblock %}
+{% block page_title %}Lịch sử ra vào{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/access_history_p5.css' %}?v=access-history-p5-01">
+
+<style>
+/* NDT MOTEL - Access History */
+.ndt-tenant-access-read-model.ah-compact {
+    --ah-primary: #087975;
+    --ah-ink: #103642;
+    --ah-muted: #607986;
+    --ah-line: #d5e3e5;
+    width: 100%;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    color: var(--ah-ink);
+}
+.ah-compact * { box-sizing: border-box; }
+.ah-compact .ah-container {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 auto;
+    padding: 12px 16px;
+    background: transparent !important;
+}
+.ah-compact h1, .ah-compact h2, .ah-compact p { margin: 0; }
+.ah-compact h1 { font-size: 27px; font-weight: 800; color: var(--ah-ink); }
+.ah-compact h2 { font-size: 17px; font-weight: 800; color: var(--ah-ink); }
+.ah-compact .ah-muted { color: var(--ah-muted); font-size: 12px; line-height: 1.6; }
+
+/* Tiêu đề */
+.ah-compact .ah-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.ah-compact .ah-header p { margin-top: 5px; }
+.ah-compact .ah-total {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 170px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    background: linear-gradient(115deg,#07434d,#087975);
+    color: #fff;
+}
+.ah-compact .ah-total strong { display: block; font-size: 26px; font-weight: 800; color: #fff; line-height: 1.2; }
+.ah-compact .ah-total small { color: #d3ecea; font-size: 11px; }
+.ah-compact .ah-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ah-compact .ah-total-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.13);
+}
+
+/* Khung danh sách */
+.ah-compact .ah-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--ah-line);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(16,54,66,.035);
+}
+.ah-compact .ah-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 17px;
+}
+.ah-compact .ah-count { font-size: 12px; color: var(--ah-muted); }
+.ah-compact .ah-count strong { font-size: 20px; color: var(--ah-primary); }
+
+/* Bộ lọc thu gọn */
+.ah-compact .ah-filter {
+    margin: 0 16px 13px;
+    border: 1px solid var(--ah-line);
+    border-radius: 7px;
+    background: #f7fbfa;
+}
+.ah-compact .ah-filter > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 13px;
+    color: var(--ah-primary);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.ah-compact .ah-filter > summary::-webkit-details-marker { display: none; }
+.ah-compact .ah-filter > summary::after { content: "+"; margin-left: auto; font-size: 19px; }
+.ah-compact .ah-filter[open] > summary::after { content: "−"; }
+.ah-compact .ah-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 10px;
+    padding: 13px;
+    border-top: 1px solid var(--ah-line);
+}
+.ah-compact .ah-field { display: grid; gap: 6px; min-width: 0; }
+.ah-compact .ah-field label { color: var(--ah-ink); font-size: 12px; font-weight: 700; }
+.ah-compact .ah-field .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 37px;
+    padding: 7px 9px;
+    border: 1px solid #c9dadd;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ah-ink);
+    font-size: 13px;
+}
+.ah-compact .ah-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.ah-compact .ah-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 35px;
+    padding: 8px 13px;
+    border: 1px solid #bdd5d8;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ah-primary) !important;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ah-compact .ah-button--primary {
+    background: var(--ah-primary) !important;
+    border-color: var(--ah-primary) !important;
+    color: #fff !important;
+}
+.ah-compact .ah-button--primary:hover { background: #05615e !important; }
+
+/* Bảng lịch sử */
+.ah-compact .ah-table-wrap {
+    width: 100%;
+    max-height: 490px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #bdd4d9 #f1f6f7;
+}
+.ah-compact .ah-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.ah-compact .ah-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 16px;
+    border-block: 1px solid var(--ah-line);
+    background: #e9f2f3;
+    color: #28515c;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    white-space: nowrap;
+}
+.ah-compact .ah-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #e2ebed;
+    color: var(--ah-ink);
+    vertical-align: middle;
+    line-height: 1.5;
+}
+.ah-compact .ah-table tr:last-child td { border-bottom: 0; }
+.ah-compact .ah-table tbody tr:hover { background: #f5faf9; }
+.ah-compact .ah-table small {
+    display: block;
+    margin-top: 4px;
+    color: var(--ah-muted);
+    font-size: 11px;
+}
+.ah-compact .ah-room { color: var(--ah-primary); font-weight: 800; }
+
+/* Hướng di chuyển */
+.ah-compact .ah-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+}
+.ah-compact .ah-direction-icon {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    border-radius: 7px;
+    background: #e5f3ed;
+    color: #087454;
+    font-size: 17px;
+    font-weight: 800;
+}
+.ah-compact .ah-direction-icon--out {
+    background: #eaf1f7;
+    color: #236b91;
+}
+
+/* Kết quả xác thực */
+.ah-compact .ah-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.ah-compact .ah-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.ah-compact .ah-success { color: #087454; }
+.ah-compact .ah-danger { color: #b42332; }
+.ah-compact .ah-warning { color: #a16a0c; }
+
+/* Phân trang */
+.ah-compact .ah-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--ah-line);
+}
+.ah-compact .ah-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.ah-compact .ah-pagination a,
+.ah-compact .ah-pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 31px;
+    min-height: 31px;
+    padding: 5px 9px;
+    border: 1px solid var(--ah-line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ah-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.ah-compact .ah-pagination a:hover { background: #eef6f5; }
+.ah-compact .ah-pagination .ah-current {
+    background: var(--ah-primary);
+    border-color: var(--ah-primary);
+    color: #fff;
+}
+.ah-compact .ah-pagination .ah-ellipsis { border-color: transparent; }
+
+/* Trạng thái trống */
+.ah-compact .ah-empty {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding: 32px 18px;
+    border-top: 1px solid var(--ah-line);
+    text-align: center;
+}
+.ah-compact .ah-empty h2 { font-size: 16px; }
+.ah-compact :focus-visible { outline: 2px solid var(--ah-primary); outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+    .ah-compact .ah-filter-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+    .ah-compact .ah-container { padding: 10px; }
+    .ah-compact h1 { font-size: 23px; }
+    .ah-compact .ah-filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ah-compact .ah-total { min-width: 145px; }
+}
+</style>
+{% endblock %}
+
+{% block tenant_content %}
+<main class="ndt-f5 ndt-f5-page ndt-tenant-access-read-model tenant-history ah-compact">
+<div class="ndt-f5-container ndt-f5-container--full ah-container">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="ah-header">
+        <div>
+            <h1>Lịch sử ra vào</h1>
+            <p class="ah-muted">Theo dõi các lượt ra vào và kết quả xác thực của bạn.</p>
+        </div>
+        <div class="ah-total">
+            <span class="ah-total-icon">
+                <svg class="ah-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </span>
+            <div>
+                <strong>{{ total_history }}</strong>
+                <small>Tổng lượt ra vào</small>
+            </div>
+        </div>
+    </header>
+
+    <!-- DANH SÁCH LỊCH SỬ -->
+    <section class="ah-panel" aria-labelledby="tenant-history-list-title">
+
+        <div class="ah-panel-head">
+            <h2 id="tenant-history-list-title">Danh sách lượt ra vào</h2>
+            <span class="ah-count"><strong>{{ page_obj.paginator.count }}</strong> kết quả</span>
+        </div>
+
+        <!-- BỘ LỌC -->
+        <details class="ah-filter"
+            {% if filters.phong or filters.loai or filters.ket_qua or filters.nguon or filters.tu_ngay or filters.den_ngay %}open{% endif %}>
+
+            <summary>
+                <svg class="ah-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6h16M7 12h10M10 18h4"/>
+                </svg>
+                {% if filters.phong or filters.loai or filters.ket_qua or filters.nguon or filters.tu_ngay or filters.den_ngay %}
+                    Bộ lọc đang áp dụng
+                {% else %}
+                    Tìm kiếm và lọc lịch sử
+                {% endif %}
+            </summary>
+
+            <form class="ah-filter-grid" method="get" aria-label="Lọc lịch sử ra vào">
+
+                <div class="ah-field">
+                    <label for="history-room">Phòng</label>
+                    <select class="ndt-f5-control" id="history-room" name="phong">
+                        <option value="">Tất cả phòng</option>
+                        {% for room in rooms %}
+                        <option value="{{ room.pk }}" {% if filters.phong == room.pk|stringformat:'s' %}selected{% endif %}>
+                            {{ room.co_so.ten_co_so }} — {{ room.so_phong }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ah-field">
+                    <label for="history-direction">Hướng</label>
+                    <select class="ndt-f5-control" id="history-direction" name="loai">
+                        <option value="">Tất cả</option>
+                        <option value="vao" {% if filters.loai == 'vao' %}selected{% endif %}>Vào phòng</option>
+                        <option value="ra" {% if filters.loai == 'ra' %}selected{% endif %}>Ra khỏi phòng</option>
+                    </select>
+                </div>
+
+                <div class="ah-field">
+                    <label for="history-result">Kết quả</label>
+                    <select class="ndt-f5-control" id="history-result" name="ket_qua">
+                        <option value="">Tất cả</option>
+                        <option value="cho_phep" {% if filters.ket_qua == 'cho_phep' %}selected{% endif %}>Cho phép</option>
+                        <option value="tu_choi" {% if filters.ket_qua == 'tu_choi' %}selected{% endif %}>Từ chối</option>
+                        <option value="khong_xac_dinh" {% if filters.ket_qua == 'khong_xac_dinh' %}selected{% endif %}>Không xác định</option>
+                    </select>
+                </div>
+
+                <div class="ah-field">
+                    <label for="history-source">Phương thức</label>
+                    <select class="ndt-f5-control" id="history-source" name="nguon">
+                        <option value="">Tất cả</option>
+                        <option value="camera" {% if filters.nguon == 'camera' %}selected{% endif %}>Face ID</option>
+                        <option value="thu_cong" {% if filters.nguon == 'thu_cong' %}selected{% endif %}>Nhập tay</option>
+                        <option value="the_tu" {% if filters.nguon == 'the_tu' %}selected{% endif %}>Thẻ từ</option>
+                        <option value="ma_pin" {% if filters.nguon == 'ma_pin' %}selected{% endif %}>Mã PIN</option>
+                    </select>
+                </div>
+
+                <div class="ah-field">
+                    <label for="history-from">Từ ngày</label>
+                    <input class="ndt-f5-control" id="history-from" type="date" name="tu_ngay" value="{{ filters.tu_ngay }}">
+                </div>
+
+                <div class="ah-field">
+                    <label for="history-to">Đến ngày</label>
+                    <input class="ndt-f5-control" id="history-to" type="date" name="den_ngay" value="{{ filters.den_ngay }}">
+                </div>
+
+                <div class="ah-actions">
+                    <a class="ah-button" href="{% url 'tenant_smart_room_history' %}">Xóa bộ lọc</a>
+                    <button class="ah-button ah-button--primary" type="submit">Lọc kết quả</button>
+                </div>
+            </form>
+        </details>
+
+        {% if page_obj.object_list %}
+
+        <!-- BẢNG DỮ LIỆU -->
+        <div class="ah-table-wrap" tabindex="0" role="region" aria-label="Lịch sử ra vào">
+            <table class="ah-table">
+                <colgroup>
+                    <col style="width:20%">
+                    <col style="width:27%">
+                    <col style="width:20%">
+                    <col style="width:18%">
+                    <col style="width:15%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col">Phòng / Cơ sở</th>
+                        <th scope="col">Hướng di chuyển</th>
+                        <th scope="col">Kết quả</th>
+                        <th scope="col">Phương thức</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in page_obj %}
+                    <tr>
+                        <td>
+                            <strong>{{ event.thoi_diem|date:'d/m/Y' }}</strong>
+                            <small>{{ event.thoi_diem|date:'H:i:s' }}</small>
+                        </td>
+                        <td>
+                            <strong class="ah-room">Phòng {{ event.phong.so_phong }}</strong>
+                            <small>{{ event.phong.co_so.ten_co_so }}</small>
+                        </td>
+                        <td>
+                            <span class="ah-direction">
+                                {% if event.loai_su_kien == 'vao' %}
+                                    <span class="ah-direction-icon" aria-hidden="true">↳</span>
+                                {% elif event.loai_su_kien == 'ra' %}
+                                    <span class="ah-direction-icon ah-direction-icon--out" aria-hidden="true">↗</span>
+                                {% endif %}
+                                {{ event.get_loai_su_kien_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if event.ket_qua == 'cho_phep' %}
+                                <span class="ah-status ah-success">Cho phép</span>
+                            {% elif event.ket_qua == 'tu_choi' %}
+                                <span class="ah-status ah-danger">Từ chối</span>
+                            {% else %}
+                                <span class="ah-status ah-warning">Không xác định</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if event.nguon == 'camera' %}
+                                Face ID
+                            {% else %}
+                                {{ event.get_nguon_display }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="ah-empty" role="status">
+            {% if total_history %}
+                <h2>Không tìm thấy lượt ra vào phù hợp</h2>
+                <p class="ah-muted">Thay đổi bộ lọc để xem các lượt ra vào khác.</p>
+                <a class="ah-button" href="{% url 'tenant_smart_room_history' %}">Xóa bộ lọc</a>
+            {% else %}
+                <h2>Chưa có lịch sử ra vào</h2>
+                <p class="ah-muted">Các lượt ra vào sẽ xuất hiện khi được hệ thống ghi nhận.</p>
+            {% endif %}
+        </div>
+
+        {% endif %}
+
+        <!-- PHÂN TRANG -->
+        {% if page_obj.paginator.count %}
+        <footer class="ah-footer">
+            <p class="ah-muted">
+                Hiển thị <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
+                trong <strong>{{ page_obj.paginator.count }}</strong> kết quả
+            </p>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="ah-pagination" aria-label="Phân trang lịch sử ra vào">
+
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" rel="prev">← Trước</a>
+                {% endif %}
+
+                {% for page_number in pagination_range %}
+                    {% if page_number == page_obj.paginator.ELLIPSIS %}
+                        <span class="ah-ellipsis" aria-hidden="true">{{ page_number }}</span>
+                    {% elif page_number == page_obj.number %}
+                        <span class="ah-current" aria-current="page">{{ page_number }}</span>
+                    {% else %}
+                        <a href="?page={{ page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" aria-label="Trang {{ page_number }}">{{ page_number }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" rel="next">Sau →</a>
+                {% endif %}
+
+            </nav>
+            {% endif %}
+        </footer>
+        {% endif %}
+
+    </section>
+</div>
+</main>
+{% endblock %}

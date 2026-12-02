@@ -1,247 +1,33 @@
 {% extends "core/tenant_base.html" %}
 {% load static bo_loc %}
-
 {% block title %}Thanh toán hóa đơn - NDT MOTEL{% endblock %}
 {% block page_title %}Thanh toán hóa đơn{% endblock %}
-
-{% block tenant_styles %}
-    <link rel="stylesheet" href="{% static 'css/tenant/thanh_toan_hoa_don_cua_toi.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-    <link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
-{% endblock %}
-
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}"><link rel="stylesheet" href="{% static 'css/tenant/thanh_toan_hoa_don_cua_toi.css' %}">{% endblock %}
 {% block tenant_content %}
-<main class="ndt-f5 ndt-invoice-management ndt-f5-page payment-page" data-invoice-screen="tenant-payment">
-  <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
-    <nav class="payment-breadcrumb" aria-label="Điều hướng thanh toán">
-        <a href="{% url 'hoa_don_cua_toi' %}">Hóa đơn</a>
-        <span>/</span>
-        <a href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Chi tiết</a>
-        <span>/</span>
-        <span>Thanh toán</span>
-    </nav>
-
-    <header class="ndt-f5-page-header payment-header">
-        <div>
-            <div class="payment-eyebrow">Payment Center</div>
-            <h1>Thanh toán hóa đơn</h1>
-            <p>Chọn phương thức, kiểm tra thông tin và gửi yêu cầu xác nhận. Hóa đơn chỉ được ghi nhận đã thanh toán sau khi Admin đối soát.</p>
-        </div>
-        <div class="payment-secure">Chờ xác nhận bởi Admin</div>
-    </header>
-
-    <div class="payment-steps">
-        <div class="payment-step {% if buoc_thanh_toan == 'chon' %}is-active{% else %}is-complete{% endif %}">
-            <div class="payment-step-number">1</div>
-            <div><small>Bước 1</small><strong>Chọn phương thức</strong></div>
-        </div>
-        <div class="payment-step {% if buoc_thanh_toan == 'xac_thuc' %}is-active{% endif %}">
-            <div class="payment-step-number">2</div>
-            <div><small>Bước 2</small><strong>Kiểm tra thông tin</strong></div>
-        </div>
-        <div class="payment-step">
-            <div class="payment-step-number">3</div>
-            <div><small>Bước 3</small><strong>Admin xác nhận</strong></div>
-        </div>
+<main class="ndt-f5 ndt-invoice-management ndt-f5-page payment-page" data-invoice-screen="tenant-payment"><div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
+  <header class="ndt-f5-page-header payment-header"><div><p class="payment-eyebrow">Thanh toán hóa đơn</p><h1>Phòng {{ phong.so_phong }}</h1><p>{{ phong.co_so.ten_co_so }} · HĐ-{{ hoa_don.id }} · Kỳ thanh toán tháng {{ hoa_don.thang }}/{{ hoa_don.nam }}{% if hoa_don.ngay_phat_hanh %} · Phát hành {{ hoa_don.ngay_phat_hanh|date:"d/m/Y" }}{% endif %}{% if hoa_don.han_thanh_toan %} · Hạn {{ hoa_don.han_thanh_toan|date:"d/m/Y" }}{% endif %}</p></div><div class="payment-header-total"><span>Còn phải thanh toán</span><strong>{{ hoa_don.con_no|nghin_dong }} nghìn đồng</strong>{% if hoa_don.trang_thai == "qua_han" %}<em class="ndt-f5-badge ndt-f5-badge--danger">Quá hạn</em>{% else %}<em class="ndt-f5-badge ndt-f5-badge--warning">Chưa thanh toán</em>{% endif %}</div></header>
+  {% if reassessable_evidence %}<section class="payment-column"><div class="confirmation-info"><p><strong>Chứng từ đã gửi có thể kiểm tra lại.</strong> Hệ thống sẽ dùng chính ảnh cũ và chạy lại toàn bộ đối soát; bạn không cần chuyển khoản hoặc tải ảnh lại.</p></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="reassess_ocr"><div class="action-row"><button class="payment-btn payment-btn-primary" type="submit">Kiểm tra lại chứng từ đã gửi</button></div></form></section>{% endif %}
+  {% if buoc_thanh_toan == "chon" %}
+    {% if payos_enabled %}
+    <section class="payment-column"><div class="payment-column-head"><h2>Thanh toán qua payOS</h2></div>
+      <form method="post" action="{% url 'payos_start' 'invoice' hoa_don.pk %}">
+        {% csrf_token %}<button class="payment-btn payment-btn-primary" type="submit">Mở QR payOS</button>
+      </form>
+    </section>
+    {% endif %}
+    <section class="payment-column"><div class="payment-column-head"><div><p class="payment-section-kicker">Phương thức</p><h2>Chọn cách thanh toán</h2></div></div><form method="post">{% csrf_token %}<input type="hidden" name="buoc" value="xac_nhan"><div class="method-selector"><label class="method-option"><input type="radio" name="phuong_thuc" value="chuyen_khoan" required><span class="method-option-content"><span class="method-choice-icon">QR</span><span class="method-choice-copy"><strong>Chuyển khoản / VietQR</strong><span>Quét QR hoặc chuyển khoản thủ công.</span></span></span></label><label class="method-option"><input type="radio" name="phuong_thuc" value="tien_mat" required><span class="method-option-content"><span class="method-choice-icon">TM</span><span class="method-choice-copy"><strong>Tiền mặt</strong><span>Gửi yêu cầu để quản lý xác nhận.</span></span></span></label></div><div class="action-row"><a class="payment-btn payment-btn-secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Quay lại hóa đơn</a><button class="payment-btn payment-btn-primary" type="submit">Tiếp tục</button></div></form></section>
+  {% else %}
+    <div class="payment-workspace">
+      <section class="payment-column payment-transfer"><div class="payment-column-head"><div><p class="payment-section-kicker">Chuyển khoản</p><h2>Quét QR hoặc nhập thông tin</h2></div><a href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Chi tiết hóa đơn</a></div>
+        {% if phuong_thuc == "chuyen_khoan" %}
+          <div class="payment-qr-layout"><div class="qr-box"><p class="qr-label">Mã VietQR</p><div class="qr-image-wrap"><img class="qr-image" src="{{ qr_url }}" alt="Mã VietQR thanh toán hóa đơn {{ hoa_don.id }}" loading="eager" referrerpolicy="no-referrer"></div><p class="qr-note">Quét bằng ứng dụng ngân hàng có hỗ trợ VietQR / NAPAS 247.</p></div><div><div class="bank-title"><small>Tài khoản nhận</small><strong>{{ ngan_hang }}</strong></div><div class="bank-details"><div class="bank-row"><span>Chủ tài khoản</span><strong>{{ chu_tai_khoan }}</strong></div><div class="bank-row"><span>Số tài khoản</span><strong class="bank-value">{{ so_tai_khoan }} <button class="copy-button" type="button" data-copy-value="{{ so_tai_khoan }}">Sao chép</button></strong></div><div class="bank-row bank-amount"><span>Số tiền chuyển khoản (đồng)</span><strong>{{ hoa_don.con_no|vnd }} VNĐ</strong></div><div class="bank-row"><span>Nội dung</span><strong class="bank-value transfer-content">{{ noi_dung_chuyen_khoan }} <button class="copy-button" type="button" data-copy-value="{{ noi_dung_chuyen_khoan }}">Sao chép</button></strong></div></div><div class="payment-instructions"><strong>Kiểm tra trước khi gửi</strong><ol><li>Đúng người nhận và số tài khoản.</li><li>Đúng số tiền và nội dung chuyển khoản.</li><li>Gửi ảnh giao dịch thành công để xác minh.</li></ol></div></div></div>
+        {% else %}<div class="payment-instructions"><strong>Thanh toán tiền mặt</strong><p>Thanh toán đúng số tiền với quản lý cơ sở, sau đó gửi yêu cầu xác nhận.</p></div>{% endif %}
+      </section>
+      <section class="payment-column payment-evidence-column"><div class="payment-column-head"><div><p class="payment-section-kicker">Chứng từ thanh toán</p><h2>Gửi ảnh để xác minh</h2></div></div><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="buoc" value="xac_thuc"><input type="hidden" name="phuong_thuc" value="{{ phuong_thuc }}">
+        {% if phuong_thuc == "chuyen_khoan" %}<div class="ndt-f5-field payment-evidence"><div class="payment-evidence-head"><label class="ndt-f5-label" for="invoice-evidence">Ảnh chứng từ chuyển khoản</label><span>Chờ kiểm tra OCR sau khi gửi</span></div><input class="ndt-f5-control" id="invoice-evidence" type="file" name="anh_chung_tu" accept="image/jpeg,image/png,image/webp" required><small id="invoice-evidence-name" class="ndt-f5-help">JPEG, PNG hoặc WEBP · tối đa 5 MB. Ảnh cần thấy rõ số tiền, người nhận và nội dung chuyển khoản.</small></div>{% endif %}
+        <div class="confirm-box"><label class="confirm-check"><input id="payment-confirm" type="checkbox" name="xac_nhan" value="dong_y" required><span>{% if phuong_thuc == 'chuyen_khoan' %}Tôi đã kiểm tra đúng <strong>người nhận, số tài khoản, số tiền và nội dung chuyển khoản</strong> trước khi gửi chứng từ để xác minh.{% else %}Tôi đã kiểm tra thông tin hóa đơn trước khi gửi yêu cầu xác nhận.{% endif %}</span></label></div><div class="payment-submit-row"><a class="payment-btn payment-btn-secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Quay lại</a><button id="payment-submit" class="payment-btn payment-btn-primary" type="submit" disabled>Gửi chứng từ để kiểm tra</button></div></form><div class="confirmation-info"><p><strong>Trạng thái sau khi gửi:</strong> chờ xác nhận thanh toán. Upload chứng từ không đồng nghĩa hóa đơn đã được thanh toán; kết quả được cập nhật sau khi backend xử lý.</p></div></section>
     </div>
-
-    <div class="payment-layout">
-        <section class="ndt-f5-panel payment-card">
-            {% if buoc_thanh_toan == "chon" %}
-                <div class="payment-card-head">
-                    <h2>Chọn phương thức thanh toán</h2>
-                    <p>Bước này chưa thay đổi trạng thái hóa đơn.</p>
-                </div>
-                <div class="payment-card-body">
-                    <form method="post">
-                        {% csrf_token %}
-                        <input type="hidden" name="buoc" value="xac_nhan">
-                        <div class="method-selector">
-                            <label class="method-option">
-                                <input type="radio" name="phuong_thuc" value="chuyen_khoan" required>
-                                <span class="method-option-content">
-                                    <span class="method-choice-icon" aria-hidden="true">QR</span>
-                                    <span class="method-choice-copy">
-                                        <strong>Chuyển khoản / VietQR</strong>
-                                        <span>Quét mã VietQR bằng ứng dụng ngân hàng; số tiền và nội dung được tạo theo hóa đơn.</span>
-                                    </span>
-                                    <span class="method-check" aria-hidden="true"></span>
-                                </span>
-                            </label>
-                            <label class="method-option">
-                                <input type="radio" name="phuong_thuc" value="tien_mat" required>
-                                <span class="method-option-content">
-                                    <span class="method-choice-icon" aria-hidden="true">TM</span>
-                                    <span class="method-choice-copy">
-                                        <strong>Tiền mặt</strong>
-                                        <span>Thanh toán trực tiếp với quản lý rồi gửi yêu cầu để Admin xác nhận đã nhận tiền.</span>
-                                    </span>
-                                    <span class="method-check" aria-hidden="true"></span>
-                                </span>
-                            </label>
-                        </div>
-                        <div class="method-help">
-                            <p>Việc chọn phương thức chưa đồng nghĩa đã thanh toán. Trạng thái chỉ chuyển sang <strong>Chờ xác nhận</strong> sau khi bạn gửi yêu cầu ở bước tiếp theo.</p>
-                        </div>
-                        <div class="action-row">
-                            <a class="ndt-f5-button ndt-f5-button--neutral payment-btn payment-btn-secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Quay lại</a>
-                            <button class="ndt-f5-button ndt-f5-button--primary payment-btn payment-btn-primary" type="submit">Tiếp tục</button>
-                        </div>
-                    </form>
-                </div>
-            {% elif buoc_thanh_toan == "xac_thuc" %}
-                <div class="payment-card-head">
-                    <h2>Kiểm tra thanh toán</h2>
-                    <p>Kiểm tra kỹ thông tin trước khi gửi yêu cầu xác nhận.</p>
-                </div>
-                <div class="payment-card-body">
-                    <div class="review-method">
-                        <div>
-                            <small>Phương thức đã chọn</small>
-                            <strong>{% if phuong_thuc == 'chuyen_khoan' %}Chuyển khoản ngân hàng / VietQR{% else %}Thanh toán tiền mặt{% endif %}</strong>
-                        </div>
-                    </div>
-
-                    {% if phuong_thuc == "chuyen_khoan" %}
-                        <div class="qr-panel">
-                            <div class="qr-box">
-                                <div class="qr-label">Quét mã để chuyển khoản</div>
-                                <div class="qr-image-wrap">
-                                    <img class="qr-image" src="{{ qr_url }}" alt="Mã VietQR thanh toán hóa đơn {{ hoa_don.id }}" loading="eager" referrerpolicy="no-referrer">
-                                </div>
-                                <p class="qr-note">Quét bằng ứng dụng ngân hàng có hỗ trợ VietQR / NAPAS 247.</p>
-                            </div>
-                            <div>
-                                <div class="bank-title">
-                                    <small>Tài khoản nhận</small>
-                                    <strong>{{ ngan_hang }}</strong>
-                                </div>
-                                <div class="bank-details">
-                                    <div class="bank-row"><span>Chủ tài khoản</span><strong>{{ chu_tai_khoan }}</strong></div>
-                                    <div class="bank-row"><span>Số tài khoản</span><strong>{{ so_tai_khoan }}</strong></div>
-                                    <div class="bank-row bank-amount"><span>Số tiền</span><strong>{{ tong_tien }} đ</strong></div>
-                                    <div class="bank-row"><span>Nội dung</span><strong class="transfer-content">{{ noi_dung_chuyen_khoan }}</strong></div>
-                                </div>
-                                <div class="payment-instructions">
-                                    <strong>Hướng dẫn chuyển khoản</strong>
-                                    <ol>
-                                        <li>Mở ứng dụng ngân hàng và chọn quét QR.</li>
-                                        <li>Kiểm tra người nhận là <strong>{{ chu_tai_khoan }}</strong>.</li>
-                                        <li>Kiểm tra đúng số tiền <strong>{{ tong_tien }} đ</strong> và nội dung <strong>{{ noi_dung_chuyen_khoan }}</strong>.</li>
-                                        <li>Gửi yêu cầu để Admin đối soát sau khi bạn đã thực hiện giao dịch.</li>
-                                    </ol>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="payment-warning">
-                            <div>
-                                <strong>NDT MOTEL chưa tự động xác minh giao dịch ngân hàng</strong>
-                                <p>Quét QR không đồng nghĩa giao dịch đã thành công. Sau khi gửi yêu cầu, hóa đơn chỉ chuyển sang <strong>Chờ xác nhận</strong>; Admin mới có quyền ghi nhận <strong>Đã thanh toán</strong>.</p>
-                            </div>
-                        </div>
-                    {% else %}
-                        <div class="cash-panel">
-                            <h3>Thanh toán trực tiếp</h3>
-                            <p>Thanh toán tiền mặt với quản lý NDT MOTEL rồi gửi yêu cầu xác nhận.</p>
-                            <div class="cash-row"><span>Hóa đơn</span><strong>#HĐ{{ hoa_don.id }} · {{ hoa_don.thang }}/{{ hoa_don.nam }}</strong></div>
-                            <div class="cash-row"><span>Phòng</span><strong>{{ phong.so_phong }}</strong></div>
-                            <div class="cash-row"><span>Cơ sở</span><strong>{{ phong.co_so.ten_co_so }}</strong></div>
-                            <div class="cash-row"><span>Số tiền</span><strong>{{ tong_tien }} đ</strong></div>
-                            <div class="payment-instructions">
-                                <strong>Quy trình tiền mặt</strong>
-                                <ol>
-                                    <li>Liên hệ quản lý cơ sở.</li>
-                                    <li>Thanh toán đúng số tiền hóa đơn.</li>
-                                    <li>Gửi yêu cầu để Admin kiểm tra và xác nhận đã nhận tiền.</li>
-                                </ol>
-                            </div>
-                        </div>
-                    {% endif %}
-
-                    <form method="post" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        <input type="hidden" name="buoc" value="xac_thuc">
-                        <input type="hidden" name="phuong_thuc" value="{{ phuong_thuc }}">
-                        {% if phuong_thuc == "chuyen_khoan" %}
-                        <div class="ndt-f5-field">
-                            <label class="ndt-f5-label" for="invoice-evidence">Ảnh chứng từ chuyển khoản</label>
-                            <input class="ndt-f5-control" id="invoice-evidence" type="file" name="anh_chung_tu" accept="image/jpeg,image/png,image/webp" required>
-                            <small id="invoice-evidence-name" class="ndt-f5-help">JPEG, PNG hoặc WEBP; tối đa 5 MB. Ảnh không tự xác nhận thanh toán.</small>
-                        </div>
-                        {% endif %}
-                        <div class="confirm-box">
-                            <label class="confirm-check">
-                                <input id="payment-confirm" type="checkbox" name="xac_nhan" value="dong_y" required>
-                                <span>{% if phuong_thuc == 'chuyen_khoan' %}Tôi đã kiểm tra đúng <strong>người nhận, số tài khoản, số tiền và nội dung chuyển khoản</strong> và gửi yêu cầu để Admin kiểm tra.{% else %}Tôi đã kiểm tra thông tin hóa đơn và gửi yêu cầu để <strong>Admin xác nhận đã nhận thanh toán tiền mặt</strong>.{% endif %}</span>
-                            </label>
-                        </div>
-                        <div class="action-row">
-                            <a class="ndt-f5-button ndt-f5-button--neutral payment-btn payment-btn-secondary" href="{% url 'thanh_toan_hoa_don_cua_toi' hoa_don.id %}">Đổi phương thức</a>
-                            <button id="payment-submit" class="ndt-f5-button ndt-f5-button--primary payment-btn payment-btn-primary" type="submit" disabled>Gửi yêu cầu xác nhận</button>
-                        </div>
-                    </form>
-                    <div class="confirmation-info">
-                        <p>Sau khi gửi, hóa đơn chuyển sang <strong>Chờ xác nhận</strong>. Lịch sử thanh toán chỉ được ghi nhận sau khi Admin xác nhận.</p>
-                    </div>
-                </div>
-            {% endif %}
-        </section>
-
-        <aside class="ndt-f5-panel payment-card payment-summary">
-            <div class="payment-card-head">
-                <div class="summary-head">
-                    <h2>Tóm tắt hóa đơn</h2>
-                    <span class="invoice-id">#HĐ{{ hoa_don.id }}</span>
-                </div>
-            </div>
-            <div class="payment-card-body">
-                <div class="summary-room">
-                    <div class="summary-room-icon" aria-hidden="true">P</div>
-                    <div><small>Phòng thuê</small><strong>{{ phong.so_phong }}</strong></div>
-                </div>
-                <div class="summary-meta">
-                    <div class="summary-meta-row"><span>Cơ sở</span><strong>{{ phong.co_so.ten_co_so }}</strong></div>
-                    <div class="summary-meta-row"><span>Hợp đồng</span><strong>{{ hop_dong.so_hop_dong }}</strong></div>
-                    <div class="summary-meta-row"><span>Kỳ hóa đơn</span><strong>{{ hoa_don.thang }}/{{ hoa_don.nam }}</strong></div>
-                    <div class="summary-meta-row"><span>Người thuê</span><strong>{{ nguoi_thue.ho_ten }}</strong></div>
-                </div>
-                <div class="summary-costs">
-                    <div class="summary-cost-row"><span>Tiền phòng</span><strong>{{ hoa_don.tien_phong|vnd }}</strong></div>
-                    <div class="summary-cost-row"><span>Tiền điện</span><strong>{{ hoa_don.tien_dien|vnd }}</strong></div>
-                    <div class="summary-cost-row"><span>Tiền nước</span><strong>{{ hoa_don.tien_nuoc|vnd }}</strong></div>
-                    <div class="summary-cost-row"><span>Dịch vụ</span><strong>{{ hoa_don.tien_dich_vu|vnd }}</strong></div>
-                    {% if hoa_don.phi_khac %}<div class="summary-cost-row"><span>Phí khác</span><strong>{{ hoa_don.phi_khac|vnd }}</strong></div>{% endif %}
-                </div>
-                <div class="summary-total"><span>Tổng thanh toán</span><strong>{{ tong_tien }} đ</strong></div>
-                {% if hoa_don.han_thanh_toan %}<div class="summary-due"><span>Hạn thanh toán</span><strong>{{ hoa_don.han_thanh_toan|date:"d/m/Y" }}</strong></div>{% endif %}
-                <div class="payment-actions">
-                    <a class="ndt-f5-button ndt-f5-button--neutral payment-btn payment-btn-secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' hoa_don.id %}">Chi tiết hóa đơn</a>
-                </div>
-            </div>
-        </aside>
-    </div>
-  </div>
-</main>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const confirmCheckbox = document.getElementById("payment-confirm");
-    const submitButton = document.getElementById("payment-submit");
-    if (!confirmCheckbox || !submitButton) {
-        return;
-    }
-    const syncSubmitState = function () {
-        submitButton.disabled = !confirmCheckbox.checked;
-    };
-    confirmCheckbox.addEventListener("change", syncSubmitState);
-    const evidenceInput = document.getElementById("invoice-evidence");
-    if (evidenceInput) {
-        evidenceInput.addEventListener("change", function () {
-            document.getElementById("invoice-evidence-name").textContent = evidenceInput.files[0] ? evidenceInput.files[0].name : "JPEG, PNG hoặc WEBP; tối đa 5 MB.";
-        });
-    }
-    syncSubmitState();
-});
-</script>
-<script src="{% static 'js/invoice_management_p6d.js' %}" defer></script>
+  {% endif %}
+</div></main>
+<script>document.addEventListener("DOMContentLoaded",function(){const c=document.getElementById("payment-confirm"),b=document.getElementById("payment-submit");if(c&&b){const s=()=>b.disabled=!c.checked;c.addEventListener("change",s);s()}const f=document.getElementById("invoice-evidence");if(f)f.addEventListener("change",()=>document.getElementById("invoice-evidence-name").textContent=f.files[0]?f.files[0].name:"JPEG, PNG hoặc WEBP · tối đa 5 MB.");document.querySelectorAll("[data-copy-value]").forEach(x=>x.addEventListener("click",()=>{if(!navigator.clipboard)return;navigator.clipboard.writeText(x.dataset.copyValue).then(()=>{const t=x.textContent;x.textContent="Đã sao chép";setTimeout(()=>x.textContent=t,1600)})}))});</script><script src="{% static 'js/invoice_management_p6d.js' %}" defer></script>
 {% endblock %}

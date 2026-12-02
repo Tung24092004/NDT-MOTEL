@@ -1,0 +1,7 @@
+{% extends "core/tenant_base.html" %}
+{% block title %}Mã xác minh danh tính{% endblock %}
+{% block page_title %}Mã xác minh danh tính{% endblock %}
+{% block tenant_content %}<main class="ndt-f5-page"><section class="ndt-f5-card" style="max-width: 48rem; margin: 2rem auto; padding: 2rem; overflow-wrap: anywhere;">
+<h1>Mã xác minh danh tính</h1>
+{% if code %}<p>Chỉ hiển thị mã lần này. Hãy chia sẻ riêng với người ở cùng; mã hết hạn sau 24 giờ.</p><p><strong>{{ code }}</strong></p><p>Tạo mã mới sẽ vô hiệu mã còn dùng được trước đó.</p>{% else %}<p>{{ error }}</p>{% endif %}
+<a href="{% url 'nguoi_o_cung_cua_toi' %}">Quay lại người ở cùng</a></section></main>{% endblock %}

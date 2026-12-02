@@ -1,14 +1,1048 @@
-{% extends "core/base.html" %}{% load static bo_loc %}
-{% block title %}{{ nguoi_thue.ho_ten }} - NDT MOTEL{% endblock %}{% block page_title %}Chi tiết người thuê{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static bo_loc %}
+
+{% block title %}{{ nguoi_thue.ho_ten }} - NDT MOTEL{% endblock %}
+{% block page_title %}Chi tiết người thuê{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">
+
+<style>
+/* NDT MOTEL - Hồ sơ người thuê */
+.ndt-community-management.td-compact {
+    --td-primary: #087975;
+    --td-text: #103642;
+    --td-muted: #607986;
+    --td-border: #d5e3e5;
+    --td-soft: #eaf3f4;
+    padding: 12px 18px !important;
+    background: transparent !important;
+    color: var(--td-text);
+    min-height: 0;
+}
+.td-compact * {
+    box-sizing: border-box;
+}
+.td-compact .td-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+/* Tiêu đề */
+.td-compact .td-header,
+.td-compact .td-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.td-compact .td-header h1 {
+    margin: 0 0 5px;
+    color: var(--td-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+.td-compact .td-header p {
+    margin: 0;
+    color: var(--td-muted);
+    font-size: 13px;
+}
+.td-compact .td-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 37px;
+    padding: 8px 13px;
+    border: 1px solid var(--td-border);
+    border-radius: 7px;
+    background: white;
+    color: var(--td-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.td-compact .td-button:hover {
+    background: var(--td-soft);
+}
+.td-compact .td-link {
+    color: var(--td-primary) !important;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.td-compact .td-link:hover {
+    text-decoration: underline;
+}
+.td-compact .td-muted {
+    color: var(--td-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.td-compact .td-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Nhận diện hồ sơ */
+.td-compact .td-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 17px 20px;
+    border-radius: 11px;
+    background: linear-gradient(115deg,#08545e,#087975);
+    color: white;
+    box-shadow: 0 4px 16px rgba(8,85,94,.1);
+}
+.td-compact .td-profile-person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+.td-compact .td-avatar {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 12px;
+    background: rgba(255,255,255,.13);
+    color: white;
+    font-size: 25px;
+    font-weight: 800;
+}
+.td-compact .td-profile h2 {
+    margin: 0 0 5px;
+    color: white !important;
+    font-size: 22px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+.td-compact .td-profile p {
+    margin: 0;
+    color: #cce5e4;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.td-compact .td-profile-meta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.td-compact .td-profile-meta > div {
+    min-width: 0;
+    padding-left: 18px;
+    border-left: 1px solid rgba(255,255,255,.2);
+}
+.td-compact .td-profile-meta small {
+    display: block;
+    margin-bottom: 5px;
+    color: #cce5e4;
+    font-size: 11px;
+}
+.td-compact .td-profile-meta strong {
+    display: block;
+    color: white;
+    font-size: 14px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.td-compact .td-profile .ndt-f5-badge {
+    background: rgba(255,255,255,.12) !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    color: white !important;
+    font-size: 12px;
+}
+
+/* Bố cục hai cột */
+.td-compact .td-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+    align-items: stretch;
+    gap: 13px;
+}
+.td-compact .td-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 15px 16px;
+    margin: 0;
+    border: 1px solid var(--td-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.td-compact .td-heading {
+    margin-bottom: 12px;
+}
+.td-compact .td-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--td-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.td-compact .td-heading .td-icon {
+    color: var(--td-primary);
+}
+
+/* Thông tin cá nhân */
+.td-compact .td-facts {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    flex: 1;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--td-border);
+    border-radius: 8px;
+}
+.td-compact .td-facts > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e1e9eb;
+}
+.td-compact .td-facts > div:nth-child(odd) {
+    border-right: 1px solid #e1e9eb;
+}
+.td-compact .td-facts > div.td-full {
+    grid-column: 1 / -1;
+    border-right: 0;
+}
+.td-compact .td-facts > div:last-child {
+    border-bottom: 0;
+}
+.td-compact .td-facts dt {
+    color: var(--td-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.td-compact .td-facts dd {
+    margin: 4px 0 0;
+    color: var(--td-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.td-compact .td-note {
+    padding: 10px 12px;
+    margin-top: 11px;
+    border-left: 3px solid var(--td-primary);
+    border-radius: 6px;
+    background: #f0f7f6;
+    color: var(--td-text);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+/* Hồ sơ định danh */
+.td-compact .td-identity-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+}
+.td-compact .td-id-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--td-border);
+    border-radius: 8px;
+    background: #f7fafb;
+}
+.td-compact .td-id-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.td-compact .td-id-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 7px;
+    background: #e3f0ef;
+    color: var(--td-primary);
+}
+.td-compact .td-id-card h3 {
+    margin: 0;
+    color: var(--td-text);
+    font-size: 13px;
+    font-weight: 800;
+}
+.td-compact .td-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--td-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+.td-compact .td-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.td-compact .td-success {
+    color: #087454 !important;
+}
+.td-compact .td-warning {
+    color: #a66b0a !important;
+}
+.td-compact .td-danger {
+    color: #b42332 !important;
+}
+.td-compact .td-id-card .td-button {
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 10px;
+    margin-top: auto;
+    font-size: 12px;
+}
+.td-compact .td-privacy {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 10px 0 0;
+    color: var(--td-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.td-compact .td-privacy .td-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+}
+
+/* Liên hệ khẩn cấp */
+.td-compact .td-emergency {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid var(--td-border);
+}
+.td-compact .td-emergency h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 10px;
+    color: var(--td-text);
+    font-size: 15px;
+    font-weight: 800;
+}
+.td-compact .td-emergency h3 .td-icon {
+    color: var(--td-primary);
+}
+
+/* Hợp đồng và hóa đơn thu gọn */
+.td-compact .td-details {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--td-border);
+    border-radius: 10px;
+    background: white;
+}
+.td-compact .td-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    color: var(--td-text);
+    font-size: 15px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.td-compact .td-details > summary::-webkit-details-marker {
+    display: none;
+}
+.td-compact .td-details > summary::marker {
+    content: "";
+}
+.td-compact .td-summary-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.td-compact .td-summary-title .td-icon {
+    color: var(--td-primary);
+}
+.td-compact .td-summary-side {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--td-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+.td-compact .td-summary-side::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+    border-right: 2px solid var(--td-primary);
+    border-bottom: 2px solid var(--td-primary);
+    transform: rotate(45deg);
+}
+.td-compact .td-details[open] .td-summary-side::after {
+    transform: rotate(225deg);
+}
+.td-compact .td-details-body {
+    padding: 0 15px 15px;
+}
+
+/* Bảng tra cứu */
+.td-compact .td-table-wrap {
+    width: 100%;
+    max-height: 300px;
+    overflow: auto;
+    border: 1px solid var(--td-border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+.td-compact .td-table {
+    display: table;
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+.td-compact .td-table th,
+.td-compact .td-table td {
+    display: table-cell;
+    padding: 9px 12px;
+    border-bottom: 1px solid #dce7e9;
+    color: var(--td-text);
+    font-size: 13px;
+    line-height: 1.5;
+    vertical-align: middle;
+    text-align: left;
+}
+.td-compact .td-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--td-soft);
+    color: #224e59;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.td-compact .td-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.td-compact .td-table tbody tr:hover td {
+    background: #f4f9f8;
+}
+.td-compact .td-table small {
+    display: block;
+    margin-top: 3px;
+    color: var(--td-muted);
+    font-size: 11px;
+}
+.td-compact .td-money {
+    color: var(--td-primary);
+    font-weight: 750;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.td-compact .td-empty {
+    padding: 18px;
+    border: 1px dashed var(--td-border);
+    border-radius: 8px;
+    background: #f7fafb;
+    text-align: center;
+    color: var(--td-muted);
+    font-size: 13px;
+}
+.td-compact :focus-visible {
+    outline: 2px solid var(--td-primary);
+    outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 950px) {
+    .td-compact .td-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 600px) {
+    .ndt-community-management.td-compact {
+        padding: 10px !important;
+    }
+    .td-compact .td-header h1 {
+        font-size: 23px;
+    }
+    .td-compact .td-profile {
+        padding: 14px;
+    }
+    .td-compact .td-profile-meta {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .td-compact .td-profile-meta > div {
+        padding-left: 0;
+        border-left: 0;
+    }
+    .td-compact .td-panel {
+        padding: 12px;
+    }
+    .td-compact .td-facts,
+    .td-compact .td-identity-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .td-compact .td-facts > div {
+        border-right: 0 !important;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="ndt-f5 ndt-community-management"><div class="community" data-community-screen="tenant-detail">
-{% url 'quan_ly_nguoi_thue' as tenants_url %}{% include 'core/community/p6j_page_header.html' with breadcrumb='Quản trị / Người thuê / Chi tiết' title=nguoi_thue.ho_ten subtitle='Hồ sơ định danh, liên hệ, hợp đồng và hóa đơn của người thuê.' action_url=tenants_url action_label='Về danh sách' %}
-<div class="community-detail-grid"><main class="community-main">
-<section class="ndt-f5-card" aria-labelledby="tenant-profile-title"><div class="community-panel__head"><div><span class="community-eyebrow">Hồ sơ người thuê</span><h2 id="tenant-profile-title">Thông tin cá nhân</h2></div>{% include 'core/partials/community_status_badge.html' with tenant=nguoi_thue %}</div><dl class="community-facts"><div><dt>Họ và tên</dt><dd>{{ nguoi_thue.ho_ten }}</dd></div><div><dt>CCCD</dt><dd>{{ nguoi_thue.cccd }}</dd></div><div><dt>Ngày sinh</dt><dd>{{ nguoi_thue.ngay_sinh|date:'d/m/Y'|default:'Chưa cập nhật' }}</dd></div><div><dt>Giới tính</dt><dd>{{ nguoi_thue.get_gioi_tinh_display|default:'Chưa cập nhật' }}</dd></div><div><dt>Số điện thoại</dt><dd>{{ nguoi_thue.so_dien_thoai|default:'Chưa cập nhật' }}</dd></div><div><dt>Email</dt><dd>{{ nguoi_thue.email|default:'Chưa cập nhật' }}</dd></div><div><dt>Quê quán</dt><dd>{{ nguoi_thue.que_quan|default:'Chưa cập nhật' }}</dd></div><div><dt>Nghề nghiệp</dt><dd>{{ nguoi_thue.nghe_nghiep|default:'Chưa cập nhật' }}</dd></div><div><dt>Địa chỉ thường trú</dt><dd>{{ nguoi_thue.dia_chi_thuong_tru|default:'Chưa cập nhật' }}</dd></div><div><dt>Tài khoản</dt><dd>{% if nguoi_thue.tai_khoan %}{{ nguoi_thue.tai_khoan.username }}{% else %}Chưa liên kết{% endif %}</dd></div></dl>{% if nguoi_thue.ghi_chu %}<div class="community-callout"><p>{{ nguoi_thue.ghi_chu|linebreaksbr }}</p></div>{% endif %}</section>
-<section class="ndt-f5-card" aria-labelledby="tenant-contracts-title"><div class="community-panel__head"><div><h2 id="tenant-contracts-title">Hợp đồng</h2><p>{{ hop_dong|length }} hợp đồng của người thuê</p></div></div>{% if hop_dong %}<div class="ndt-f5-table-wrap"><table class="ndt-f5-table community-table"><thead><tr><th>Hợp đồng</th><th>Phòng</th><th>Thời hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody>{% for item in hop_dong %}<tr><td><strong>{{ item.so_hop_dong }}</strong></td><td>{{ item.dat_phong.phong.so_phong }}<span class="community-note">{{ item.dat_phong.phong.co_so.ten_co_so }}</span></td><td>{{ item.ngay_bat_dau|date:'d/m/Y' }}<span class="community-note">đến {{ item.ngay_ket_thuc|date:'d/m/Y' }}</span></td><td>{{ item.get_trang_thai_display }}</td><td><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_hop_dong' item.id %}">Xem</a></td></tr>{% endfor %}</tbody></table></div>{% else %}{% include 'core/community/p6j_empty_state.html' with title='Chưa có hợp đồng' description='Người thuê này chưa có hợp đồng trong hệ thống.' %}{% endif %}</section>
-<section class="ndt-f5-card" aria-labelledby="tenant-invoices-title"><div class="community-panel__head"><div><h2 id="tenant-invoices-title">Hóa đơn</h2><p>{{ hoa_don|length }} hóa đơn gần đây</p></div></div>{% if hoa_don %}<div class="ndt-f5-table-wrap"><table class="ndt-f5-table community-table"><thead><tr><th>Kỳ hóa đơn</th><th>Hợp đồng</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>{% for item in hoa_don %}<tr><td><strong>{{ item.thang }}/{{ item.nam }}</strong></td><td>{{ item.hop_dong.so_hop_dong }}</td><td>{{ item.tong_tien|vnd }} VND</td><td>{{ item.get_trang_thai_display }}</td><td><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_hoa_don' item.id %}">Xem</a></td></tr>{% endfor %}</tbody></table></div>{% else %}{% include 'core/community/p6j_empty_state.html' with title='Chưa có hóa đơn' description='Người thuê này chưa phát sinh hóa đơn.' %}{% endif %}</section>
-</main><aside class="community-side"><section class="ndt-f5-card"><h2>Liên hệ khẩn cấp</h2><dl class="community-facts community-facts--stack"><div><dt>Người liên hệ</dt><dd>{{ nguoi_thue.nguoi_lien_he|default:'Chưa cập nhật' }}</dd></div><div><dt>Số điện thoại</dt><dd>{{ nguoi_thue.sdt_nguoi_lien_he|default:'Chưa cập nhật' }}</dd></div><div><dt>Ngày tham gia</dt><dd>{{ nguoi_thue.ngay_tao|date:'d/m/Y H:i' }}</dd></div></dl></section></aside></div>
+<main class="ndt-f5 ndt-community-management ndt-f5-page td-compact">
+
+<div class="community td-container" data-community-screen="tenant-detail">
+
+    <!-- Tiêu đề -->
+    <header class="td-header">
+        <div>
+            <h1>Chi tiết người thuê</h1>
+            <p>Hồ sơ cá nhân, định danh và thông tin thuê phòng.</p>
+        </div>
+
+        <a class="td-button" href="{% url 'quan_ly_nguoi_thue' %}">
+            ← Danh sách người thuê
+        </a>
+    </header>
+
+    <!-- Nhận diện người thuê -->
+    <section class="td-profile" aria-label="Tổng quan người thuê">
+
+        <div class="td-profile-person">
+
+            <span class="td-avatar" aria-hidden="true">
+                {{ nguoi_thue.ho_ten|first|upper }}
+            </span>
+
+            <div>
+                <h2>{{ nguoi_thue.ho_ten }}</h2>
+                <p>Tham gia {{ nguoi_thue.ngay_tao|date:'d/m/Y' }}</p>
+            </div>
+
+        </div>
+
+        <div class="td-profile-meta">
+
+            <div>
+                <small>Tài khoản</small>
+
+                <strong>
+                    {% if nguoi_thue.tai_khoan %}
+                        {{ nguoi_thue.tai_khoan.username }}
+                    {% else %}
+                        Chưa liên kết
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div>
+                <small>Trạng thái hồ sơ</small>
+
+                {% include 'core/partials/community_status_badge.html' with tenant=nguoi_thue %}
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Hai cột hồ sơ -->
+    <div class="td-grid">
+
+        <!-- CỘT TRÁI: THÔNG TIN CÁ NHÂN -->
+        <section class="td-panel" aria-labelledby="tenant-profile-title">
+
+            <div class="td-heading">
+
+                <h2 id="tenant-profile-title">
+
+                    <svg class="td-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                    </svg>
+
+                    Thông tin cá nhân
+
+                </h2>
+
+            </div>
+
+            <dl class="td-facts">
+
+                <div>
+                    <dt>Họ và tên</dt>
+                    <dd>{{ nguoi_thue.ho_ten }}</dd>
+                </div>
+
+                <div>
+                    <dt>Số CCCD</dt>
+                    <dd>{{ nguoi_thue.cccd|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Ngày sinh</dt>
+                    <dd>{{ nguoi_thue.ngay_sinh|date:'d/m/Y'|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Giới tính</dt>
+                    <dd>{{ nguoi_thue.get_gioi_tinh_display|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Số điện thoại</dt>
+                    <dd>{{ nguoi_thue.so_dien_thoai|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Email</dt>
+                    <dd>{{ nguoi_thue.email|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Quê quán</dt>
+                    <dd>{{ nguoi_thue.que_quan|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Nghề nghiệp</dt>
+                    <dd>{{ nguoi_thue.nghe_nghiep|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+                <div class="td-full">
+                    <dt>Địa chỉ thường trú</dt>
+                    <dd>{{ nguoi_thue.dia_chi_thuong_tru|default:'Chưa cập nhật' }}</dd>
+                </div>
+
+            </dl>
+
+            {% if nguoi_thue.ghi_chu %}
+
+                <div class="td-note">
+                    <strong>Ghi chú</strong>
+                    <div>{{ nguoi_thue.ghi_chu|linebreaksbr }}</div>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- CỘT PHẢI: ĐỊNH DANH VÀ LIÊN HỆ -->
+        <section class="td-panel" aria-labelledby="tenant-cccd-title">
+
+            <div class="td-heading">
+
+                <h2 id="tenant-cccd-title">
+
+                    <svg class="td-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                        <circle cx="9" cy="10" r="2"/>
+                        <path d="M6 16v-1a3 3 0 0 1 6 0v1M15 9h3m-3 4h3"/>
+                    </svg>
+
+                    Hồ sơ định danh
+
+                </h2>
+
+            </div>
+
+            <div class="td-identity-grid">
+
+                <!-- CCCD mặt trước -->
+                <div class="td-id-card">
+
+                    <div class="td-id-top">
+
+                        <span class="td-id-icon" aria-hidden="true">
+                            <svg class="td-icon" viewBox="0 0 24 24">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <circle cx="9" cy="10" r="2"/>
+                                <path d="M6 16a3 3 0 0 1 6 0M15 9h3m-3 4h3"/>
+                            </svg>
+                        </span>
+
+                        <h3>CCCD mặt trước</h3>
+
+                    </div>
+
+                    {% if ho_so_cccd.mat_truoc %}
+
+                        <span class="td-status td-success">Đã có ảnh</span>
+
+                        <span class="td-muted">
+                            {{ ho_so_cccd.mat_truoc_cap_nhat|date:'d/m/Y H:i'|default:'Chưa rõ thời điểm cập nhật' }}
+                        </span>
+
+                        <a class="td-button"
+                           href="{% url 'admin_xem_anh_cccd' nguoi_thue.id 'mat_truoc' %}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Xem mặt trước ↗
+                        </a>
+
+                    {% else %}
+
+                        <span class="td-status td-warning">Chưa có ảnh</span>
+                        <span class="td-muted">Chưa được cung cấp.</span>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- CCCD mặt sau -->
+                <div class="td-id-card">
+
+                    <div class="td-id-top">
+
+                        <span class="td-id-icon" aria-hidden="true">
+                            <svg class="td-icon" viewBox="0 0 24 24">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <path d="M6 9h12M6 13h8M6 16h12"/>
+                            </svg>
+                        </span>
+
+                        <h3>CCCD mặt sau</h3>
+
+                    </div>
+
+                    {% if ho_so_cccd.mat_sau %}
+
+                        <span class="td-status td-success">Đã có ảnh</span>
+
+                        <span class="td-muted">
+                            {{ ho_so_cccd.mat_sau_cap_nhat|date:'d/m/Y H:i'|default:'Chưa rõ thời điểm cập nhật' }}
+                        </span>
+
+                        <a class="td-button"
+                           href="{% url 'admin_xem_anh_cccd' nguoi_thue.id 'mat_sau' %}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Xem mặt sau ↗
+                        </a>
+
+                    {% else %}
+
+                        <span class="td-status td-warning">Chưa có ảnh</span>
+                        <span class="td-muted">Chưa được cung cấp.</span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <p class="td-privacy">
+
+                <svg class="td-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="10" width="14" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+                </svg>
+
+                Ảnh CCCD được bảo vệ và chỉ truy cập khi có quyền.
+
+            </p>
+
+            <!-- Liên hệ khẩn cấp -->
+            <div class="td-emergency">
+
+                <h3>
+
+                    <svg class="td-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/>
+                    </svg>
+
+                    Liên hệ khẩn cấp
+
+                </h3>
+
+                <dl class="td-facts">
+
+                    <div>
+                        <dt>Người liên hệ</dt>
+                        <dd>{{ nguoi_thue.nguoi_lien_he|default:'Chưa cập nhật' }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Số điện thoại</dt>
+                        <dd>{{ nguoi_thue.sdt_nguoi_lien_he|default:'Chưa cập nhật' }}</dd>
+                    </div>
+
+                    <div class="td-full">
+                        <dt>Thời điểm tạo hồ sơ</dt>
+                        <dd>{{ nguoi_thue.ngay_tao|date:'d/m/Y H:i' }}</dd>
+                    </div>
+
+                </dl>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- HỢP ĐỒNG LIÊN QUAN -->
+    <details class="td-details">
+
+        <summary>
+
+            <span class="td-summary-title">
+
+                <svg class="td-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="3" width="14" height="18" rx="2"/>
+                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                </svg>
+
+                Hợp đồng thuê phòng
+
+            </span>
+
+            <span class="td-summary-side">
+                {{ hop_dong|length }} hợp đồng
+            </span>
+
+        </summary>
+
+        <div class="td-details-body">
+
+            {% if hop_dong %}
+
+                <div class="td-table-wrap"
+                     role="region"
+                     aria-label="Hợp đồng người thuê"
+                     tabindex="0">
+
+                    <table class="td-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Hợp đồng</th>
+                                <th scope="col">Phòng / Cơ sở</th>
+                                <th scope="col">Thời hạn</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in hop_dong %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>{{ item.so_hop_dong }}</strong>
+                                    </td>
+
+                                    <td>
+                                        <strong>Phòng {{ item.dat_phong.phong.so_phong }}</strong>
+                                        <small>{{ item.dat_phong.phong.co_so.ten_co_so }}</small>
+                                    </td>
+
+                                    <td>
+                                        {{ item.ngay_bat_dau|date:'d/m/Y' }}
+                                        <small>Đến {{ item.ngay_ket_thuc|date:'d/m/Y' }}</small>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="td-status
+                                            {% if item.trang_thai == 'dang_hieu_luc' %}td-success
+                                            {% elif item.trang_thai == 'da_huy' or item.trang_thai == 'da_het_han' %}td-danger
+                                            {% elif item.trang_thai == 'cho_nguoi_thue_xac_nhan' or item.trang_thai == 'sap_het_han' %}td-warning{% endif %}">
+
+                                            {{ item.get_trang_thai_display }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a class="td-link"
+                                           href="{% url 'chi_tiet_hop_dong' item.id %}">
+                                            Chi tiết →
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="td-empty">
+                    Người thuê này chưa có hợp đồng.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </details>
+
+    <!-- HÓA ĐƠN LIÊN QUAN -->
+    <details class="td-details">
+
+        <summary>
+
+            <span class="td-summary-title">
+
+                <svg class="td-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 3h14v18l-3-2-4 2-4-2-3 2z"/>
+                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                </svg>
+
+                Hóa đơn gần đây
+
+            </span>
+
+            <span class="td-summary-side">
+                {{ hoa_don|length }} hóa đơn
+            </span>
+
+        </summary>
+
+        <div class="td-details-body">
+
+            {% if hoa_don %}
+
+                <div class="td-table-wrap"
+                     role="region"
+                     aria-label="Hóa đơn người thuê"
+                     tabindex="0">
+
+                    <table class="td-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Kỳ hóa đơn</th>
+                                <th scope="col">Hợp đồng</th>
+                                <th scope="col">Tổng tiền</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in hoa_don %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>{{ item.thang }}/{{ item.nam }}</strong>
+                                    </td>
+
+                                    <td>
+                                        {{ item.hop_dong.so_hop_dong }}
+                                    </td>
+
+                                    <td>
+                                        <span class="td-money">
+                                            {{ item.tong_tien|vnd }} VNĐ
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="td-status
+                                            {% if item.trang_thai == 'da_thanh_toan' %}td-success
+                                            {% elif item.trang_thai == 'qua_han' or item.trang_thai == 'huy' %}td-danger
+                                            {% elif item.trang_thai == 'cho_xac_nhan' or item.trang_thai == 'chua_thanh_toan' %}td-warning{% endif %}">
+
+                                            {{ item.get_trang_thai_display }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a class="td-link"
+                                           href="{% url 'chi_tiet_hoa_don' item.id %}">
+                                            Chi tiết →
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="td-empty">
+                    Người thuê này chưa phát sinh hóa đơn.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </details>
+
 </div>
-</div>
+</main>
 {% endblock %}

@@ -1,0 +1,13 @@
+.ndt-f5.admin-face-id-management .admin-face-id-filter { align-items: end; }
+.ndt-f5.admin-face-id-management .admin-face-id-filter .ndt-f5-field { min-width: min(100%, 18rem); }
+.ndt-f5.admin-face-id-management .admin-face-id-muted { color: var(--ndt-f5-text-muted); }
+.ndt-f5.admin-face-id-management .smart-person { min-width: 13rem; }
+.ndt-f5.admin-face-id-management .admin-face-id-table td { vertical-align: middle; }
+.ndt-f5.admin-face-id-management .admin-face-id-person { align-items: center; min-width: 15rem; }
+.ndt-f5.admin-face-id-management .admin-face-id-person .smart-avatar { width: 2.25rem; height: 2.25rem; font-size: var(--ndt-f5-text-xs); }
+.ndt-f5.admin-face-id-management .admin-face-id-person strong,
+.ndt-f5.admin-face-id-management .admin-face-id-person small { display: block; }
+.ndt-f5.admin-face-id-management .admin-face-id-person small { margin-top: .2rem; color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); }
+.ndt-f5.admin-face-id-management .admin-face-id-date { font-weight: 600; }
+.ndt-f5.admin-face-id-management .admin-face-id-table .smart-table-note { display: block; margin-top: .2rem; }
+@media (max-width: 700px) { .ndt-f5.admin-face-id-management .admin-face-id-filter { align-items: stretch; } }

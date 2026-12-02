@@ -80,9 +80,14 @@
     background: var(--ndt-public-canvas);
 }
 
+
+/* Trung tâm trợ giúp — banner navy, không gradient */
+/* Trung tâm trợ giúp — bỏ banner nền màu */
 .ndt-public-help .help-hero {
-    background: linear-gradient(135deg, var(--ndt-f5-navy) 0%, #263d5d 64%, var(--ndt-public-accent) 100%);
+    background: transparent;
+    color: #17263c;
 }
+
 
 .ndt-public-help.ndt-public-discovery .help-hero h1 {
     color: #fff;
@@ -111,4 +116,156 @@
         min-width: 0;
         max-width: 100%;
     }
+}
+/* NDT MOTEL - Public room detail visual polish
+   Paste at the END of static/css/public_discovery_support_post_p6.css.
+   Scoped to public room detail; does not affect admin or other pages. */
+
+.ndt-public-room-detail .stay-gallery > img {
+    height: clamp(340px, 38vw, 480px);
+}
+
+.ndt-public-room-detail .stay-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ndt-public-room-detail .stay-facts > div:last-child {
+    border-right: 0;
+}
+.ndt-public-room-detail .stay-facts > div:nth-last-child(-n + 2) dd {
+    color: var(--ndt-public-ink);
+}
+
+.ndt-public-room-detail .stay-layout {
+    gap: clamp(24px, 3vw, 42px);
+    margin-top: 32px;
+}
+.ndt-public-room-detail .stay-intro-grid {
+    gap: 16px;
+    border-bottom: 0;
+    margin-bottom: 20px;
+}
+.ndt-public-room-detail .stay-intro-grid > .stay-section {
+    padding: 22px 24px;
+    margin: 0;
+    border: 1px solid var(--ndt-public-line);
+    border-radius: 12px;
+    background: var(--ndt-public-surface);
+}
+.ndt-public-room-detail .stay-section-label {
+    color: var(--ndt-public-accent-hover);
+    font-weight: 700;
+}
+.ndt-public-room-detail .stay-cost-section {
+    display: block;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--ndt-public-line);
+    border-radius: 12px;
+    background: var(--ndt-public-surface);
+}
+.ndt-public-room-detail .stay-costs {
+    gap: 10px;
+    margin-top: 16px;
+    border: 0;
+}
+.ndt-public-room-detail .stay-costs > div,
+.ndt-public-room-detail .stay-costs > div:first-child {
+    padding: 15px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--ndt-public-canvas);
+}
+.ndt-public-room-detail .stay-facility {
+    padding: 22px 24px;
+    gap: 28px;
+    margin-bottom: 0;
+    border: 1px solid var(--ndt-public-line);
+    border-radius: 12px;
+    background: var(--ndt-public-surface);
+}
+.ndt-public-room-detail .stay-booking {
+    padding: 26px;
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgb(16 39 56 / 8%);
+}
+.ndt-public-room-detail .stay-booking-price {
+    margin: 6px 0 22px;
+    color: var(--ndt-public-ink);
+    font-size: clamp(1.85rem, 2.4vw, 2.3rem);
+    font-weight: 800;
+}
+.ndt-public-room-detail .stay-booking-price span {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ndt-public-muted);
+}
+.ndt-public-room-detail .stay-booking-deposit {
+    align-items: center;
+}
+.ndt-public-room-detail .room-actions {
+    margin-top: 18px;
+}
+.ndt-public-room-detail .room-primary-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    text-align: center;
+    border-radius: 9px;
+}
+.ndt-public-room-detail .stay-actions {
+    justify-items: center;
+    margin-top: 16px;
+    gap: 8px;
+}
+.ndt-public-room-detail .stay-actions > a {
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .ndt-public-room-detail .stay-intro-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 640px) {
+    .ndt-public-room-detail .stay-gallery > img {
+        height: 270px;
+    }
+    .ndt-public-room-detail .stay-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ndt-public-room-detail .stay-facts > div:nth-child(3) {
+        grid-column: 1 / -1;
+        border-right: 0;
+    }
+    .ndt-public-room-detail .stay-intro-grid,
+    .ndt-public-room-detail .stay-costs,
+    .ndt-public-room-detail .stay-facility {
+        grid-template-columns: 1fr;
+    }
+    .ndt-public-room-detail .stay-intro-grid > .stay-section,
+    .ndt-public-room-detail .stay-cost-section,
+    .ndt-public-room-detail .stay-facility {
+        padding: 18px;
+    }
+    .ndt-public-room-detail .stay-costs > div {
+        border-bottom: 0;
+    }
+}
+.ndt-public-help .help-hero h1 {
+    color: #17263c;
+}
+
+.ndt-public-help .help-hero .help-kicker {
+    color: #c45d20;
+}
+
+.ndt-public-help .help-hero p {
+    color: #64748b;
+}
+
+.ndt-public-help .help-search {
+    border: 1px solid #dce3eb;
+    background: #fff;
 }

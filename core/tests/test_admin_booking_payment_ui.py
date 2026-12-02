@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from core.dich_vu.hop_dong import confirm_deposit_and_create_contract
@@ -41,7 +42,7 @@ class AdminBookingPaymentUITests(Phase5BookingFixture):
     def test_list_separates_booking_and_payment_labels_without_raw_enum(self):
         booking, _ = self.pending_report()
         response = self.client.get(reverse("quan_ly_dat_phong"), {"coc": "cho_xac_nhan"})
-        self.assertContains(response, booking.ma_yeu_cau)
+        self.assertContains(response, booking.ma_hien_thi)
         self.assertContains(response, "Chờ đối soát")
         self.assertContains(response, "Chờ duyệt")
         self.assertNotContains(response, ">cho_xac_nhan<")
@@ -51,9 +52,12 @@ class AdminBookingPaymentUITests(Phase5BookingFixture):
         booking, payment = self.pending_report()
         response = self.client.get(reverse("chi_tiet_dat_phong", args=[booking.pk]))
         self.assert_foundation(response)
-        self.assertContains(response, payment.ma_tham_chieu)
+        self.assertContains(response, payment.ma_hien_thi)
+        self.assertNotContains(response, payment.ma_tham_chieu)
         self.assertContains(response, payment.noi_dung_chuyen_khoan)
         self.assertContains(response, "BANK-UI-001")
+        self.assertContains(response, "Chờ đối soát")
+        self.assertNotContains(response, "Đã thanh toán")
         self.assertContains(response, "Xác nhận đã nhận cọc")
         self.assertContains(response, 'name="so_tien_thuc_nhan"')
         self.assertContains(response, reverse("xac_nhan_dat_phong_va_tao_hop_dong", args=[booking.pk]))
@@ -72,10 +76,11 @@ class AdminBookingPaymentUITests(Phase5BookingFixture):
         booking, _ = self.pending_report()
         response = self.client.get(reverse("chi_tiet_dat_phong", args=[booking.pk]))
         self.assertNotContains(response, ">Xem hợp đồng<")
-        contract = confirm_deposit_and_create_contract(actor=self.admin, booking_id=booking.pk)
+        with self.assertRaises(ValidationError):
+            confirm_deposit_and_create_contract(actor=self.admin, booking_id=booking.pk)
         response = self.client.get(reverse("chi_tiet_dat_phong", args=[booking.pk]))
-        self.assertContains(response, reverse("chi_tiet_hop_dong", args=[contract.pk]))
-        self.assertNotContains(response, "Xác nhận đã nhận cọc")
+        self.assertNotContains(response, ">Xem hợp đồng<")
+        self.assertContains(response, "Xác nhận đã nhận cọc")
 
     def test_module_assets_have_no_important_raw_enum_or_browser_confirm(self):
         css = Path(settings.BASE_DIR, "static/css/booking_management_p6b.css").read_text(encoding="utf-8")

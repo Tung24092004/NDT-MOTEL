@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    const AUTO_PLAY_DELAY = 6500;
+    const AUTO_PLAY_DELAY = 6000;
     const SWIPE_THRESHOLD = 50;
 
     function initHomeSlider() {
@@ -16,7 +16,7 @@
         const pauseButton = hero.querySelector(".ndt-home-pause");
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-        if (slides.length !== 4 || controls.length !== 4 || !pauseButton) {
+        if (slides.length !== 3 || controls.length !== 3 || !pauseButton) {
             return;
         }
 
@@ -112,7 +112,9 @@
                     ? "Tiếp tục trình chiếu tự động"
                     : "Tạm dừng trình chiếu tự động"
             );
-            pauseButton.textContent = state.paused ? "Tiếp tục" : "Tạm dừng";
+            pauseButton.title = state.paused
+                ? "Tiếp tục trình chiếu tự động"
+                : "Tạm dừng trình chiếu tự động";
             scheduleAutoPlay();
         });
 
@@ -149,6 +151,8 @@
 
         reducedMotion.addEventListener("change", scheduleAutoPlay);
         document.addEventListener("visibilitychange", scheduleAutoPlay);
+        window.addEventListener("pagehide", clearTimer);
+        window.addEventListener("pageshow", scheduleAutoPlay);
 
         showSlide(0, false);
         scheduleAutoPlay();

@@ -1,67 +1,840 @@
 {% extends "core/tenant_base.html" %}
 {% load static %}
 
-{% block title %}Đổi mật khẩu{% endblock %}
+{% block title %}Đổi mật khẩu - NDT MOTEL{% endblock %}
 {% block page_title %}Đổi mật khẩu{% endblock %}
 
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/account_auth_p6i.css' %}">
+<link rel="stylesheet" href="{% static 'css/account_auth_p6i.css' %}?v=tenant-security-redesign-01">
+
+<style>
+    /* =========================================================
+       SECURITY PAGE
+       Đồng bộ Tổng quan + Hồ sơ tài khoản
+       ========================================================= */
+
+    .tenant-security-page {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0;
+        padding: 20px 0 56px;
+        box-sizing: border-box;
+    }
+
+    /* =========================================================
+       PAGE HEADER
+       ========================================================= */
+
+    .tenant-security-page .ndt-f5-page-header {
+        margin-bottom: 22px;
+    }
+
+    .tenant-security-page .ndt-f5-page-header__content {
+        min-width: 0;
+    }
+
+    .tenant-security-page .ndt-f5-page-header__title {
+        margin: 0;
+        color: #17352b;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -.02em;
+    }
+
+    .tenant-security-page .ndt-f5-page-header__description {
+        max-width: 760px;
+        margin-top: 8px;
+        color: #6c7d74;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .security-admin-return {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 17px;
+        border: 1px solid #c9d8d1;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #315548;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    .security-admin-return:hover {
+        border-color: #9db9ac;
+        background: #f6faf8;
+        color: #21483a;
+    }
+
+    /* =========================================================
+       MAIN CARD
+       ========================================================= */
+
+    .security-card {
+        display: grid;
+        grid-template-columns: minmax(280px, .72fr) minmax(520px, 1.28fr);
+        margin-top: 24px;
+        overflow: hidden;
+        border: 1px solid #dfe7e3;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 9px 28px rgba(24, 55, 42, .05);
+    }
+
+    /* =========================================================
+       INTRO COLUMN
+       ========================================================= */
+
+    .security-intro {
+        padding: 30px 28px;
+        border-right: 1px solid #e3ebe7;
+        background:
+            linear-gradient(
+                145deg,
+                rgba(238, 248, 243, .98) 0%,
+                rgba(248, 251, 249, 1) 100%
+            );
+    }
+
+    .security-intro__mark {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+        border-radius: 14px;
+        background: #0b876f;
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: 700;
+        box-shadow: 0 7px 18px rgba(11, 135, 111, .17);
+    }
+
+    .security-intro__eyebrow {
+        margin: 0 0 5px;
+        color: #0b806a;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: .035em;
+        text-transform: uppercase;
+    }
+
+    .security-intro__title {
+        margin: 0;
+        color: #17352b;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .security-intro__description {
+        margin: 8px 0 0;
+        color: #65786e;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.65;
+    }
+
+    .security-guidelines {
+        margin: 26px 0 0;
+        padding: 20px 0 0;
+        border-top: 1px solid #d8e5df;
+    }
+
+    .security-guidelines__title {
+        margin: 0 0 12px;
+        color: #365247;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .security-guidelines__list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .security-guidelines__list li {
+        position: relative;
+        padding-left: 18px;
+        color: #687b71;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.55;
+    }
+
+    .security-guidelines__list li::before {
+        content: "";
+        position: absolute;
+        top: .58em;
+        left: 1px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #54a98b;
+    }
+
+    /* =========================================================
+       FORM COLUMN
+       ========================================================= */
+
+    .security-form-panel {
+        min-width: 0;
+        padding: 28px 30px;
+    }
+
+    .security-form-panel__header {
+        margin-bottom: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #e9efec;
+    }
+
+    .security-form-panel__title {
+        margin: 0;
+        color: #203d31;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .security-form-panel__description {
+        margin: 6px 0 0;
+        color: #718078;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.55;
+    }
+
+    .security-form {
+        display: grid;
+        gap: 21px;
+    }
+
+    .security-field {
+        min-width: 0;
+    }
+
+    .security-label {
+        display: inline-block;
+        margin-bottom: 7px;
+        color: #20382e;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+    }
+
+    .security-required {
+        color: #c54a2b;
+    }
+
+    /* =========================================================
+       PASSWORD CONTROL
+       ========================================================= */
+
+    .security-password-control {
+        position: relative;
+    }
+
+    .security-control {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 68px 10px 13px;
+        box-sizing: border-box;
+        border: 1px solid #cad8d1;
+        border-radius: 9px;
+        outline: none;
+        background: #ffffff;
+        color: #21392e;
+        font: inherit;
+        font-size: 15px;
+        line-height: 1.45;
+        transition:
+            border-color .18s ease,
+            box-shadow .18s ease,
+            background .18s ease;
+    }
+
+    .security-control:hover {
+        border-color: #a9bfb4;
+    }
+
+    .security-control:focus {
+        border-color: #0b876f;
+        box-shadow: 0 0 0 3px rgba(11, 135, 111, .11);
+    }
+
+    .security-control[aria-invalid="true"] {
+        border-color: #c94e45;
+        background: #fffafa;
+    }
+
+    .security-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        min-width: 52px;
+        min-height: 32px;
+        padding: 0 10px;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #39705e;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .security-password-toggle:hover {
+        background: #eef6f2;
+        color: #17664f;
+    }
+
+    .security-help {
+        margin: 7px 0 0;
+        color: #78877f;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .security-error {
+        margin: 6px 0 0;
+        color: #b33e36;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+
+    /* =========================================================
+       VALIDATION
+       ========================================================= */
+
+    .security-validation {
+        margin: 0 0 22px;
+    }
+
+    /* =========================================================
+       ACTIONS
+       ========================================================= */
+
+    .security-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 4px;
+        padding-top: 20px;
+        border-top: 1px solid #e9efec;
+    }
+
+    .security-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 18px;
+        box-sizing: border-box;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            background .18s ease,
+            border-color .18s ease,
+            transform .18s ease;
+    }
+
+    .security-action-button--secondary {
+        border: 1px solid #c9d8d1;
+        background: #ffffff;
+        color: #315548;
+    }
+
+    .security-action-button--secondary:hover {
+        border-color: #9db9ac;
+        background: #f6faf8;
+        color: #21483a;
+    }
+
+    .security-action-button--primary {
+        border: 1px solid #0b876f;
+        background: #0b876f;
+        color: #ffffff;
+    }
+
+    .security-action-button--primary:hover {
+        border-color: #076f5c;
+        background: #076f5c;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 980px) {
+        .security-card {
+            grid-template-columns: 1fr;
+        }
+
+        .security-intro {
+            border-right: 0;
+            border-bottom: 1px solid #e3ebe7;
+        }
+
+        .security-guidelines__list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 720px) {
+        .tenant-security-page {
+            padding-top: 10px;
+        }
+
+        .tenant-security-page .ndt-f5-page-header__title {
+            font-size: 28px;
+        }
+
+        .security-intro,
+        .security-form-panel {
+            padding: 22px;
+        }
+
+        .security-guidelines__list {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .security-actions {
+            align-items: stretch;
+            flex-direction: column-reverse;
+        }
+
+        .security-action-button {
+            width: 100%;
+        }
+    }
+</style>
+<link rel="stylesheet" href="{% static 'css/tenant/account_suite_p5.css' %}?v=account-center-02">
 {% endblock %}
 
+
 {% block tenant_content %}
-<main class="ndt-f5 ndt-account-auth ndt-f5-page">
-    <div class="ndt-f5-container ndt-f5-container--form">
-        {% if request.user.is_staff or request.user.is_superuser %}{% url 'dashboard_admin' as return_url %}{% else %}{% url 'tai_khoan' as return_url %}{% endif %}
+<main class="ndt-foundation ndt-f5 ndt-account-auth ndt-f5-page{% if not request.user.is_staff and not request.user.is_superuser %} account-p5-suite account-p5-security{% endif %}">
+
+    <div class="tenant-security-page">
+
+        {% if request.user.is_staff or request.user.is_superuser %}
+            {% url 'dashboard_admin' as return_url %}
+        {% elif la_cu_dan_o_cung_da_xac_minh %}
+            {% url 'luu_tru_cua_toi' as return_url %}
+        {% else %}
+            {% url 'tai_khoan' as return_url %}
+        {% endif %}
+
+
+        <!-- =====================================================
+             PAGE HEADER
+             ===================================================== -->
+
         <header class="ndt-f5-page-header">
+
             <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">{% if request.user.is_staff or request.user.is_superuser %}Khu quản trị{% else %}Tài khoản{% endif %} / Bảo mật</p>
-                <h1>Đổi mật khẩu</h1>
-                <p class="ndt-f5-page-header__description">Cập nhật mật khẩu để bảo vệ tài khoản{% if request.user.is_staff or request.user.is_superuser %} quản trị{% endif %}.</p>
+
+                {% if request.user.is_staff or request.user.is_superuser %}
+                    <p class="ndt-f5-breadcrumb">
+                        Khu quản trị / Bảo mật
+                    </p>
+                {% else %}
+                    <p class="ndt-f5-eyebrow">NDT MOTEL · TÀI KHOẢN</p>
+                {% endif %}
+
+                <h1 class="ndt-f5-page-header__title">
+                    Bảo mật tài khoản
+                </h1>
+
+                <p class="ndt-f5-page-header__description">
+                    Cập nhật mật khẩu để bảo vệ quyền truy cập vào tài khoản
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                        quản trị
+                    {% else %}
+                        NDT MOTEL của bạn
+                    {% endif %}.
+                </p>
+
             </div>
-            <div class="ndt-f5-page-header__actions">
-                <a class="ndt-f5-button ndt-f5-button--secondary" href="{{ return_url }}">{% if request.user.is_staff or request.user.is_superuser %}Về dashboard{% else %}Về tài khoản{% endif %}</a>
-            </div>
+
+
+            {% if request.user.is_staff or request.user.is_superuser %}
+                <div class="ndt-f5-page-header__actions">
+
+                    <a
+                        class="security-admin-return"
+                        href="{{ return_url }}"
+                    >
+                        Về dashboard
+                    </a>
+
+                </div>
+            {% endif %}
+
         </header>
 
-        <section class="ndt-f5-card" aria-labelledby="password-form-title">
-            <div class="ndt-f5-card__header">
-                <h2 class="ndt-f5-card__title" id="password-form-title">Thông tin bảo mật</h2>
-                <p>Mật khẩu mới phải có ít nhất 6 ký tự và phải khác mật khẩu hiện tại.</p>
-            </div>
-            <div class="ndt-f5-card__body">
-                <form method="post" class="p6i-form" data-p6i-form>
+
+        {% if not request.user.is_staff and not request.user.is_superuser %}
+            {% include 'core/partials/tenant_account_navigation.html' %}
+        {% endif %}
+
+
+        <!-- =====================================================
+             SECURITY CARD
+             ===================================================== -->
+
+        <section
+            class="security-card"
+            aria-labelledby="password-form-title"
+        >
+
+            <!-- =================================================
+                 INTRO
+                 ================================================= -->
+
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <aside class="security-intro">
+
+                <div
+                    class="security-intro__mark"
+                    aria-hidden="true"
+                >
+                    ✓
+                </div>
+
+                <p class="security-intro__eyebrow">
+                    Bảo mật
+                </p>
+
+                <h2 class="security-intro__title">
+                    Bảo vệ tài khoản của bạn
+                </h2>
+
+                <p class="security-intro__description">
+                    Sử dụng mật khẩu riêng cho tài khoản NDT MOTEL
+                    và thay đổi khi bạn nghi ngờ mật khẩu đã bị lộ.
+                </p>
+
+
+                <div class="security-guidelines">
+
+                    <p class="security-guidelines__title">
+                        Khi tạo mật khẩu mới
+                    </p>
+
+                    <ul class="security-guidelines__list">
+                        <li>
+                            Không sử dụng mật khẩu quá phổ biến hoặc dễ đoán.
+                        </li>
+
+                        <li>
+                            Không dùng thông tin cá nhân làm mật khẩu.
+                        </li>
+
+                        <li>
+                            Mật khẩu mới phải khác mật khẩu hiện tại.
+                        </li>
+                    </ul>
+
+                </div>
+
+            </aside>
+            {% endif %}
+
+
+            <!-- =================================================
+                 FORM
+                 ================================================= -->
+
+            <div class="security-form-panel" data-account-panel-fragment="security">
+
+                <header class="security-form-panel__header">
+
+                    <h2
+                        class="security-form-panel__title"
+                        id="password-form-title"
+                    >
+                        Đổi mật khẩu
+                    </h2>
+
+                    <p class="security-form-panel__description">
+                        Xác nhận mật khẩu hiện tại trước khi thiết lập
+                        mật khẩu mới.
+                    </p>
+
+                </header>
+
+
+                {% if password_errors %}
+                    <div
+                        class="ndt-f5-alert ndt-f5-alert--danger p6i-validation-summary security-validation"
+                        role="alert"
+                        tabindex="-1"
+                        data-p6i-error-summary
+                    >
+                        <span
+                            class="ndt-f5-alert__mark"
+                            aria-hidden="true"
+                        >
+                            !
+                        </span>
+
+                        <div>
+                            <strong>Chưa thể đổi mật khẩu.</strong>
+
+                            <p>
+                                Vui lòng kiểm tra các trường được báo lỗi
+                                bên dưới.
+                            </p>
+                        </div>
+                    </div>
+                {% endif %}
+
+
+                <form
+                    method="post"
+                    class="p6i-form security-form"
+                    data-p6i-form
+                >
                     {% csrf_token %}
-                    <div class="ndt-f5-field">
-                        <label class="ndt-f5-label" for="mat_khau_hien_tai">Mật khẩu hiện tại <span class="ndt-f5-required">*</span></label>
-                        <div class="p6i-password-control">
-                            <input class="ndt-f5-control" type="password" id="mat_khau_hien_tai" name="mat_khau_hien_tai" autocomplete="current-password" required>
-                            <button class="ndt-f5-button ndt-f5-button--neutral p6i-password-toggle" type="button" data-password-toggle="mat_khau_hien_tai" aria-label="Hiện mật khẩu">Hiện</button>
+
+
+                    <!-- =========================================
+                         CURRENT PASSWORD
+                         ========================================= -->
+
+                    <div class="security-field">
+
+                        <label
+                            class="security-label"
+                            for="mat_khau_hien_tai"
+                        >
+                            Mật khẩu hiện tại
+                            <span class="security-required">*</span>
+                        </label>
+
+
+                        <div class="security-password-control">
+
+                            <input
+                                class="security-control"
+                                type="password"
+                                id="mat_khau_hien_tai"
+                                name="mat_khau_hien_tai"
+                                autocomplete="current-password"
+                                required
+                                {% if password_errors.mat_khau_hien_tai %}
+                                    aria-invalid="true"
+                                    aria-describedby="mat-khau-hien-tai-error"
+                                {% endif %}
+                            >
+
+                            <button
+                                class="security-password-toggle p6i-password-toggle"
+                                type="button"
+                                data-password-toggle="mat_khau_hien_tai"
+                                aria-label="Hiện mật khẩu"
+                                aria-pressed="false"
+                            >
+                                Hiện
+                            </button>
+
                         </div>
+
+
+                        {% if password_errors.mat_khau_hien_tai %}
+                            <p
+                                class="security-error"
+                                id="mat-khau-hien-tai-error"
+                            >
+                                {{ password_errors.mat_khau_hien_tai }}
+                            </p>
+                        {% endif %}
+
                     </div>
-                    <div class="ndt-f5-field">
-                        <label class="ndt-f5-label" for="mat_khau_moi">Mật khẩu mới <span class="ndt-f5-required">*</span></label>
-                        <div class="p6i-password-control">
-                            <input class="ndt-f5-control" type="password" id="mat_khau_moi" name="mat_khau_moi" autocomplete="new-password" minlength="6" required aria-describedby="mat-khau-moi-help">
-                            <button class="ndt-f5-button ndt-f5-button--neutral p6i-password-toggle" type="button" data-password-toggle="mat_khau_moi" aria-label="Hiện mật khẩu">Hiện</button>
+
+
+                    <!-- =========================================
+                         NEW PASSWORD
+                         ========================================= -->
+
+                    <div class="security-field">
+
+                        <label
+                            class="security-label"
+                            for="mat_khau_moi"
+                        >
+                            Mật khẩu mới
+                            <span class="security-required">*</span>
+                        </label>
+
+
+                        <div class="security-password-control">
+
+                            <input
+                                class="security-control"
+                                type="password"
+                                id="mat_khau_moi"
+                                name="mat_khau_moi"
+                                autocomplete="new-password"
+                                required
+                                aria-describedby="mat-khau-moi-help{% if password_errors.mat_khau_moi %} mat-khau-moi-error{% endif %}"
+                                {% if password_errors.mat_khau_moi %}
+                                    aria-invalid="true"
+                                {% endif %}
+                            >
+
+                            <button
+                                class="security-password-toggle p6i-password-toggle"
+                                type="button"
+                                data-password-toggle="mat_khau_moi"
+                                aria-label="Hiện mật khẩu"
+                                aria-pressed="false"
+                            >
+                                Hiện
+                            </button>
+
                         </div>
-                        <p class="ndt-f5-help" id="mat-khau-moi-help">Dùng ít nhất 6 ký tự và không dùng lại mật khẩu hiện tại.</p>
+
+
+                        <p
+                            class="security-help"
+                            id="mat-khau-moi-help"
+                        >
+                            Dùng mật khẩu mạnh, không phổ biến và không giống
+                            thông tin tài khoản.
+                        </p>
+
+
+                        {% if password_errors.mat_khau_moi %}
+                            <p
+                                class="security-error"
+                                id="mat-khau-moi-error"
+                            >
+                                {{ password_errors.mat_khau_moi }}
+                            </p>
+                        {% endif %}
+
                     </div>
-                    <div class="ndt-f5-field">
-                        <label class="ndt-f5-label" for="xac_nhan_mat_khau">Xác nhận mật khẩu mới <span class="ndt-f5-required">*</span></label>
-                        <div class="p6i-password-control">
-                            <input class="ndt-f5-control" type="password" id="xac_nhan_mat_khau" name="xac_nhan_mat_khau" autocomplete="new-password" minlength="6" required>
-                            <button class="ndt-f5-button ndt-f5-button--neutral p6i-password-toggle" type="button" data-password-toggle="xac_nhan_mat_khau" aria-label="Hiện mật khẩu">Hiện</button>
+
+
+                    <!-- =========================================
+                         CONFIRM PASSWORD
+                         ========================================= -->
+
+                    <div class="security-field">
+
+                        <label
+                            class="security-label"
+                            for="xac_nhan_mat_khau"
+                        >
+                            Xác nhận mật khẩu mới
+                            <span class="security-required">*</span>
+                        </label>
+
+
+                        <div class="security-password-control">
+
+                            <input
+                                class="security-control"
+                                type="password"
+                                id="xac_nhan_mat_khau"
+                                name="xac_nhan_mat_khau"
+                                autocomplete="new-password"
+                                required
+                                {% if password_errors.xac_nhan_mat_khau %}
+                                    aria-invalid="true"
+                                    aria-describedby="xac-nhan-mat-khau-error"
+                                {% endif %}
+                            >
+
+                            <button
+                                class="security-password-toggle p6i-password-toggle"
+                                type="button"
+                                data-password-toggle="xac_nhan_mat_khau"
+                                aria-label="Hiện mật khẩu"
+                                aria-pressed="false"
+                            >
+                                Hiện
+                            </button>
+
                         </div>
+
+
+                        {% if password_errors.xac_nhan_mat_khau %}
+                            <p
+                                class="security-error"
+                                id="xac-nhan-mat-khau-error"
+                            >
+                                {{ password_errors.xac_nhan_mat_khau }}
+                            </p>
+                        {% endif %}
+
                     </div>
-                    <div class="ndt-f5-actions">
-                        <a href="{{ return_url }}" class="ndt-f5-button ndt-f5-button--secondary">Quay lại</a>
-                        <button type="submit" class="ndt-f5-button ndt-f5-button--primary">Đổi mật khẩu</button>
+
+
+                    <!-- =========================================
+                         ACTIONS
+                         ========================================= -->
+
+                    <div class="security-actions">
+
+                        <a
+                            href="{{ return_url }}"
+                            class="security-action-button security-action-button--secondary"
+                        >
+                            Hủy
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="security-action-button security-action-button--primary"
+                            data-submitting-label="Đang đổi mật khẩu…"
+                        >
+                            Đổi mật khẩu
+                        </button>
+
                     </div>
+
                 </form>
+
             </div>
+
         </section>
+
     </div>
+
 </main>
-<script src="{% static 'js/account_auth_p6i.js' %}" defer></script>
+
+<script
+    src="{% static 'js/account_auth_p6i.js' %}"
+    defer
+></script>
 {% endblock %}

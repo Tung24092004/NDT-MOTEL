@@ -1,0 +1,1203 @@
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Chi tiết hồ sơ Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Chi tiết hồ sơ Face ID{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_history_face_detail.css' %}">
+
+<style>
+/* =========================================
+   NDT MOTEL - CHI TIẾT HỒ SƠ FACE ID
+   ========================================= */
+
+.admin-face-detail.fd-compact[data-smart-screen="face-detail"] {
+    --fd-primary: #087975;
+    --fd-dark: #103642;
+    --fd-muted: #607986;
+    --fd-border: #d5e3e5;
+    --fd-soft: #eaf3f4;
+    --fd-danger: #b42332;
+
+    padding: 12px 18px;
+    min-height: 0;
+    color: var(--fd-dark);
+    background: transparent !important;
+}
+
+.fd-compact *,
+.fd-compact *::before,
+.fd-compact *::after {
+    box-sizing: border-box;
+}
+
+.admin-face-detail.fd-compact .fd-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+/* TIÊU ĐỀ */
+
+.fd-compact .fd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+
+.fd-compact .fd-title {
+    margin: 0 0 5px;
+    color: var(--fd-dark) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.fd-compact .fd-description {
+    margin: 0;
+    color: var(--fd-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.fd-compact .fd-icon {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* NÚT THAO TÁC */
+
+.fd-compact .fd-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 14px;
+    margin: 0;
+    border: 1px solid var(--fd-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--fd-primary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.fd-compact .fd-button:hover {
+    background: var(--fd-soft);
+    border-color: #aacbd0;
+}
+
+.fd-compact .fd-button--primary {
+    color: #fff !important;
+    background: var(--fd-primary) !important;
+    border-color: var(--fd-primary) !important;
+}
+
+.fd-compact .fd-button--primary:hover {
+    background: #056460 !important;
+    border-color: #056460 !important;
+}
+
+.fd-compact .fd-button--danger {
+    color: var(--fd-danger);
+    border-color: #e8cccc;
+    background: #fff;
+}
+
+.fd-compact .fd-button--danger:hover {
+    color: var(--fd-danger);
+    background: #fff1f1;
+    border-color: #d7a8a8;
+}
+
+/* BỐ CỤC HAI CỘT */
+
+.fd-compact .fd-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.fd-compact .fd-column {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+
+.fd-compact .fd-panel {
+    min-width: 0;
+    padding: 17px 19px;
+    margin: 0;
+    border: 1px solid var(--fd-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15,63,58,.035);
+}
+
+.fd-compact .fd-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 13px;
+    padding: 0;
+}
+
+.fd-compact .fd-panel-title {
+    margin: 0;
+    color: var(--fd-dark);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.fd-compact .fd-small {
+    color: var(--fd-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* THÔNG TIN NHẬN DIỆN */
+
+.fd-compact .fd-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 13px;
+    margin-bottom: 14px;
+    border: 1px solid var(--fd-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+
+.fd-compact .fd-photo {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    overflow: hidden;
+    border: 1px solid #cbdfe0;
+    border-radius: 10px;
+    background: #e1efed;
+    color: var(--fd-primary);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.fd-compact .fd-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.fd-compact .fd-profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.fd-compact .fd-profile-name {
+    margin: 0 0 6px;
+    color: var(--fd-dark);
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.fd-compact .fd-profile-meta {
+    display: block;
+    margin: 4px 0;
+    color: var(--fd-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* TRẠNG THÁI */
+
+.fd-compact .fd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--fd-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.fd-compact .fd-status::before {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.fd-compact .fd-status--success {
+    color: #087454;
+}
+
+.fd-compact .fd-status--warning {
+    color: #a66b0a;
+}
+
+.fd-compact .fd-status--danger {
+    color: #b42332;
+}
+
+.fd-compact .fd-status--info {
+    color: #236b91;
+}
+
+/* THÔNG TIN HỒ SƠ */
+
+.fd-compact .fd-section-title {
+    margin: 0 0 9px;
+    color: var(--fd-dark);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.fd-compact .fd-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    margin: 0 0 15px;
+    overflow: hidden;
+    border: 1px solid var(--fd-border);
+    border-radius: 9px;
+    background: #f8fafb;
+}
+
+.fd-compact .fd-fact {
+    min-width: 0;
+    padding: 10px 12px;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.fd-compact .fd-fact:nth-child(odd) {
+    border-right: 1px solid #dce7e9;
+}
+
+.fd-compact .fd-fact:nth-last-child(-n+2) {
+    border-bottom: 0;
+}
+
+.fd-compact .fd-fact dt {
+    margin: 0 0 4px;
+    color: var(--fd-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.fd-compact .fd-fact dd {
+    margin: 0;
+    color: var(--fd-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* ĐIỀU KIỆN SỬ DỤNG */
+
+.fd-compact .fd-conditions {
+    padding: 0;
+    margin: 0;
+}
+
+.fd-compact .fd-condition {
+    display: grid;
+    grid-template-columns: minmax(105px, .8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #dce7e9;
+}
+
+.fd-compact .fd-condition:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.fd-compact .fd-condition dt {
+    margin: 0;
+    color: var(--fd-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.fd-compact .fd-condition dd {
+    margin: 0;
+    color: var(--fd-dark);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.fd-compact .fd-condition-note {
+    display: block;
+    margin-top: 5px;
+    color: var(--fd-muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.fd-compact .fd-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    color: var(--fd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.fd-compact .fd-link:hover {
+    text-decoration: underline;
+}
+
+/* BIỂU MẪU QUẢN TRỊ */
+
+.fd-compact .fd-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.fd-compact .fd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+}
+
+.fd-compact .fd-label {
+    margin: 0;
+    color: var(--fd-dark);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.fd-compact .fd-field .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    margin: 0;
+    border: 1px solid #cbdde1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--fd-dark);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.fd-compact .fd-field textarea.ndt-f5-control {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.fd-compact .fd-field .ndt-f5-control:focus {
+    border-color: var(--fd-primary);
+    outline: 2px solid rgba(8,121,117,.12);
+}
+
+.fd-compact .fd-help {
+    margin: 0;
+    color: var(--fd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.fd-compact .fd-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
+    margin: 0;
+}
+
+/* VÔ HIỆU HỒ SƠ */
+
+.fd-compact .fd-danger-section {
+    padding: 14px 0 0;
+    margin: 16px 0 0;
+    border-top: 1px solid var(--fd-border);
+}
+
+.fd-compact .fd-danger-title {
+    margin: 0 0 6px;
+    color: var(--fd-danger);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.fd-compact .fd-danger-description {
+    margin: 0 0 11px;
+    color: var(--fd-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.fd-compact .fd-danger-section form {
+    margin: 0;
+}
+
+.fd-compact .fd-danger-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.fd-compact .fd-disabled {
+    padding: 11px 13px;
+    margin: 0;
+    border: 1px solid #e8cccc;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: var(--fd-danger);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* GHI CHÚ ĐÓNG MỞ */
+
+.fd-compact .fd-note {
+    padding: 0;
+    margin-top: 14px;
+    border: 1px solid var(--fd-border);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.fd-compact .fd-note > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    color: var(--fd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+
+.fd-compact .fd-note > summary::-webkit-details-marker {
+    display: none;
+}
+
+.fd-compact .fd-note > summary::marker {
+    content: "";
+}
+
+.fd-compact .fd-note > summary:hover {
+    background: #f4f8f8;
+}
+
+.fd-compact .fd-note-content {
+    padding: 12px;
+    border-top: 1px solid var(--fd-border);
+    color: var(--fd-dark);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.fd-compact .fd-chevron {
+    width: 15px;
+    height: 15px;
+    transition: transform .18s ease;
+}
+
+.fd-compact .fd-note[open] .fd-chevron {
+    transform: rotate(180deg);
+}
+
+/* FOCUS */
+
+.fd-compact a:focus-visible,
+.fd-compact button:focus-visible,
+.fd-compact summary:focus-visible {
+    outline: 2px solid var(--fd-primary);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .fd-compact .fd-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-face-detail.fd-compact[data-smart-screen="face-detail"] {
+        padding: 12px;
+    }
+
+    .fd-compact .fd-title {
+        font-size: 24px;
+    }
+
+    .fd-compact .fd-panel {
+        padding: 13px;
+    }
+
+    .fd-compact .fd-photo {
+        width: 68px;
+        height: 68px;
+        flex-basis: 68px;
+    }
+
+    .fd-compact .fd-profile-name {
+        font-size: 17px;
+    }
+
+    .fd-compact .fd-fact {
+        padding: 9px;
+    }
+
+    .fd-compact .fd-condition {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .fd-compact .fd-form-actions .fd-button,
+    .fd-compact .fd-danger-actions .fd-button {
+        width: 100%;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management admin-face-detail fd-compact"
+      data-smart-screen="face-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full fd-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="fd-header">
+
+            <div>
+
+                <h1 class="fd-title">
+                    Chi tiết hồ sơ Face ID
+                </h1>
+
+                <p class="fd-description">
+                    Thông tin nhận diện và quản lý trạng thái hồ sơ.
+                </p>
+
+            </div>
+
+            <a class="fd-button"
+               href="{% url 'quan_ly_face_profile' %}">
+
+                <svg class="fd-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+
+                </svg>
+
+                Về danh sách
+
+            </a>
+
+        </header>
+
+        <div class="fd-grid">
+
+            <!-- =================================
+                 CỘT TRÁI - THÔNG TIN HỒ SƠ
+                 ================================= -->
+
+            <div class="fd-column">
+
+                <section class="fd-panel"
+                         aria-labelledby="face-profile-title">
+
+                    <div class="fd-panel-header">
+
+                        <h2 class="fd-panel-title"
+                            id="face-profile-title">
+
+                            Thông tin hồ sơ
+
+                        </h2>
+
+                        <span class="fd-small">
+                            Hồ sơ #{{ fp.id }}
+                        </span>
+
+                    </div>
+
+                    <!-- ẢNH VÀ THÔNG TIN NHẬN DIỆN -->
+
+                    <div class="fd-profile">
+
+                        {% if fp.anh_dai_dien %}
+
+                            <a class="fd-photo"
+                               href="{% url 'face_profile_image' fp.id %}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               title="Xem ảnh khuôn mặt đầy đủ">
+
+                                <img src="{% url 'face_profile_image' fp.id %}"
+                                     alt="Ảnh hồ sơ Face ID của {{ admin_subject_name }}"
+                                     width="88"
+                                     height="88">
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="fd-photo"
+                                  aria-hidden="true">
+
+                                <svg class="fd-icon"
+                                     style="width:36px;height:36px"
+                                     viewBox="0 0 24 24">
+
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 21a8 8 0 0 1 16 0"/>
+
+                                </svg>
+
+                            </span>
+
+                        {% endif %}
+
+                        <div class="fd-profile-info">
+
+                            <h3 class="fd-profile-name">
+
+                                {{ admin_subject_name }}
+
+                            </h3>
+
+                            <span class="fd-profile-meta">
+
+                                {{ fp.get_loai_chu_the_display }}
+
+                            </span>
+
+                            {% if fp.trang_thai == 'da_xac_thuc' %}
+
+                                <span class="fd-status fd-status--success">
+
+                                    {{ fp.get_trang_thai_display }}
+
+                                </span>
+
+                            {% elif fp.trang_thai == 'bi_vo_hieu' %}
+
+                                <span class="fd-status fd-status--danger">
+
+                                    {{ fp.get_trang_thai_display }}
+
+                                </span>
+
+                            {% elif fp.trang_thai == 'co_anh' %}
+
+                                <span class="fd-status fd-status--info">
+
+                                    {{ fp.get_trang_thai_display }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="fd-status fd-status--warning">
+
+                                    {{ fp.get_trang_thai_display }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <!-- THÔNG TIN PHÒNG VÀ HỒ SƠ -->
+
+                    <dl class="fd-facts">
+
+                        <div class="fd-fact">
+
+                            <dt>Phòng hiện tại</dt>
+
+                            <dd>
+
+                                {% if phong %}
+
+                                    Phòng {{ phong.so_phong }}
+
+                                {% else %}
+
+                                    Chưa xác định
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                        <div class="fd-fact">
+
+                            <dt>Cơ sở</dt>
+
+                            <dd>
+
+                                {% if phong %}
+
+                                    {{ phong.co_so.ten_co_so }}
+
+                                {% else %}
+
+                                    Chưa xác định
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                        <div class="fd-fact">
+
+                            <dt>Thời gian tạo</dt>
+
+                            <dd>
+
+                                {{ fp.ngay_tao|date:"d/m/Y H:i" }}
+
+                            </dd>
+
+                        </div>
+
+                        <div class="fd-fact">
+
+                            <dt>Cập nhật gần nhất</dt>
+
+                            <dd>
+
+                                {{ fp.ngay_cap_nhat|date:"d/m/Y H:i" }}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                    <!-- ĐIỀU KIỆN SỬ DỤNG -->
+
+                    <h3 class="fd-section-title">
+
+                        Điều kiện sử dụng Face ID
+
+                    </h3>
+
+                    <dl class="fd-conditions">
+
+                        <!-- ĐỒNG Ý DỮ LIỆU -->
+
+                        <div class="fd-condition">
+
+                            <dt>Đồng ý dữ liệu</dt>
+
+                            <dd>
+
+                                {% if admin_consent_recorded %}
+
+                                    <span class="fd-status fd-status--success">
+
+                                        Đã ghi nhận
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="fd-status fd-status--warning">
+
+                                        Chưa ghi nhận
+
+                                    </span>
+
+                                {% endif %}
+
+                                <span class="fd-condition-note">
+
+                                    {% if fp.nguoi_thue_id %}
+
+                                        Theo hồ sơ người thuê.
+
+                                    {% else %}
+
+                                        Theo sự kiện đồng ý của danh tính.
+
+                                    {% endif %}
+
+                                </span>
+
+                            </dd>
+
+                        </div>
+
+                        <!-- QUYỀN RA VÀO -->
+
+                        <div class="fd-condition">
+
+                            <dt>Quyền ra vào</dt>
+
+                            <dd>
+
+                                {% if access_evaluation.du_dieu_kien %}
+
+                                    <span class="fd-status fd-status--success">
+
+                                        Đang có hiệu lực
+
+                                    </span>
+
+                                {% elif quyen_ra_vao %}
+
+                                    <span class="fd-status fd-status--warning">
+
+                                        Chưa đủ điều kiện
+
+                                    </span>
+
+                                    {% if access_evaluation.ly_do %}
+
+                                        <span class="fd-condition-note">
+
+                                            {{ access_evaluation.ly_do }}
+
+                                        </span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <span class="fd-status fd-status--warning">
+
+                                        Chưa có quyền
+
+                                    </span>
+
+                                {% endif %}
+
+                                {% if quyen_ra_vao %}
+
+                                    <a class="fd-link"
+                                       href="{% url 'chi_tiet_quyen_ra_vao' quyen_ra_vao.id %}">
+
+                                        Xem quyền ra vào
+
+                                        <svg class="fd-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                        </svg>
+
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="fd-condition-note">
+
+                                        Face ID và quyền ra vào được quản lý độc lập.
+
+                                    </span>
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </section>
+
+            </div>
+
+            <!-- =================================
+                 CỘT PHẢI - QUẢN TRỊ HỒ SƠ
+                 ================================= -->
+
+            <div class="fd-column">
+
+                <section class="fd-panel"
+                         aria-labelledby="face-management-title">
+
+                    <div class="fd-panel-header">
+
+                        <h2 class="fd-panel-title"
+                            id="face-management-title">
+
+                            Quản lý hồ sơ
+
+                        </h2>
+
+                    </div>
+
+                    <!-- CẬP NHẬT TRẠNG THÁI -->
+
+                    <form class="fd-form"
+                          method="post"
+                          action="{% url 'xu_ly_face_profile' fp.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="hanh_dong"
+                               value="cap_nhat_trang_thai">
+
+                        <div class="ndt-f5-field fd-field">
+
+                            <label class="fd-label"
+                                   for="trang_thai">
+
+                                Trạng thái Face ID
+
+                            </label>
+
+                            <select class="ndt-f5-control"
+                                    id="trang_thai"
+                                    name="trang_thai">
+
+                                <option value="chua_co_anh"
+                                    {% if fp.trang_thai == 'chua_co_anh' %}selected{% endif %}>
+
+                                    Chưa có ảnh
+
+                                </option>
+
+                                <option value="co_anh"
+                                    {% if fp.trang_thai == 'co_anh' %}selected{% endif %}>
+
+                                    Đã có ảnh
+
+                                </option>
+
+                                <option value="da_xac_thuc"
+                                    {% if fp.trang_thai == 'da_xac_thuc' %}selected{% endif %}>
+
+                                    Đã xác thực
+
+                                </option>
+
+                                <option value="bi_vo_hieu"
+                                    {% if fp.trang_thai == 'bi_vo_hieu' %}selected{% endif %}>
+
+                                    Bị vô hiệu
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- GHI CHÚ -->
+
+                        <div class="ndt-f5-field fd-field">
+
+                            <label class="fd-label"
+                                   for="ghi_chu">
+
+                                Ghi chú quản trị
+
+                            </label>
+
+                            <textarea class="ndt-f5-control"
+                                      id="ghi_chu"
+                                      name="ghi_chu"
+                                      rows="3"
+                                      placeholder="Nhập ghi chú về hồ sơ Face ID...">{{ fp.ghi_chu|default:"" }}</textarea>
+
+                        </div>
+
+                        <p class="fd-help">
+
+                            Đăng ký hoặc cập nhật ảnh khuôn mặt được thực hiện tại luồng đăng ký Face ID riêng.
+
+                        </p>
+
+                        <div class="fd-form-actions">
+
+                            <button class="fd-button fd-button--primary"
+                                    type="submit">
+
+                                <svg class="fd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <path d="m5 12 4 4L19 6"/>
+
+                                </svg>
+
+                                Lưu thay đổi
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- VÔ HIỆU HỒ SƠ -->
+
+                    <section class="fd-danger-section"
+                             aria-labelledby="face-disable-title">
+
+                        {% if fp.trang_thai != 'bi_vo_hieu' %}
+
+                            <h3 class="fd-danger-title"
+                                id="face-disable-title">
+
+                                Vô hiệu hồ sơ
+
+                            </h3>
+
+                            <p class="fd-danger-description">
+
+                                Ngừng sử dụng hồ sơ tại chức năng xác thực Face ID. Quyền ra vào và lịch sử truy cập được giữ nguyên.
+
+                            </p>
+
+                            <form method="post"
+                                  action="{% url 'xu_ly_face_profile' fp.id %}"
+                                  data-smart-confirm
+                                  data-smart-confirm-title="Vô hiệu hồ sơ Face ID?"
+                                  data-smart-confirm-message="Hồ sơ sẽ không còn dùng được tại terminal Face ID. Quyền ra vào và lịch sử vẫn được giữ nguyên.">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="hanh_dong"
+                                       value="xoa">
+
+                                <div class="fd-danger-actions">
+
+                                    <button class="fd-button fd-button--danger"
+                                            type="submit">
+
+                                        <svg class="fd-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="12" r="9"/>
+
+                                            <path d="m6 6 12 12"/>
+
+                                        </svg>
+
+                                        Vô hiệu hồ sơ
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        {% else %}
+
+                            <h3 class="fd-danger-title"
+                                id="face-disable-title">
+
+                                Hồ sơ đã bị vô hiệu
+
+                            </h3>
+
+                            <p class="fd-disabled">
+
+                                Hồ sơ hiện không thể sử dụng tại chức năng xác thực Face ID.
+
+                            </p>
+
+                        {% endif %}
+
+                    </section>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        {% include 'core/foundation/p5_dialog_root.html' %}
+
+    </div>
+
+</main>
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}"
+        defer></script>
+
+{% endblock %}

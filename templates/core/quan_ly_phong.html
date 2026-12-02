@@ -1,106 +1,712 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
+
 {% block title %}Quản lý phòng - NDT MOTEL{% endblock %}
 {% block page_title %}Quản lý phòng{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/room_management_p6a.css' %}">
+
+<style>
+.room-list-compact {
+    background: transparent !important;
+    padding: 12px 18px !important;
+    color: #103642;
+    min-height: 0 !important;
+}
+.room-list-compact .ndt-f5-container {
+    max-width: none;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 14px;
+}
+.room-list-compact .ndt-f5-page-header {
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.room-list-compact .ndt-f5-page-header__title {
+    color: #103642 !important;
+    font-size: 27px;
+    margin: 0 0 6px;
+    font-weight: 800;
+}
+.room-list-compact .ndt-f5-page-header__meta {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    color: #607986 !important;
+    font-size: 13px;
+}
+.room-list-compact .ndt-f5-page-header__meta span {
+    color: #607986 !important;
+    background: none !important;
+    padding: 0;
+    border: 0;
+}
+.room-list-compact .ndt-f5-page-header__meta strong {
+    color: #087975;
+    font-size: 19px;
+    margin-right: 3px;
+}
+.room-list-compact .ndt-f5-page-header__actions .ndt-f5-button {
+    background: #087975 !important;
+    color: #fff !important;
+    border-color: #087975;
+}
+
+/* Danh sách phòng */
+.room-list-compact .ndt-room-list-section {
+    background: white;
+    border: 1px solid #d5e3e5;
+    border-radius: 11px;
+    padding: 16px;
+    margin: 0;
+    min-width: 0;
+}
+.room-list-compact .ndt-room-list-heading {
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.room-list-compact .ndt-room-list-heading h2 {
+    font-size: 18px;
+    color: #103642;
+    margin: 0;
+}
+.room-list-compact .ndt-room-list-heading p {
+    font-size: 12px;
+    color: #607986;
+    margin: 3px 0 0;
+}
+
+/* Bộ lọc đóng mở */
+.room-list-compact .rl-filter {
+    margin: 0;
+    border: 1px solid #d5e3e5;
+    background: white;
+    border-radius: 9px;
+    padding: 0 14px;
+}
+.room-list-compact .rl-filter summary {
+    padding: 11px 0;
+    color: #087975;
+    font-weight: 750;
+    cursor: pointer;
+    font-size: 13px;
+}
+.room-list-compact .ndt-f5-filter {
+    display: grid;
+    grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) auto;
+    gap: 12px;
+    padding: 0 0 12px;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background: white;
+    align-items: end;
+}
+.room-list-compact .ndt-f5-control {
+    min-height: 38px;
+    font-size: 13px;
+}
+
+/* Bảng dữ liệu */
+.room-list-compact .ndt-f5-table-wrap {
+    max-height: clamp(230px,calc(100dvh - 340px),560px);
+    overflow: auto;
+    border: 1px solid #d5e3e5;
+    border-radius: 9px;
+}
+.room-list-compact .ndt-room-table {
+    display: table;
+    width: 100%;
+    min-width: 850px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+.room-list-compact .ndt-room-table thead {
+    display: table-header-group;
+}
+.room-list-compact .ndt-room-table tbody {
+    display: table-row-group;
+}
+.room-list-compact .ndt-room-table tr {
+    display: table-row;
+}
+.room-list-compact .ndt-room-table th,
+.room-list-compact .ndt-room-table td {
+    display: table-cell;
+    padding: 9px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    border-bottom: 1px solid #dce7e9;
+    vertical-align: middle;
+}
+.room-list-compact .ndt-room-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    font-size: 12px;
+    text-transform: uppercase;
+    text-align: left;
+}
+.room-list-compact .ndt-room-table td::before {
+    display: none;
+    content: none;
+}
+.room-list-compact .ndt-room-table tbody tr:hover td {
+    background: #f3f9f8;
+}
+.room-list-compact .ndt-room-muted {
+    display: block;
+    font-size: 12px;
+    color: #607986;
+    margin-top: 3px;
+}
+.room-list-compact .ndt-room-table .ndt-f5-badge {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+/* Xem - Sửa - Xóa */
+.room-list-compact .ndt-f5-table__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+.room-list-compact .ndt-room-action {
+    min-height: 31px;
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.room-list-compact .ndt-room-delete-form {
+    margin: 0;
+}
+.room-list-compact .ndt-room-pagination {
+    margin-top: 10px;
+    padding: 8px 0 0;
+}
+.room-list-compact .ndt-f5-empty {
+    padding: 25px 12px;
+}
+
+
+/* Hộp thoại xác nhận xóa phòng */
+.room-delete-compact .ndt-f5-dialog__panel {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0 !important;
+    width: calc(100% - 32px);
+    max-width: 420px;
+    min-height: 0 !important;
+    padding: 24px !important;
+    border: 1px solid #d5e3e5;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 16px 48px rgba(15, 35, 45, .18);
+}
+
+.room-delete-compact .ndt-f5-dialog__eyebrow {
+    display: none !important;
+}
+
+.room-delete-compact .ndt-f5-dialog__title {
+    position: static !important;
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+    color: #103642 !important;
+    font-size: 20px !important;
+    font-weight: 800;
+    line-height: 1.4 !important;
+}
+
+.room-delete-compact .ndt-f5-dialog__message {
+    position: static !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border-left: 3px solid #b42332;
+    border-radius: 5px;
+    background: #fff5f5;
+    color: #765052 !important;
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+    overflow-wrap: anywhere;
+}
+
+.room-delete-compact .ndt-f5-dialog__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px !important;
+    padding: 0 !important;
+    margin: 20px 0 0 !important;
+}
+
+.room-delete-compact .ndt-f5-dialog__actions .ndt-f5-button {
+    min-width: 95px;
+    min-height: 38px;
+    padding: 9px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.room-delete-compact .ndt-f5-button--neutral {
+    background: #ffffff !important;
+    color: #103642 !important;
+    border: 1px solid #cbdde1 !important;
+}
+
+.room-delete-compact .ndt-f5-button--danger {
+    background: #b42332 !important;
+    border: 1px solid #b42332 !important;
+    color: #ffffff !important;
+}
+
+.room-delete-compact .ndt-f5-button--neutral:hover {
+    background: #edf5f5 !important;
+}
+
+.room-delete-compact .ndt-f5-button--danger:hover {
+    background: #921c29 !important;
+}
+
+@media (max-width: 750px) {
+    .room-list-compact .ndt-f5-filter {
+        grid-template-columns: 1fr;
+    }
+    .room-list-compact {
+        padding: 10px !important;
+    }
+}
+</style>
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-room-management" data-room-management-page="list">
+<main class="ndt-f5 ndt-f5-page ndt-room-management room-list-compact"
+      data-room-management-page="list">
+
     <div class="ndt-f5-container ndt-f5-container--full">
+
+        <!-- Tiêu đề và thống kê -->
         <header class="ndt-f5-page-header">
+
             <div class="ndt-f5-page-header__content">
+
                 <h1 class="ndt-f5-page-header__title">Quản lý phòng</h1>
-                <p class="ndt-f5-page-header__description">Theo dõi phòng, trạng thái và thông tin vận hành tại các cơ sở.</p>
-                <div class="ndt-f5-page-header__meta"><span>{{ tong_phong }} phòng</span><span>{{ phong_trong }} phòng trống</span><span>{{ phong_bao_tri }} phòng bảo trì</span></div>
+
+                <div class="ndt-f5-page-header__meta">
+                    <span><strong>{{ tong_phong }}</strong> phòng</span>
+                    <span><strong>{{ phong_trong }}</strong> phòng trống</span>
+                    <span><strong>{{ phong_bao_tri }}</strong> phòng bảo trì</span>
+                </div>
+
             </div>
+
             <div class="ndt-f5-page-header__actions">
-                <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_phong' %}">+ Thêm phòng</a>
+                <a class="ndt-f5-button ndt-f5-button--primary"
+                   href="{% url 'tao_phong' %}">
+                    + Thêm phòng
+                </a>
             </div>
+
         </header>
 
-        <section class="ndt-f5-stack" aria-labelledby="room-filter-title">
-            <h2 class="ndt-room-section-title" id="room-filter-title">Tìm kiếm và lọc phòng</h2>
+        <!-- Bộ lọc -->
+        <details class="rl-filter"
+                 {% if tu_khoa or trang_thai %}open{% endif %}>
+
+            <summary>
+                Tìm kiếm và bộ lọc
+                {% if tu_khoa or trang_thai %} · Đang áp dụng{% endif %}
+            </summary>
+
             <form method="get" class="ndt-f5-filter">
+
                 <div class="ndt-f5-field ndt-room-search-field">
+
                     <label class="ndt-f5-label" for="q">Từ khóa</label>
-                    <input class="ndt-f5-control" id="q" name="q" type="search" value="{{ tu_khoa }}" placeholder="Số phòng, cơ sở hoặc quận...">
+
+                    <input class="ndt-f5-control"
+                           id="q"
+                           name="q"
+                           type="search"
+                           value="{{ tu_khoa }}"
+                           placeholder="Số phòng, cơ sở hoặc quận...">
+
                 </div>
+
                 <div class="ndt-f5-field ndt-room-status-field">
+
                     <label class="ndt-f5-label" for="trang_thai">Trạng thái</label>
+
                     <select class="ndt-f5-control" id="trang_thai" name="trang_thai">
+
                         <option value="">Tất cả trạng thái</option>
-                        <option value="trong" {% if trang_thai == "trong" %}selected{% endif %}>Trống</option>
-                        <option value="da_dat" {% if trang_thai == "da_dat" %}selected{% endif %}>Đã đặt</option>
-                        <option value="dang_thue" {% if trang_thai == "dang_thue" %}selected{% endif %}>Đang thuê</option>
-                        <option value="bao_tri" {% if trang_thai == "bao_tri" %}selected{% endif %}>Bảo trì</option>
+
+                        <option value="trong"
+                                {% if trang_thai == "trong" %}selected{% endif %}>
+                            Trống
+                        </option>
+
+                        <option value="da_dat"
+                                {% if trang_thai == "da_dat" %}selected{% endif %}>
+                            Đã đặt
+                        </option>
+
+                        <option value="dang_thue"
+                                {% if trang_thai == "dang_thue" %}selected{% endif %}>
+                            Đang thuê
+                        </option>
+
+                        <option value="bao_tri"
+                                {% if trang_thai == "bao_tri" %}selected{% endif %}>
+                            Bảo trì
+                        </option>
+
                     </select>
+
                 </div>
+
                 <div class="ndt-f5-filter__actions">
-                    <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lọc phòng</button>
-                    {% if tu_khoa or trang_thai %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_phong' %}">Đặt lại</a>{% endif %}
+
+                    {% if tu_khoa or trang_thai %}
+                        <a class="ndt-f5-button ndt-f5-button--neutral"
+                           href="{% url 'quan_ly_phong' %}">
+                            Đặt lại
+                        </a>
+                    {% endif %}
+
+                    <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                        Lọc phòng
+                    </button>
+
                 </div>
+
             </form>
+
+        </details>
+
+        <!-- Danh sách phòng -->
+        <section class="ndt-room-list-section" aria-labelledby="room-list-title">
+
+            <div class="ndt-room-list-heading">
+
+                <div>
+                    <h2 id="room-list-title">Danh sách phòng</h2>
+                    <p>{{ tong_ket_qua }} kết quả theo điều kiện hiện tại.</p>
+                </div>
+
+            </div>
+
+            {% if phong %}
+
+                <div class="ndt-f5-table-wrap"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Danh sách phòng">
+
+                    <table class="ndt-f5-table ndt-room-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Phòng</th>
+                                <th scope="col">Cơ sở</th>
+                                <th scope="col">Loại phòng</th>
+                                <th scope="col">Tầng</th>
+                                <th scope="col">Giá thuê</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for p in phong %}
+
+                                <tr>
+
+                                    <td data-label="Phòng">
+                                        <strong class="ndt-room-code">
+                                            {{ p.so_phong }}
+                                        </strong>
+                                    </td>
+
+                                    <td data-label="Cơ sở">
+
+                                        <strong>{{ p.co_so.ten_co_so }}</strong>
+
+                                        {% if p.co_so.quan %}
+                                            <span class="ndt-room-muted">
+                                                {{ p.co_so.quan }}
+                                            </span>
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td data-label="Loại phòng">
+                                        {{ p.get_loai_phong_display }}
+                                    </td>
+
+                                    <td data-label="Tầng">
+                                        {{ p.tang }}
+                                    </td>
+
+                                    <td data-label="Giá thuê">
+                                        <strong class="ndt-room-price">
+                                            {{ p.gia_thue|nghin_dong }} nghìn đồng
+                                        </strong>
+                                    </td>
+
+                                    <td data-label="Trạng thái">
+
+                                        {% if p.trang_thai == "trong" %}
+
+                                            <span class="ndt-f5-badge ndt-f5-badge--success">
+                                                Trống
+                                            </span>
+
+                                        {% elif p.trang_thai == "da_dat" %}
+
+                                            <span class="ndt-f5-badge ndt-f5-badge--warning">
+                                                Đã đặt
+                                            </span>
+
+                                        {% elif p.trang_thai == "dang_thue" %}
+
+                                            <span class="ndt-f5-badge ndt-f5-badge--info">
+                                                Đang thuê
+                                            </span>
+
+                                        {% elif p.trang_thai == "bao_tri" %}
+
+                                            <span class="ndt-f5-badge ndt-f5-badge--danger">
+                                                Bảo trì
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="ndt-f5-badge">
+                                                {{ p.get_trang_thai_display }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td data-label="Thao tác">
+
+                                        <div class="ndt-f5-table__actions">
+
+                                            <a class="ndt-f5-button ndt-f5-button--neutral ndt-f5-button--small ndt-room-action"
+                                               href="{% url 'chi_tiet_phong' p.id %}">
+                                                Xem →
+                                            </a>
+
+                                            <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small ndt-room-action"
+                                               href="{% url 'sua_phong' p.id %}">
+                                                Sửa
+                                            </a>
+
+                                            <form class="ndt-room-delete-form"
+                                                  method="post"
+                                                  action="{% url 'xoa_phong' p.id %}"
+                                                  data-room-delete-form
+                                                  data-confirm-title="Xóa phòng {{ p.so_phong }}?"
+                                                  data-confirm-message="Phòng {{ p.so_phong }} sẽ bị xóa khỏi danh sách nếu không có dữ liệu nghiệp vụ liên quan. Thao tác này không thể hoàn tác."
+                                                  data-confirm-label="Xóa phòng">
+
+                                                {% csrf_token %}
+
+                                                <button class="ndt-f5-button ndt-f5-button--danger ndt-f5-button--small ndt-room-action"
+                                                        data-room-delete-trigger
+                                                        type="submit"
+                                                        aria-label="Xóa phòng {{ p.so_phong }}"
+                                                        title="Xóa phòng {{ p.so_phong }}">
+                                                    Xóa
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Phân trang -->
+                {% if trang_phong.has_other_pages %}
+
+                    <nav class="ndt-room-pagination" aria-label="Phân trang danh sách phòng">
+
+                        <span class="ndt-room-pagination__info">
+                            Trang {{ trang_phong.number }} / {{ trang_phong.paginator.num_pages }}
+                            · Tổng {{ tong_ket_qua }} phòng
+                        </span>
+
+                        <div class="ndt-room-pagination__buttons">
+
+                            {% if trang_phong.has_previous %}
+                                <a href="?q={{ tu_khoa|urlencode }}&amp;trang_thai={{ trang_thai|urlencode }}&amp;page={{ trang_phong.previous_page_number }}">
+                                    ← Trước
+                                </a>
+                            {% endif %}
+
+                            {% for so_trang in trang_phong.paginator.page_range %}
+
+                                {% if so_trang == trang_phong.number %}
+
+                                    <span class="is-active" aria-current="page">
+                                        {{ so_trang }}
+                                    </span>
+
+                                {% elif so_trang >= trang_phong.number|add:"-2" and so_trang <= trang_phong.number|add:"2" %}
+
+                                    <a href="?q={{ tu_khoa|urlencode }}&amp;trang_thai={{ trang_thai|urlencode }}&amp;page={{ so_trang }}">
+                                        {{ so_trang }}
+                                    </a>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            {% if trang_phong.has_next %}
+                                <a href="?q={{ tu_khoa|urlencode }}&amp;trang_thai={{ trang_thai|urlencode }}&amp;page={{ trang_phong.next_page_number }}">
+                                    Sau →
+                                </a>
+                            {% endif %}
+
+                        </div>
+
+                    </nav>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="ndt-f5-empty" role="status">
+
+                    <h2 class="ndt-f5-empty__title">
+                        Không tìm thấy phòng
+                    </h2>
+
+                    <p class="ndt-f5-empty__description">
+                        {% if tu_khoa or trang_thai %}
+                            Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.
+                        {% else %}
+                            Chưa có phòng nào trong hệ thống.
+                        {% endif %}
+                    </p>
+
+                    <div class="ndt-f5-empty__action">
+
+                        {% if tu_khoa or trang_thai %}
+
+                            <a class="ndt-f5-button ndt-f5-button--neutral"
+                               href="{% url 'quan_ly_phong' %}">
+                                Đặt lại bộ lọc
+                            </a>
+
+                        {% else %}
+
+                            <a class="ndt-f5-button ndt-f5-button--primary"
+                               href="{% url 'tao_phong' %}">
+                                + Thêm phòng
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
         </section>
 
-        <section class="ndt-room-list-section" aria-labelledby="room-list-title">
-            <div class="ndt-room-list-heading">
-                <div><h2 id="room-list-title">Danh sách phòng</h2><p>{{ phong|length }} kết quả theo điều kiện hiện tại.</p></div>
-                {% if tu_khoa or trang_thai %}<span class="ndt-f5-badge ndt-f5-badge--info">Đang áp dụng bộ lọc</span>{% endif %}
-            </div>
-            {% if phong %}
-            <div class="ndt-f5-table-wrap">
-                <table class="ndt-f5-table ndt-room-table">
-                    <thead><tr><th scope="col">Phòng</th><th scope="col">Cơ sở</th><th scope="col">Loại</th><th scope="col">Tầng</th><th scope="col">Giá thuê</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
-                    <tbody>
-                        {% for p in phong %}
-                        <tr>
-                            <td data-label="Phòng"><strong class="ndt-room-code">P{{ p.so_phong }}</strong></td>
-                            <td data-label="Cơ sở"><strong>{{ p.co_so.ten_co_so }}</strong>{% if p.co_so.quan %}<span class="ndt-room-muted">{{ p.co_so.quan }}</span>{% endif %}</td>
-                            <td data-label="Loại">{{ p.get_loai_phong_display }}</td>
-                            <td data-label="Tầng">{{ p.tang }}</td>
-                            <td data-label="Giá thuê"><strong class="ndt-room-price">{{ p.gia_thue|vnd }} đ</strong></td>
-                            <td data-label="Trạng thái">
-                                {% if p.trang_thai == "trong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Trống</span>
-                                {% elif p.trang_thai == "da_dat" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Đã đặt</span>
-                                {% elif p.trang_thai == "dang_thue" %}<span class="ndt-f5-badge ndt-f5-badge--info">Đang thuê</span>
-                                {% elif p.trang_thai == "bao_tri" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Bảo trì</span>
-                                {% else %}<span class="ndt-f5-badge">{{ p.get_trang_thai_display }}</span>{% endif %}
-                            </td>
-                            <td data-label="Thao tác">
-                                <div class="ndt-f5-table__actions">
-                                    <a class="ndt-f5-button ndt-f5-button--neutral ndt-f5-button--small ndt-room-action" href="{% url 'chi_tiet_phong' p.id %}">Xem</a>
-                                    <a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small ndt-room-action" href="{% url 'sua_phong' p.id %}">Sửa</a>
-                                    <form class="ndt-room-delete-form" method="post" action="{% url 'xoa_phong' p.id %}" data-room-delete-form data-confirm-title="Xóa phòng P{{ p.so_phong }}?" data-confirm-message="Phòng P{{ p.so_phong }} sẽ bị xóa khỏi danh sách nếu không có dữ liệu nghiệp vụ liên quan. Thao tác này không thể hoàn tác." data-confirm-label="Xóa phòng">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--danger ndt-f5-button--small ndt-room-action" data-room-delete-trigger type="submit" aria-label="Xóa phòng P{{ p.so_phong }}" title="Xóa phòng P{{ p.so_phong }}">Xóa</button></form>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="ndt-f5-empty" role="status">
-                <div class="ndt-f5-empty__icon" aria-hidden="true">0</div>
-                <h2 class="ndt-f5-empty__title">Không tìm thấy phòng</h2>
-                <p class="ndt-f5-empty__description">{% if tu_khoa or trang_thai %}Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.{% else %}Chưa có phòng nào trong hệ thống.{% endif %}</p>
-                <div class="ndt-f5-empty__action">{% if tu_khoa or trang_thai %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_phong' %}">Đặt lại bộ lọc</a>{% else %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_phong' %}">+ Thêm phòng</a>{% endif %}</div>
-            </div>
-            {% endif %}
-        </section>
     </div>
+
 </main>
 
-<div class="ndt-f5-dialog" data-ndt-f5-dialog hidden>
+<!-- Hộp thoại xác nhận xóa phòng -->
+<div class="ndt-f5-dialog room-delete-compact"
+     data-ndt-f5-dialog
+     hidden>
+
     <div class="ndt-f5-dialog__backdrop" data-ndt-f5-dialog-cancel></div>
-    <section class="ndt-f5-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="roomDialogTitle" aria-describedby="roomDialogMessage">
-        <p class="ndt-f5-dialog__eyebrow">Xác nhận hậu quả</p>
-        <h2 class="ndt-f5-dialog__title" id="roomDialogTitle" data-ndt-f5-dialog-title></h2>
-        <p class="ndt-f5-dialog__message" id="roomDialogMessage" data-ndt-f5-dialog-message></p>
-        <div class="ndt-f5-dialog__actions"><button class="ndt-f5-button ndt-f5-button--neutral" data-ndt-f5-dialog-cancel type="button">Hủy</button><button class="ndt-f5-button ndt-f5-button--danger" data-ndt-f5-dialog-confirm type="button">Xóa phòng</button></div>
+
+    <section class="ndt-f5-dialog__panel"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="roomDialogTitle"
+             aria-describedby="roomDialogMessage">
+
+        <p class="ndt-f5-dialog__eyebrow">
+            Xác nhận xóa phòng
+        </p>
+
+        <h2 class="ndt-f5-dialog__title"
+            id="roomDialogTitle"
+            data-ndt-f5-dialog-title></h2>
+
+        <p class="ndt-f5-dialog__message"
+           id="roomDialogMessage"
+           data-ndt-f5-dialog-message></p>
+
+        <div class="ndt-f5-dialog__actions">
+
+            <button class="ndt-f5-button ndt-f5-button--neutral"
+                    data-ndt-f5-dialog-cancel
+                    type="button">
+                Hủy
+            </button>
+
+            <button class="ndt-f5-button ndt-f5-button--danger"
+                    data-ndt-f5-dialog-confirm
+                    type="button">
+                Xóa phòng
+            </button>
+
+        </div>
+
     </section>
+
 </div>
+
 <script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
 <script src="{% static 'js/room_management_p6a.js' %}" defer></script>
+
 {% endblock %}

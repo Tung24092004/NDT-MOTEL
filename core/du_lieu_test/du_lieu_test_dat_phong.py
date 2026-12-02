@@ -9,7 +9,8 @@ class Phase5BookingFixture(BusinessFixture):
     def payload(self, people=1):
         data = {'ngay_nhan_phong': str(self.today), 'so_thang_thue': '3', 'so_nguoi_o': str(people),
             'da_dong_y_dieu_khoan': 'on', 'companions-TOTAL_FORMS': str(people - 1),
-            'companions-INITIAL_FORMS': '0', 'companions-MIN_NUM_FORMS': '0', 'companions-MAX_NUM_FORMS': '100'}
+            'companions-INITIAL_FORMS': '0', 'companions-MIN_NUM_FORMS': '0', 'companions-MAX_NUM_FORMS': '100',
+            'quote_monthly_rent': str(self.room.gia_thue), 'quote_deposit': str(self.room.tien_coc_mac_dinh)}
         for index in range(people - 1):
             data.update({f'companions-{index}-ho_ten': f'Companion {index}',
                          f'companions-{index}-cccd': f'{index + 3:012d}'})

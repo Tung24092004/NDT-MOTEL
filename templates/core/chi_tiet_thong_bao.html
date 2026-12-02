@@ -1,26 +1,1538 @@
+
 {% extends "core/base.html" %}
-{% load static %}
+{% load static notification_text %}
+
 {% block title %}Chi tiết thông báo - NDT MOTEL{% endblock %}
 {% block page_title %}Chi tiết thông báo{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">
+
+<style>
+    /* =========================================
+       NDT MOTEL - CHI TIẾT THÔNG BÁO
+       ========================================= */
+
+    .ndt-f5.ndt-notification-management.notification-detail-compact {
+        --nd-primary: #087975;
+        --nd-dark: #103642;
+        --nd-muted: #607986;
+        --nd-border: #d5e3e5;
+        --nd-light: #eaf3f4;
+        --nd-danger: #b83d3d;
+
+        padding: 12px 18px;
+        min-height: 0;
+        background: transparent;
+        color: var(--nd-dark);
+    }
+
+    .notification-detail-compact *,
+    .notification-detail-compact *::before,
+    .notification-detail-compact *::after {
+        box-sizing: border-box;
+    }
+
+    .notification-detail-compact .nd-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    /* =========================================
+       TIÊU ĐỀ TRANG
+       ========================================= */
+
+    .notification-detail-compact .nd-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-title {
+        margin: 0 0 5px;
+        color: var(--nd-dark);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .notification-detail-compact .nd-description {
+        margin: 0;
+        color: var(--nd-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .notification-detail-compact .nd-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================================
+       NÚT THAO TÁC
+       ========================================= */
+
+    .notification-detail-compact .nd-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 39px;
+        padding: 8px 14px;
+        margin: 0;
+        border: 1px solid var(--nd-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--nd-primary);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .notification-detail-compact .nd-button:hover {
+        background: var(--nd-light);
+        border-color: #aacbd0;
+    }
+
+    .notification-detail-compact .nd-button--primary {
+        border-color: var(--nd-primary);
+        background: var(--nd-primary);
+        color: #ffffff;
+    }
+
+    .notification-detail-compact .nd-button--primary:hover {
+        border-color: #056460;
+        background: #056460;
+        color: #ffffff;
+    }
+
+    .notification-detail-compact .nd-button--danger {
+        border-color: #e8cccc;
+        background: #ffffff;
+        color: var(--nd-danger);
+    }
+
+    .notification-detail-compact .nd-button--danger:hover {
+        border-color: #d7a8a8;
+        background: #fff1f1;
+        color: var(--nd-danger);
+    }
+
+    .notification-detail-compact .nd-button[aria-expanded="true"] {
+        border-color: #aacbd0;
+        background: var(--nd-light);
+    }
+
+    .notification-detail-compact .nd-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    /* =========================================
+       BỐ CỤC CHI TIẾT
+       ========================================= */
+
+    .notification-detail-compact .notification-focus {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-grid {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 2.15fr)
+            minmax(275px, 1fr);
+        align-items: start;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .notification-detail-compact .nd-panel {
+        min-width: 0;
+        padding: 20px;
+        margin: 0;
+        border: 1px solid var(--nd-border);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 6px 20px rgba(15, 63, 58, .035);
+    }
+
+    .notification-detail-compact .nd-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0;
+        margin: 0 15px 0 0;
+    }
+
+    .notification-detail-compact .nd-panel-title {
+        margin: 0;
+        color: var(--nd-dark);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    /* =========================================
+       PHÂN LOẠI VÀ TRẠNG THÁI
+       ========================================= */
+
+    .notification-detail-compact .nd-labels {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--nd-muted);
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .notification-detail-compact .nd-status::before {
+        display: block;
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .notification-detail-compact .nd-status--type {
+        color: var(--nd-primary);
+    }
+
+    .notification-detail-compact .nd-status--read {
+        color: #137e6d;
+    }
+
+    .notification-detail-compact .nd-status--unread,
+    .notification-detail-compact .nd-status--important {
+        color: #a87629;
+    }
+
+    .notification-detail-compact .nd-status--urgent {
+        color: var(--nd-danger);
+    }
+
+    .notification-detail-compact .nd-status--normal {
+        color: #607986;
+    }
+
+    /* =========================================
+       NỘI DUNG THÔNG BÁO
+       ========================================= */
+
+    .notification-detail-compact .nd-message-head {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #dce7e9;
+    }
+
+    .notification-detail-compact .nd-message-symbol {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: #e5f2ef;
+        color: var(--nd-primary);
+    }
+
+    .notification-detail-compact .nd-message-symbol .nd-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .notification-detail-compact .nd-message-heading {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .notification-detail-compact .nd-message-title {
+        margin: 7px 0 0;
+        color: var(--nd-dark);
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-detail-compact .nd-content-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--nd-muted);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+
+    .notification-detail-compact .nd-message {
+        min-width: 0;
+        padding: 15px 16px;
+        margin: 0;
+        border: 1px solid #dce7e9;
+        border-radius: 9px;
+        background: #f5f9f9;
+        color: var(--nd-dark);
+        font-size: 15px;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-detail-compact .nd-message p {
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-message p + p {
+        margin-top: 8px;
+    }
+
+    .notification-detail-compact .nd-related {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid #dce7e9;
+    }
+
+    .notification-detail-compact .nd-related-label {
+        color: var(--nd-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    /* =========================================
+       NGƯỜI NHẬN
+       ========================================= */
+
+    .notification-detail-compact .nd-recipient {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 13px;
+        margin: 15px 0 7px;
+        border: 1px solid var(--nd-border);
+        border-radius: 9px;
+        background: #f4f8f8;
+    }
+
+    .notification-detail-compact .nd-avatar {
+        display: grid;
+        place-items: center;
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: #dcefeb;
+        color: var(--nd-primary);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .notification-detail-compact .nd-recipient-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .notification-detail-compact .nd-recipient-name {
+        display: block;
+        margin: 0;
+        color: var(--nd-dark);
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-detail-compact .nd-recipient-role {
+        display: block;
+        margin-top: 4px;
+        color: var(--nd-muted);
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    /* =========================================
+       THÔNG TIN GỬI VÀ ĐỌC
+       ========================================= */
+
+    .notification-detail-compact .nd-facts {
+        display: block;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-fact {
+        display: grid;
+        grid-template-columns:
+            minmax(90px, .85fr)
+            minmax(0, 1.2fr);
+        align-items: start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #dce7e9;
+    }
+
+    .notification-detail-compact .nd-fact:last-child {
+        border-bottom: 0;
+    }
+
+    .notification-detail-compact .nd-fact dt {
+        margin: 0;
+        color: var(--nd-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .notification-detail-compact .nd-fact dd {
+        margin: 0;
+        color: var(--nd-dark);
+        font-size: 13px;
+        font-weight: 700;
+        text-align: right;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       QUẢN LÝ THÔNG BÁO
+       ========================================= */
+
+    .notification-detail-compact .nd-management {
+        padding-top: 16px;
+        margin-top: 10px;
+        border-top: 1px solid #dce7e9;
+    }
+
+    .notification-detail-compact .nd-management-title {
+        margin: 0 0 12px;
+        color: var(--nd-dark);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .notification-detail-compact .nd-management-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-management-actions form {
+        width: 100%;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-management-actions .nd-button {
+        width: 100%;
+        min-height: 40px;
+    }
+
+    /* =========================================
+       BIỂU MẪU CHỈNH SỬA
+       ========================================= */
+
+    .notification-detail-compact
+    .notification-focus__editor {
+        width: 100%;
+        min-width: 0;
+        padding: 18px 20px;
+        margin: 15px 0 0;
+        border: 1px solid var(--nd-border);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 6px 20px rgba(15,63,58,.035);
+    }
+
+    .notification-detail-compact
+    .notification-focus__editor[hidden] {
+        display: none !important;
+    }
+
+    .notification-detail-compact .nd-editor-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 13px;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #dce7e9;
+    }
+
+    .notification-detail-compact .nd-editor-title {
+        margin: 0;
+        color: var(--nd-dark);
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .notification-detail-compact .nd-editor-description {
+        margin: 5px 0 0;
+        color: var(--nd-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .notification-detail-compact .nd-edit-form {
+        display: block;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: start;
+        gap: 13px;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .notification-detail-compact .nd-field--half {
+        grid-column: span 2;
+    }
+
+    .notification-detail-compact .nd-field--full {
+        grid-column: 1 / -1;
+    }
+
+    .notification-detail-compact .nd-label {
+        color: var(--nd-dark);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.5;
+    }
+
+    .notification-detail-compact .nd-required {
+        color: var(--nd-danger);
+    }
+
+    .notification-detail-compact .nd-field .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 11px;
+        margin: 0;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--nd-dark);
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .notification-detail-compact .nd-field textarea.ndt-f5-control {
+        min-height: 105px;
+        resize: vertical;
+    }
+
+    .notification-detail-compact .nd-field .ndt-f5-control:focus {
+        border-color: var(--nd-primary);
+        outline: 2px solid rgba(8, 121, 117, .12);
+    }
+
+    .notification-detail-compact .nd-form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 14px;
+        margin: 0;
+    }
+
+    /* =========================================
+       FOCUS VÀ RESPONSIVE
+       ========================================= */
+
+    .notification-detail-compact a:focus-visible,
+    .notification-detail-compact button:focus-visible {
+        outline: 2px solid var(--nd-primary);
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 1050px) {
+        .notification-detail-compact .nd-grid {
+            grid-template-columns:
+                minmax(0, 1.7fr)
+                minmax(240px, 1fr);
+        }
+
+        .notification-detail-compact .nd-form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .notification-detail-compact .nd-message-title {
+            font-size: 21px;
+        }
+    }
+
+    @media (max-width: 800px) {
+        .ndt-f5.ndt-notification-management.notification-detail-compact {
+            padding: 12px;
+        }
+
+        .notification-detail-compact .nd-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .notification-detail-compact .nd-panel {
+            padding: 16px;
+        }
+
+        .notification-detail-compact .nd-management-actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .notification-detail-compact .nd-management-actions form,
+        .notification-detail-compact .nd-management-actions > button {
+            flex: 1 1 160px;
+            width: auto;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .notification-detail-compact .nd-title {
+            font-size: 24px;
+        }
+
+        .notification-detail-compact .nd-message-title {
+            font-size: 20px;
+        }
+
+        .notification-detail-compact .nd-message-head {
+            align-items: flex-start;
+        }
+
+        .notification-detail-compact .nd-message-symbol {
+            width: 38px;
+            height: 38px;
+        }
+
+        .notification-detail-compact .nd-panel,
+        .notification-detail-compact
+        .notification-focus__editor {
+            padding: 13px;
+        }
+
+        .notification-detail-compact .nd-form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .notification-detail-compact .nd-field--half,
+        .notification-detail-compact .nd-field--full {
+            grid-column: 1 / -1;
+        }
+
+        .notification-detail-compact .nd-labels {
+            gap: 9px;
+        }
+
+        .notification-detail-compact .nd-related {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @media print {
+        .notification-detail-compact .nd-management,
+        .notification-detail-compact .nd-back,
+        .notification-detail-compact
+        .notification-focus__editor {
+            display: none !important;
+        }
+
+        .notification-detail-compact .nd-panel {
+            box-shadow: none;
+        }
+    }
+</style>
+
+{% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-notification-management" data-notification-screen="admin-manage-detail"><div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-    <header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Quản trị / Thông báo / #{{ thong_bao.id }}</p><h1 class="ndt-f5-page-header__title">{{ thong_bao.tieu_de }}</h1><p class="ndt-f5-page-header__description">Tạo lúc {{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }} · {{ thong_bao.get_loai_display }}</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_thong_bao' %}">Về danh sách</a></div></header>
-    <section class="notification-overview" aria-label="Tổng quan thông báo"><div><p class="ndt-f5-eyebrow">Người nhận</p><h2>{% if thong_bao.nguoi_thue %}{{ thong_bao.nguoi_thue.ho_ten }}{% elif thong_bao.nguoi_nhan_user %}{{ thong_bao.nguoi_nhan_user.username }}{% else %}Chưa gắn người nhận{% endif %}</h2><p>{% if thong_bao.nguoi_thue %}Người thuê{% elif thong_bao.nguoi_nhan_user %}Tài khoản Admin{% else %}Thông báo hệ thống{% endif %}</p></div><div class="notification-badges"><span class="ndt-f5-badge ndt-f5-badge--info">{{ thong_bao.get_loai_display }}</span>{% include 'core/partials/notification_priority_badge.html' with notice=thong_bao %}{% include 'core/partials/notification_status_badge.html' with notice=thong_bao %}</div></section>
-    <div class="notification-detail-layout"><div class="notification-detail-main">
-        <section class="ndt-f5-panel"><p class="ndt-f5-eyebrow">Nội dung</p><h2 class="notification-panel-heading">Thông báo đã gửi</h2><div class="notification-message">{{ thong_bao.noi_dung|linebreaksbr }}</div>{% if thong_bao.url_lien_ket %}<p class="notification-related"><a class="ndt-f5-button ndt-f5-button--secondary" href="{{ thong_bao.url_lien_ket }}">Mở nội dung liên quan</a></p>{% endif %}</section>
-        <section class="ndt-f5-form-section"><h2 class="ndt-f5-form-section__title">Cập nhật nội dung</h2><form class="ndt-f5-stack" method="post" action="{% url 'xu_ly_thong_bao' thong_bao.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="cap_nhat"><div class="ndt-f5-form-grid">
-            <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="edit-notification-title">Tiêu đề <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="edit-notification-title" type="text" name="tieu_de" maxlength="200" value="{{ thong_bao.tieu_de }}" required></div>
-            <div class="ndt-f5-field"><label class="ndt-f5-label" for="edit-notification-type">Loại <span class="ndt-f5-required">*</span></label><select class="ndt-f5-control" id="edit-notification-type" name="loai" required><option value="dat_phong" {% if thong_bao.loai == 'dat_phong' %}selected{% endif %}>Đặt phòng</option><option value="hop_dong" {% if thong_bao.loai == 'hop_dong' %}selected{% endif %}>Hợp đồng</option><option value="thanh_toan" {% if thong_bao.loai == 'thanh_toan' %}selected{% endif %}>Thanh toán</option><option value="bao_tri" {% if thong_bao.loai == 'bao_tri' %}selected{% endif %}>Bảo trì</option><option value="chinh_sach" {% if thong_bao.loai == 'chinh_sach' %}selected{% endif %}>Chính sách hỗ trợ</option><option value="smart_room" {% if thong_bao.loai == 'smart_room' %}selected{% endif %}>Smart Room</option><option value="he_thong" {% if thong_bao.loai == 'he_thong' %}selected{% endif %}>Hệ thống</option></select></div>
-            <div class="ndt-f5-field"><label class="ndt-f5-label" for="edit-notification-priority">Mức độ <span class="ndt-f5-required">*</span></label><select class="ndt-f5-control" id="edit-notification-priority" name="muc_do" required><option value="binh_thuong" {% if thong_bao.muc_do == 'binh_thuong' %}selected{% endif %}>Bình thường</option><option value="quan_trong" {% if thong_bao.muc_do == 'quan_trong' %}selected{% endif %}>Quan trọng</option><option value="khancap" {% if thong_bao.muc_do == 'khancap' %}selected{% endif %}>Khẩn cấp</option></select></div>
-            <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="edit-notification-content">Nội dung <span class="ndt-f5-required">*</span></label><textarea class="ndt-f5-control" id="edit-notification-content" name="noi_dung" rows="7" required>{{ thong_bao.noi_dung }}</textarea></div>
-        </div><div class="ndt-f5-actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thay đổi</button></div></form></section>
-    </div><aside class="notification-detail-side"><section class="ndt-f5-panel"><p class="ndt-f5-eyebrow">Tình trạng</p><h2 class="notification-panel-heading">{% if thong_bao.da_doc %}Đã đọc{% else %}Chưa đọc{% endif %}</h2><dl class="notification-facts"><div><dt>Ngày tạo</dt><dd>{{ thong_bao.ngay_tao|date:'d/m/Y H:i' }}</dd></div>{% if thong_bao.ngay_doc %}<div><dt>Ngày đọc</dt><dd>{{ thong_bao.ngay_doc|date:'d/m/Y H:i' }}</dd></div>{% endif %}<div><dt>Loại</dt><dd>{{ thong_bao.get_loai_display }}</dd></div><div><dt>Mức độ</dt><dd>{{ thong_bao.get_muc_do_display }}</dd></div></dl><div class="notification-side-actions">
-        {% if thong_bao.da_doc %}<form method="post" action="{% url 'xu_ly_thong_bao' thong_bao.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="chua_doc"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Đánh dấu chưa đọc</button></form>{% else %}<form method="post" action="{% url 'xu_ly_thong_bao' thong_bao.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="da_doc"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Đánh dấu đã đọc</button></form>{% endif %}
-        <form method="post" action="{% url 'xu_ly_thong_bao' thong_bao.id %}" data-notification-confirm data-dialog-title="Xóa thông báo?" data-dialog-message="Thông báo #{{ thong_bao.id }} sẽ bị xóa vĩnh viễn và không thể khôi phục." data-dialog-confirm-label="Xóa thông báo">{% csrf_token %}<input type="hidden" name="hanh_dong" value="xoa"><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Xóa thông báo</button></form>
-    </div></section></aside></div>
-</div></main>
+
+<main class="ndt-f5 ndt-f5-page ndt-notification-management notification-detail-compact"
+      data-notification-screen="admin-manage-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full nd-container">
+
+        <!-- =====================================
+             TIÊU ĐỀ TRANG
+             ===================================== -->
+
+        <header class="nd-header">
+
+            <div>
+
+                <h1 class="nd-title">
+                    Chi tiết thông báo
+                </h1>
+
+                <p class="nd-description">
+                    Xem nội dung, người nhận và quản lý thông báo.
+                </p>
+
+            </div>
+
+            <a class="ndt-f5-button nd-button nd-back"
+               href="{% url 'quan_ly_thong_bao' %}">
+
+                <svg class="nd-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+
+                </svg>
+
+                Quay lại danh sách
+
+            </a>
+
+        </header>
+
+        <div class="notification-focus">
+
+            <div class="nd-grid">
+
+                <!-- =================================
+                     NỘI DUNG THÔNG BÁO
+                     ================================= -->
+
+                <article class="nd-panel"
+                         aria-labelledby="notification-content-title">
+
+                    <div class="nd-message-head">
+
+                        <span class="nd-message-symbol">
+
+                            {% if thong_bao.loai == 'thanh_toan' %}
+
+                                <svg class="nd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <rect x="3" y="5"
+                                          width="18" height="14" rx="3"/>
+
+                                    <path d="M3 10h18M7 15h4"/>
+
+                                </svg>
+
+                            {% elif thong_bao.loai == 'hop_dong' %}
+
+                                <svg class="nd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <rect x="5" y="3"
+                                          width="14" height="18" rx="2"/>
+
+                                    <path d="M9 8h6M9 12h6M9 16h4"/>
+
+                                </svg>
+
+                            {% else %}
+
+                                <svg class="nd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
+                                </svg>
+
+                            {% endif %}
+
+                        </span>
+
+                        <div class="nd-message-heading">
+
+                            <div class="nd-labels">
+
+                                <span class="nd-status nd-status--type">
+
+                                    {{ thong_bao.get_loai_display }}
+
+                                </span>
+
+                                {% if thong_bao.muc_do == 'khancap' %}
+
+                                    <span class="nd-status nd-status--urgent">
+
+                                        {{ thong_bao.get_muc_do_display }}
+
+                                    </span>
+
+                                {% elif thong_bao.muc_do == 'quan_trong' %}
+
+                                    <span class="nd-status nd-status--important">
+
+                                        {{ thong_bao.get_muc_do_display }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nd-status nd-status--normal">
+
+                                        {{ thong_bao.get_muc_do_display }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <h2 class="nd-message-title"
+                                id="notification-content-title">
+
+                                {{ thong_bao.tieu_de|sua_loi_tieng_viet }}
+
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                    <span class="nd-content-label">
+                        Nội dung thông báo
+                    </span>
+
+                    <div class="nd-message">
+
+                        {{ thong_bao.noi_dung|sua_loi_tieng_viet|linebreaksbr }}
+
+                    </div>
+
+                    <!-- LIÊN KẾT NGHIỆP VỤ -->
+
+                    {% if thong_bao.url_lien_ket %}
+
+                    <div class="nd-related">
+
+                        <span class="nd-related-label">
+
+                            Nội dung nghiệp vụ liên quan
+
+                        </span>
+
+                        <a class="ndt-f5-button nd-button nd-button--primary"
+                           href="{{ thong_bao.url_lien_ket }}">
+
+                            {% if thong_bao.loai == 'hop_dong' %}
+
+                                Xem hợp đồng
+
+                            {% elif thong_bao.loai == 'thanh_toan' %}
+
+                                Xem thanh toán
+
+                            {% elif thong_bao.loai == 'dat_phong' %}
+
+                                Xem đặt phòng
+
+                            {% elif thong_bao.loai == 'bao_tri' %}
+
+                                Xem nội dung hỗ trợ
+
+                            {% elif thong_bao.loai == 'smart_room' %}
+
+                                Xem Ra vào &amp; Face ID
+
+                            {% else %}
+
+                                Xem nội dung liên quan
+
+                            {% endif %}
+
+                            <svg class="nd-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                            </svg>
+
+                        </a>
+
+                    </div>
+
+                    {% endif %}
+
+                </article>
+
+                <!-- =================================
+                     THÔNG TIN VÀ QUẢN LÝ
+                     ================================= -->
+
+                <aside class="nd-panel"
+                       aria-labelledby="notification-recipient-title">
+
+                    <div class="nd-panel-header">
+
+                        <h2 class="nd-panel-title"
+                            id="notification-recipient-title">
+
+                            Thông tin gửi
+
+                        </h2>
+
+                    </div>
+
+                    <!-- NGƯỜI NHẬN -->
+
+                    <div class="nd-recipient">
+
+                        <span class="nd-avatar"
+                              aria-hidden="true">
+
+                            {% if thong_bao.nguoi_thue %}
+
+                                {{ thong_bao.nguoi_thue.ho_ten|slice:":1"|upper }}
+
+                            {% elif thong_bao.nguoi_nhan_user %}
+
+                                {{ thong_bao.nguoi_nhan_user.username|slice:":1"|upper }}
+
+                            {% else %}
+
+                                H
+
+                            {% endif %}
+
+                        </span>
+
+                        <div class="nd-recipient-info">
+
+                            <strong class="nd-recipient-name">
+
+                                {% if thong_bao.nguoi_thue %}
+
+                                    {{ thong_bao.nguoi_thue.ho_ten }}
+
+                                {% elif thong_bao.nguoi_nhan_user %}
+
+                                    {{ thong_bao.nguoi_nhan_user.username }}
+
+                                {% else %}
+
+                                    Thông báo hệ thống
+
+                                {% endif %}
+
+                            </strong>
+
+                            <span class="nd-recipient-role">
+
+                                {% if thong_bao.nguoi_thue %}
+
+                                    Người thuê
+
+                                {% elif thong_bao.nguoi_nhan_user %}
+
+                                    Tài khoản Admin
+
+                                {% else %}
+
+                                    Hệ thống
+
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- THỜI GIAN VÀ TRẠNG THÁI -->
+
+                    <dl class="nd-facts">
+
+                        <div class="nd-fact">
+
+                            <dt>Thời gian gửi</dt>
+
+                            <dd>
+
+                                {{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }}
+
+                            </dd>
+
+                        </div>
+
+                        <div class="nd-fact">
+
+                            <dt>Trạng thái</dt>
+
+                            <dd>
+
+                                {% if thong_bao.da_doc %}
+
+                                    <span class="nd-status nd-status--read">
+
+                                        Đã đọc
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nd-status nd-status--unread">
+
+                                        Chưa đọc
+
+                                    </span>
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                        {% if thong_bao.da_doc and thong_bao.ngay_doc %}
+
+                        <div class="nd-fact">
+
+                            <dt>Thời gian đọc</dt>
+
+                            <dd>
+
+                                {{ thong_bao.ngay_doc|date:'H:i, d/m/Y' }}
+
+                            </dd>
+
+                        </div>
+
+                        {% endif %}
+
+                    </dl>
+
+                    <!-- THAO TÁC QUẢN LÝ -->
+
+                    <section class="nd-management">
+
+                        <h3 class="nd-management-title">
+
+                            Quản lý thông báo
+
+                        </h3>
+
+                        <div class="nd-management-actions">
+
+                            <!-- CHỈNH SỬA -->
+
+                            <button class="ndt-f5-button nd-button"
+                                    type="button"
+                                    id="notification-edit-toggle"
+                                    aria-expanded="false"
+                                    aria-controls="notification-edit-panel">
+
+                                <svg class="nd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15v5Z"/>
+
+                                </svg>
+
+                                <span id="notification-edit-label">
+
+                                    Chỉnh sửa thông báo
+
+                                </span>
+
+                            </button>
+
+                            <!-- ĐÁNH DẤU ĐÃ ĐỌC / CHƯA ĐỌC -->
+
+                            <form method="post"
+                                  action="{% url 'xu_ly_thong_bao' thong_bao.id %}">
+
+                                {% csrf_token %}
+
+                                {% if thong_bao.da_doc %}
+
+                                    <input type="hidden"
+                                           name="hanh_dong"
+                                           value="chua_doc">
+
+                                {% else %}
+
+                                    <input type="hidden"
+                                           name="hanh_dong"
+                                           value="da_doc">
+
+                                {% endif %}
+
+                                <button class="ndt-f5-button nd-button"
+                                        type="submit">
+
+                                    <svg class="nd-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <rect x="3" y="5"
+                                              width="18" height="14" rx="2"/>
+
+                                        <path d="m3 7 9 6 9-6"/>
+
+                                    </svg>
+
+                                    {% if thong_bao.da_doc %}
+
+                                        Đánh dấu chưa đọc
+
+                                    {% else %}
+
+                                        Đánh dấu đã đọc
+
+                                    {% endif %}
+
+                                </button>
+
+                            </form>
+
+                            <!-- XÓA THÔNG BÁO -->
+
+                            <form method="post"
+                                  action="{% url 'xu_ly_thong_bao' thong_bao.id %}"
+                                  data-notification-confirm
+                                  data-dialog-title="Xóa thông báo?"
+                                  data-dialog-message="Thông báo này sẽ bị xóa vĩnh viễn và không thể khôi phục."
+                                  data-dialog-confirm-label="Xóa thông báo">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="hanh_dong"
+                                       value="xoa">
+
+                                <button class="ndt-f5-button nd-button nd-button--danger"
+                                        type="submit">
+
+                                    <svg class="nd-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M4 7h16M9 7V4h6v3"/>
+                                        <path d="m6 7 1 13h10l1-13M10 10v7M14 10v7"/>
+
+                                    </svg>
+
+                                    Xóa thông báo
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </section>
+
+                </aside>
+
+            </div>
+
+            <!-- =====================================
+                 BIỂU MẪU CHỈNH SỬA
+                 ===================================== -->
+
+            <section class="notification-focus__editor"
+                     id="notification-edit-panel"
+                     aria-labelledby="notification-editor-title"
+                     hidden>
+
+                <div class="nd-editor-header">
+
+                    <div>
+
+                        <h2 class="nd-editor-title"
+                            id="notification-editor-title">
+
+                            Chỉnh sửa thông báo
+
+                        </h2>
+
+                        <p class="nd-editor-description">
+
+                            Cập nhật tiêu đề, phân loại và nội dung thông báo.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <form class="ndt-f5-stack nd-edit-form"
+                      method="post"
+                      action="{% url 'xu_ly_thong_bao' thong_bao.id %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="hanh_dong"
+                           value="cap_nhat">
+
+                    <div class="nd-form-grid">
+
+                        <!-- TIÊU ĐỀ -->
+
+                        <div class="ndt-f5-field nd-field nd-field--half">
+
+                            <label class="nd-label"
+                                   for="edit-notification-title">
+
+                                Tiêu đề
+
+                                <span class="nd-required">*</span>
+
+                            </label>
+
+                            <input class="ndt-f5-control"
+                                   id="edit-notification-title"
+                                   type="text"
+                                   name="tieu_de"
+                                   maxlength="200"
+                                   value="{{ thong_bao.tieu_de }}"
+                                   required>
+
+                        </div>
+
+                        <!-- LOẠI THÔNG BÁO -->
+
+                        <div class="ndt-f5-field nd-field">
+
+                            <label class="nd-label"
+                                   for="edit-notification-type">
+
+                                Loại thông báo
+
+                                <span class="nd-required">*</span>
+
+                            </label>
+
+                            <select class="ndt-f5-control"
+                                    id="edit-notification-type"
+                                    name="loai"
+                                    required>
+
+                                <option value="dat_phong"
+                                    {% if thong_bao.loai == 'dat_phong' %}selected{% endif %}>
+
+                                    Đặt phòng
+
+                                </option>
+
+                                <option value="hop_dong"
+                                    {% if thong_bao.loai == 'hop_dong' %}selected{% endif %}>
+
+                                    Hợp đồng
+
+                                </option>
+
+                                <option value="thanh_toan"
+                                    {% if thong_bao.loai == 'thanh_toan' %}selected{% endif %}>
+
+                                    Thanh toán
+
+                                </option>
+
+                                <option value="bao_tri"
+                                    {% if thong_bao.loai == 'bao_tri' %}selected{% endif %}>
+
+                                    Bảo trì
+
+                                </option>
+
+                                <option value="chinh_sach"
+                                    {% if thong_bao.loai == 'chinh_sach' %}selected{% endif %}>
+
+                                    Chính sách hỗ trợ
+
+                                </option>
+
+                                <option value="smart_room"
+                                    {% if thong_bao.loai == 'smart_room' %}selected{% endif %}>
+
+                                    Smart Room
+
+                                </option>
+
+                                <option value="he_thong"
+                                    {% if thong_bao.loai == 'he_thong' %}selected{% endif %}>
+
+                                    Hệ thống
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- MỨC ĐỘ -->
+
+                        <div class="ndt-f5-field nd-field">
+
+                            <label class="nd-label"
+                                   for="edit-notification-priority">
+
+                                Mức độ
+
+                                <span class="nd-required">*</span>
+
+                            </label>
+
+                            <select class="ndt-f5-control"
+                                    id="edit-notification-priority"
+                                    name="muc_do"
+                                    required>
+
+                                <option value="binh_thuong"
+                                    {% if thong_bao.muc_do == 'binh_thuong' %}selected{% endif %}>
+
+                                    Bình thường
+
+                                </option>
+
+                                <option value="quan_trong"
+                                    {% if thong_bao.muc_do == 'quan_trong' %}selected{% endif %}>
+
+                                    Quan trọng
+
+                                </option>
+
+                                <option value="khancap"
+                                    {% if thong_bao.muc_do == 'khancap' %}selected{% endif %}>
+
+                                    Khẩn cấp
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- NỘI DUNG -->
+
+                        <div class="ndt-f5-field nd-field nd-field--full">
+
+                            <label class="nd-label"
+                                   for="edit-notification-content">
+
+                                Nội dung
+
+                                <span class="nd-required">*</span>
+
+                            </label>
+
+                            <textarea class="ndt-f5-control"
+                                      id="edit-notification-content"
+                                      name="noi_dung"
+                                      rows="4"
+                                      required>{{ thong_bao.noi_dung }}</textarea>
+
+                        </div>
+
+                    </div>
+
+                    <!-- THAO TÁC LƯU -->
+
+                    <div class="ndt-f5-actions nd-form-actions">
+
+                        <button class="ndt-f5-button nd-button"
+                                type="button"
+                                id="notification-edit-cancel">
+
+                            Hủy
+
+                        </button>
+
+                        <button class="ndt-f5-button nd-button nd-button--primary"
+                                type="submit">
+
+                            <svg class="nd-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="m5 12 4 4L19 6"/>
+
+                            </svg>
+
+                            Lưu thay đổi
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
 {% include 'core/foundation/p5_dialog_root.html' %}
-<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
-<script src="{% static 'js/notification_management_p6f.js' %}" defer></script>
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}"
+        defer></script>
+
+<script src="{% static 'js/notification_management_p6f.js' %}"
+        defer></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const toggle = document.getElementById(
+        "notification-edit-toggle"
+    );
+
+    const panel = document.getElementById(
+        "notification-edit-panel"
+    );
+
+    const cancel = document.getElementById(
+        "notification-edit-cancel"
+    );
+
+    const label = document.getElementById(
+        "notification-edit-label"
+    );
+
+    if (!toggle || !panel || !label) {
+        return;
+    }
+
+    function openEditor() {
+
+        panel.hidden = false;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            "true"
+        );
+
+        label.textContent = "Đóng chỉnh sửa";
+
+        window.requestAnimationFrame(function () {
+
+            panel.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+
+        });
+    }
+
+    function closeEditor() {
+
+        panel.hidden = true;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        label.textContent = "Chỉnh sửa thông báo";
+
+        toggle.focus({
+            preventScroll: true
+        });
+    }
+
+    toggle.addEventListener("click", function () {
+
+        if (panel.hidden) {
+
+            openEditor();
+
+        } else {
+
+            closeEditor();
+
+        }
+
+    });
+
+    if (cancel) {
+
+        cancel.addEventListener(
+            "click",
+            closeEditor
+        );
+
+    }
+
+    if (panel.querySelector(".errorlist, [aria-invalid='true']")) {
+
+        openEditor();
+
+    }
+
+});
+</script>
+
 {% endblock %}

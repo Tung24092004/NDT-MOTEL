@@ -12,6 +12,7 @@ from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
 from core.models import (
     CoSo,
     DatPhong,
+    FaceProfile,
     HopDong,
     LichSuRaVao,
     NguoiOCungPhong,
@@ -29,6 +30,12 @@ class TenantAccessStatusHistoryContractTests(SimpleTestCase):
         cls.template = (
             root / "templates/core/quyen_va_lich_su_ra_vao_cua_toi.html"
         ).read_text(encoding="utf-8")
+        cls.permission_status = (
+            root / "templates/core/partials/tenant_smart_status.html"
+        ).read_text(encoding="utf-8")
+        cls.permission_component = (
+            root / "templates/core/partials/tenant_permission_status.html"
+        ).read_text(encoding="utf-8")
         cls.css = (
             root / "static/css/tenant_access_history_post_p6.css"
         ).read_text(encoding="utf-8")
@@ -36,6 +43,8 @@ class TenantAccessStatusHistoryContractTests(SimpleTestCase):
         cls.tenant_base = (
             root / "templates/core/tenant_base.html"
         ).read_text(encoding="utf-8")
+        cls.face_detail = (root / "templates/core/tenant_face_detail.html").read_text(encoding="utf-8")
+        cls.camera_js = (root / "static/js/smart_room_p6h.js").read_text(encoding="utf-8")
 
     def test_route_resolves_to_owner_scoped_read_model(self):
         match = resolve(reverse("quyen_va_lich_su_ra_vao_cua_toi"))
@@ -57,13 +66,47 @@ class TenantAccessStatusHistoryContractTests(SimpleTestCase):
         self.assertNotIn("chi_tiet_quyen_ra_vao", self.template)
         self.assertNotIn("chi_tiet_lich_su_ra_vao", self.template)
 
+    def test_permission_status_panel_uses_existing_read_only_state_data(self):
+        self.assertIn("tenant_permission_status.html", self.permission_status)
+        for token in (
+            "Quyền ra vào",
+            "tenant_smart.effective_rights",
+            "tenant_smart.right.get_trang_thai_display",
+            "tenant_smart.evaluation.ly_do",
+            "Chưa có quyền ra vào được ghi nhận",
+            "Quyền truy cập sẽ hiển thị tại đây khi được cấp.",
+            "Liên hệ quản lý nếu bạn cần hỗ trợ.",
+        ):
+            self.assertIn(token, self.permission_component)
+        self.assertNotIn('method="post"', self.permission_component.lower())
+
     def test_assets_and_navigation_are_isolated(self):
         self.assertIn(".ndt-f5.ndt-tenant-access-read-model", self.css)
         self.assertNotIn("!important", self.css)
         self.assertNotIn("url(", self.css)
-        route_token = "{% url 'quyen_va_lich_su_ra_vao_cua_toi' %}"
+        route_token = "{% url 'tenant_smart_room_permissions' %}"
         self.assertIn(route_token, self.base)
-        self.assertIn(route_token, self.tenant_base)
+        self.assertIn('data-panel-id="tenant-smart"', self.base)
+        self.assertIn('{% extends "core/base.html" %}', self.tenant_base)
+        flyout = self.base.split('data-panel-id="tenant-smart"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('<strong>Quyền ra vào</strong>', flyout)
+        self.assertNotIn('<strong>Tổng quan</strong>', flyout)
+        self.assertNotIn('<strong>Ra vào &amp; Face ID</strong>', flyout)
+        self.assertIn('<strong>Face ID</strong>', flyout)
+        self.assertIn("{% url 'tenant_smart_room_face_id' %}", flyout)
+        self.assertNotIn('của tôi', flyout)
+
+    def test_tenant_camera_contract_preserves_consent_and_payload(self):
+        self.assertIn('data-camera-toggle-mode', self.face_detail)
+        self.assertIn('data-camera-submit', self.face_detail)
+        self.assertIn('face_id_dang_ky', self.face_detail)
+        self.assertIn("{% if fp.trang_thai == 'da_xac_thuc' %}", self.face_detail)
+        self.assertIn("Chụp và cập nhật ảnh", self.face_detail)
+        self.assertIn("Chụp và đăng ký Face ID", self.face_detail)
+        self.assertIn('payload.append("image",', self.camera_js)
+        self.assertIn('payload.append("dong_y_du_lieu_khuon_mat", "1")', self.camera_js)
+        self.assertIn('activeStream.getTracks().forEach', self.camera_js)
+        self.assertIn('video.srcObject = null', self.camera_js)
 
 
 class TenantAccessStatusHistoryIntegrationTests(BusinessFixture):
@@ -161,6 +204,74 @@ class TenantAccessStatusHistoryIntegrationTests(BusinessFixture):
         self.client.force_login(self.user)
         self.assertEqual(self.client.post(self.url, {}).status_code, 405)
 
+    def test_face_readiness_and_access_are_separate(self):
+        self.client.force_login(self.user)
+        fp = FaceProfile.objects.create(nguoi_thue=self.tenant, loai_chu_the="nguoi_thue", trang_thai="da_xac_thuc", anh_dai_dien="face_profiles/test.jpg", face_encoding="[" + ", ".join(["0.1"] * 128) + "]", dong_y_du_lieu_khuon_mat=True)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Ra vào &amp; Face ID')
+        self.assertContains(response, self.room.so_phong)
+        self.assertContains(response, self.room.co_so.ten_co_so)
+        self.assertContains(response, self.today.strftime('%d/%m/%Y'))
+        self.assertContains(response, 'Quyền ra vào')
+        self.assertNotContains(response, 'Các quyền ra vào khác')
+        self.assertContains(response, 'Lịch sử ra vào')
+        self.assertNotContains(response, 'Face ID của tôi')
+        self.assertContains(response, "Đang có hiệu lực")
+        self.assertContains(response, "Sẵn sàng sử dụng")
+        fp.dong_y_du_lieu_khuon_mat = False
+        fp.save()
+        for url in (self.url, reverse("chi_tiet_face_profile", args=[fp.pk])):
+            response = self.client.get(url)
+            self.assertContains(response, "Đang có hiệu lực")
+            self.assertContains(response, "Cần hoàn tất thiết lập")
+            self.assertNotContains(response, "Sẵn sàng sử dụng")
+            if url != self.url:
+                self.assertContains(response, 'href="' + self.url + '">← Quay lại</a>')
+                for label in ("Ảnh nhận diện Face ID", "Phòng hiện tại", "Đồng ý dữ liệu", "Chưa ghi nhận", "Cập nhật", "Hướng dẫn"):
+                    self.assertContains(response, label)
+                self.assertContains(response, 'data-camera-toggle-mode')
+                self.assertContains(response, reverse("face_id_dang_ky", args=[fp.pk]))
+                self.assertContains(response, 'data-camera-start')
+                self.assertContains(response, 'data-camera-submit')
+                self.assertContains(response, 'Bạn cần đồng ý trước khi mở camera hoặc lưu ảnh mới.')
+                self.assertContains(response, 'Chụp và cập nhật ảnh')
+                self.assertNotContains(response, 'data-camera-stop')
+            else:
+                self.assertContains(response, 'Hoàn tất thiết lập Face ID')
+        fp.trang_thai = "bi_vo_hieu"
+        fp.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Không khả dụng")
+        self.assertNotContains(response, "Sẵn sàng sử dụng")
+        self.assertNotContains(response, "Hoàn tất thiết lập Face ID</a>")
+
+    def test_setup_and_no_current_contract(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertContains(response, "Chưa đăng ký")
+        self.assertContains(response, "Thiết lập Face ID")
+        self.assertNotContains(response, 'href="' + reverse("tai_khoan") + '">Quay lại</a>')
+        self.own_contract.trang_thai = "da_ket_thuc"
+        self.own_contract.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Chưa có hiệu lực")
+        self.assertNotContains(response, ">Thiết lập Face ID</a>")
+
+    def test_history_empty_states_and_new_face_wording(self):
+        self.client.force_login(self.user)
+        filtered = self.client.get(self.url, {"loai": "ra"})
+        self.assertContains(filtered, "Không tìm thấy lượt ra vào phù hợp")
+        self.assertNotContains(filtered, "Chưa có lịch sử ra vào")
+        self.own_history.delete()
+        empty = self.client.get(self.url)
+        self.assertContains(empty, "Chưa có lịch sử ra vào")
+        self.assertNotContains(empty, "Không tìm thấy lượt ra vào phù hợp")
+        fp = FaceProfile.objects.create(nguoi_thue=self.tenant, loai_chu_the="nguoi_thue")
+        detail = self.client.get(reverse("chi_tiet_face_profile", args=[fp.pk]))
+        self.assertContains(detail, "Chụp và đăng ký Face ID")
+        self.assertContains(detail, "data-camera-start")
+        self.assertNotContains(detail, "Chụp và cập nhật ảnh")
+
     def test_tenant_sees_only_own_right_and_own_history(self):
         self.client.force_login(self.user)
         before = (
@@ -173,7 +284,8 @@ class TenantAccessStatusHistoryIntegrationTests(BusinessFixture):
         self.assertEqual(response.context["tong_quyen"], 1)
         self.assertEqual(response.context["quyen_hieu_luc"], 1)
         self.assertEqual(response.context["tong_lich_su"], 1)
-        self.assertContains(response, "OWN-EVENT")
+        self.assertNotContains(response, "OWN-EVENT")
+        self.assertEqual([event.pk for event in response.context["lich_su"]], [self.own_history.pk])
         self.assertNotContains(response, "COMPANION-EVENT")
         self.assertNotContains(response, "PRIVATE COMPANION")
         self.assertNotContains(response, "FOREIGN-EVENT-SECRET")
@@ -206,7 +318,8 @@ class TenantAccessStatusHistoryIntegrationTests(BusinessFixture):
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["page_obj"].paginator.count, 1)
-        self.assertContains(response, "OWN-EVENT")
+        self.assertNotContains(response, "OWN-EVENT")
+        self.assertEqual([event.pk for event in response.context["lich_su"]], [self.own_history.pk])
         self.assertNotIn("page=", response.context["query_string"])
         self.assertIn("nguon=camera", response.context["query_string"])
 
@@ -229,7 +342,7 @@ class TenantAccessStatusHistoryIntegrationTests(BusinessFixture):
             response.context["danh_sach_quyen"][0].danh_gia_hieu_luc.du_dieu_kien
         )
         self.assertContains(response, "Bị thu hồi")
-        self.assertContains(response, "Không còn hiệu lực")
+        self.assertContains(response, "Không có hiệu lực hiện tại")
         self.assertEqual(response.context["tong_lich_su"], 1)
 
     def test_history_is_paginated_twenty_per_page(self):
@@ -252,6 +365,45 @@ class TenantAccessStatusHistoryIntegrationTests(BusinessFixture):
         self.assertEqual(len(first.context["lich_su"]), 20)
         self.assertEqual(second.context["page_obj"].number, 2)
         self.assertEqual(len(second.context["lich_su"]), 2)
+
+    def test_history_filter_labels_and_rooms_follow_own_history(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'id="access-room"')
+        self.assertNotContains(response, 'name="trang_thai"')
+        for label in ('Loại lượt', 'Trạng thái lượt', 'Cách ghi nhận', 'Lọc kết quả', 'Xóa bộ lọc'):
+            self.assertContains(response, label)
+        for label in ('Tất cả phòng của tôi', 'Nguồn ghi nhận', 'Áp dụng bộ lọc', 'Đặt lại'):
+            self.assertNotContains(response, label)
+        self.assertContains(response, 'ndt-f5-button--secondary" href="' + self.url + '">Xóa bộ lọc</a>')
+        other_room = Phong.objects.create(co_so=self.foreign_facility, so_phong='OWN-SECOND', gia_thue=Decimal('2500000'), dien_tich=24, so_nguoi_toi_da=2)
+        LichSuRaVao.objects.create(phong=other_room, nguoi_thue=self.tenant, loai_su_kien='ra', nguon='ma_pin', ket_qua='tu_choi', thoi_diem=timezone.now())
+        response = self.client.get(self.url, {'phong': other_room.pk, 'nguon': 'ma_pin', 'ket_qua': 'tu_choi'})
+        self.assertContains(response, 'id="access-room"')
+        self.assertContains(response, 'Tất cả phòng')
+        self.assertContains(response, 'OWN-SECOND')
+        self.assertEqual(response.context['page_obj'].paginator.count, 1)
+        self.assertNotContains(response, 'OWN-EVENT')
+        self.assertEqual(self.client.get(self.url).context['page_obj'].paginator.count, 2)
+
+    def test_date_filter_and_pagination_query(self):
+        self.client.force_login(self.user)
+        for index in range(21):
+            LichSuRaVao.objects.create(phong=self.room, nguoi_thue=self.tenant, loai_su_kien='vao', nguon='camera', ket_qua='cho_phep', thoi_diem=timezone.now())
+        response = self.client.get(self.url, {'loai': 'vao', 'tu_ngay': self.today.isoformat()})
+        self.assertEqual(response.context['page_obj'].paginator.count, 22)
+        self.assertContains(response, 'loai=vao')
+        self.assertContains(response, 'tu_ngay=' + self.today.isoformat())
+        excluded = self.client.get(self.url, {'den_ngay': (self.today - timedelta(days=1)).isoformat()})
+        self.assertContains(excluded, 'Không tìm thấy lượt ra vào phù hợp')
+
+    def test_multiple_current_rights_are_not_lost_or_repeated_in_other_rights(self):
+        second = QuyenRaVao.objects.create(phong=self.room, nguoi_thue=self.tenant, hop_dong=self.own_contract, nguon_cap='thu_cong', loai_quyen='chu_phong', trang_thai='hoat_dong', ngay_bat_dau=self.today, ngay_ket_thuc=self.today + timedelta(days=60))
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertEqual({right.pk for right in response.context['tenant_smart']['effective_rights']}, {self.own_right.pk, second.pk})
+        self.assertEqual(response.context['quyen_khac'], [])
+        self.assertNotContains(response, 'Các quyền ra vào khác')
 
     def test_invalid_filter_values_are_normalized_without_broadening_scope(self):
         self.client.force_login(self.user)

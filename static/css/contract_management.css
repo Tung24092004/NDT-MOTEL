@@ -1,86 +1,501 @@
-.ndt-f5.ndt-contract-management { overflow-wrap: anywhere; }
-.ndt-f5.ndt-contract-management .contract-stack { display: grid; gap: var(--ndt-f5-space-6); }
-.ndt-f5.ndt-contract-management .contract-section-title { margin: 0 0 var(--ndt-f5-space-4); color: var(--ndt-f5-navy); font-size: var(--ndt-f5-text-lg); }
-.ndt-f5.ndt-contract-management .contract-muted { margin: 0; color: var(--ndt-f5-text-muted); }
-.ndt-f5.ndt-contract-management .contract-code { color: var(--ndt-f5-navy); font-family: Consolas, monospace; font-weight: 800; }
-.ndt-f5.ndt-contract-management .contract-subline { display: block; margin-top: var(--ndt-f5-space-1); color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); }
+/* NDT MOTEL — Admin contract edit
+   Scope: data-contract-screen="admin-edit" only.
+   Keeps contract_management.css as shared foundation and overrides this screen only.
+*/
 
-.ndt-f5.ndt-contract-management .contract-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ndt-f5-space-3); }
-.ndt-f5.ndt-contract-management .contract-stat { min-height: 104px; display: grid; align-content: center; gap: var(--ndt-f5-space-2); border-left: 4px solid var(--ndt-f5-orange); }
-.ndt-f5.ndt-contract-management .contract-stat span { color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); font-weight: 750; }
-.ndt-f5.ndt-contract-management .contract-stat strong { color: var(--ndt-f5-navy); font-size: var(--ndt-f5-text-2xl); }
-.ndt-f5.ndt-contract-management .contract-stat--name strong { font-size: var(--ndt-f5-text-lg); line-height: 1.25; }
-.ndt-f5.ndt-contract-management .contract-result { display: flex; align-items: end; justify-content: space-between; gap: var(--ndt-f5-space-4); }
-.ndt-f5.ndt-contract-management .contract-result :is(h2, p) { margin: 0; }
-.ndt-f5.ndt-contract-management .contract-result p { color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-sm); }
-.ndt-f5.ndt-contract-management .contract-table { min-width: 1040px; }
-.ndt-f5.ndt-contract-management .contract-table td > strong { display: block; }
-.ndt-f5.ndt-contract-management .contract-manual { display: grid; grid-template-columns: minmax(0, .75fr) minmax(340px, 1fr); gap: var(--ndt-f5-space-5); border-left: 4px solid var(--ndt-f5-warning); }
-.ndt-f5.ndt-contract-management .contract-manual-list { display: grid; gap: var(--ndt-f5-space-2); }
-.ndt-f5.ndt-contract-management .contract-manual-item { display: flex; align-items: center; justify-content: space-between; gap: var(--ndt-f5-space-3); padding-top: var(--ndt-f5-space-3); border-top: 1px solid var(--ndt-f5-line); }
-
-.ndt-f5.ndt-contract-management .contract-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .55fr); gap: var(--ndt-f5-space-6); align-items: start; }
-.ndt-f5.ndt-contract-management .contract-layout--form { grid-template-columns: minmax(280px, .42fr) minmax(0, 1fr); }
-.ndt-f5.ndt-contract-management .contract-main,
-.ndt-f5.ndt-contract-management .contract-side,
-.ndt-f5.ndt-contract-management .contract-action-stack { display: grid; gap: var(--ndt-f5-space-4); }
-.ndt-f5.ndt-contract-management .contract-side { position: sticky; top: 96px; }
-.ndt-f5.ndt-contract-management .contract-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ndt-f5-space-4); }
-.ndt-f5.ndt-contract-management .contract-summary__badges { display: flex; justify-content: flex-end; gap: var(--ndt-f5-space-2); flex-wrap: wrap; }
-.ndt-f5.ndt-contract-management .contract-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--ndt-f5-space-5); }
-.ndt-f5.ndt-contract-management .contract-facts--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ndt-f5.ndt-contract-management .contract-facts--stack { grid-template-columns: 1fr; }
-.ndt-f5.ndt-contract-management .contract-facts > div { min-width: 0; padding: var(--ndt-f5-space-3) 0; border-bottom: 1px solid var(--ndt-f5-line); }
-.ndt-f5.ndt-contract-management .contract-facts dt { margin-bottom: var(--ndt-f5-space-1); color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); }
-.ndt-f5.ndt-contract-management .contract-facts dd { margin: 0; color: var(--ndt-f5-text); font-weight: 700; }
-.ndt-f5.ndt-contract-management .contract-prose { color: var(--ndt-f5-text-muted); line-height: 1.7; }
-.ndt-f5.ndt-contract-management .contract-note-box { margin-top: var(--ndt-f5-space-4); padding: var(--ndt-f5-space-4); border-left: 4px solid var(--ndt-f5-orange); background: var(--ndt-f5-surface-muted); }
-.ndt-f5.ndt-contract-management .contract-list { display: grid; gap: var(--ndt-f5-space-2); }
-.ndt-f5.ndt-contract-management .contract-list-item { padding: var(--ndt-f5-space-3) 0; border-bottom: 1px solid var(--ndt-f5-line); }
-.ndt-f5.ndt-contract-management .contract-list-item > * { display: block; }
-.ndt-f5.ndt-contract-management .contract-renewal { padding: var(--ndt-f5-space-4); border: 1px solid var(--ndt-f5-line); border-radius: var(--ndt-f5-radius-sm); background: var(--ndt-f5-surface-muted); }
-.ndt-f5.ndt-contract-management .contract-renewal > * { display: block; margin-top: var(--ndt-f5-space-2); }
-.ndt-f5.ndt-contract-management .contract-history { display: grid; gap: var(--ndt-f5-space-2); }
-.ndt-f5.ndt-contract-management .contract-history-item { padding-top: var(--ndt-f5-space-3); border-top: 1px solid var(--ndt-f5-line); }
-.ndt-f5.ndt-contract-management .contract-history-item span { display: block; margin-top: var(--ndt-f5-space-1); color: var(--ndt-f5-text-muted); font-size: var(--ndt-f5-text-xs); }
-.ndt-f5.ndt-contract-management .contract-form-actions { display: flex; justify-content: flex-end; gap: var(--ndt-f5-space-3); flex-wrap: wrap; }
-.ndt-f5.ndt-contract-management .contract-check { grid-column: 1 / -1; }
-.ndt-f5.ndt-contract-management .contract-card-list { display: grid; gap: var(--ndt-f5-space-4); }
-.ndt-f5.ndt-contract-management .contract-card--current { border-left: 4px solid var(--ndt-f5-orange); }
-.ndt-f5.ndt-contract-management .contract-card-actions { display: flex; gap: var(--ndt-f5-space-2); flex-wrap: wrap; }
-.ndt-f5.ndt-contract-management .contract-activation { display: grid; gap: var(--ndt-f5-space-4); border-left: 4px solid var(--ndt-f5-orange); }
-.ndt-f5.ndt-contract-management .contract-activation-status,
-.ndt-f5.ndt-contract-management .contract-activation-checklist,
-.ndt-f5.ndt-contract-management .contract-activation-actions { display: grid; gap: var(--ndt-f5-space-2); }
-.ndt-f5.ndt-contract-management .contract-activation-checklist { padding: var(--ndt-f5-space-3); background: var(--ndt-f5-surface-muted); border-radius: var(--ndt-f5-radius-sm); }
-.ndt-f5.ndt-contract-management .contract-activation-checklist p { margin: 0; }
-.ndt-f5.ndt-contract-management .contract-activation-warning { margin: 0; }
-
-@media (max-width: 1100px) {
-    .ndt-f5.ndt-contract-management .contract-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ndt-f5.ndt-contract-management .contract-layout,
-    .ndt-f5.ndt-contract-management .contract-layout--form,
-    .ndt-f5.ndt-contract-management .contract-manual { grid-template-columns: 1fr; }
-    .ndt-f5.ndt-contract-management .contract-side { position: static; }
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"]{
+  --ace-ink:#173f39;
+  --ace-muted:#6d7e7a;
+  --ace-line:#dce7e4;
+  --ace-soft:#f5faf8;
+  --ace-green:#137d68;
+  --ace-green-soft:#edf8f4;
+  --ace-orange:#c64e14;
+  --ace-shadow:0 10px 28px rgba(23,63,57,.07);
 }
 
-@media (max-width: 720px) {
-    .ndt-f5.ndt-contract-management .contract-table { min-width: 0; }
-    .ndt-f5.ndt-contract-management .contract-stats,
-    .ndt-f5.ndt-contract-management .contract-facts,
-    .ndt-f5.ndt-contract-management .contract-facts--three { grid-template-columns: 1fr; }
-    .ndt-f5.ndt-contract-management .contract-summary,
-    .ndt-f5.ndt-contract-management .contract-result,
-    .ndt-f5.ndt-contract-management .contract-manual-item { align-items: stretch; flex-direction: column; }
-    .ndt-f5.ndt-contract-management .contract-summary__badges { justify-content: flex-start; }
-    .ndt-f5.ndt-contract-management .contract-form-actions,
-    .ndt-f5.ndt-contract-management .contract-card-actions { display: grid; grid-template-columns: 1fr; }
-    .ndt-f5.ndt-contract-management .contract-form-actions .ndt-f5-button,
-    .ndt-f5.ndt-contract-management .contract-card-actions .ndt-f5-button,
-    .ndt-f5.ndt-contract-management .contract-action-stack .ndt-f5-button { width: 100%; }
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-stack{
+  display:grid;
+  gap:18px;
+  width:100%;
+  max-width:1240px;
+  margin:0 auto;
 }
 
-@media print {
-    .ndt-f5.ndt-contract-management .contract-side,
-    .ndt-f5.ndt-contract-management .ndt-f5-page-header__actions { display: none; }
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-eyebrow{
+  display:block;
+  margin:0 0 7px;
+  color:var(--ace-green);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  line-height:1.35;
+  text-transform:uppercase;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-header{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:28px;
+  padding:4px 2px 2px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-header__content{
+  min-width:0;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-header h1{
+  margin:0;
+  color:var(--ace-ink);
+  font-size:30px;
+  font-weight:750;
+  letter-spacing:-.025em;
+  line-height:1.15;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-header p{
+  max-width:760px;
+  margin:8px 0 0;
+  color:var(--ace-muted);
+  font-size:14px;
+  line-height:1.55;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary,
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-section{
+  border:1px solid var(--ace-line);
+  border-radius:18px;
+  background:#fff;
+  box-shadow:var(--ace-shadow);
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary{
+  padding:20px 22px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:16px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__heading h2,
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-section__heading h2{
+  margin:0;
+  color:var(--ace-ink);
+  font-size:20px;
+  font-weight:750;
+  line-height:1.3;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid{
+  display:grid;
+  grid-template-columns:1.1fr 1.2fr 1.35fr .65fr;
+  overflow:hidden;
+  border:1px solid var(--ace-line);
+  border-radius:13px;
+  background:var(--ace-soft);
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid > div{
+  min-width:0;
+  padding:15px 17px;
+  border-right:1px solid var(--ace-line);
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid > div:last-child{
+  border-right:0;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid span,
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid small{
+  display:block;
+  color:var(--ace-muted);
+  font-size:12px;
+  line-height:1.4;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid strong{
+  display:block;
+  margin-top:5px;
+  overflow-wrap:anywhere;
+  color:var(--ace-ink);
+  font-size:14px;
+  font-weight:750;
+  line-height:1.4;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid small{
+  margin-top:3px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-form{
+  display:grid;
+  gap:18px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-section{
+  padding:22px 24px 24px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-section__heading{
+  margin-bottom:19px;
+  padding-bottom:16px;
+  border-bottom:1px solid #edf3f1;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-section__heading p{
+  margin:6px 0 0;
+  color:var(--ace-muted);
+  font-size:13px;
+  line-height:1.5;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-fields{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px 20px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-field{
+  min-width:0;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .ndt-f5-label{
+  display:block;
+  margin-bottom:7px;
+  color:var(--ace-ink);
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .ndt-f5-control{
+  min-height:44px;
+  border-color:#cddbd7;
+  border-radius:9px;
+  background:#fff;
+  color:#183e38;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .ndt-f5-control:focus{
+  border-color:var(--ace-green);
+  box-shadow:0 0 0 3px rgba(19,125,104,.10);
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-field--readonly .ndt-f5-control{
+  background:#f4f7f6;
+  color:#61736f;
+  cursor:not-allowed;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .ndt-f5-help{
+  margin:6px 0 0;
+  color:var(--ace-muted);
+  font-size:11.5px;
+  line-height:1.4;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-input-unit{
+  position:relative;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-input-unit .ndt-f5-control{
+  width:100%;
+  padding-right:54px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-input-unit > span{
+  position:absolute;
+  top:50%;
+  right:13px;
+  transform:translateY(-50%);
+  color:var(--ace-muted);
+  font-size:11px;
+  font-weight:750;
+  pointer-events:none;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-sharing{
+  grid-column:1 / -1;
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin-top:1px;
+  padding:14px 16px;
+  border:1px solid #cfe4dd;
+  border-radius:11px;
+  background:var(--ace-green-soft);
+  cursor:pointer;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-sharing input{
+  flex:0 0 auto;
+  margin-top:3px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-sharing > span{
+  display:block;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-sharing strong{
+  display:block;
+  color:var(--ace-ink);
+  font-size:13px;
+  font-weight:750;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-sharing small{
+  display:block;
+  margin-top:3px;
+  color:var(--ace-muted);
+  font-size:12px;
+  line-height:1.45;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-textareas{
+  display:grid;
+  grid-template-columns:1.35fr .65fr;
+  gap:20px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-textareas textarea{
+  min-height:190px;
+  resize:vertical;
+  line-height:1.6;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions{
+  position:sticky;
+  bottom:14px;
+  z-index:8;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:14px 16px;
+  border:1px solid #d5e2df;
+  border-radius:14px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 12px 30px rgba(23,63,57,.12);
+  backdrop-filter:blur(10px);
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__note{
+  min-width:0;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__note strong,
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__note span{
+  display:block;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__note strong{
+  color:var(--ace-ink);
+  font-size:13px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__note span{
+  margin-top:2px;
+  color:var(--ace-muted);
+  font-size:11.5px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__buttons{
+  display:flex;
+  flex:0 0 auto;
+  gap:9px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__buttons .ndt-f5-button--primary{
+  min-width:132px;
+}
+
+@media(max-width:1050px){
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid > div:nth-child(2){
+    border-right:0;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid > div:nth-child(-n+2){
+    border-bottom:1px solid var(--ace-line);
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-fields{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:760px){
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-header{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-header h1{
+    font-size:27px;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary,
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-section{
+    padding:18px;
+    border-radius:15px;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__heading{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-fields,
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-textareas{
+    grid-template-columns:1fr;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions{
+    position:static;
+    align-items:stretch;
+    flex-direction:column;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__buttons .ndt-f5-button{
+    width:100%;
+  }
+}
+
+@media(max-width:520px){
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid{
+    grid-template-columns:1fr;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid > div{
+    border-right:0;
+    border-bottom:1px solid var(--ace-line);
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-summary__grid > div:last-child{
+    border-bottom:0;
+  }
+
+  .ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-actions__buttons{
+    grid-template-columns:1fr;
+  }
+}
+/* ADMIN EDIT — căn thẳng hàng field + accordion Điều khoản/Ghi chú */
+
+/* 1) Các field trong cùng hàng luôn có input thẳng nhau */
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-field {
+    display: grid;
+    grid-template-rows: 38px 44px auto;
+    align-content: start;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-field > .ndt-f5-label {
+    display: flex;
+    align-items: flex-end;
+    margin: 0 0 7px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-field > .ndt-f5-control,
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-field > .contract-edit-input-unit {
+    width: 100%;
+    height: 44px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-input-unit .ndt-f5-control {
+    height: 44px;
+}
+
+/* 2) Điều khoản + Ghi chú chuyển thành 2 accordion toàn chiều rộng */
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-textareas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra {
+    overflow: hidden;
+    border: 1px solid var(--ace-line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 17px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__title strong,
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__title small {
+    display: block;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__title strong {
+    color: var(--ace-ink);
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__title small {
+    margin-top: 3px;
+    color: var(--ace-muted);
+    font-size: 12px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__toggle {
+    flex: 0 0 auto;
+    color: var(--ace-green);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__toggle::after {
+    content: "Mở";
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra[open] .contract-edit-extra__toggle::after {
+    content: "Thu gọn";
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra[open] > summary {
+    border-bottom: 1px solid #edf3f1;
+    background: var(--ace-soft);
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__body {
+    padding: 17px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra__body textarea {
+    width: 100%;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra--terms textarea {
+    min-height: 320px;
+}
+
+.ndt-f5.ndt-contract-management[data-contract-screen="admin-edit"] .contract-edit-extra--note textarea {
+    min-height: 150px;
 }

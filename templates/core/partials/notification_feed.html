@@ -1,0 +1,23 @@
+{% load notification_text %}
+<main class="ndt-notification-feed ndt-notification-management" data-notification-screen="{{ audience }}-feed">
+  <section class="ndt-notification-feed__card" aria-labelledby="notification-feed-title">
+    <header class="ndt-notification-feed__header">
+      <div class="ndt-notification-feed__toolbar"><div>
+        <h1 class="ndt-notification-feed__heading" id="notification-feed-title">Thông báo</h1>
+        <p class="ndt-notification-feed__description">{% if audience == 'admin' %}Cập nhật nghiệp vụ dành riêng cho tài khoản quản trị của bạn.{% elif audience == 'resident' %}Cập nhật liên quan đến thời gian lưu trú của bạn.{% else %}Cập nhật mới nhất về phòng, hợp đồng, hóa đơn và yêu cầu của bạn.{% endif %}</p>
+      </div>{% if audience == 'admin' and tong_chua_doc %}<form method="post" action="{% url 'doc_tat_ca_thong_bao_admin' %}">{% csrf_token %}<button class="ndt-notification-feed__mark-all" type="submit">Đánh dấu tất cả đã đọc</button></form>{% endif %}</div>
+      <nav class="ndt-notification-feed__tabs" aria-label="Lọc thông báo">
+        {% if audience == 'admin' %}<a class="ndt-notification-feed__tab{% if not trang_thai_doc %} is-active{% endif %}" href="{% url 'thong_bao_admin' %}">Tất cả</a><a class="ndt-notification-feed__tab{% if trang_thai_doc == 'chua_doc' %} is-active{% endif %}" href="{% url 'thong_bao_admin' %}?da_doc=chua_doc">Chưa đọc{% if tong_chua_doc %} · {{ tong_chua_doc }}{% endif %}</a>
+        {% elif audience == 'resident' %}<a class="ndt-notification-feed__tab{% if not trang_thai_doc %} is-active{% endif %}" href="{% url 'resident_thong_bao_cua_toi' %}">Tất cả</a><a class="ndt-notification-feed__tab{% if trang_thai_doc == 'chua_doc' %} is-active{% endif %}" href="{% url 'resident_thong_bao_cua_toi' %}?da_doc=chua_doc">Chưa đọc{% if tong_chua_doc %} · {{ tong_chua_doc }}{% endif %}</a>
+        {% else %}<a class="ndt-notification-feed__tab{% if not trang_thai_doc %} is-active{% endif %}" href="{% url 'thong_bao_cua_toi' %}">Tất cả</a><a class="ndt-notification-feed__tab{% if trang_thai_doc == 'chua_doc' %} is-active{% endif %}" href="{% url 'thong_bao_cua_toi' %}?da_doc=chua_doc">Chưa đọc{% if tong_chua_doc %} · {{ tong_chua_doc }}{% endif %}</a>{% endif %}
+      </nav>
+    </header>
+    {% if thong_bao %}<div class="ndt-notification-feed__list">
+      {% if tong_chua_doc %}<h2 class="ndt-notification-feed__group-title">Mới</h2>{% endif %}
+      {% for tb in thong_bao %}{% if not tb.da_doc %}{% include "core/partials/notification_feed_item.html" with notice=tb unread=True %}{% endif %}{% endfor %}
+      {% if trang_thai_doc != 'chua_doc' and tong_da_doc %}<h2 class="ndt-notification-feed__group-title">Trước đó</h2>{% endif %}
+      {% for tb in thong_bao %}{% if tb.da_doc %}{% include "core/partials/notification_feed_item.html" with notice=tb unread=False %}{% endif %}{% endfor %}
+    </div>{% else %}<div class="ndt-notification-feed__empty" role="status"><strong>{% if trang_thai_doc == 'chua_doc' %}Bạn đã đọc tất cả thông báo{% else %}Chưa có thông báo{% endif %}</strong><p>Thông báo mới sẽ xuất hiện tại đây.</p></div>{% endif %}
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}<nav class="ndt-notification-feed__pagination" aria-label="Phân trang thông báo">{% if page_obj.has_previous %}<a class="ndt-notification-feed__page" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">‹</a>{% endif %}{% for page_number in page_obj.paginator.page_range %}<a class="ndt-notification-feed__page{% if page_number == page_obj.number %} is-current{% endif %}" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_number }}"{% if page_number == page_obj.number %} aria-current="page"{% endif %}>{{ page_number }}</a>{% endfor %}{% if page_obj.has_next %}<a class="ndt-notification-feed__page" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">›</a>{% endif %}</nav>{% endif %}
+  </section>
+</main>

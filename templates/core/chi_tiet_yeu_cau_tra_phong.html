@@ -1,0 +1,1794 @@
+
+{% extends 'core/base.html' %}
+{% load static bo_loc %}
+
+{% block title %}Bàn giao trả phòng{% endblock %}
+{% block page_title %}Chi tiết trả phòng{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_checkout_detail.css' %}">
+<link rel="stylesheet" href="{% static 'css/phase4_admin_audit.css' %}">
+
+<style>
+/* NDT MOTEL - Bàn giao và quyết toán */
+.phase4-ui.cd-compact {
+    --cd-primary: #087975;
+    --cd-text: #103642;
+    --cd-muted: #607986;
+    --cd-border: #d5e3e5;
+    --cd-soft: #eaf3f4;
+    min-height: 0;
+    padding: 12px 18px !important;
+    background: transparent !important;
+    color: var(--cd-text);
+}
+.cd-compact * { box-sizing: border-box; }
+.cd-compact .cd-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+.cd-compact .cd-header,
+.cd-compact .cd-heading,
+.cd-compact .cd-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.cd-compact .cd-header h1 {
+    margin: 0 0 5px;
+    color: var(--cd-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+.cd-compact .cd-header p {
+    margin: 0;
+    color: var(--cd-muted);
+    font-size: 13px;
+}
+.cd-compact .cd-muted {
+    color: var(--cd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.cd-compact .cd-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Nút thao tác */
+.cd-compact .cd-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 37px;
+    padding: 8px 13px;
+    border: 1px solid var(--cd-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--cd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+}
+.cd-compact .cd-button:hover {
+    background: var(--cd-soft);
+}
+.cd-compact .cd-button--primary {
+    border-color: var(--cd-primary);
+    background: var(--cd-primary);
+    color: #fff !important;
+}
+.cd-compact .cd-button--primary:hover {
+    background: #056460;
+}
+.cd-compact .cd-button--danger {
+    border-color: #e6b8bd;
+    background: #fff;
+    color: #b42332;
+}
+.cd-compact .cd-button--danger:hover {
+    background: #fff1f2;
+}
+.cd-compact .cd-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    background: #8fa3a8 !important;
+    border-color: #8fa3a8 !important;
+}
+
+/* Trạng thái */
+.cd-compact .cd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--cd-muted);
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+.cd-compact .cd-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.cd-compact .cd-request--cho_xac_nhan,
+.cd-compact .cd-audit--review,
+.cd-compact .cd-audit--awaiting_refund {
+    color: #a66b0a;
+}
+.cd-compact .cd-request--da_hoan_tat,
+.cd-compact .cd-audit--ready,
+.cd-compact .cd-audit--settled {
+    color: #087454;
+}
+.cd-compact .cd-request--tu_choi,
+.cd-compact .cd-request--da_huy,
+.cd-compact .cd-audit--blocked,
+.cd-compact .cd-audit--outstanding {
+    color: #b42332;
+}
+
+/* Thông tin yêu cầu */
+.cd-compact .cd-info {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    overflow: hidden;
+    border: 1px solid var(--cd-border);
+    border-radius: 10px;
+    background: #fff;
+}
+.cd-compact .cd-info > div {
+    min-width: 0;
+    padding: 11px 15px;
+    border-right: 1px solid var(--cd-border);
+}
+.cd-compact .cd-info > div:last-child {
+    border-right: 0;
+}
+.cd-compact .cd-info span {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--cd-muted);
+    font-size: 12px;
+}
+.cd-compact .cd-info strong {
+    color: var(--cd-text);
+    font-size: 14px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+/* Cảnh báo đối chiếu tài chính */
+.cd-compact .cd-audit {
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid var(--cd-border);
+    border-left: 4px solid #087975;
+    border-radius: 9px;
+    background: #fff;
+}
+.cd-compact .cd-audit-card--blocked {
+    border-color: #eacdd0;
+    border-left-color: #b42332;
+    background: #fff8f8;
+}
+.cd-compact .cd-audit-card--review {
+    border-color: #eadcbe;
+    border-left-color: #c38b2c;
+    background: #fffdf6;
+}
+.cd-compact .cd-audit-card--outstanding {
+    border-left-color: #b42332;
+}
+.cd-compact .cd-audit-card--awaiting_refund {
+    border-left-color: #c38b2c;
+}
+.cd-compact .cd-audit .cd-heading {
+    margin-bottom: 7px;
+}
+.cd-compact .cd-audit h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--cd-text);
+    font-size: 16px;
+    font-weight: 800;
+}
+.cd-compact .cd-audit ul {
+    margin: 7px 0 0;
+    padding-left: 19px;
+    color: var(--cd-muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+.cd-compact .cd-audit li + li {
+    margin-top: 4px;
+}
+.cd-compact .cd-audit p {
+    margin: 7px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Tổng quan quyết toán */
+.cd-compact .cd-metrics {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 11px;
+}
+.cd-compact .cd-metrics--four {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.cd-compact .cd-metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 92px;
+    padding: 13px 16px;
+    border: 1px solid var(--cd-border);
+    border-radius: 10px;
+    background: #fff;
+}
+.cd-compact .cd-metric span {
+    color: var(--cd-muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+.cd-compact .cd-metric strong {
+    color: var(--cd-text);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.cd-compact .cd-metric strong small {
+    font-size: 12px;
+    font-weight: 650;
+}
+.cd-compact .cd-metric--balance {
+    border-color: var(--cd-primary);
+    background: linear-gradient(115deg,#08545e,#087975);
+}
+.cd-compact .cd-metric--balance span {
+    color: #d1e9e8;
+}
+.cd-compact .cd-metric--balance strong {
+    color: #fff;
+}
+.cd-compact .cd-metric strong.cd-unknown {
+    font-size: 19px;
+}
+
+/* Bố cục quyết toán và bàn giao */
+.cd-compact .cd-workspace {
+    display: grid;
+    grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+    align-items: stretch;
+    gap: 13px;
+}
+.cd-compact .cd-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 15px 17px;
+    margin: 0;
+    border: 1px solid var(--cd-border);
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.cd-compact .cd-panel > .cd-heading {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--cd-border);
+}
+.cd-compact .cd-heading h2 {
+    margin: 0;
+    color: var(--cd-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.cd-compact .cd-heading h2 .cd-icon {
+    margin-right: 5px;
+    vertical-align: -3px;
+    color: var(--cd-primary);
+}
+.cd-compact .cd-subtitle {
+    margin: 4px 0 0;
+    color: var(--cd-muted);
+    font-size: 12px;
+}
+
+/* Bảng chi tiết quyết toán */
+.cd-compact .cd-money-list {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--cd-border);
+    border-radius: 8px;
+}
+.cd-compact .cd-money-list > div {
+    display: grid;
+    grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e1e9eb;
+}
+.cd-compact .cd-money-list > div:last-child {
+    border-bottom: 0;
+}
+.cd-compact .cd-money-list dt {
+    color: var(--cd-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.cd-compact .cd-money-list dd {
+    margin: 0;
+    color: var(--cd-text);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.cd-compact .cd-money-list .cd-total {
+    background: var(--cd-soft);
+}
+.cd-compact .cd-money-list .cd-total dt,
+.cd-compact .cd-money-list .cd-total dd {
+    color: var(--cd-primary);
+    font-weight: 800;
+}
+.cd-compact .cd-money-list .cd-final {
+    background: #edf7f4;
+}
+.cd-compact .cd-money-list .cd-final dd {
+    color: var(--cd-primary);
+    font-size: 15px;
+}
+.cd-compact .cd-caption {
+    margin: 10px 0 0;
+    color: var(--cd-muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+.cd-compact .cd-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    gap: 7px;
+    padding: 18px;
+    border: 1px dashed var(--cd-border);
+    border-radius: 8px;
+    background: #f7fafb;
+    text-align: center;
+}
+.cd-compact .cd-empty .cd-icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 3px;
+    color: #829da4;
+}
+.cd-compact .cd-empty strong {
+    color: var(--cd-text);
+    font-size: 15px;
+}
+.cd-compact .cd-empty p {
+    max-width: 330px;
+    margin: 0;
+    color: var(--cd-muted);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* Biểu mẫu xác nhận */
+.cd-compact .cd-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 0;
+}
+.cd-compact .cd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    margin: 0;
+}
+.cd-compact .cd-field label {
+    color: var(--cd-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.cd-compact .cd-field small {
+    color: var(--cd-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.cd-compact .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--cd-text);
+    font-size: 13px;
+}
+.cd-compact textarea.ndt-f5-control {
+    min-height: 65px;
+    resize: vertical;
+}
+.cd-compact .cd-meter-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+}
+.cd-compact .cd-damage-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px;
+    border: 1px solid #eadcbe;
+    border-radius: 7px;
+    background: #fffdf6;
+}
+.cd-compact .cd-damage-fields[hidden] {
+    display: none !important;
+}
+.cd-compact .cd-alert {
+    padding: 10px 12px;
+    border: 1px solid #eacdd0;
+    border-radius: 7px;
+    background: #fff5f5;
+    color: #983c46;
+    font-size: 12px;
+    line-height: 1.65;
+}
+.cd-compact .cd-alert strong {
+    display: block;
+    margin-bottom: 4px;
+}
+.cd-compact .cd-alert ul {
+    margin: 4px 0 0;
+    padding-left: 17px;
+}
+.cd-compact .cd-alert--warning {
+    border-color: #eadcbe;
+    background: #fffdf6;
+    color: #986713;
+}
+.cd-compact .cd-alert p {
+    margin: 4px 0 0;
+}
+.cd-compact .cd-confirm-button {
+    width: 100%;
+    min-height: 40px;
+}
+
+/* Các mục bổ sung */
+.cd-compact .cd-support {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.cd-compact .cd-details {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--cd-border);
+    border-radius: 9px;
+    background: #fff;
+}
+.cd-compact .cd-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    color: var(--cd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+.cd-compact .cd-details > summary::-webkit-details-marker {
+    display: none;
+}
+.cd-compact .cd-details > summary::marker {
+    content: "";
+}
+.cd-compact .cd-details > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.cd-compact .cd-details[open] > summary::after {
+    transform: rotate(225deg);
+}
+.cd-compact .cd-details-body {
+    padding: 12px 14px;
+    border-top: 1px solid var(--cd-border);
+    color: var(--cd-text);
+    font-size: 13px;
+    line-height: 1.65;
+}
+.cd-compact .cd-reject {
+    margin-top: 11px;
+}
+.cd-compact .cd-reject > summary {
+    color: #b42332;
+}
+.cd-compact .cd-facts {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid var(--cd-border);
+    border-radius: 7px;
+}
+.cd-compact .cd-facts > div {
+    min-width: 0;
+    padding: 10px 12px;
+    border-right: 1px solid #e1e9eb;
+    border-bottom: 1px solid #e1e9eb;
+}
+.cd-compact .cd-facts dt {
+    color: var(--cd-muted);
+    font-size: 12px;
+}
+.cd-compact .cd-facts dd {
+    margin: 4px 0 0;
+    color: var(--cd-text);
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.cd-compact .cd-note {
+    padding: 10px 12px;
+    margin-top: 10px;
+    border: 1px solid var(--cd-border);
+    border-radius: 7px;
+    background: #f7fafb;
+}
+.cd-compact .cd-note span {
+    color: var(--cd-muted);
+    font-size: 12px;
+}
+.cd-compact .cd-note p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Hoàn tiền */
+.cd-compact .cd-refund {
+    border-left: 3px solid var(--cd-primary);
+}
+.cd-compact .cd-refund-form {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+    align-items: end;
+    gap: 12px;
+    margin-top: 13px;
+}
+.cd-compact input[type="file"].ndt-f5-control {
+    padding: 6px;
+    font-size: 12px;
+}
+.cd-compact .cd-transaction {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 11px 13px;
+    border: 1px solid var(--cd-border);
+    border-radius: 7px;
+    background: #f7fafb;
+}
+.cd-compact .cd-transaction strong {
+    color: var(--cd-primary);
+    overflow-wrap: anywhere;
+}
+.cd-compact :focus-visible {
+    outline: 2px solid var(--cd-primary);
+    outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+    .cd-compact .cd-metrics--four {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .cd-compact .cd-refund-form {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+@media (max-width: 800px) {
+    .cd-compact .cd-workspace {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 600px) {
+    .phase4-ui.cd-compact {
+        padding: 10px !important;
+    }
+    .cd-compact .cd-header h1 {
+        font-size: 23px;
+    }
+    .cd-compact .cd-info,
+    .cd-compact .cd-metrics,
+    .cd-compact .cd-metrics--four,
+    .cd-compact .cd-meter-grid,
+    .cd-compact .cd-refund-form,
+    .cd-compact .cd-facts {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .cd-compact .cd-info > div {
+        border-right: 0;
+        border-bottom: 1px solid var(--cd-border);
+    }
+    .cd-compact .cd-info > div:last-child {
+        border-bottom: 0;
+    }
+    .cd-compact .cd-panel {
+        padding: 12px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-f5-page checkout-detail-admin phase4-ui phase4-ui--detail cd-compact">
+
+<div class="ndt-f5-container ndt-f5-container--full checkout-detail-admin__layout phase4-shell cd-container">
+
+    <!-- Tiêu đề hồ sơ -->
+    <header class="cd-header">
+
+        <div>
+            <h1>Bàn giao phòng {{ checkout.phong.so_phong }}</h1>
+            <p>
+                {{ checkout.phong.co_so.ten_co_so }}
+                · {{ checkout.hop_dong.so_hop_dong }}
+            </p>
+        </div>
+
+        <div class="cd-actions">
+
+            <span class="cd-status cd-request--{{ checkout.trang_thai }}">
+                {{ checkout.get_trang_thai_display }}
+            </span>
+
+            <a class="cd-button"
+               href="{% url 'quan_ly_yeu_cau_tra_phong' %}">
+                ← Danh sách trả phòng
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- Thông tin yêu cầu -->
+    <section class="cd-info" aria-label="Thông tin yêu cầu">
+
+        <div>
+            <span>Người thuê</span>
+            <strong>{{ checkout.nguoi_thue.ho_ten }}</strong>
+        </div>
+
+        <div>
+            <span>Ngày dự kiến trả phòng</span>
+            <strong>{{ checkout.ngay_tra_du_kien|date:'d/m/Y' }}</strong>
+        </div>
+
+        <div>
+            <span>Thời điểm gửi yêu cầu</span>
+            <strong>{{ checkout.ngay_tao|date:'d/m/Y H:i' }}</strong>
+        </div>
+
+    </section>
+
+    <!-- Đối chiếu tài chính -->
+    <section class="cd-audit cd-audit-card--{{ ket_qua_kiem_toan.nhom|lower }}"
+             aria-label="Đối chiếu tài chính">
+
+        <div class="cd-heading">
+
+            <h2>
+
+                <svg class="cd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 3 9 5v5c0 5-9 9-9 9s-9-4-9-9V8z"/>
+                    <path d="M12 8v5m0 4h.01"/>
+                </svg>
+
+                Đối chiếu tài chính
+
+            </h2>
+
+            <span class="cd-status cd-audit--{{ ket_qua_kiem_toan.nhom|lower }}">
+                {{ ket_qua_kiem_toan.nhan }}
+            </span>
+
+        </div>
+
+        {% if ket_qua_kiem_toan.ly_do %}
+
+            <ul>
+                {% for ly_do in ket_qua_kiem_toan.ly_do %}
+                    <li>{{ ly_do }}</li>
+                {% endfor %}
+            </ul>
+
+        {% else %}
+
+            <p class="cd-muted">Không có lưu ý kiểm toán bổ sung.</p>
+
+        {% endif %}
+
+        {% if ket_qua_kiem_toan.so_tien is not None %}
+
+            <p>
+                Công nợ cần theo dõi:
+                <strong>{{ ket_qua_kiem_toan.so_tien|vnd }} VNĐ</strong>
+            </p>
+
+        {% endif %}
+
+        {% if ket_qua_kiem_toan.chenhlech %}
+
+            <div class="cd-alert cd-alert--warning" style="margin-top:9px">
+
+                Chênh lệch với thời điểm chốt:
+                <strong>{{ ket_qua_kiem_toan.chenhlech|vnd }} VNĐ</strong>
+
+                Cần đối chiếu chứng từ, không tự coi là đã thanh toán.
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Tổng quan quyết toán -->
+    <section class="cd-metrics{% if quyet_toan_da_chot %} cd-metrics--four{% endif %}"
+             aria-label="Tổng quan quyết toán">
+
+        <article class="cd-metric">
+
+            <span>
+
+                {% if quyet_toan_da_chot %}
+                    Công nợ tại thời điểm chốt
+                {% else %}
+                    Tổng tiền phải thanh toán dự kiến
+                {% endif %}
+
+            </span>
+
+            {% if du_kien_quyet_toan %}
+
+                <strong>
+                    {{ du_kien_quyet_toan.cong_no|vnd }}
+                    <small>VNĐ</small>
+                </strong>
+
+            {% else %}
+
+                <strong class="cd-unknown">Chưa xác định</strong>
+
+            {% endif %}
+
+        </article>
+
+        {% if quyet_toan_da_chot %}
+
+            <article class="cd-metric">
+
+                <span>Công nợ hiệu lực hiện tại</span>
+
+                <strong>
+                    {{ cong_no_hieu_luc|vnd }}
+                    <small>VNĐ</small>
+                </strong>
+
+            </article>
+
+        {% endif %}
+
+        <article class="cd-metric">
+
+            <span>
+                Tiền cọc đã nhận
+                {% if not quyet_toan_da_chot %} · Đối soát dự kiến{% endif %}
+            </span>
+
+            {% if du_kien_quyet_toan and coc_da_xac_dinh or quyet_toan_da_chot %}
+
+                <strong>
+                    {{ du_kien_quyet_toan.tien_coc_thuc_nhan|vnd }}
+                    <small>VNĐ</small>
+                </strong>
+
+            {% else %}
+
+                <strong class="cd-unknown">Chưa xác định</strong>
+
+            {% endif %}
+
+        </article>
+
+        <article class="cd-metric cd-metric--balance">
+
+            {% if du_kien_quyet_toan and du_kien_quyet_toan.tien_hoan > 0 %}
+
+                <span>
+                    Tiền cọc cần hoàn
+                    {% if not quyet_toan_da_chot %} · Dự kiến{% endif %}
+                </span>
+
+                <strong>
+                    {{ du_kien_quyet_toan.tien_hoan|vnd }}
+                    <small>VNĐ</small>
+                </strong>
+
+            {% else %}
+
+                <span>
+                    Khách còn phải thanh toán
+                    {% if not quyet_toan_da_chot %} · Dự kiến{% endif %}
+                </span>
+
+                {% if du_kien_quyet_toan %}
+
+                    <strong>
+                        {{ du_kien_quyet_toan.so_con_thieu|vnd }}
+                        <small>VNĐ</small>
+                    </strong>
+
+                {% else %}
+
+                    <strong class="cd-unknown">Chưa xác định</strong>
+
+                {% endif %}
+
+            {% endif %}
+
+        </article>
+
+    </section>
+
+    <!-- QUYẾT TOÁN VÀ XÁC NHẬN BÀN GIAO -->
+    <div class="cd-workspace">
+
+        <!-- Cột trái: Chi tiết quyết toán -->
+        <section class="cd-panel" aria-labelledby="settlement-title">
+
+            <div class="cd-heading">
+
+                <div>
+
+                    <h2 id="settlement-title">Chi tiết quyết toán</h2>
+
+                    <p class="cd-subtitle">
+                        {% if quyet_toan_da_chot %}
+                            Số liệu tài chính đã chốt
+                        {% else %}
+                            Các khoản thanh toán dự kiến
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% if du_kien_quyet_toan %}
+
+                <dl class="cd-money-list">
+
+                    <div>
+                        <dt>Tiền cọc theo hợp đồng</dt>
+                        <dd>{{ tien_coc_thoa_thuan|vnd }} VNĐ</dd>
+                    </div>
+
+                    <div>
+
+                        <dt>Tiền cọc đã nhận</dt>
+
+                        <dd>
+                            {% if coc_da_xac_dinh or quyet_toan_da_chot %}
+                                {{ du_kien_quyet_toan.tien_coc_thuc_nhan|vnd }} VNĐ
+                            {% else %}
+                                Chưa xác định
+                            {% endif %}
+                        </dd>
+
+                    </div>
+
+                    {% if not quyet_toan_da_chot %}
+
+                        <div>
+                            <dt>Hóa đơn trước đó chưa thanh toán</dt>
+                            <dd>{{ cong_no_cu|vnd }} VNĐ</dd>
+                        </div>
+
+                        <div>
+
+                            <dt>Tiền thuê và dịch vụ đến ngày trả</dt>
+
+                            <dd>
+                                {% if du_kien_hoa_don_cuoi %}
+                                    {{ du_kien_hoa_don_cuoi.tong_tien|vnd }} VNĐ
+                                {% else %}
+                                    Chưa xác định
+                                {% endif %}
+                            </dd>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if quyet_toan_da_chot and du_kien_quyet_toan.khau_tru_bo_sung %}
+
+                        <div>
+                            <dt>Chi phí khấu trừ phát sinh</dt>
+                            <dd>{{ du_kien_quyet_toan.khau_tru_bo_sung|vnd }} VNĐ</dd>
+                        </div>
+
+                    {% endif %}
+
+                    <div class="cd-total">
+                        <dt>Tổng tiền khách cần thanh toán</dt>
+                        <dd>{{ du_kien_quyet_toan.cong_no|vnd }} VNĐ</dd>
+                    </div>
+
+                    {% if quyet_toan_da_chot %}
+
+                        <div>
+                            <dt>Công nợ hiệu lực sau điều chỉnh</dt>
+                            <dd>{{ cong_no_hieu_luc|vnd }} VNĐ</dd>
+                        </div>
+
+                    {% endif %}
+
+                    <div>
+                        <dt>Tiền cọc dùng để trừ nợ</dt>
+                        <dd>{{ du_kien_quyet_toan.tien_bu_tru_cong_no|vnd }} VNĐ</dd>
+                    </div>
+
+                    <div class="cd-final">
+                        <dt>Khách còn phải thanh toán</dt>
+                        <dd>{{ du_kien_quyet_toan.so_con_thieu|vnd }} VNĐ</dd>
+                    </div>
+
+                    <div class="cd-final">
+                        <dt>Tiền cọc cần hoàn cho khách</dt>
+                        <dd>{{ du_kien_quyet_toan.tien_hoan|vnd }} VNĐ</dd>
+                    </div>
+
+                </dl>
+
+                <p class="cd-caption">
+
+                    {% if quyet_toan_da_chot %}
+                        Số liệu được lưu tại thời điểm xác nhận bàn giao.
+                    {% else %}
+                        Hệ thống sẽ kiểm tra và tính lại các khoản thanh toán khi xác nhận bàn giao.
+                    {% endif %}
+
+                </p>
+
+            {% else %}
+
+                <div class="cd-empty" role="status">
+
+                    <svg class="cd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                        <path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2"/>
+                    </svg>
+
+                    <strong>Chưa thể tính quyết toán</strong>
+
+                    <p>
+                        Dữ liệu tài chính chưa đủ điều kiện.
+                        Cần xử lý các nguyên nhân tại phần đối chiếu và xác nhận bàn giao.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Cột phải: Xử lý bàn giao -->
+        {% if checkout.trang_thai == 'cho_xac_nhan' %}
+
+            <section class="cd-panel" aria-labelledby="confirm-title">
+
+                <div class="cd-heading">
+
+                    <div>
+                        <h2 id="confirm-title">Xác nhận bàn giao</h2>
+                        <p class="cd-subtitle">Kiểm tra tình trạng phòng và ghi nhận bàn giao.</p>
+                    </div>
+
+                </div>
+
+                {% if not co_the_xac_nhan_quyet_toan %}
+
+                    <div class="cd-alert"
+                         id="checkout-confirm-blockers"
+                         role="alert"
+                         style="margin-bottom:11px">
+
+                        <strong>Chưa đủ điều kiện xác nhận</strong>
+
+                        <ul>
+                            {% for reason in ly_do_chan_xac_nhan %}
+                                <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    </div>
+
+                {% endif %}
+
+                <form class="cd-form"
+                      method="post"
+                      action="{% url 'xu_ly_yeu_cau_tra_phong' checkout.id %}"
+                      data-checkout-submit-lock>
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="hanh_dong" value="xac_nhan">
+
+                    <div class="cd-field">
+
+                        <label for="tinh-trang-ban-giao">
+                            Tình trạng phòng
+                        </label>
+
+                        <select class="ndt-f5-control"
+                                id="tinh-trang-ban-giao"
+                                name="tinh_trang_ban_giao"
+                                required
+                                aria-controls="checkout-damage-fields">
+
+                            <option value="san_sang_cho_thue" selected>
+                                Bình thường — Không có hư hỏng
+                            </option>
+
+                            <option value="can_bao_tri">
+                                Có hư hỏng hoặc phát sinh — Cần bảo trì
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Khấu trừ phát sinh -->
+                    <div class="cd-damage-fields"
+                         id="checkout-damage-fields"
+                         hidden>
+
+                        <div class="cd-field">
+
+                            <label for="khau-tru-bo-sung">
+                                Chi phí khấu trừ phát sinh (VNĐ)
+                            </label>
+
+                            <input class="ndt-f5-control"
+                                   id="khau-tru-bo-sung"
+                                   name="khau_tru_bo_sung"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   value="0">
+
+                        </div>
+
+                        <div class="cd-field">
+
+                            <label for="ly-do-khau-tru">Lý do khấu trừ</label>
+
+                            <textarea class="ndt-f5-control"
+                                      id="ly-do-khau-tru"
+                                      name="ly_do_khau_tru"
+                                      rows="2"
+                                      placeholder="Bắt buộc khi chi phí khấu trừ lớn hơn 0"></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Chỉ số điện thực tế -->
+                    {% if can_nhap_chi_so_dien %}
+
+                        <div class="cd-meter-grid">
+
+                            <div class="cd-field">
+
+                                <label for="chi-so-dien-cu">Chỉ số điện đầu kỳ</label>
+
+                                <input class="ndt-f5-control"
+                                       id="chi-so-dien-cu"
+                                       name="chi_so_dien_cu"
+                                       inputmode="numeric"
+                                       value="{% if chi_so_dien_cu_goi_y is not None %}{{ chi_so_dien_cu_goi_y }}{% endif %}"
+                                       {% if chi_so_dien_cu_goi_y is not None %}readonly{% else %}required{% endif %}>
+
+                                <small>
+
+                                    {% if chi_so_dien_cu_goi_y is not None %}
+                                        Lấy từ hóa đơn gần nhất.
+                                    {% else %}
+                                        Nhập chỉ số thực tế đầu kỳ.
+                                    {% endif %}
+
+                                </small>
+
+                            </div>
+
+                            <div class="cd-field">
+
+                                <label for="chi-so-dien-moi">Chỉ số điện khi bàn giao</label>
+
+                                <input class="ndt-f5-control"
+                                       id="chi-so-dien-moi"
+                                       name="chi_so_dien_moi"
+                                       inputmode="numeric"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="cd-field">
+
+                        <label for="ghi-chu-ban-giao">
+                            Ghi chú bàn giao
+                            <span class="cd-muted">(Không bắt buộc)</span>
+                        </label>
+
+                        <textarea class="ndt-f5-control"
+                                  id="ghi-chu-ban-giao"
+                                  name="ghi_chu"
+                                  rows="2"></textarea>
+
+                    </div>
+
+                    <p class="cd-caption" style="margin:0">
+
+                        Nếu phát sinh tiền hoàn, hệ thống ghi nhận trạng thái chờ hoàn tiền.
+                        Xác nhận hoàn tiền được thực hiện riêng sau khi có chứng từ.
+
+                    </p>
+
+                    <button class="cd-button cd-button--primary cd-confirm-button"
+                            type="submit"
+                            {% if not co_the_xac_nhan_quyet_toan %}
+                                disabled
+                                aria-disabled="true"
+                                aria-describedby="checkout-confirm-blockers"
+                            {% endif %}>
+
+                        Xác nhận bàn giao và quyết toán
+
+                    </button>
+
+                </form>
+
+                <!-- Từ chối yêu cầu -->
+                <details class="cd-details cd-reject">
+
+                    <summary>Từ chối yêu cầu trả phòng</summary>
+
+                    <div class="cd-details-body">
+
+                        <form class="cd-form"
+                              method="post"
+                              action="{% url 'xu_ly_yeu_cau_tra_phong' checkout.id %}"
+                              data-checkout-submit-lock>
+
+                            {% csrf_token %}
+
+                            <input type="hidden" name="hanh_dong" value="tu_choi">
+
+                            <div class="cd-field">
+
+                                <label for="ly-do-tu-choi">Lý do từ chối</label>
+
+                                <textarea class="ndt-f5-control"
+                                          id="ly-do-tu-choi"
+                                          name="ly_do"
+                                          rows="2"
+                                          required
+                                          maxlength="1000"></textarea>
+
+                                <small>Lý do sẽ được gửi cho người thuê.</small>
+
+                            </div>
+
+                            <button class="cd-button cd-button--danger" type="submit">
+                                Xác nhận từ chối
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </section>
+
+        {% else %}
+
+            <!-- Kết quả xử lý -->
+            <section class="cd-panel" aria-labelledby="history-title">
+
+                <div class="cd-heading">
+
+                    <h2 id="history-title">
+                        Kết quả bàn giao
+                    </h2>
+
+                </div>
+
+                <div class="cd-empty">
+
+                    <span class="cd-status cd-request--{{ checkout.trang_thai }}">
+                        {{ checkout.get_trang_thai_display }}
+                    </span>
+
+                    <strong>
+
+                        {% if checkout.trang_thai == 'da_hoan_tat' %}
+                            Bàn giao đã hoàn tất
+                        {% else %}
+                            Yêu cầu đã được xử lý
+                        {% endif %}
+
+                    </strong>
+
+                    <p>
+
+                        Xử lý lúc
+                        {{ checkout.ngay_xu_ly|date:'d/m/Y H:i' }}
+
+                        {% if checkout.nguoi_xu_ly %}
+
+                            bởi
+                            <strong>
+                                {{ checkout.nguoi_xu_ly.get_full_name|default:checkout.nguoi_xu_ly.username }}
+                            </strong>
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+                {% if checkout.ghi_chu_xu_ly %}
+
+                    <div class="cd-note">
+                        <span>Ghi chú xử lý</span>
+                        <p>{{ checkout.ghi_chu_xu_ly|linebreaksbr }}</p>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+    </div>
+
+    <!-- HOÀN TIỀN SAU BÀN GIAO -->
+    {% if quyet_toan %}
+
+        <section class="cd-panel cd-refund" aria-labelledby="refund-title">
+
+            <div class="cd-heading">
+
+                <h2 id="refund-title">Hoàn tiền cọc</h2>
+
+                <span class="cd-status
+                    {% if quyet_toan.trang_thai_hoan == 'cho_hoan_tien' %}
+                        cd-audit--awaiting_refund
+                    {% elif quyet_toan.trang_thai_hoan == 'da_hoan_tien' %}
+                        cd-audit--settled
+                    {% endif %}">
+
+                    {{ quyet_toan.get_trang_thai_hoan_display }}
+
+                </span>
+
+            </div>
+
+            <dl class="cd-facts">
+
+                <div>
+                    <dt>Người nhận</dt>
+                    <dd>{{ quyet_toan.nguoi_nhan.ho_ten }}</dd>
+                </div>
+
+                <div>
+                    <dt>Số tiền cần hoàn</dt>
+                    <dd style="color:#087975">
+                        {{ quyet_toan.tien_hoan|vnd }} VNĐ
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Trạng thái</dt>
+                    <dd>{{ quyet_toan.get_trang_thai_hoan_display }}</dd>
+                </div>
+
+            </dl>
+
+            {% if quyet_toan.ly_do_khau_tru %}
+
+                <div class="cd-note">
+                    <span>Lý do khấu trừ</span>
+                    <p>{{ quyet_toan.ly_do_khau_tru }}</p>
+                </div>
+
+            {% endif %}
+
+            {% if quyet_toan.trang_thai_hoan == 'cho_hoan_tien' %}
+
+                <form class="cd-form cd-refund-form"
+                      method="post"
+                      enctype="multipart/form-data"
+                      action="{% url 'xu_ly_yeu_cau_tra_phong' checkout.id %}"
+                      data-checkout-submit-lock>
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="hanh_dong"
+                           value="xac_nhan_hoan_tien">
+
+                    <div class="cd-field">
+
+                        <label for="ma-giao-dich-hoan-thuc-te">
+                            Mã giao dịch hoàn tiền thực tế
+                        </label>
+
+                        <input class="ndt-f5-control"
+                               id="ma-giao-dich-hoan-thuc-te"
+                               name="ma_giao_dich_hoan_tien"
+                               required
+                               maxlength="100">
+
+                    </div>
+
+                    <div class="cd-field">
+
+                        <label for="chung-tu-hoan-tien">
+                            Chứng từ hoàn tiền
+                        </label>
+
+                        <input class="ndt-f5-control"
+                               id="chung-tu-hoan-tien"
+                               name="chung_tu_hoan_tien"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
+
+                    </div>
+
+                    <button class="cd-button cd-button--primary" type="submit">
+                        Xác nhận đã hoàn tiền
+                    </button>
+
+                </form>
+
+                <p class="cd-caption">
+                    Chỉ xác nhận sau khi đã kiểm tra giao dịch hoàn tiền thực tế.
+                </p>
+
+            {% elif quyet_toan.trang_thai_hoan == 'da_hoan_tien' %}
+
+                <div class="cd-transaction">
+
+                    <div>
+
+                        <span class="cd-muted">Mã giao dịch hoàn tiền</span>
+
+                        <div>
+                            <strong>{{ quyet_toan.ma_giao_dich_hoan_tien }}</strong>
+                        </div>
+
+                    </div>
+
+                    {% with chung_tu=quyet_toan.chung_tu_hoan_tien %}
+
+                        {% if chung_tu %}
+
+                            <a class="cd-button"
+                               href="{% url 'anh_chung_tu_thanh_toan' chung_tu.id %}"
+                               target="_blank"
+                               rel="noopener">
+
+                                Xem chứng từ hoàn tiền ↗
+
+                            </a>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+    <!-- THÔNG TIN BỔ SUNG -->
+    <section class="cd-support" aria-label="Thông tin bổ sung">
+
+        <!-- Tài khoản nhận hoàn tiền -->
+        <details class="cd-details"
+                 {% if quyet_toan.trang_thai_hoan == 'cho_hoan_tien' %}open{% endif %}>
+
+            <summary>Thông tin tài khoản nhận hoàn tiền</summary>
+
+            <div class="cd-details-body">
+
+                {% if thong_tin_nhan_hoan_tien %}
+
+                    <dl class="cd-facts">
+
+                        <div>
+                            <dt>Ngân hàng</dt>
+                            <dd>{{ thong_tin_nhan_hoan_tien.ngan_hang }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Số tài khoản</dt>
+                            <dd>{{ thong_tin_nhan_hoan_tien.so_tai_khoan }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Chủ tài khoản</dt>
+                            <dd>{{ thong_tin_nhan_hoan_tien.chu_tai_khoan }}</dd>
+                        </div>
+
+                    </dl>
+
+                    <p class="cd-caption">
+                        Thông tin được lưu theo yêu cầu trả phòng.
+                    </p>
+
+                {% else %}
+
+                    <div class="cd-alert" role="alert">
+                        Yêu cầu cũ chưa có thông tin tài khoản nhận hoàn tiền.
+                    </div>
+
+                {% endif %}
+
+                {% if quyet_toan and quyet_toan.so_con_thieu > 0 %}
+
+                    <a class="cd-button"
+                       style="margin-top:10px"
+                       href="{% url 'quan_ly_hoa_don' %}">
+
+                        Xem hóa đơn còn phải thu →
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </details>
+
+        <!-- Thông tin vận hành -->
+        <details class="cd-details">
+
+            <summary>Thông tin vận hành và ghi chú yêu cầu</summary>
+
+            <div class="cd-details-body">
+
+                <dl class="cd-facts">
+
+                    <div>
+                        <dt>Cơ sở</dt>
+                        <dd>{{ checkout.phong.co_so.ten_co_so }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Trạng thái hợp đồng</dt>
+                        <dd>{{ checkout.hop_dong.get_trang_thai_display }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Trạng thái tiền cọc</dt>
+                        <dd>
+
+                            {% if giao_dich_coc %}
+                                {{ giao_dich_coc.get_trang_thai_display }}
+                            {% else %}
+                                Chưa có giao dịch cọc
+                            {% endif %}
+
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Người ở cùng đang ở</dt>
+                        <dd>{{ so_nguoi_o_cung }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Quyền ra vào hiệu lực</dt>
+                        <dd>{{ so_quyen_ra_vao }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Thời điểm gửi yêu cầu</dt>
+                        <dd>{{ checkout.ngay_tao|date:'d/m/Y H:i' }}</dd>
+                    </div>
+
+                </dl>
+
+                {% if checkout.ghi_chu_nguoi_thue %}
+
+                    <div class="cd-note">
+                        <span>Ghi chú của người thuê</span>
+                        <p>{{ checkout.ghi_chu_nguoi_thue|linebreaksbr }}</p>
+                    </div>
+
+                {% endif %}
+
+                {% if so_nguoi_o_cung %}
+
+                    <div class="cd-alert cd-alert--warning"
+                         style="margin-top:10px"
+                         role="note">
+
+                        <strong>Có người tiếp tục cư trú</strong>
+
+                        <p>
+                            Nếu có người kế nhiệm hợp lệ, hệ thống chuyển giao
+                            quyền người thuê chính và tiền cọc thay vì tạo
+                            quyết toán hoàn cọc.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </details>
+
+        <!-- Chi tiết hóa đơn cuối -->
+        {% if checkout.trang_thai == 'cho_xac_nhan' %}
+
+            <details class="cd-details">
+
+                <summary>
+
+                    <span>Chi tiết tiền thuê và dịch vụ đến ngày trả</span>
+
+                    <span class="cd-muted">
+
+                        {% if du_kien_hoa_don_cuoi %}
+                            {{ du_kien_hoa_don_cuoi.tong_tien|vnd }} VNĐ
+                        {% else %}
+                            Chưa thể lập hóa đơn cuối
+                        {% endif %}
+
+                    </span>
+
+                </summary>
+
+                <div class="cd-details-body">
+
+                    {% if du_kien_hoa_don_cuoi %}
+
+                        <dl class="cd-money-list">
+
+                            <div>
+
+                                <dt>Kỳ tính</dt>
+
+                                <dd>
+                                    {{ du_kien_hoa_don_cuoi.ky_tinh_tu|date:'d/m/Y' }}
+                                    –
+                                    {{ du_kien_hoa_don_cuoi.ky_tinh_den|date:'d/m/Y' }}
+                                </dd>
+
+                            </div>
+
+                            <div>
+
+                                <dt>
+                                    Tiền phòng
+                                    ({{ du_kien_hoa_don_cuoi.so_ngay_tinh }} ngày)
+                                </dt>
+
+                                <dd>
+                                    {{ du_kien_hoa_don_cuoi.tien_phong|vnd }} VNĐ
+                                </dd>
+
+                            </div>
+
+                            <div>
+                                <dt>Tiền điện</dt>
+                                <dd>{{ du_kien_hoa_don_cuoi.tien_dien|vnd }} VNĐ</dd>
+                            </div>
+
+                            <div>
+
+                                <dt>Nguồn tính điện</dt>
+
+                                <dd>
+
+                                    {{ du_kien_hoa_don_cuoi.che_do_dien }}
+
+                                    {% if du_kien_hoa_don_cuoi.kwh_tinh_tien is not None %}
+                                        · {{ du_kien_hoa_don_cuoi.kwh_tinh_tien }} kWh
+                                    {% endif %}
+
+                                </dd>
+
+                            </div>
+
+                            <div>
+                                <dt>Tiền nước</dt>
+                                <dd>{{ du_kien_hoa_don_cuoi.tien_nuoc|vnd }} VNĐ</dd>
+                            </div>
+
+                            <div>
+                                <dt>Phí dịch vụ</dt>
+                                <dd>{{ du_kien_hoa_don_cuoi.tien_dich_vu|vnd }} VNĐ</dd>
+                            </div>
+
+                            <div class="cd-total">
+                                <dt>Tổng tiền thuê và dịch vụ đến ngày trả</dt>
+                                <dd>{{ du_kien_hoa_don_cuoi.tong_tien|vnd }} VNĐ</dd>
+                            </div>
+
+                        </dl>
+
+                    {% else %}
+
+                        <div class="cd-alert cd-alert--warning">
+
+                            <strong>Chưa thể lập hóa đơn cuối</strong>
+
+                            <p>{{ ly_do_chan_hoa_don_cuoi }}</p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </details>
+
+        {% endif %}
+
+    </section>
+
+    <p class="cd-caption" style="margin:0">
+
+        Hệ thống kiểm tra lại điều kiện tài chính trước khi xác nhận
+        bàn giao, quyết toán hoặc hoàn tiền.
+
+    </p>
+
+</div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const condition = document.getElementById("tinh-trang-ban-giao");
+    const damageFields = document.getElementById("checkout-damage-fields");
+    const deduction = document.getElementById("khau-tru-bo-sung");
+    const deductionReason = document.getElementById("ly-do-khau-tru");
+
+    function syncDamageFields() {
+
+        if (!condition || !damageFields) return;
+
+        const hasDamage = condition.value === "can_bao_tri";
+
+        damageFields.hidden = !hasDamage;
+
+        condition.setAttribute("aria-expanded", String(hasDamage));
+
+        if (!hasDamage && deduction && deductionReason) {
+            deduction.value = "0";
+            deductionReason.value = "";
+            deductionReason.required = false;
+        }
+
+    }
+
+    function syncDeductionReason() {
+
+        if (deduction && deductionReason) {
+            deductionReason.required = Number(deduction.value || 0) > 0;
+        }
+
+    }
+
+    if (condition) {
+        condition.addEventListener("change", syncDamageFields);
+    }
+
+    if (deduction) {
+        deduction.addEventListener("input", syncDeductionReason);
+    }
+
+    syncDamageFields();
+    syncDeductionReason();
+
+    /* Ngăn gửi biểu mẫu nhiều lần */
+    document.querySelectorAll("[data-checkout-submit-lock]").forEach(function (form) {
+
+        form.addEventListener("submit", function () {
+
+            const button = form.querySelector('button[type="submit"]');
+
+            if (button) {
+                button.disabled = true;
+                button.setAttribute("aria-disabled", "true");
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

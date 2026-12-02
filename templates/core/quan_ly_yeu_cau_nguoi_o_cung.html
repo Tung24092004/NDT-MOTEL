@@ -1,7 +1,1007 @@
-{% extends "core/base.html" %}{% load static %}
-{% block title %}Yêu cầu người ở cùng - NDT MOTEL{% endblock %}{% block page_title %}Yêu cầu người ở cùng{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">{% endblock %}
-{% block content %}<main class="ndt-f5 ndt-community-management ndt-f5-page"><div class="community" data-community-screen="cotenant-request-queue">{% url 'dashboard_admin' as dashboard_url %}{% include 'core/community/p6j_page_header.html' with breadcrumb='Quản trị / Dịch vụ / Yêu cầu người ở cùng' title='Yêu cầu người ở cùng' subtitle='Xét duyệt yêu cầu cư trú sau khi hợp đồng đã có hiệu lực.' action_url=dashboard_url action_label='Về dashboard' %}
-<section class="community-stats"><article class="ndt-f5-card community-stat community-stat--warning"><span>Chờ xác minh</span><strong>{{ cho_xac_minh }}</strong></article><article class="ndt-f5-card community-stat"><span>Chờ bổ sung</span><strong>{{ cho_bo_sung }}</strong></article></section>
-<section class="ndt-f5-filter community-filter"><form class="ndt-f5-filter__form community-filter__form" method="get"><div class="ndt-f5-field"><label class="ndt-f5-label" for="q">Từ khóa</label><input class="ndt-f5-control" id="q" name="q" value="{{ tu_khoa }}" placeholder="Tên, CCCD, hợp đồng, phòng"></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="phong">Phòng</label><select class="ndt-f5-control" id="phong" name="phong"><option value="">Tất cả phòng</option>{% for phong in cac_phong %}<option value="{{ phong.id }}" {% if phong_id == phong.id|stringformat:'s' %}selected{% endif %}>{{ phong.so_phong }} · {{ phong.co_so.ten_co_so }}</option>{% endfor %}</select></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="trang_thai">Trạng thái</label><select class="ndt-f5-control" id="trang_thai" name="trang_thai"><option value="">Tất cả</option>{% for value,label in trang_thai_choices %}<option value="{{ value }}" {% if trang_thai_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="community-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Áp dụng</button></div></form></section>
-{% if ds %}<div class="community-card-list">{% for yc in ds %}<article class="ndt-f5-card community-card"><div class="community-card__head"><div><span class="community-eyebrow">{{ yc.hop_dong.so_hop_dong }} · Phòng {{ yc.hop_dong.dat_phong.phong.so_phong }}</span><h2>{{ yc.ho_ten }}</h2><p>Người thuê: {{ yc.nguoi_yeu_cau.ho_ten }} · gửi {{ yc.ngay_tao|date:'d/m/Y H:i' }}</p></div><span class="ndt-f5-badge">{{ yc.get_trang_thai_display }}</span></div><dl class="community-facts"><div><dt>CCCD</dt><dd>{{ yc.cccd }}</dd></div><div><dt>Ngày vào</dt><dd>{{ yc.ngay_vao|date:'d/m/Y' }}</dd></div><div><dt>Lý do</dt><dd>{{ yc.ly_do|default:'—' }}</dd></div></dl><div class="community-card__footer"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_yeu_cau_nguoi_o_cung' yc.id %}">Xem chi tiết</a></div></article>{% endfor %}</div>{% else %}{% include 'core/community/p6j_empty_state.html' with title='Không có yêu cầu phù hợp' description='Yêu cầu người ở cùng mới sẽ xuất hiện tại đây.' %}{% endif %}</div></main>{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Yêu cầu người ở cùng - NDT MOTEL{% endblock %}
+{% block page_title %}Yêu cầu người ở cùng{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">
+
+<style>
+.ndt-community-management .co-compact[data-community-screen="cotenant-request-queue"] {
+    --co-teal: #087975;
+    --co-text: #103642;
+    --co-muted: #607986;
+    --co-border: #d5e3e5;
+    --co-soft: #eaf3f4;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 12px 18px;
+    margin: 0;
+    background: transparent !important;
+    color: var(--co-text);
+}
+
+.co-compact *,
+.co-compact *::before,
+.co-compact *::after {
+    box-sizing: border-box;
+}
+
+/* Tiêu đề trang */
+
+.co-compact .co-header {
+    padding: 0;
+    margin: 0;
+    background: transparent !important;
+    border: 0;
+    box-shadow: none;
+}
+
+.co-compact .co-header h1 {
+    margin: 0 0 5px;
+    color: var(--co-text) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.co-compact .co-header p {
+    margin: 0;
+    color: var(--co-muted) !important;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Thống kê */
+
+.co-compact .co-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.co-compact .co-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    min-height: 72px;
+    padding: 13px 18px;
+    border: 1px solid var(--co-border);
+    border-radius: 11px;
+    background: #fff;
+}
+
+.co-compact .co-stat-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--co-muted);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.co-compact .co-stat-symbol {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #e5f2ef;
+    color: var(--co-teal);
+}
+
+.co-compact .co-stat--waiting .co-stat-symbol {
+    background: #fbf3e3;
+    color: #a66b0a;
+}
+
+.co-compact .co-stat strong {
+    color: var(--co-teal);
+    font-size: 28px;
+    line-height: 1.3;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.co-compact .co-stat--waiting strong {
+    color: #a66b0a;
+}
+
+.co-compact .co-icon {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.co-compact .co-stat-symbol .co-icon {
+    width: 21px;
+    height: 21px;
+}
+
+/* Khung danh sách */
+
+.co-compact .co-panel {
+    min-width: 0;
+    padding: 18px 20px;
+    margin: 0;
+    border: 1px solid var(--co-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15,63,58,.04);
+}
+
+.co-compact .co-list-title {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--co-text);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.co-compact .co-description {
+    display: block;
+    color: var(--co-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Bộ lọc đóng mở */
+
+.co-compact .co-filter-details {
+    margin: 0 0 15px;
+    padding: 0;
+}
+
+.co-compact .co-filter-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.co-compact .co-filter-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.co-compact .co-filter-details > summary::marker {
+    content: "";
+}
+
+.co-compact .co-summary-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.co-compact .co-count {
+    color: var(--co-muted);
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.co-compact .co-count strong {
+    color: var(--co-teal);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.co-compact .co-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 13px;
+    border: 1px solid var(--co-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--co-teal);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.co-compact .co-button:hover {
+    background: var(--co-soft);
+    border-color: #aacbd0;
+}
+
+.co-compact .co-button--primary {
+    color: #fff;
+    background: var(--co-teal);
+    border-color: var(--co-teal);
+}
+
+.co-compact .co-button--primary:hover {
+    color: #fff;
+    background: #056460;
+    border-color: #056460;
+}
+
+.co-compact .co-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform .18s ease;
+}
+
+.co-compact .co-filter-details[open] .co-chevron {
+    transform: rotate(180deg);
+}
+
+.co-compact .co-filter-details[open] summary .co-button {
+    background: var(--co-soft);
+}
+
+.co-compact .co-filter-box {
+    padding: 13px;
+    margin-top: 14px;
+    border: 1px solid var(--co-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+
+.co-compact .co-filter-form {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.6fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        auto;
+    gap: 12px;
+    align-items: end;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+}
+
+.co-compact .co-field {
+    min-width: 0;
+}
+
+.co-compact .co-field label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--co-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.co-compact .co-field input,
+.co-compact .co-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 39px;
+    padding: 8px 11px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--co-text);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.co-compact .co-filter-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Bảng dữ liệu */
+
+.co-compact[data-community-screen="cotenant-request-queue"] .co-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: clamp(240px, calc(100dvh - 390px), 520px);
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--co-border);
+    border-radius: 11px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+
+.co-compact[data-community-screen="cotenant-request-queue"] .co-table {
+    display: table;
+    width: 100%;
+    min-width: 950px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: #fff;
+}
+
+.co-compact .co-table thead {
+    display: table-header-group;
+}
+
+.co-compact .co-table tbody {
+    display: table-row-group;
+}
+
+.co-compact .co-table tr {
+    display: table-row;
+}
+
+.co-compact[data-community-screen="cotenant-request-queue"] .co-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: table-cell;
+    padding: 13px 12px;
+    border-bottom: 1px solid #cddfe3;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    line-height: 1.4;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: normal;
+    vertical-align: middle;
+}
+
+.co-compact[data-community-screen="cotenant-request-queue"] .co-table td {
+    display: table-cell;
+    padding: 12px;
+    border-bottom: 1px solid #dce7e9;
+    background: transparent;
+    color: var(--co-text);
+    font-size: 14px;
+    line-height: 1.5;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.co-compact .co-table tbody tr {
+    background: #fff;
+}
+
+.co-compact .co-table tbody tr:hover,
+.co-compact .co-table tbody tr:focus-within {
+    background: #f1f8f8;
+}
+
+.co-compact .co-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.co-compact .co-table td::before {
+    display: none;
+    content: none;
+}
+
+.co-compact .co-primary {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--co-text);
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.co-compact .co-secondary {
+    display: block;
+    margin-top: 3px;
+    color: #6a8490;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.co-compact .co-contract {
+    display: block;
+    margin-top: 4px;
+    color: var(--co-teal);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.co-compact .co-date {
+    display: block;
+    color: var(--co-text);
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.co-compact .co-reason {
+    color: var(--co-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Trạng thái */
+
+.co-compact .co-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: transparent;
+    color: var(--co-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.co-compact .co-status::before {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.co-compact .co-status--approved {
+    color: #087454;
+}
+
+.co-compact .co-status--pending {
+    color: #a66b0a;
+}
+
+.co-compact .co-status--rejected {
+    color: #b42332;
+}
+
+/* Thao tác */
+
+.co-compact .co-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--co-teal);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.co-compact .co-detail:hover {
+    text-decoration: underline;
+}
+
+.co-compact .co-detail .co-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.co-compact .co-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 13px;
+    color: var(--co-muted);
+    font-size: 13px;
+}
+
+/* Trạng thái trống */
+
+.co-compact .co-empty {
+    padding: 28px 16px;
+    border: 1px dashed var(--co-border);
+    border-radius: 10px;
+    background: #f8fbfb;
+    text-align: center;
+}
+
+.co-compact .co-empty h2 {
+    margin: 0 0 7px;
+    color: var(--co-text);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.co-compact .co-empty p {
+    margin: 0 0 14px;
+    color: var(--co-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.co-compact a:focus-visible,
+.co-compact button:focus-visible,
+.co-compact summary:focus-visible,
+.co-compact .co-table-wrap:focus-visible {
+    outline: 2px solid var(--co-teal);
+    outline-offset: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .co-compact .co-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .ndt-community-management .co-compact[data-community-screen="cotenant-request-queue"] {
+        padding: 12px;
+    }
+
+    .co-compact .co-header h1 {
+        font-size: 24px;
+    }
+
+    .co-compact .co-panel {
+        padding: 13px;
+    }
+
+    .co-compact .co-stat {
+        padding: 12px;
+    }
+
+    .co-compact .co-stat-symbol {
+        display: none;
+    }
+
+    .co-compact .co-stat strong {
+        font-size: 24px;
+    }
+
+    .co-compact .co-summary-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .co-compact .co-filter-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .co-compact .co-table-wrap {
+        max-height: 55vh;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-community-management ndt-f5-page">
+
+    <div class="community co-compact"
+         data-community-screen="cotenant-request-queue">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="co-header">
+            <h1>Yêu cầu người ở cùng</h1>
+            <p>Theo dõi và xét duyệt yêu cầu cư trú của người ở cùng.</p>
+        </header>
+
+        <!-- THỐNG KÊ -->
+
+        <section class="co-summary" aria-label="Thống kê yêu cầu">
+
+            <article class="co-stat co-stat--waiting">
+
+                <span class="co-stat-label">
+
+                    <span class="co-stat-symbol">
+                        <svg class="co-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 7v5l3 2"/>
+                        </svg>
+                    </span>
+
+                    Chờ xác minh
+
+                </span>
+
+                <strong>{{ cho_xac_minh }}</strong>
+
+            </article>
+
+            <article class="co-stat">
+
+                <span class="co-stat-label">
+
+                    <span class="co-stat-symbol">
+                        <svg class="co-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="5" y="3" width="14" height="18" rx="2"/>
+                            <path d="M9 8h6M9 12h6M9 16h4"/>
+                        </svg>
+                    </span>
+
+                    Chờ bổ sung
+
+                </span>
+
+                <strong>{{ cho_bo_sung }}</strong>
+
+            </article>
+
+        </section>
+
+        <!-- DANH SÁCH -->
+
+        <section class="co-panel" aria-labelledby="cotenant-list-title">
+
+            <details class="co-filter-details"
+                     {% if tu_khoa or phong_id or trang_thai_filter %}open{% endif %}>
+
+                <summary>
+
+                    <span>
+
+                        <span class="co-list-title"
+                              id="cotenant-list-title">
+
+                            Danh sách yêu cầu
+
+                        </span>
+
+                        <span class="co-description">
+                            Chọn yêu cầu để kiểm tra hồ sơ và kết quả xét duyệt.
+                        </span>
+
+                    </span>
+
+                    <span class="co-summary-right">
+
+                        <span class="co-count">
+                            <strong>{{ ds|length }}</strong> yêu cầu
+                        </span>
+
+                        <span class="co-button">
+
+                            <svg class="co-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M4 12h16M4 17h16"/>
+                                <circle cx="8" cy="7" r="2" fill="white"/>
+                                <circle cx="16" cy="12" r="2" fill="white"/>
+                                <circle cx="10" cy="17" r="2" fill="white"/>
+                            </svg>
+
+                            {% if tu_khoa or phong_id or trang_thai_filter %}
+                                Bộ lọc đang áp dụng
+                            {% else %}
+                                Tìm kiếm và bộ lọc
+                            {% endif %}
+
+                            <svg class="co-icon co-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+                <!-- BIỂU MẪU TÌM KIẾM -->
+
+                <div class="co-filter-box">
+
+                    <form class="co-filter-form" method="get">
+
+                        <div class="co-field">
+
+                            <label for="q">Từ khóa</label>
+
+                            <input id="q"
+                                   type="search"
+                                   name="q"
+                                   value="{{ tu_khoa }}"
+                                   placeholder="Tên, CCCD, hợp đồng, phòng">
+
+                        </div>
+
+                        <div class="co-field">
+
+                            <label for="phong">Phòng</label>
+
+                            <select id="phong" name="phong">
+
+                                <option value="">Tất cả phòng</option>
+
+                                {% for phong in cac_phong %}
+
+                                    <option value="{{ phong.id }}"
+                                        {% if phong_id == phong.id|stringformat:'s' %}selected{% endif %}>
+
+                                        {{ phong.so_phong }} · {{ phong.co_so.ten_co_so }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="co-field">
+
+                            <label for="trang_thai">Trạng thái</label>
+
+                            <select id="trang_thai" name="trang_thai">
+
+                                <option value="">Tất cả</option>
+
+                                {% for value, label in trang_thai_choices %}
+
+                                    <option value="{{ value }}"
+                                        {% if trang_thai_filter == value %}selected{% endif %}>
+
+                                        {% if value == 'da_duyet' %}
+                                            Đã duyệt
+                                        {% elif value == 'cho_xac_minh' %}
+                                            Chờ xác minh
+                                        {% elif value == 'cho_bo_sung' %}
+                                            Chờ bổ sung
+                                        {% elif value == 'tu_choi' %}
+                                            Từ chối
+                                        {% elif value == 'da_huy' %}
+                                            Đã hủy
+                                        {% else %}
+                                            {{ label }}
+                                        {% endif %}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="co-filter-actions">
+
+                            {% if tu_khoa or phong_id or trang_thai_filter %}
+
+                                <a class="co-button"
+                                   href="{% url 'quan_ly_yeu_cau_nguoi_o_cung' %}">
+                                    Đặt lại
+                                </a>
+
+                            {% endif %}
+
+                            <button class="co-button co-button--primary"
+                                    type="submit">
+
+                                Áp dụng
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- BẢNG YÊU CẦU -->
+
+            {% if ds %}
+
+                <div class="co-table-wrap"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Bảng yêu cầu người ở cùng">
+
+                    <table class="co-table">
+
+                        <colgroup>
+                            <col style="width:23%">
+                            <col style="width:21%">
+                            <col style="width:16%">
+                            <col style="width:12%">
+                            <col style="width:8%">
+                            <col style="width:12%">
+                            <col style="width:8%">
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Người ở cùng</th>
+                                <th scope="col">Phòng / Hợp đồng</th>
+                                <th scope="col">Người yêu cầu</th>
+                                <th scope="col">Ngày vào / Ngày gửi</th>
+                                <th scope="col">Lý do</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for yc in ds %}
+
+                                <tr>
+
+                                    <td>
+
+                                        <strong class="co-primary">
+                                            {{ yc.ho_ten }}
+                                        </strong>
+
+                                        <span class="co-secondary">
+                                            CCCD: •••• {{ yc.cccd|slice:'-4:' }}
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong class="co-primary">
+                                            Phòng {{ yc.hop_dong.dat_phong.phong.so_phong }}
+                                        </strong>
+
+                                        <span class="co-contract">
+                                            {{ yc.hop_dong.so_hop_dong }}
+                                        </span>
+
+                                        {% if yc.nguon_yeu_cau_o_chung_id %}
+
+                                            <span class="co-secondary">
+                                                Yêu cầu #{{ yc.nguon_yeu_cau_o_chung_id }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong class="co-primary">
+                                            {{ yc.nguoi_yeu_cau.ho_ten }}
+                                        </strong>
+
+                                        <span class="co-secondary">
+                                            Người thuê chính
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="co-date">
+                                            {{ yc.ngay_vao|date:'d/m/Y'|default:'—' }}
+                                        </span>
+
+                                        <span class="co-secondary">
+                                            Gửi {{ yc.ngay_tao|date:'d/m/Y H:i' }}
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="co-reason"
+                                              title="{{ yc.ly_do|default:'' }}">
+
+                                            {{ yc.ly_do|default:'—'|truncatechars:40 }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="co-status
+                                            {% if yc.trang_thai == 'da_duyet' %}co-status--approved
+                                            {% elif yc.trang_thai == 'tu_choi' or yc.trang_thai == 'da_huy' %}co-status--rejected
+                                            {% elif yc.trang_thai == 'cho_xac_minh' or yc.trang_thai == 'cho_bo_sung' %}co-status--pending{% endif %}">
+
+                                            {% if yc.trang_thai == 'da_duyet' %}
+                                                Đã duyệt
+                                            {% elif yc.trang_thai == 'cho_xac_minh' %}
+                                                Chờ xác minh
+                                            {% elif yc.trang_thai == 'cho_bo_sung' %}
+                                                Chờ bổ sung
+                                            {% elif yc.trang_thai == 'tu_choi' %}
+                                                Từ chối
+                                            {% elif yc.trang_thai == 'da_huy' %}
+                                                Đã hủy
+                                            {% else %}
+                                                {{ yc.get_trang_thai_display }}
+                                            {% endif %}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a class="co-detail"
+                                           href="{% url 'chi_tiet_yeu_cau_nguoi_o_cung' yc.id %}"
+                                           aria-label="Xem chi tiết yêu cầu {{ yc.id }}">
+
+                                            Chi tiết
+
+                                            <svg class="co-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M5 12h14m-6-6 6 6-6 6"/>
+                                            </svg>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <footer class="co-footer">
+                    <span>Hiển thị {{ ds|length }} yêu cầu</span>
+                </footer>
+
+            {% else %}
+
+                <div class="co-empty" role="status">
+
+                    <h2>Không có yêu cầu phù hợp</h2>
+
+                    <p>
+                        {% if tu_khoa or phong_id or trang_thai_filter %}
+                            Thay đổi điều kiện tìm kiếm hoặc đặt lại bộ lọc.
+                        {% else %}
+                            Yêu cầu mới sẽ xuất hiện khi người thuê gửi hồ sơ.
+                        {% endif %}
+                    </p>
+
+                    {% if tu_khoa or phong_id or trang_thai_filter %}
+
+                        <a class="co-button"
+                           href="{% url 'quan_ly_yeu_cau_nguoi_o_cung' %}">
+                            Xem tất cả yêu cầu
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</main>
+{% endblock %}

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q, Count, Exists, OuterRef
 from django.db import transaction
 from django.core.paginator import Paginator
+from django.urls import reverse
 from core.tien_ich import ghi_nhat_ky
 from core.models import (
     CoSo,
@@ -26,6 +27,9 @@ from core.models import (
     FaceProfile,
     QuyenRaVao,
     LichSuRaVao,
+    ThanhToanCocDatPhong,
+    YeuCauNguoiOCung,
+    YeuCauTraPhong,
 
     # Nhật ký thao tác
     NhatKyThaoTac,
@@ -39,6 +43,7 @@ from core.dich_vu.phong_cong_khai import (
 )
 from core.dich_vu.home_panel import lay_home_panel_context
 from core.dich_vu.luu_tru import lay_hop_dong_luu_tru_hien_tai
+from core.dich_vu.thong_bao import create_notification
 
 
 def home(request):
@@ -259,6 +264,28 @@ def dashboard_admin(request):
     phong_bao_tri = Phong.objects.filter(
         trang_thai="bao_tri"
     ).count()
+    phong_dang_thue_percent = round(
+        (phong_dang_thue / tong_phong) * 100, 1
+    ) if tong_phong else 0
+    room_status_distribution = (
+        ("Phòng trống", phong_trong, "empty", "var(--ndt-f5-success)"),
+        ("Đang thuê", phong_dang_thue, "occupied", "var(--ndt-f5-info)"),
+        ("Đã đặt", phong_da_dat, "booked", "var(--ndt-f5-warning)"),
+        ("Bảo trì", phong_bao_tri, "maintenance", "var(--ndt-f5-danger)"),
+    )
+    room_status_distribution = [
+        {
+            "label": label, "count": count, "key": key, "color": color,
+            "percent": round((count / tong_phong) * 100, 1) if tong_phong else 0,
+        }
+        for label, count, key, color in room_status_distribution
+    ]
+    room_status_donut = []
+    running_percent = 0
+    for status in room_status_distribution:
+        end_percent = running_percent + status["percent"]
+        room_status_donut.append(f'{status["color"]} {running_percent}% {end_percent}%')
+        running_percent = end_percent
 
     # -----------------------------------------------------
     # NGƯỜI THUÊ
@@ -278,6 +305,8 @@ def dashboard_admin(request):
 
     dat_phong_da_duyet = DatPhong.objects.filter(
         trang_thai="da_duyet"
+    ).exclude(
+        hop_dong__trang_thai__in=("da_huy", "da_het_han")
     ).count()
 
     dat_phong_tu_choi = DatPhong.objects.filter(
@@ -324,13 +353,86 @@ def dashboard_admin(request):
         .order_by("-id")[:5]
     )
 
+    # Read-only action queue: include only records whose current workflow
+    # exposes a concrete next action to an administrator.
+    action_queue = []
+    for booking in DatPhong.objects.filter(trang_thai="cho_duyet").exclude(
+        giao_dich_coc__trang_thai__in=("cho_xac_nhan", "da_xac_nhan")
+    ).select_related("nguoi_thue", "phong", "phong__co_so").order_by("-ngay_dat")[:5]:
+        action_queue.append({
+            "kind": "Đặt phòng", "title": "Yêu cầu đặt phòng cần xét duyệt",
+            "detail": f"Phòng {booking.phong.so_phong} · {booking.nguoi_thue.ho_ten}",
+            "status": "Chờ duyệt", "when": booking.ngay_dat,
+            "url": reverse("chi_tiet_dat_phong", args=[booking.pk]), "action_label": "Xét duyệt", "priority": "priority",
+        })
+    for payment in ThanhToanCocDatPhong.objects.filter(trang_thai="cho_xac_nhan").select_related(
+        "dat_phong__nguoi_thue", "dat_phong__phong"
+    ).order_by("-thoi_diem_user_bao_da_thanh_toan")[:5]:
+        action_queue.append({
+            "kind": "Tiền cọc", "title": "Cọc chờ đối soát",
+            "detail": f"Phòng {payment.dat_phong.phong.so_phong} · {payment.dat_phong.nguoi_thue.ho_ten}",
+            "status": "Chờ xác nhận", "when": payment.thoi_diem_user_bao_da_thanh_toan or payment.ngay_tao,
+            "url": reverse("chi_tiet_dat_phong", args=[payment.dat_phong_id]), "action_label": "Đối soát", "priority": "priority",
+        })
+    for contract in HopDong.objects.filter(trang_thai="cho_kich_hoat").select_related(
+        "dat_phong__nguoi_thue", "dat_phong__phong"
+    ).order_by("-ngay_cap_nhat")[:5]:
+        action_queue.append({
+            "kind": "Hợp đồng", "title": "Hợp đồng chờ kích hoạt",
+            "detail": f"Phòng {contract.dat_phong.phong.so_phong} · {contract.dat_phong.nguoi_thue.ho_ten}",
+            "status": "Chờ kích hoạt", "when": contract.ngay_cap_nhat,
+            "url": reverse("chi_tiet_hop_dong", args=[contract.pk]), "action_label": "Xem hợp đồng", "priority": "priority",
+        })
+    for invoice in HoaDon.objects.filter(trang_thai="cho_xac_nhan").select_related(
+        "hop_dong__dat_phong__nguoi_thue", "hop_dong__dat_phong__phong"
+    ).order_by("-ngay_cap_nhat")[:5]:
+        action_queue.append({
+            "kind": "Hóa đơn", "title": "Thanh toán hóa đơn chờ xác nhận",
+            "detail": f"Phòng {invoice.hop_dong.dat_phong.phong.so_phong} · {invoice.nguoi_chiu_trach_nhiem.ho_ten}",
+            "status": "Chờ xác nhận", "when": invoice.ngay_cap_nhat,
+            "url": reverse("chi_tiet_hoa_don", args=[invoice.pk]), "action_label": "Kiểm tra", "priority": "priority",
+        })
+    for repair in YeuCauSuaChua.objects.filter(trang_thai="moi").select_related(
+        "nguoi_thue", "phong"
+    ).order_by("-ngay_tao")[:5]:
+        action_queue.append({
+            "kind": "Phản ánh", "title": "Phản ánh mới cần tiếp nhận",
+            "detail": f"Phòng {repair.phong.so_phong} · {repair.tieu_de}",
+            "status": "Mới", "when": repair.ngay_tao,
+            "url": reverse("chi_tiet_sua_chua", args=[repair.pk]), "action_label": "Tiếp nhận", "priority": "priority",
+        })
+    for companion_request in YeuCauNguoiOCung.objects.filter(trang_thai="cho_xac_minh").select_related(
+        "hop_dong__dat_phong__phong", "nguoi_yeu_cau"
+    ).order_by("-ngay_tao")[:5]:
+        action_queue.append({
+            "kind": "Người ở cùng", "title": "Yêu cầu người ở cùng cần xác minh",
+            "detail": f"Phòng {companion_request.hop_dong.dat_phong.phong.so_phong} · {companion_request.ho_ten}",
+            "status": "Chờ xác minh", "when": companion_request.ngay_tao,
+            "url": reverse("chi_tiet_yeu_cau_nguoi_o_cung", args=[companion_request.pk]), "action_label": "Xác minh", "priority": "priority",
+        })
+    for checkout in YeuCauTraPhong.objects.filter(trang_thai="cho_xac_nhan").select_related(
+        "nguoi_thue", "phong"
+    ).order_by("-ngay_tao")[:5]:
+        action_queue.append({
+            "kind": "Trả phòng", "title": "Yêu cầu trả phòng chờ bàn giao",
+            "detail": f"Phòng {checkout.phong.so_phong} · {checkout.nguoi_thue.ho_ten}",
+            "status": "Chờ xác nhận", "when": checkout.ngay_tao,
+            "url": reverse("chi_tiet_yeu_cau_tra_phong", args=[checkout.pk]),
+            "action_label": "Xác nhận bàn giao", "priority": "priority",
+        })
+    action_queue.sort(key=lambda item: item["when"], reverse=True)
+    action_queue = action_queue[:12]
+
     context = {
 
         "tong_phong": tong_phong,
         "phong_trong": phong_trong,
         "phong_da_dat": phong_da_dat,
         "phong_dang_thue": phong_dang_thue,
+        "phong_dang_thue_percent": phong_dang_thue_percent,
         "phong_bao_tri": phong_bao_tri,
+        "room_status_distribution": room_status_distribution,
+        "room_status_donut": ", ".join(room_status_donut) if tong_phong else "var(--ndt-f5-line) 0 100%",
 
         "tong_nguoi_thue": tong_nguoi_thue,
 
@@ -347,6 +449,7 @@ def dashboard_admin(request):
         "hop_dong_da_het_han": hop_dong_da_het_han,
 
         "danh_sach_dat_phong": danh_sach_dat_phong,
+        "action_queue": action_queue,
     }
 
     return render(
@@ -512,6 +615,8 @@ def quan_ly_dat_phong(request):
 
     da_duyet = thong_ke.filter(
         trang_thai="da_duyet"
+    ).exclude(
+        hop_dong__trang_thai__in=("da_huy", "da_het_han")
     ).count()
 
     tu_choi = thong_ke.filter(
@@ -975,15 +1080,14 @@ def xu_ly_dat_phong(request, id):
             # THÔNG BÁO CHO NGƯỜI THUÊ
             # ---------------------------------------------
 
-            thong_bao_moi = (
-                ThongBao.objects.create(
-                    nguoi_thue=dat_phong.nguoi_thue,
+            thong_bao_moi, _ = create_notification(
+                    recipient=dat_phong.nguoi_thue,
 
-                    tieu_de=(
+                    title=(
                         "Đặt phòng đã được duyệt"
                     ),
 
-                    noi_dung=(
+                    text=(
                         f"Yêu cầu đặt phòng "
                         f"{phong.so_phong} "
                         f"tại {phong.co_so.ten_co_so} "
@@ -994,10 +1098,10 @@ def xu_ly_dat_phong(request, id):
                         f"và các bước tiếp theo trên hệ thống."
                     ),
 
-                    loai="dat_phong",
+                    notice_type="dat_phong",
 
-                    muc_do="binh_thuong",
-                )
+                    priority="binh_thuong",
+                    url=f"/dat-phong-cua-toi/{dat_phong.pk}/",
             )
 
             # ---------------------------------------------
@@ -1168,20 +1272,19 @@ def xu_ly_dat_phong(request, id):
             # THÔNG BÁO CHO NGƯỜI THUÊ
             # ---------------------------------------------
 
-            thong_bao_moi = (
-                ThongBao.objects.create(
-                    nguoi_thue=dat_phong.nguoi_thue,
+            thong_bao_moi, _ = create_notification(
+                    recipient=dat_phong.nguoi_thue,
 
-                    tieu_de=(
+                    title=(
                         "Đặt phòng bị từ chối"
                     ),
 
-                    noi_dung=noi_dung_thong_bao,
+                    text=noi_dung_thong_bao,
 
-                    loai="dat_phong",
+                    notice_type="dat_phong",
 
-                    muc_do="canh_bao",
-                )
+                    priority="quan_trong",
+                    url=f"/dat-phong-cua-toi/{dat_phong.pk}/",
             )
 
             # ---------------------------------------------
@@ -1406,20 +1509,19 @@ def xu_ly_dat_phong(request, id):
             # THÔNG BÁO CHO NGƯỜI THUÊ
             # ---------------------------------------------
 
-            thong_bao_moi = (
-                ThongBao.objects.create(
-                    nguoi_thue=dat_phong.nguoi_thue,
-                    tieu_de="Yêu cầu đặt phòng đã được hủy",
-                    noi_dung=(
+            thong_bao_moi, _ = create_notification(
+                    recipient=dat_phong.nguoi_thue,
+                    title="Yêu cầu đặt phòng đã được hủy",
+                    text=(
                         f"Yêu cầu đặt phòng "
                         f"{phong.so_phong} "
                         f"tại {phong.co_so.ten_co_so} "
                         f"đã được quản trị viên hủy. "
                         f"Lý do: {ly_do_huy}"
                     ),
-                    loai="dat_phong",
-                    muc_do="canh_bao",
-                )
+                    notice_type="dat_phong",
+                    priority="quan_trong",
+                    url=f"/dat-phong-cua-toi/{dat_phong.pk}/",
             )
 
             # ---------------------------------------------

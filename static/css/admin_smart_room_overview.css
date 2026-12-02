@@ -1,0 +1,32 @@
+.ndt-f5.admin-smart-overview .ndt-f5-stack { gap: 1.875rem; }
+.ndt-f5.admin-smart-overview .ndt-f5-page-header { padding-block: .25rem; }
+.ndt-f5.admin-smart-overview .ndt-f5-page-header__title { font-size: clamp(1.75rem, 2.4vw, 2rem); }
+.ndt-f5.admin-smart-overview .ndt-f5-page-header__description { max-width: 44rem; }
+.ndt-f5.admin-smart-overview svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.ndt-f5.admin-smart-overview .admin-smart-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.ndt-f5.admin-smart-overview .admin-smart-stat { display: flex; min-height: 11.25rem; align-items: flex-start; gap: .85rem; padding: 1.2rem; border-top: 3px solid var(--ndt-f5-line-strong); }
+.ndt-f5.admin-smart-overview .admin-smart-stat__icon, .ndt-f5.admin-smart-overview .admin-smart-action-card__icon { display: inline-grid; place-items: center; flex: 0 0 auto; }
+.ndt-f5.admin-smart-overview .admin-smart-stat__icon { width: 2.25rem; height: 2.25rem; border-radius: .65rem; background: #eef6f4; color: var(--ndt-f5-success); }
+.ndt-f5.admin-smart-overview .admin-smart-stat--good { border-top-color: var(--ndt-f5-success); }
+.ndt-f5.admin-smart-overview .admin-smart-stat--access { border-top-color: #2f7b93; }
+.ndt-f5.admin-smart-overview .admin-smart-stat--access .admin-smart-stat__icon { background: #edf5f8; color: #2f7b93; }
+.ndt-f5.admin-smart-overview .admin-smart-stat--attention { border-top-color: var(--ndt-f5-pending); }
+.ndt-f5.admin-smart-overview .admin-smart-stat--attention .admin-smart-stat__icon { background: #fff8e7; color: #aa7412; }
+.ndt-f5.admin-smart-overview .admin-smart-stat--warning { border-top-color: var(--ndt-f5-danger); }
+.ndt-f5.admin-smart-overview .admin-smart-stat--warning .admin-smart-stat__icon { background: #fff1f1; color: var(--ndt-f5-danger); }
+.ndt-f5.admin-smart-overview .admin-smart-stat--neutral { border-top-color: var(--ndt-f5-success); }
+.ndt-f5.admin-smart-overview .admin-smart-stat--neutral .admin-smart-stat__icon { background: #eef6f4; color: var(--ndt-f5-success); }
+.ndt-f5.admin-smart-overview .admin-smart-stat__label { color: var(--ndt-f5-text-muted); font-size: .875rem; font-weight: 600; line-height: 1.35; }
+.ndt-f5.admin-smart-overview .admin-smart-stat strong { display: block; margin: .55rem 0 .4rem; font-size: 2.2rem; line-height: 1; }
+.ndt-f5.admin-smart-overview .admin-smart-stat p, .ndt-f5.admin-smart-overview .admin-smart-management p { margin: 0; color: var(--ndt-f5-text-muted); font-size: .875rem; line-height: 1.5; }
+.ndt-f5.admin-smart-overview .admin-smart-management__intro { margin-bottom: .85rem; }
+.ndt-f5.admin-smart-overview .admin-smart-management h2 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.ndt-f5.admin-smart-overview .admin-smart-management__links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.ndt-f5.admin-smart-overview .admin-smart-action-card { display: flex; min-height: 13.25rem; flex-direction: column; padding: 1.25rem; border-color: var(--ndt-f5-line); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.ndt-f5.admin-smart-overview .admin-smart-action-card:hover { border-color: #8bb8c5; box-shadow: 0 .55rem 1.2rem rgb(15 57 77 / 9%); transform: translateY(-2px); }
+.ndt-f5.admin-smart-overview .admin-smart-action-card__icon { width: 2.5rem; height: 2.5rem; margin-bottom: .9rem; border-radius: .7rem; background: #edf5f8; color: #1f667e; }
+.ndt-f5.admin-smart-overview .admin-smart-action-card h3 { margin: 0 0 .45rem; font-size: 1.15rem; }
+.ndt-f5.admin-smart-overview .admin-smart-action-card .admin-smart-action-card__action { align-self: flex-start; margin-top: auto; padding: .58rem .9rem; border: 1px solid #1f667e; background: #1f667e; color: #fff; font-size: .875rem; font-weight: 650; }
+.ndt-f5.admin-smart-overview .admin-smart-action-card .admin-smart-action-card__action:hover { border-color: #174e60; background: #174e60; color: #fff; }
+@media (max-width: 1100px) { .ndt-f5.admin-smart-overview .admin-smart-summary, .ndt-f5.admin-smart-overview .admin-smart-management__links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .ndt-f5.admin-smart-overview .admin-smart-summary, .ndt-f5.admin-smart-overview .admin-smart-management__links { grid-template-columns: 1fr; } .ndt-f5.admin-smart-overview .admin-smart-stat { min-height: 0; } }

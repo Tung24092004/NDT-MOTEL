@@ -1,26 +1,40 @@
-﻿{% extends "core/base.html" %}
+﻿
+{% extends "core/base.html" %}
 {% load static bo_loc %}
 
-{% block title %}NDT MOTEL - Tìm phòng tại Đà Nẵng{% endblock %}
+{% block title %}NDT MOTEL - Không gian sống hiện đại{% endblock %}
 
 {% block extra_css %}
+<link rel="preload" as="image" href="{% static 'images/trang_chu/hero/anh_nen_01.webp' %}" fetchpriority="high">
+<link rel="stylesheet" href="{% static 'css/home-shell.css' %}">
+<link rel="stylesheet" href="{% static 'css/home-panel.css' %}">
+<link rel="stylesheet" href="{% static 'css/home-sections.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/public_discovery_support_post_p6.css' %}?v=post-p6-public-1">
+
 <style>
-/* =========================================================
-   NDT MOTEL — HOME V8
-   Public discovery / existing carousel and account navigation
-   ========================================================= */
+/* =====================================================
+   NDT MOTEL - HOMEPAGE DESIGN
+   Clean Teal / White / Smart Living
+   ===================================================== */
 
 .ndt-home {
-    --home-ink: #123338;
-    --home-muted: #6d8083;
-    --home-brand: #08798a;
-    --home-deep: #075d68;
-    --home-soft: #edf7f7;
-    --home-line: #dbe7e8;
-    --home-gold: #d3a83f;
-    max-width: 1480px;
+    --home-primary: #087f91;
+    --home-primary-dark: #066879;
+    --home-primary-soft: #eaf5f6;
+    --home-ink: #17343b;
+    --home-muted: #687d83;
+    --home-line: #dfe8ea;
+    --home-surface: #ffffff;
+    --home-background: #f7f9fa;
+
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
+    padding: 0 32px 72px;
     color: var(--home-ink);
+    background: var(--home-background);
+    overflow-wrap: anywhere;
 }
 
 .ndt-home *,
@@ -33,25 +47,80 @@
     text-decoration: none;
 }
 
-.ndt-home-kicker {
-    margin-bottom: 10px;
-    color: var(--home-brand);
-    font-size: 11px;
-    font-weight: 850;
-    letter-spacing: 1.55px;
-    text-transform: uppercase;
+.ndt-home button,
+.ndt-home input,
+.ndt-home select {
+    font: inherit;
 }
 
-/* =========================================================
-   HERO
-   ========================================================= */
+.ndt-premium-ui .site-main:has(.ndt-home) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* =====================================================
+   TOPBAR - TRANG CHỦ
+   ===================================================== */
+
+body.ndt-premium-ui:has(.ndt-home) {
+    padding-top: 0;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar {
+    height: 88px;
+    padding: 0 36px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-topbar-copy,
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-topbar-search {
+    display: none !important;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-topbar-icon,
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-auth-open {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px;
+    padding: 0 !important;
+    border: 1px solid #d8e8ea !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    color: var(--home-primary) !important;
+    box-shadow: 0 4px 15px rgba(20, 65, 73, .09) !important;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-topbar-icon svg,
+body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-auth-open svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* =====================================================
+   HERO - SLIDESHOW
+   ===================================================== */
 
 .ndt-home-hero {
     position: relative;
-    min-height: 610px;
+    min-height: clamp(510px, 69vw, 680px);
     overflow: hidden;
-    background: #d9d2bc;
-    box-shadow: 0 24px 60px rgba(18, 57, 62, 0.14);
+    isolation: isolate;
+    border-radius: 20px;
+    background: #17464e;
+    box-shadow: 0 16px 40px rgba(17, 58, 65, .10);
 }
 
 .ndt-home-slides,
@@ -61,11 +130,12 @@
 }
 
 .ndt-home-slide {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
     opacity: 0;
     visibility: hidden;
-    transition:
-        opacity 0.48s ease,
-        visibility 0.48s ease;
+    transition: opacity .7s ease, visibility .7s ease;
 }
 
 .ndt-home-slide.is-active {
@@ -78,2200 +148,1250 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-}
-
-.ndt-home-slide--room {
     background:
-        radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), transparent 29%),
-        linear-gradient(110deg, #e3d7b6 0%, #efe9d7 40%, #8ca69c 100%);
+        linear-gradient(
+            90deg,
+            rgba(9, 35, 41, .05) 0%,
+            rgba(9, 35, 41, .24) 40%,
+            rgba(9, 35, 41, .75) 100%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(9, 35, 41, .20),
+            transparent 55%
+        );
 }
-
-.ndt-home-slide--room::before {
-    background:
-        linear-gradient(90deg, rgba(54,53,39,.12), transparent 45%),
-        radial-gradient(circle at 70% 50%, rgba(255,255,255,.18), transparent 38%);
-}
-
-.ndt-home-slide--smart {
-    background:
-        radial-gradient(circle at 27% 35%, rgba(255,255,255,.18), transparent 30%),
-        linear-gradient(112deg, #d3e7e5 0%, #74aaa8 45%, #08798a 100%);
-}
-
-.ndt-home-slide--smart::before {
-    background:
-        linear-gradient(90deg, rgba(6,78,87,.12), transparent 48%),
-        radial-gradient(circle at 75% 22%, rgba(255,255,255,.16), transparent 28%);
-}
-
-.ndt-home-slide--service {
-    background:
-        radial-gradient(circle at 30% 28%, rgba(255,255,255,.42), transparent 28%),
-        linear-gradient(112deg, #eee6d8 0%, #d8c59b 47%, #7b786b 100%);
-}
-
-.ndt-home-slide--service::before {
-    background:
-        linear-gradient(90deg, rgba(92,73,42,.10), transparent 45%),
-        radial-gradient(circle at 74% 56%, rgba(255,255,255,.12), transparent 36%);
-}
-
-.ndt-home-slide--community {
-    background:
-        radial-gradient(circle at 30% 30%, rgba(255,255,255,.30), transparent 30%),
-        linear-gradient(112deg, #dcece7 0%, #9dc9bd 44%, #397f79 100%);
-}
-
-.ndt-home-slide--community::before {
-    background:
-        linear-gradient(90deg, rgba(25,91,85,.08), transparent 48%),
-        radial-gradient(circle at 77% 25%, rgba(255,255,255,.15), transparent 28%);
-}
-
-/* =========================================================
-   HERO — INDEX 01 / 02 / 03 / 04
-   ========================================================= */
-
-.ndt-home-index {
-    position: absolute;
-    z-index: 8;
-    left: 42px;
-    top: 50%;
-    width: 84px;
-    transform: translateY(-50%);
-}
-
-.ndt-home-index::before {
-    content: "";
-    position: absolute;
-    top: 13px;
-    bottom: 13px;
-    right: 13px;
-    width: 2px;
-    background: rgba(255,255,255,.60);
-}
-
-.ndt-home-index button {
-    position: relative;
-    display: block;
-    width: 84px;
-    height: 72px;
-    padding: 0 28px 0 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: rgba(255,255,255,.56);
-    font-size: 18px;
-    font-weight: 700;
-    text-align: right;
-    cursor: pointer;
-    transition:
-        height .22s ease,
-        color .22s ease,
-        font-size .22s ease;
-}
-
-.ndt-home-index button::after {
-    content: "";
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-    transform: translateY(-50%);
-}
-
-.ndt-home-index button.is-active {
-    height: 92px;
-    color: #fff;
-    font-size: 31px;
-}
-
-.ndt-home-index button.is-active::after {
-    right: 9px;
-    width: 7px;
-    height: 50px;
-    border-radius: 999px;
-    background: #fff;
-}
-
-/* =========================================================
-   HERO — VISUAL
-   ========================================================= */
 
 .ndt-home-art {
-    position: absolute;
-    z-index: 2;
-    left: 11%;
-    top: 10%;
-    width: 40%;
-    height: 78%;
+    display: none !important;
 }
 
-.ndt-home-art::before {
-    content: "";
-    position: absolute;
-    inset: 4%;
-    border-radius: 46% 54% 48% 52%;
-    background: rgba(255,255,255,.20);
-    box-shadow:
-        0 0 0 35px rgba(255,255,255,.035),
-        0 0 0 75px rgba(255,255,255,.022);
-}
-
-/* ROOM ART */
-
-.ndt-art-room-window {
-    position: absolute;
-    left: 15%;
-    top: 12%;
-    width: 54%;
-    height: 39%;
-    border: 10px solid rgba(255,255,255,.82);
-    background: linear-gradient(#88bdc0, #dff0e8);
-    box-shadow: inset 0 0 0 2px rgba(18,102,109,.16);
-}
-
-.ndt-art-room-window::before,
-.ndt-art-room-window::after {
-    content: "";
-    position: absolute;
-    background: rgba(255,255,255,.84);
-}
-
-.ndt-art-room-window::before {
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 5px;
-}
-
-.ndt-art-room-window::after {
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 5px;
-}
-
-.ndt-art-room-bed {
-    position: absolute;
-    left: 7%;
-    right: 2%;
-    bottom: 12%;
-    height: 30%;
-    border-radius: 20px 20px 6px 6px;
-    background: #f8f4e9;
-    box-shadow: 0 24px 38px rgba(63,60,43,.18);
-}
-
-.ndt-art-room-bed::before {
-    content: "";
-    position: absolute;
-    left: 7%;
-    top: -31%;
-    width: 39%;
-    height: 48%;
-    border-radius: 13px;
-    background: #fff;
-}
-
-.ndt-art-room-lamp {
-    position: absolute;
-    right: 5%;
-    top: 31%;
-    width: 9px;
-    height: 42%;
-    background: #676d60;
-}
-
-.ndt-art-room-lamp::before {
-    content: "";
-    position: absolute;
-    left: -29px;
-    top: -9px;
-    border-left: 33px solid transparent;
-    border-right: 33px solid transparent;
-    border-bottom: 50px solid var(--home-gold);
-}
-
-.ndt-art-room-plant {
-    position: absolute;
-    left: 0;
-    bottom: 10%;
-    width: 52px;
-    height: 94px;
-    border-radius: 50% 50% 10px 10px;
-    background: #46795c;
-}
-
-/* SMART ART */
-
-.ndt-art-smart-door {
-    position: absolute;
-    left: 11%;
-    top: 8%;
-    width: 49%;
-    height: 77%;
-    border: 12px solid rgba(255,255,255,.86);
-    border-bottom: 0;
-    background: linear-gradient(145deg, #0c727c, #70aaa5);
-    box-shadow: 0 25px 40px rgba(14,74,79,.22);
-}
-
-.ndt-art-smart-door::after {
-    content: "";
-    position: absolute;
-    right: 21px;
-    top: 50%;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #e6bb3e;
-}
-
-.ndt-art-smart-phone {
-    position: absolute;
-    right: 2%;
-    bottom: 6%;
-    width: 31%;
-    height: 56%;
-    border: 10px solid #173e43;
-    border-radius: 32px;
-    background: #edf8f5;
-    transform: rotate(7deg);
-    box-shadow: 0 24px 40px rgba(18,67,72,.24);
-}
-
-.ndt-art-smart-phone::before {
-    content: "";
-    position: absolute;
-    left: 18%;
-    right: 18%;
-    top: 14%;
-    height: 8px;
-    border-radius: 999px;
-    background: #a7cfca;
-    box-shadow:
-        0 32px 0 #d1e9e5,
-        0 64px 0 #d1e9e5,
-        0 96px 0 #0b7c88;
-}
-
-.ndt-art-smart-signal {
-    position: absolute;
-    right: 11%;
-    top: 14%;
-    width: 90px;
-    height: 90px;
-    border: 5px solid rgba(255,255,255,.80);
-    border-left-color: transparent;
-    border-bottom-color: transparent;
-    border-radius: 50%;
-    transform: rotate(-45deg);
-}
-
-.ndt-art-smart-key {
-    position: absolute;
-    left: 46%;
-    bottom: 11%;
-    width: 80px;
-    height: 80px;
-    border: 13px solid #e7bd42;
-    border-radius: 50%;
-}
-
-.ndt-art-smart-key::after {
-    content: "";
-    position: absolute;
-    left: 52px;
-    top: 21px;
-    width: 86px;
-    height: 14px;
-    background: #e7bd42;
-}
-
-/* SERVICE ART */
-
-.ndt-art-service-card {
-    position: absolute;
-    width: 48%;
-    height: 28%;
-    border-radius: 22px;
-    background: rgba(255,255,255,.86);
-    box-shadow: 0 24px 42px rgba(73,63,44,.18);
-}
-
-.ndt-art-service-card::before {
-    content: "";
-    position: absolute;
-    left: 22px;
-    top: 22px;
-    width: 45px;
-    height: 45px;
-    border-radius: 14px;
-    background: #0d7c89;
-}
-
-.ndt-art-service-card::after {
-    content: "";
-    position: absolute;
-    left: 83px;
-    right: 25px;
-    top: 31px;
-    height: 9px;
-    border-radius: 999px;
-    background: #bca46d;
-    box-shadow: 0 23px 0 rgba(30,75,78,.18);
-}
-
-.ndt-art-service-card--a {
-    left: 4%;
-    top: 14%;
-    transform: rotate(-7deg);
-}
-
-.ndt-art-service-card--b {
-    right: 1%;
-    top: 37%;
-    transform: rotate(7deg);
-}
-
-.ndt-art-service-card--c {
-    left: 13%;
-    bottom: 5%;
-    transform: rotate(-2deg);
-}
-
-.ndt-art-service-orbit {
-    position: absolute;
-    inset: 4% 3%;
-    border: 2px dashed rgba(255,255,255,.55);
-    border-radius: 50%;
-}
-
-/* COMMUNITY ART */
-
-.ndt-art-house {
-    position: absolute;
-    bottom: 12%;
-    width: 30%;
-    height: 42%;
-    border-radius: 6px;
-    background: #f7f1df;
-    box-shadow: 0 22px 34px rgba(26,82,77,.16);
-}
-
-.ndt-art-house::before {
-    content: "";
-    position: absolute;
-    left: -8%;
-    top: -36%;
-    border-left: 70px solid transparent;
-    border-right: 70px solid transparent;
-    border-bottom: 80px solid #0c7180;
-}
-
-.ndt-art-house::after {
-    content: "";
-    position: absolute;
-    left: 39%;
-    bottom: 0;
-    width: 25%;
-    height: 43%;
-    background: #b89b63;
-}
-
-.ndt-art-house--1 {
-    left: 2%;
-}
-
-.ndt-art-house--2 {
-    left: 34%;
-    width: 32%;
-    height: 52%;
-}
-
-.ndt-art-house--3 {
-    right: 0;
-    height: 38%;
-}
-
-.ndt-art-sun {
-    position: absolute;
-    right: 5%;
-    top: 7%;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    background: #e7bd42;
-    box-shadow: 0 0 0 22px rgba(231,189,66,.14);
-}
-
-/* =========================================================
-   HERO — COPY
-   ========================================================= */
+/* HERO CONTENT */
 
 .ndt-home-copy {
     position: absolute;
-    z-index: 4;
-    left: 55%;
+    z-index: 3;
     top: 50%;
-    width: min(590px, 40%);
+    right: clamp(55px, 8vw, 120px);
+    width: min(600px, 48%);
     transform: translateY(-50%);
-    color: #17383c;
-}
-
-.ndt-home-slide--smart .ndt-home-copy,
-.ndt-home-slide--community .ndt-home-copy {
-    color: #fff;
+    color: #ffffff;
+    text-shadow: 0 2px 15px rgba(0, 0, 0, .17);
 }
 
 .ndt-home-eyebrow {
     display: block;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+    color: #bcece9;
     font-size: 13px;
-    font-weight: 760;
-    letter-spacing: .45px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
 .ndt-home-copy h1,
 .ndt-home-copy h2 {
     max-width: 620px;
-    margin: 0 0 20px;
-    font-size: clamp(44px, 4.1vw, 68px);
-    line-height: 1.03;
-    letter-spacing: -2.2px;
-    font-weight: 680;
+    margin: 0 0 22px;
+    color: #ffffff;
+    font-size: clamp(38px, 4vw, 58px);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -1.8px;
 }
 
 .ndt-home-copy p {
-    max-width: 555px;
-    margin: 0 0 29px;
+    max-width: 530px;
+    margin: 0 0 30px;
+    color: rgba(255,255,255,.90);
     font-size: 16px;
-    line-height: 1.68;
+    line-height: 1.8;
 }
 
 .ndt-home-cta {
     display: inline-flex;
-    min-height: 49px;
+    min-height: 50px;
     align-items: center;
     justify-content: center;
-    padding: 0 22px;
-    border: 1px solid currentColor;
-    border-radius: 14px;
-    color: inherit;
-    background: rgba(255,255,255,.12);
+    padding: 0 25px;
+    border: 1px solid #ffffff;
+    border-radius: 10px;
+    background: var(--home-primary);
+    color: #ffffff;
     font-size: 14px;
-    font-weight: 780;
-    transition:
-        transform .18s ease,
-        background .18s ease;
+    font-weight: 750;
+    text-shadow: none;
+    transition: .2s ease;
 }
 
 .ndt-home-cta:hover {
     transform: translateY(-2px);
-    background: rgba(255,255,255,.28);
+    background: var(--home-primary-dark);
+    color: #ffffff;
 }
 
-/* =========================================================
-   QUICK BOOKING / ACCESS BAR
-   This replaces the duplicate body search form.
-   Real search remains in the top shell.
-   ========================================================= */
+/* SLIDE CONTROLS */
 
-.ndt-home-bookbar {
-    position: relative;
-    z-index: 10;
-    width: calc(100% - 90px);
-    margin: -58px auto 0;
-    overflow: hidden;
-    border: 1px solid rgba(215,226,228,.95);
-    border-radius: 24px;
-    background: #fff;
-    box-shadow: 0 24px 55px rgba(26,59,64,.16);
-}
-
-.ndt-home-booktabs {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    min-height: 72px;
-    border-bottom: 1px solid #e2e9ea;
-}
-
-.ndt-home-booktabs a {
-    position: relative;
+.ndt-home-index {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    left: 34px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 15px 16px;
-    border-right: 1px solid #edf1f2;
-    color: #53666a;
-    font-size: 14px;
-    font-weight: 740;
-    text-align: center;
+    flex-direction: column;
+    gap: 10px;
+    width: 65px;
+    transform: translateY(-50%);
 }
 
-.ndt-home-booktabs a:last-child {
+.ndt-home-index button {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 9px;
+    background: rgba(10, 44, 50, .25);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ndt-home-index button.is-active {
+    background: #ffffff;
+    color: var(--home-primary-dark);
+}
+
+.ndt-home-index button:hover {
+    background: #ffffff;
+    color: var(--home-primary-dark);
+}
+
+.ndt-home-index .ndt-home-pause {
+    margin-top: 8px;
+    backdrop-filter: blur(8px);
+}
+
+.ndt-home-pause svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ndt-home-pause__play,
+.ndt-home-pause[aria-pressed="true"] .ndt-home-pause__pause {
+    display: none;
+}
+
+.ndt-home-pause[aria-pressed="true"] .ndt-home-pause__play {
+    display: block;
+}
+
+/* =====================================================
+   QUICK SEARCH / UTILITY PANEL
+   ===================================================== */
+
+.ndt-home-tools {
+    position: relative;
+    z-index: 6;
+    width: min(1250px, calc(100% - 50px));
+    margin: -46px auto 0;
+    overflow: hidden;
+    border: 1px solid var(--home-line);
+    border-radius: 17px;
+    background: #ffffff;
+    box-shadow: 0 14px 40px rgba(19, 56, 63, .10);
+}
+
+.ndt-home-tools-tabs {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--home-line);
+    background: #fbfdfd;
+}
+
+.ndt-home-tools-tabs button {
+    position: relative;
+    flex: 1;
+    min-height: 65px;
+    padding: 12px 16px;
+    border: 0;
+    border-right: 1px solid #edf1f2;
+    background: transparent;
+    color: #63777c;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ndt-home-tools-tabs button:last-child {
     border-right: 0;
 }
 
-.ndt-home-booktabs a:first-child {
-    color: var(--home-brand);
+.ndt-home-tools-tabs button:hover {
+    background: #f0f8f8;
+    color: var(--home-primary);
 }
 
-.ndt-home-booktabs a:first-child::after {
+.ndt-home-tools-tabs button.is-active {
+    background: #ffffff;
+    color: var(--home-primary-dark);
+}
+
+.ndt-home-tools-tabs button.is-active::after {
     content: "";
     position: absolute;
-    left: 18px;
-    right: 18px;
-    bottom: -1px;
-    height: 2px;
-    background: var(--home-brand);
+    right: 20px;
+    bottom: 0;
+    left: 20px;
+    height: 3px;
+    border-radius: 5px 5px 0 0;
+    background: var(--home-primary);
 }
 
-.ndt-home-booktabs a:hover {
-    color: var(--home-brand);
-    background: #f7fbfb;
+.ndt-home-tools-body {
+    padding: 25px 28px;
 }
 
-.ndt-home-bookcontent {
-    display: flex;
-    min-height: 92px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 25px;
-    padding: 18px 24px;
+.ndt-home-tools-panel[hidden] {
+    display: none !important;
 }
 
-.ndt-home-bookcontent strong {
+.ndt-home-action-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 18px;
+}
+
+.ndt-home-action-field {
     display: block;
-    margin-bottom: 5px;
+    min-width: 0;
+}
+
+.ndt-home-action-field > span {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--home-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ndt-home-action-field input,
+.ndt-home-action-field select {
+    width: 100%;
+    height: 47px;
+    padding: 0 13px;
+    border: 1px solid #d4e0e3;
+    border-radius: 9px;
+    outline: none;
+    background: #ffffff;
+    color: var(--home-ink);
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.ndt-home-action-field input:focus,
+.ndt-home-action-field select:focus {
+    border-color: var(--home-primary);
+    box-shadow: 0 0 0 3px rgba(8,127,145,.10);
+}
+
+.ndt-home-tools-primary {
+    display: inline-flex;
+    min-height: 47px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 21px;
+    border: 1px solid var(--home-primary);
+    border-radius: 9px;
+    background: var(--home-primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ndt-home-tools-primary:hover {
+    background: var(--home-primary-dark);
+    border-color: var(--home-primary-dark);
+    color: #ffffff;
+}
+
+.ndt-home-action-note {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--home-muted);
+    font-size: 12px;
+}
+
+.ndt-home-action-note strong {
+    color: var(--home-ink);
     font-size: 15px;
 }
 
-.ndt-home-bookcontent span {
-    color: var(--home-muted);
-    font-size: 12px;
-    line-height: 1.55;
+.ndt-home-action-note small {
+    font-size: 11px;
 }
 
-.ndt-home-bookcontent a {
-    display: inline-flex;
-    min-height: 46px;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    padding: 0 20px;
-    border-radius: 13px;
-    background: var(--home-brand);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
+.ndt-home-action-form .ndt-home-action-submit {
+    white-space: nowrap;
 }
 
-/* =========================================================
-   SECTION
-   ========================================================= */
+/* =====================================================
+   FEATURED ROOM SECTION
+   ===================================================== */
 
 .ndt-home-section {
-    padding-top: 82px;
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding-top: 80px;
 }
 
-.ndt-home-section-head {
+.ndt-home .ndt-p4-heading {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 30px;
-    margin-bottom: 28px;
+    gap: 25px;
+    margin-bottom: 30px;
 }
 
-.ndt-home-section-head h2 {
-    margin: 0 0 9px;
-    font-size: 39px;
-    line-height: 1.08;
-    letter-spacing: -1.35px;
+.ndt-home .ndt-p4-eyebrow {
+    margin: 0 0 10px;
+    color: var(--home-primary);
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
 }
 
-.ndt-home-section-head p {
-    max-width: 670px;
+.ndt-home .ndt-p4-heading h2 {
+    margin: 0 0 10px;
+    color: var(--home-ink);
+    font-size: clamp(29px, 3vw, 40px);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.ndt-home .ndt-p4-heading > div > p:last-child {
+    max-width: 650px;
     margin: 0;
     color: var(--home-muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.7;
 }
 
-.ndt-home-more {
-    flex: 0 0 auto;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #8cb9c0;
-    color: #087184;
-    font-size: 12px;
-    font-weight: 820;
+.ndt-home .ndt-p4-outline {
+    display: inline-flex;
+    min-height: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0 19px;
+    border: 1px solid #c6dadd;
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--home-primary-dark);
+    font-size: 13px;
+    font-weight: 750;
+    transition: .2s ease;
 }
 
-/* =========================================================
-   ROOMS
-   ========================================================= */
+.ndt-home .ndt-p4-outline:hover {
+    border-color: var(--home-primary);
+    background: var(--home-primary-soft);
+}
 
-.ndt-home-rooms {
+/* ROOM GRID */
+
+.ndt-home .ndt-home-rooms {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    align-items: stretch;
+    gap: 24px;
 }
 
-.ndt-home-room {
+.ndt-home .ndt-home-room {
+    display: flex;
     min-width: 0;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--home-line);
-    border-radius: 21px;
-    background: #fff;
-    transition:
-        transform .2s ease,
-        box-shadow .2s ease;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(23, 55, 61, .035);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 
-.ndt-home-room:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 19px 44px rgba(27,61,66,.10);
+.ndt-home .ndt-home-room:hover {
+    transform: translateY(-5px);
+    border-color: #a9cbd0;
+    box-shadow: 0 15px 35px rgba(23, 55, 61, .10);
 }
 
-.ndt-home-room-visual {
+.ndt-home .ndt-home-room-visual {
     position: relative;
-    display: flex;
-    height: 184px;
-    align-items: flex-start;
-    justify-content: space-between;
+    width: 100%;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
-    padding: 20px;
-    background:
-        radial-gradient(circle at 78% 25%, rgba(255,255,255,.62), transparent 24%),
-        linear-gradient(145deg, #eef8f8, #d8ecef);
+    background: #eaf2f3;
 }
 
-.ndt-home-room-visual::after {
-    content: attr(data-room);
+.ndt-home .ndt-home-room-photo {
     position: absolute;
-    right: 10px;
-    bottom: -24px;
-    color: rgba(8,121,138,.075);
-    font-size: 96px;
-    font-weight: 900;
-    letter-spacing: -6px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s ease;
 }
 
-.ndt-home-room-no {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    width: 60px;
-    height: 60px;
-    place-items: center;
-    border-radius: 18px;
-    background: var(--home-brand);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 850;
+.ndt-home .ndt-home-room:hover .ndt-home-room-photo {
+    transform: scale(1.045);
 }
 
-.ndt-home-room-status {
-    position: relative;
-    z-index: 2;
-    padding: 7px 11px;
+.ndt-home .ndt-home-room-status {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
     border-radius: 999px;
-    background: #fff;
-    color: #35666d;
-    font-size: 10px;
-    font-weight: 820;
+    background: #e9f4f8;
+    color: #24657a;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0,0,0,.06);
 }
 
-.ndt-home-room-status--empty {
-    color: #176c4a;
+.ndt-home .ndt-home-room-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
-.ndt-home-room-status--maintenance {
-    color: #9b5b31;
+.ndt-home .ndt-home-room-status--empty {
+    background: #e8f6f0;
+    color: #187354;
 }
 
-.ndt-home-room-body {
+.ndt-home .ndt-home-room-status--booked {
+    background: #fff4df;
+    color: #8a621a;
+}
+
+.ndt-home .ndt-home-room-status--maintenance {
+    background: #fff0ed;
+    color: #a14b3d;
+}
+
+.ndt-home .ndt-home-room-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     padding: 23px;
 }
 
-.ndt-home-room-type {
-    color: #168094;
-    font-size: 10px;
-    font-weight: 820;
+.ndt-home .ndt-home-room-type {
+    margin: 0 0 7px;
+    color: var(--home-primary);
+    font-size: 11px;
+    font-weight: 850;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
 
-.ndt-home-room h3 {
-    margin: 7px 0 8px;
-    font-size: 22px;
+.ndt-home .ndt-home-room h3 {
+    margin: 0 0 9px;
+    color: var(--home-ink);
+    font-size: 23px;
+    font-weight: 750;
 }
 
-.ndt-home-room-location {
-    min-height: 50px;
-    color: #697d80;
-    font-size: 11.5px;
-    line-height: 1.55;
+.ndt-home .ndt-home-room-location {
+    min-height: 47px;
+    margin: 0;
+    color: var(--home-muted);
+    font-size: 12px;
+    line-height: 1.65;
 }
 
-.ndt-home-room-meta {
+.ndt-home .ndt-home-room-location strong {
+    color: #415e65;
+}
+
+.ndt-home .ndt-home-room-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 17px 0;
+    margin: 18px 0;
 }
 
-.ndt-home-room-meta span {
-    padding: 7px 9px;
-    border-radius: 9px;
-    background: #f3f7f7;
-    color: #607578;
-    font-size: 10px;
+.ndt-home .ndt-home-room-meta span {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #f0f5f6;
+    color: #526c72;
+    font-size: 11px;
+    font-weight: 650;
 }
 
-.ndt-home-room-foot {
+.ndt-home .ndt-home-room-foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 14px;
+    gap: 15px;
+    margin-top: auto;
     padding-top: 17px;
-    border-top: 1px solid #edf1f1;
+    border-top: 1px solid #edf1f2;
 }
 
-.ndt-home-price small {
+.ndt-home .ndt-home-price small {
     display: block;
-    color: #829295;
-    font-size: 9px;
-    letter-spacing: .7px;
+    margin-bottom: 5px;
+    color: #809197;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .6px;
     text-transform: uppercase;
 }
 
-.ndt-home-price strong {
+.ndt-home .ndt-home-price strong {
     display: block;
-    margin-top: 3px;
-    font-size: 18px;
-}
-
-.ndt-home-price em {
-    color: #7c8c8f;
-    font-size: 10px;
-    font-style: normal;
-    font-weight: 500;
-}
-
-.ndt-home-detail {
-    display: inline-flex;
-    height: 39px;
-    align-items: center;
-    padding: 0 15px;
-    border-radius: 999px;
-    background: #e8f5f6;
-    color: #087184;
-    font-size: 11px;
-    font-weight: 820;
-}
-
-.ndt-home-empty {
-    grid-column: 1 / -1;
-    padding: 50px;
-    border: 1px dashed #cfdcdd;
-    border-radius: 18px;
-    color: #708487;
-    text-align: center;
-}
-
-/* =========================================================
-   SMART LIVING JOURNEY
-   ========================================================= */
-
-.ndt-home-journey {
-    display: grid;
-    grid-template-columns: .9fr 1.1fr;
-    overflow: hidden;
-    border: 1px solid #dbe8e9;
-    border-radius: 25px;
-    background: #f0f7f7;
-}
-
-.ndt-home-journey-copy {
-    padding: 54px;
-}
-
-.ndt-home-journey-copy h2 {
-    margin: 10px 0 15px;
-    font-size: 39px;
-    line-height: 1.08;
-    letter-spacing: -1.25px;
-}
-
-.ndt-home-journey-copy p {
-    margin: 0 0 25px;
-    color: var(--home-muted);
-    font-size: 13px;
-    line-height: 1.72;
-}
-
-.ndt-home-journey-copy a {
-    display: inline-flex;
-    height: 45px;
-    align-items: center;
-    padding: 0 19px;
-    border-radius: 999px;
-    background: var(--home-brand);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 820;
-}
-
-.ndt-home-journey-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: #fff;
-}
-
-.ndt-home-journey-item {
-    min-height: 168px;
-    padding: 30px;
-    border-left: 1px solid var(--home-line);
-    border-bottom: 1px solid var(--home-line);
-}
-
-.ndt-home-journey-item:nth-child(3),
-.ndt-home-journey-item:nth-child(4) {
-    border-bottom: 0;
-}
-
-.ndt-home-journey-item span {
-    color: #138094;
-    font-size: 10px;
+    color: var(--home-primary-dark);
+    font-size: 23px;
     font-weight: 850;
 }
 
-.ndt-home-journey-item strong {
-    display: block;
-    margin: 14px 0 7px;
-    font-size: 16px;
-}
-
-.ndt-home-journey-item p {
-    margin: 0;
-    color: #738588;
-    font-size: 11px;
-    line-height: 1.58;
-}
-
-/* =========================================================
-   SUPPORT
-   ========================================================= */
-
-.ndt-home-support {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.ndt-home-support a {
+.ndt-home .ndt-home-actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 110px;
-    padding: 24px;
-    border: 1px solid var(--home-line);
-    border-radius: 18px;
-    background: #fff;
-    color: var(--home-ink);
-    transition:
-        transform .18s ease,
-        box-shadow .18s ease;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.ndt-home-support a:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 32px rgba(23,59,64,.08);
-}
-
-.ndt-home-support strong {
-    font-size: 14px;
-}
-
-.ndt-home-support span {
-    display: block;
-    margin-top: 5px;
-    color: #7a8d90;
-    font-size: 10.5px;
-}
-
-.ndt-home-support b {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    flex: 0 0 38px;
-    place-items: center;
-    border-radius: 50%;
-    background: #edf7f8;
-    color: var(--home-brand);
-}
-
-/* =========================================================
-   FINAL CTA
-   ========================================================= */
-
-.ndt-home-final {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 30px;
-    margin-top: 82px;
-    padding: 42px 46px;
-    border-radius: 24px;
-    background:
-        radial-gradient(circle at 88% 20%, rgba(255,255,255,.12), transparent 25%),
-        linear-gradient(115deg, #075d68, #08798a);
-    color: #fff;
-}
-
-.ndt-home-final h2 {
-    margin: 0 0 9px;
-    font-size: 31px;
-    letter-spacing: -.8px;
-}
-
-.ndt-home-final p {
-    max-width: 680px;
-    margin: 0;
-    color: rgba(255,255,255,.78);
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.ndt-home-final a {
+.ndt-home .ndt-home-detail,
+.ndt-home .ndt-home-book {
     display: inline-flex;
-    min-height: 48px;
+    min-height: 43px;
     align-items: center;
     justify-content: center;
-    padding: 0 21px;
-    border-radius: 999px;
-    background: #fff;
-    color: var(--home-deep);
+    padding: 0 14px;
+    border: 1px solid var(--home-primary);
+    border-radius: 8px;
     font-size: 12px;
-    font-weight: 830;
+    font-weight: 750;
+    transition: .2s ease;
 }
 
-/* =========================================================
+.ndt-home .ndt-home-detail {
+    background: #ffffff;
+    color: var(--home-primary-dark);
+}
+
+.ndt-home .ndt-home-detail:hover {
+    background: var(--home-primary-soft);
+}
+
+.ndt-home .ndt-home-book {
+    background: var(--home-primary);
+    color: #ffffff;
+}
+
+.ndt-home .ndt-home-book:hover {
+    background: var(--home-primary-dark);
+    color: #ffffff;
+}
+
+.ndt-home .ndt-home-empty {
+    grid-column: 1 / -1;
+    padding: 45px 25px;
+    border: 1px dashed #cbdcde;
+    border-radius: 14px;
+    background: #ffffff;
+    color: var(--home-muted);
+    text-align: center;
+}
+
+.ndt-home .ndt-home-empty strong,
+.ndt-home .ndt-home-empty span {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.ndt-home .ndt-home-empty a {
+    color: var(--home-primary);
+    font-weight: 750;
+}
+
+/* =====================================================
+   ROOM TYPES
+   ===================================================== */
+
+.ndt-home .ndt-p4-types {
+    padding-top: 85px;
+}
+
+.ndt-home .ndt-p4-heading--compact {
+    margin-bottom: 27px;
+}
+
+.ndt-home .ndt-p4-type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ndt-home .ndt-p4-type {
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 260px;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #214b51;
+    isolation: isolate;
+}
+
+.ndt-home .ndt-p4-type::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+        0deg,
+        rgba(8, 34, 39, .88) 0%,
+        rgba(8, 34, 39, .20) 60%,
+        rgba(8, 34, 39, .04) 100%
+    );
+}
+
+.ndt-home .ndt-p4-type img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s ease;
+}
+
+.ndt-home .ndt-p4-type:hover img {
+    transform: scale(1.06);
+}
+
+.ndt-home .ndt-p4-type-copy {
+    position: absolute;
+    z-index: 2;
+    right: 20px;
+    bottom: 23px;
+    left: 20px;
+    color: #ffffff;
+}
+
+.ndt-home .ndt-p4-type-copy strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.ndt-home .ndt-p4-type-copy small {
+    display: block;
+    color: rgba(255,255,255,.85);
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.ndt-home .ndt-p4-type-arrow {
+    position: absolute;
+    z-index: 3;
+    top: 17px;
+    right: 17px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 50%;
+    background: rgba(255,255,255,.16);
+    color: #ffffff;
+    font-size: 19px;
+    backdrop-filter: blur(8px);
+}
+
+/* =====================================================
+   FOCUS / ACCESSIBILITY
+   ===================================================== */
+
+.ndt-home :is(a, button, input, select):focus-visible {
+    outline: 3px solid #39b7c5;
+    outline-offset: 3px;
+}
+
+/* =====================================================
    RESPONSIVE
-   ========================================================= */
+   ===================================================== */
 
-@media (max-width: 1120px) {
-    .ndt-home-copy {
-        left: 51%;
-        width: 45%;
+@media (min-width: 1600px) {
+    .ndt-home {
+        padding-right: 48px;
+        padding-left: 48px;
     }
 
-    .ndt-home-art {
-        left: 12%;
-        width: 35%;
+    .ndt-home-hero {
+        min-height: 700px;
     }
+}
 
-    .ndt-home-copy h1,
-    .ndt-home-copy h2 {
-        font-size: 46px;
-    }
-
-    .ndt-home-rooms {
+@media (max-width: 1200px) {
+    .ndt-home .ndt-home-rooms {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .ndt-home-booktabs {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .ndt-home .ndt-p4-type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .ndt-home-booktabs a:nth-child(n+4) {
-        border-top: 1px solid #edf1f2;
+    .ndt-home-action-form {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .ndt-home-journey {
-        grid-template-columns: 1fr;
+    .ndt-home-action-form button {
+        grid-column: 1 / -1;
     }
 }
 
-@media (max-width: 760px) {
-    .ndt-home-hero {
-        min-height: 650px;
-        border-radius: 0;
+@media (max-width: 900px) {
+    body.ndt-premium-ui:has(.ndt-home) {
+        padding-top: var(--ndt-topbar);
     }
 
-    .ndt-home-art {
-        left: 14%;
-        top: 4%;
-        width: 72%;
-        height: 40%;
+    body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar {
+        background: #ffffff;
+        border-bottom: 1px solid var(--home-line);
+        pointer-events: auto;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-shell-topbar .ndt-topbar-copy {
+        display: flex !important;
+    }
+
+    .ndt-home {
+        padding: 18px 18px 55px;
+    }
+
+    .ndt-home-hero {
+        min-height: 590px;
+        border-radius: 16px;
     }
 
     .ndt-home-copy {
-        left: 28px;
-        right: 28px;
-        top: auto;
-        bottom: 82px;
+        top: 75px;
+        right: 25px;
+        left: 25px;
         width: auto;
         transform: none;
     }
 
-    .ndt-home-copy h1,
-    .ndt-home-copy h2 {
-        font-size: 37px;
-        letter-spacing: -1.5px;
+    .ndt-home-copy h1 {
+        font-size: clamp(35px, 6vw, 48px);
+    }
+
+    .ndt-home-slide::before {
+        background: linear-gradient(
+            180deg,
+            rgba(8, 36, 42, .65),
+            rgba(8, 36, 42, .18) 100%
+        );
+    }
+
+    .ndt-home-index {
+        top: auto;
+        right: 25px;
+        bottom: 25px;
+        left: 25px;
+        flex-direction: row;
+        width: auto;
+        transform: none;
+    }
+
+    .ndt-home-index button {
+        width: 43px;
+        height: 43px;
+    }
+
+    .ndt-home-tools {
+        width: 100%;
+        margin-top: 22px;
+    }
+
+    .ndt-home-section {
+        padding-top: 65px;
+    }
+}
+
+@media (max-width: 640px) {
+    .ndt-home {
+        padding: 12px 12px 40px;
+    }
+
+    .ndt-home-hero {
+        min-height: 550px;
+    }
+
+    .ndt-home-copy {
+        top: 55px;
+        right: 20px;
+        left: 20px;
+    }
+
+    .ndt-home-copy h1 {
+        font-size: 35px;
     }
 
     .ndt-home-copy p {
         font-size: 14px;
     }
 
-    .ndt-home-index {
-        left: auto;
-        right: 17px;
-        top: 17px;
-        display: flex;
-        width: auto;
-        transform: none;
-    }
-
-    .ndt-home-index::before {
-        display: none;
-    }
-
-    .ndt-home-index button,
-    .ndt-home-index button.is-active {
-        width: 45px;
-        height: 45px;
-        padding: 0;
-        font-size: 13px;
-        text-align: center;
-    }
-
-    .ndt-home-index button::after {
-        display: none;
-    }
-
-    .ndt-home-bookbar {
-        width: calc(100% - 28px);
-        margin-top: -38px;
-    }
-
-    .ndt-home-booktabs {
+    .ndt-home-tools-tabs {
+        display: grid;
         grid-template-columns: 1fr 1fr;
     }
 
-    .ndt-home-bookcontent {
+    .ndt-home-tools-tabs button {
+        min-height: 53px;
+        border-bottom: 1px solid var(--home-line);
+        font-size: 12px;
+    }
+
+    .ndt-home-tools-body {
+        padding: 18px;
+    }
+
+    .ndt-home-action-form {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-home-action-form button {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    .ndt-home .ndt-p4-heading {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .ndt-home-section {
-        padding-top: 62px;
+    .ndt-home .ndt-home-rooms,
+    .ndt-home .ndt-p4-type-grid {
+        grid-template-columns: 1fr;
     }
 
-    .ndt-home-section-head {
+    .ndt-home .ndt-home-room-body {
+        padding: 19px;
+    }
+
+    .ndt-home .ndt-home-room-foot {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .ndt-home-section-head h2,
-    .ndt-home-journey-copy h2 {
-        font-size: 32px;
+    .ndt-home .ndt-home-actions {
+        width: 100%;
     }
 
-    .ndt-home-rooms {
-        grid-template-columns: 1fr;
+    .ndt-home .ndt-home-actions a {
+        flex: 1;
     }
 
-    .ndt-home-journey-copy {
-        padding: 35px 27px;
-    }
-
-    .ndt-home-journey-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .ndt-home-journey-item {
-        border-left: 0;
-        border-bottom: 1px solid var(--home-line) !important;
-    }
-
-    .ndt-home-support {
-        grid-template-columns: 1fr;
-    }
-
-    .ndt-home-final {
-        grid-template-columns: 1fr;
-        padding: 34px 28px;
+    .ndt-home .ndt-p4-type {
+        min-height: 235px;
     }
 }
 
-/* Phase 3: page-local public composition. */
-.ndt-premium-ui .site-main:has(.ndt-home){width:100%;max-width:none;margin:0;padding:0}
-.ndt-home{max-width:none;width:100%;padding:24px 32px 48px;--home-brand:#087f91;--home-ink:#16333a;--home-muted:#5c737a;overflow-wrap:anywhere}
-.ndt-home .ndt-home-hero{border-radius:16px;box-shadow:none;min-height:580px}
-.ndt-home .ndt-home-copy h1,.ndt-home .ndt-home-copy h2{font-size:clamp(32px,3vw,52px);line-height:1.12;letter-spacing:-.025em}
-.ndt-home .ndt-home-slide{transition:opacity .25s ease,visibility .25s ease}
-.ndt-home .ndt-home-cta{background:#087f91;border-color:#087f91;color:#fff;border-radius:8px}
-.ndt-home .ndt-home-cta:hover{background:#066b7b;color:#fff}
-.ndt-home .ndt-home-bookbar{width:calc(100% - 48px);margin-top:-32px;border-radius:16px;box-shadow:0 8px 24px #16333a12}
-.ndt-home .ndt-home-booktabs a{min-height:48px;font-size:13px}
-.ndt-home-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.6fr) auto;gap:16px;align-items:end;padding:24px 24px 8px}
-.ndt-home-search>div{min-width:0}.ndt-home-search label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
-.ndt-home-search input{width:100%;height:48px;border:1px solid #aebfc4;border-radius:8px;padding:12px;font:inherit;font-size:15px;background:#fff;color:#16333a;min-width:0}
-.ndt-home-search button{min-height:48px;border:0;border-radius:8px;padding:12px 24px;background:#087f91;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.ndt-home-search-all{display:inline-flex;align-items:center;min-height:44px;margin:0 24px 12px;color:#066b7b;font-size:14px}
-.ndt-home .ndt-home-index button{min-width:44px;min-height:44px}
-.ndt-home .ndt-home-index .ndt-home-pause{width:auto;height:auto;padding:8px;font-size:12px;background:#fff;color:#16333a;border-radius:8px;line-height:1.4}
-.ndt-home .ndt-home-index .ndt-home-pause:after{display:none}
-.ndt-home .ndt-home-section{padding-top:64px}
-.ndt-home .ndt-home-section-head h2,.ndt-home .ndt-home-journey-copy h2{font-size:clamp(28px,2.6vw,40px);line-height:1.2}
-.ndt-home .ndt-home-rooms{gap:24px}
-.ndt-home .ndt-home-room{border:1px solid #dce7e9;border-radius:16px;overflow:hidden;box-shadow:none;display:flex;flex-direction:column}
-.ndt-home .ndt-home-room:hover,.ndt-home .ndt-home-room:focus-within{border-color:#83b8c1;box-shadow:0 8px 24px #16434c12;transform:none}
-.ndt-home .ndt-home-room-visual{height:auto;aspect-ratio:16/10;background:#eaf4f6}
-.ndt-home .ndt-home-room-visual:before,.ndt-home .ndt-home-room-visual:after{display:none}
-.ndt-home-room-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ndt-home-room-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#547980;font-size:14px}
-.ndt-public-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ndt-home-room-fallback .ndt-public-icon{width:48px;height:48px;color:#087f91}
-.ndt-home .ndt-home-room-status{position:absolute;left:16px;right:auto;top:16px;padding:8px 12px;background:#e9f4f8;color:#24657a;font-size:12px;border-radius:999px;display:inline-flex;gap:8px;align-items:center}
-.ndt-home .ndt-home-room-status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-.ndt-home .ndt-home-room-status--empty{background:#e8f6f2;color:#176a59}.ndt-home .ndt-home-room-status--booked{background:#fff4da;color:#805a16}.ndt-home .ndt-home-room-status--maintenance{background:#fff0ed;color:#9a4439}
-.ndt-home .ndt-home-room-body{padding:24px;display:flex;flex-direction:column;flex:1}
-.ndt-home .ndt-home-room-body h3{font-size:24px;margin:0 0 8px}.ndt-home .ndt-home-room-type{font-size:13px}.ndt-home .ndt-home-room-location{font-size:13px;line-height:1.6}
-.ndt-home .ndt-home-room-meta{font-size:14px;flex-wrap:wrap}.ndt-home .ndt-home-room-foot{margin-top:auto;flex-wrap:wrap;gap:16px}
-.ndt-home .ndt-home-price strong{font-size:22px;color:#066b7b}.ndt-home .ndt-home-price em{display:block;font-size:12px;color:#5c737a}
-.ndt-home .ndt-home-actions{display:flex;flex-wrap:wrap;gap:8px}.ndt-home .ndt-home-detail,.ndt-home .ndt-home-book{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border:1px solid #087f91;border-radius:8px;font-size:14px}.ndt-home .ndt-home-detail{background:#fff;color:#066b7b}.ndt-home .ndt-home-book{background:#087f91;color:#fff}
-.ndt-home .ndt-home-journey-grid{grid-template-columns:1fr}.ndt-home .ndt-home-journey-item{padding:24px;border:0;border-bottom:1px solid #dce7e9}.ndt-home .ndt-home-journey-item p{font-size:14px}
-.ndt-home .ndt-home-support{gap:0;border-top:1px solid #dce7e9;border-bottom:1px solid #dce7e9}.ndt-home .ndt-home-support>a{border:0;border-radius:0;box-shadow:none;padding:24px}
-.ndt-home .ndt-home-final{background:#edf7f8;border:1px solid #dce7e9;border-radius:16px;color:#16333a}.ndt-home .ndt-home-final h2,.ndt-home .ndt-home-final p{color:#16333a}
-.ndt-home-final-actions{display:flex;flex-wrap:wrap;gap:12px}.ndt-home .ndt-home-final-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;background:#087f91;color:#fff;border-radius:8px;border:1px solid #087f91}.ndt-home .ndt-home-final-actions .ndt-home-secondary{background:#fff;color:#066b7b;border-color:#c7dce0}
-.ndt-home :is(a,button,input):focus-visible{outline:3px solid #087f91;outline-offset:4px}
-@media(min-width:1600px){.ndt-home .ndt-home-hero{min-height:620px}}
-@media(max-width:1439px){.ndt-home .ndt-home-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.ndt-home .ndt-home-booktabs{grid-template-columns:repeat(3,minmax(0,1fr))}.ndt-home .ndt-home-booktabs a:nth-child(n){display:flex}}
-@media(max-width:1120px){.ndt-home-search{grid-template-columns:1fr 1fr}.ndt-home-search button{grid-column:1/-1}.ndt-home .ndt-home-copy{left:42%;width:52%}.ndt-home .ndt-home-copy h1,.ndt-home .ndt-home-copy h2{font-size:34px}}
-@media(max-width:767px){.ndt-home{padding:16px}.ndt-home .ndt-home-hero{min-height:640px}.ndt-home .ndt-home-copy{left:24px;right:24px;top:40px;width:auto;transform:none}.ndt-home .ndt-home-copy h1,.ndt-home .ndt-home-copy h2{font-size:32px}.ndt-home .ndt-home-art{opacity:.3;pointer-events:none}.ndt-home .ndt-home-bookbar{width:100%;margin-top:16px}.ndt-home-search{grid-template-columns:1fr;padding:16px}.ndt-home-search button{grid-column:auto}.ndt-home .ndt-home-rooms{grid-template-columns:1fr}.ndt-home .ndt-home-booktabs{grid-template-columns:1fr 1fr}.ndt-home .ndt-home-index{top:auto;bottom:24px;left:24px;right:24px;display:flex;flex-wrap:wrap;gap:4px;transform:none}.ndt-home .ndt-home-copy{bottom:auto}.ndt-home .ndt-home-room-body{padding:16px}.ndt-home .ndt-home-actions{width:100%}.ndt-home .ndt-home-actions>a{flex:1;min-width:0}.ndt-home .ndt-home-final{padding:24px}.ndt-home .ndt-home-journey-copy{padding:24px}}
-@media(prefers-reduced-motion:reduce){.ndt-home *{transition:none!important;animation:none!important}}
-
-.ndt-home .ndt-home-index button{color:#16333a;background:#ffffffc9;border-radius:8px;margin-bottom:8px;width:56px;height:48px;padding:0;text-align:center;font-size:15px}
-.ndt-home .ndt-home-index button.is-active{color:#fff;background:#087f91;font-size:18px;height:48px}
-.ndt-home .ndt-home-index:before,.ndt-home .ndt-home-index button:after{display:none}
-.ndt-home .ndt-home-final p,.ndt-home .ndt-home-support span,.ndt-home .ndt-home-journey-copy p{font-size:14px;line-height:1.7}
-
-
-/* =========================================================
-   HOME V9 - CINEMATIC HERO REDESIGN
-   Mục tiêu:
-   - Hero ảnh thật phủ toàn bộ vùng đầu trang
-   - Topbar trong suốt, không còn ô tìm kiếm trùng chức năng
-   - Bộ chọn 01 / 02 / 03 / 04 đặt trực tiếp trên ảnh
-   - Giữ nguyên form tìm phòng thật ở khối phía dưới hero
-   ========================================================= */
-
-/* 01. HOME SHELL - ĐƯA HERO LÊN SÁT ĐẦU TRANG */
-body.ndt-premium-ui {
-    padding-top: 0;
+@media (prefers-reduced-motion: reduce) {
+    .ndt-home *,
+    .ndt-home *::before,
+    .ndt-home *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
 }
+/* NDT MOTEL - HOMEPAGE COMPACT */
 
-.ndt-premium-ui .site-main:has(.ndt-home) {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-}
-
-.ndt-home {
-    width: 100%;
-    max-width: none;
-    padding: 0 24px 56px;
-}
-
-/* Topbar chỉ giữ các nút tài khoản / thông báo trên trang chủ. */
-.ndt-shell-topbar {
-    height: 92px;
-    padding: 0 38px;
-    background: transparent;
-    border-bottom: 0;
-    box-shadow: none;
-    pointer-events: none;
-}
-
-.ndt-shell-topbar .ndt-topbar-copy,
-.ndt-shell-topbar .ndt-topbar-search {
-    display: none !important;
-}
-
-.ndt-shell-topbar .ndt-topbar-actions {
-    margin-left: auto;
-    pointer-events: auto;
-}
-
-.ndt-shell-topbar .ndt-topbar-action,
-.ndt-shell-topbar .ndt-topbar-user {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, .58);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .90);
-    color: #075f70;
-    box-shadow: 0 8px 26px rgba(13, 42, 47, .14);
-    backdrop-filter: blur(12px);
-}
-
-.ndt-shell-topbar .ndt-topbar-action:hover,
-.ndt-shell-topbar .ndt-topbar-user:hover {
-    background: #ffffff;
-    color: #064f5d;
-}
-
-/* 02. HERO - ẢNH THẬT PHỦ TOÀN KHUNG */
 .ndt-home .ndt-home-hero {
-    min-height: clamp(650px, 82vh, 790px);
-    border-radius: 0 0 22px 22px;
-    overflow: hidden;
-    background: #17383c;
-    box-shadow: none;
+    min-height: clamp(380px, 58vh, 580px);
+    margin-bottom: 0;
 }
 
-.ndt-home-slide {
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-size: cover !important;
-    transform: scale(1.025);
-    transition:
-        opacity .55s ease,
-        visibility .55s ease,
-        transform 6s ease !important;
+.ndt-home .ndt-home-section {
+    padding-top: 32px;
 }
 
-.ndt-home-slide.is-active {
-    transform: scale(1);
+.ndt-home .ndt-p4-heading {
+    margin-bottom: 20px;
 }
 
-/* Lớp phủ giúp chữ luôn đọc rõ trên cả ảnh sáng và tối. */
-.ndt-home-slide::before {
-    z-index: 1;
-    background:
-        linear-gradient(90deg, rgba(7, 32, 37, .42) 0%, rgba(7, 32, 37, .12) 38%, rgba(7, 32, 37, .54) 100%),
-        linear-gradient(180deg, rgba(5, 29, 34, .20) 0%, rgba(5, 29, 34, .04) 50%, rgba(5, 29, 34, .34) 100%) !important;
-}
-
-/* Illustration cũ không còn dùng nhưng giữ markup để tránh ảnh hưởng logic. */
-.ndt-home .ndt-home-art {
-    display: none !important;
-}
-
-/* 03. NỘI DUNG HERO */
-.ndt-home .ndt-home-copy,
-.ndt-home .ndt-home-slide--smart .ndt-home-copy,
-.ndt-home .ndt-home-slide--community .ndt-home-copy {
-    left: auto;
-    right: clamp(52px, 7vw, 112px);
-    top: 47%;
-    width: min(590px, 44%);
-    transform: translateY(-50%);
-    color: #ffffff;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, .14);
-}
-
-.ndt-home .ndt-home-eyebrow {
-    margin-bottom: 18px;
-    color: rgba(255, 255, 255, .92);
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: .7px;
-    text-transform: uppercase;
-}
-
-.ndt-home .ndt-home-copy h1,
-.ndt-home .ndt-home-copy h2 {
-    max-width: 650px;
-    margin-bottom: 22px;
-    color: #ffffff;
-    font-size: clamp(42px, 4.1vw, 66px);
-    line-height: 1.04;
-    letter-spacing: -.045em;
-    font-weight: 690;
-}
-
-.ndt-home .ndt-home-copy p {
-    max-width: 560px;
-    margin-bottom: 30px;
-    color: rgba(255, 255, 255, .92);
-    font-size: 16px;
-    line-height: 1.7;
-}
-
-.ndt-home .ndt-home-cta {
-    min-height: 50px;
-    padding: 0 24px;
-    border: 1px solid rgba(255, 255, 255, .78);
-    border-radius: 10px;
-    background: rgba(4, 92, 108, .78);
-    color: #ffffff;
-    box-shadow: 0 10px 28px rgba(3, 38, 45, .16);
-    backdrop-filter: blur(8px);
-}
-
-.ndt-home .ndt-home-cta:hover {
-    border-color: #ffffff;
-    background: #087f91;
-}
-
-/* 04. BỘ CHỌN SLIDE 01 / 02 / 03 / 04 */
-.ndt-home .ndt-home-index {
-    left: 42px;
-    top: 49%;
-    width: 76px;
-    transform: translateY(-50%);
-}
-
-.ndt-home .ndt-home-index::before {
-    display: block;
-    top: 9px;
-    right: 4px;
-    bottom: 54px;
-    width: 2px;
-    background: rgba(255, 255, 255, .42);
-}
-
-.ndt-home .ndt-home-index button,
-.ndt-home .ndt-home-index button.is-active {
-    width: 68px;
-    min-width: 0;
-    height: 58px;
-    min-height: 0;
-    margin: 0;
-    padding: 0 20px 0 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: rgba(255, 255, 255, .58);
-    font-size: 17px;
-    font-weight: 700;
-    text-align: right;
-    box-shadow: none;
-}
-
-.ndt-home .ndt-home-index button.is-active {
-    height: 82px;
-    color: #ffffff;
-    font-size: 30px;
-}
-
-.ndt-home .ndt-home-index button::after {
-    display: none;
-}
-
-.ndt-home .ndt-home-index button.is-active::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 50%;
-    display: block;
-    width: 3px;
-    height: 48px;
-    border-radius: 999px;
-    background: #ffffff;
-    transform: translateY(-50%);
-}
-
-.ndt-home .ndt-home-index .ndt-home-pause {
-    width: auto;
-    height: auto;
-    min-height: 0;
-    margin-top: 8px;
-    padding: 7px 10px;
-    border: 1px solid rgba(255, 255, 255, .48);
-    border-radius: 7px;
-    background: rgba(10, 47, 53, .28);
-    color: rgba(255, 255, 255, .92);
-    font-size: 10px;
-    text-align: center;
-    backdrop-filter: blur(8px);
-}
-
-.ndt-home .ndt-home-index .ndt-home-pause::after {
-    display: none;
-}
-
-/* 05. KHỐI TÌM PHÒNG - NỔI TRÊN MÉP HERO */
-.ndt-home .ndt-home-bookbar {
-    width: calc(100% - 72px);
-    max-width: 1320px;
-    margin: -88px auto 0;
-    border: 0;
-    border-radius: 22px;
-    background: #ffffff;
-    box-shadow: 0 22px 54px rgba(19, 49, 54, .18);
-}
-
-.ndt-home .ndt-home-booktabs {
-    min-height: 70px;
-}
-
-.ndt-home .ndt-home-booktabs a {
-    min-height: 70px;
-    font-size: 14px;
-}
-
-/* 06. RESPONSIVE */
-@media (max-width: 1120px) {
-    .ndt-home .ndt-home-copy,
-    .ndt-home .ndt-home-slide--smart .ndt-home-copy,
-    .ndt-home .ndt-home-slide--community .ndt-home-copy {
-        right: 54px;
-        width: 55%;
-    }
+.ndt-home .ndt-p4-types {
+    padding-top: 40px;
 }
 
 @media (max-width: 900px) {
-    body.ndt-premium-ui {
-        padding-top: var(--ndt-topbar);
-    }
-
-    .ndt-shell-topbar {
-        background: #ffffff;
-        border-bottom: 1px solid #d8dfe1;
-        pointer-events: auto;
-    }
-
-    .ndt-shell-topbar .ndt-topbar-copy {
-        display: flex !important;
-    }
-
-    .ndt-home {
-        padding: 16px 16px 44px;
-    }
-
     .ndt-home .ndt-home-hero {
-        min-height: 660px;
-        border-radius: 18px;
+        min-height: 450px;
     }
 
-    .ndt-home .ndt-home-copy,
-    .ndt-home .ndt-home-slide--smart .ndt-home-copy,
-    .ndt-home .ndt-home-slide--community .ndt-home-copy {
-        left: 28px;
-        right: 28px;
-        top: 92px;
-        width: auto;
-        transform: none;
-    }
-
-    .ndt-home .ndt-home-copy h1,
-    .ndt-home .ndt-home-copy h2 {
-        font-size: clamp(34px, 8vw, 48px);
-    }
-
-    .ndt-home .ndt-home-index {
-        left: 28px;
-        right: 28px;
-        top: auto;
-        bottom: 36px;
-        width: auto;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        transform: none;
-    }
-
-    .ndt-home .ndt-home-index::before {
-        display: none;
-    }
-
-    .ndt-home .ndt-home-index button,
-    .ndt-home .ndt-home-index button.is-active {
-        width: 48px;
-        height: 44px;
-        padding: 0;
-        text-align: center;
-        font-size: 14px;
-    }
-
-    .ndt-home .ndt-home-index button.is-active {
-        border-bottom: 2px solid #ffffff;
-        font-size: 18px;
-    }
-
-    .ndt-home .ndt-home-index button.is-active::after {
-        display: none;
-    }
-
-    .ndt-home .ndt-home-index .ndt-home-pause {
-        margin: 0 0 0 4px;
-    }
-
-    .ndt-home .ndt-home-bookbar {
-        width: 100%;
-        margin-top: 18px;
+    .ndt-home .ndt-home-section {
+        padding-top: 24px;
     }
 }
 
 @media (max-width: 640px) {
     .ndt-home .ndt-home-hero {
-        min-height: 620px;
-    }
-
-    .ndt-home .ndt-home-copy {
-        top: 58px;
-    }
-
-    .ndt-home .ndt-home-copy p {
-        font-size: 14px;
-    }
-
-    .ndt-home .ndt-home-booktabs {
-        grid-template-columns: 1fr 1fr;
+        min-height: 380px;
     }
 }
-
 </style>
-<link rel="stylesheet" href="{% static 'css/home-shell.css' %}">
-<link rel="stylesheet" href="{% static 'css/home-panel.css' %}">
-<link rel="stylesheet" href="{% static 'css/home-sections.css' %}">
-<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-<link rel="stylesheet" href="{% static 'css/public_discovery_support_post_p6.css' %}?v=post-p6-public-1">
 {% endblock %}
 
-
-
 {% block content %}
-<div class="ndt-home ndt-f5 ndt-public-discovery ndt-public-home" data-public-context="home">
+{% static 'images/trang_chu/hero/anh_nen_03.webp' as hero_image_03 %}
+{% static 'images/trang_chu/hero/anh_nen_02.webp' as hero_image_02 %}
+{% static 'images/trang_chu/hero/anh_nen_01.webp' as hero_image_01 %}
+<div class="ndt-home ndt-f5 ndt-public-discovery ndt-public-home"
+     data-public-context="home">
 
-    <!-- =====================================================
-         HERO 4 SLIDES
-         ===================================================== -->
-    <section
-        class="ndt-home-hero"
-        aria-label="Nội dung nổi bật NDT MOTEL"
-    >
+    <!-- HERO SLIDESHOW -->
+    <section class="ndt-home-hero" aria-label="Nội dung nổi bật NDT MOTEL">
 
-        <div class="ndt-home-slides" aria-live="polite">
+        <div class="ndt-home-slides" aria-live="off">
 
-            <!-- SLIDE 01 -->
-            <article
-                class="ndt-home-slide ndt-home-slide--room is-active"
-                data-home-slide="0"
-                role="group"
-                aria-label="1 / 4 · Phòng tiêu chuẩn"
-                aria-hidden="false"
-                style="background-image: url('{% get_media_prefix %}phong_mau/phong_tieu_chuan/TC01/01_toan_canh.jpg');"
-            >
-
-                <div class="ndt-home-art">
-                    <span class="ndt-art-room-window"></span>
-                    <span class="ndt-art-room-bed"></span>
-                    <span class="ndt-art-room-lamp"></span>
-                    <span class="ndt-art-room-plant"></span>
-                </div>
-
-                <div class="ndt-home-copy">
-
-                    <span class="ndt-home-eyebrow">
-                        Không gian sống tiện nghi
-                    </span>
-
-                    <h1>
-                        Tìm phòng phù hợp. Bắt đầu cuộc sống mới.
-                    </h1>
-
-                    <p>
-                        Khám phá phòng tại Đà Nẵng. Xem giá thuê, cơ sở và
-                        sức chứa trước khi chọn nơi ở phù hợp.
-                    </p>
-
-                    <a
-                        href="{% url 'danh_sach_phong' %}"
-                        class="ndt-home-cta"
-                    >
-                        Khám phá phòng
-                    </a>
-
-                </div>
-
-            </article>
-            <!-- SLIDE 02 -->
-            <article
-                class="ndt-home-slide ndt-home-slide--premium"
-                data-home-slide="1"
-                role="group"
-                aria-label="2 / 4 · Phòng cao cấp"
-                aria-hidden="true"
-                inert
-                style="background-image: url('{% get_media_prefix %}phong_mau/phong_cao_cap/CC01/01_toan_canh.jpg');"
-            >
-
-                <div class="ndt-home-art">
-                    <span class="ndt-art-smart-door"></span>
-                    <span class="ndt-art-smart-phone"></span>
-                    <span class="ndt-art-smart-signal"></span>
-                    <span class="ndt-art-smart-key"></span>
-                </div>
-
-                <div class="ndt-home-copy">
-
-                    <span class="ndt-home-eyebrow">
-                        Tiện nghi nâng tầm
-                    </span>
-
-                    <h2>
-                        Phòng cao cấp. Riêng tư đúng chất.
-                    </h2>
-
-                    <p>
-                        Không gian chỉn chu, nội thất hiện đại và tiện nghi
-                        phù hợp cho nhịp sống riêng tư tại Đà Nẵng.
-                    </p>
-
-                    <a href="{% url 'danh_sach_phong' %}" class="ndt-home-cta">
-                        Xem phòng cao cấp
-                    </a>
-
-                </div>
-
+            <article class="ndt-home-slide is-active"
+                     data-home-slide="0"
+                     role="group"
+                     aria-label="1 / 3 · Kiến trúc hiện đại"
+                     aria-hidden="false"
+                     style="background-image:url('{{ hero_image_01 }}');">
             </article>
 
-            <!-- SLIDE 03 -->
-            <article
-                class="ndt-home-slide ndt-home-slide--loft"
-                data-home-slide="2"
-                role="group"
-                aria-label="3 / 4 · Phòng gác lửng"
-                aria-hidden="true"
-                inert
-                style="background-image: url('{% get_media_prefix %}phong_mau/phong_gac_lung/GL01/01_toan_canh.jpg');"
-            >
-
-                <div class="ndt-home-art">
-                    <span class="ndt-art-service-card ndt-art-service-card--a"></span>
-                    <span class="ndt-art-service-card ndt-art-service-card--b"></span>
-                    <span class="ndt-art-service-card ndt-art-service-card--c"></span>
-                    <span class="ndt-art-service-orbit"></span>
-                </div>
-
-                <div class="ndt-home-copy">
-
-                    <span class="ndt-home-eyebrow">
-                        Không gian gác lửng
-                    </span>
-
-                    <h2>
-                        Tách tầng linh hoạt. Sống thoáng hơn.
-                    </h2>
-
-                    <p>
-                        Bố cục hai tầng phân tách nghỉ ngơi và sinh hoạt,
-                        tạo thêm khoảng riêng trong cùng một căn phòng.
-                    </p>
-
-                    <a href="{% url 'danh_sach_phong' %}" class="ndt-home-cta">
-                        Xem phòng gác lửng
-                    </a>
-
-                </div>
-
+            <article class="ndt-home-slide"
+                     data-home-slide="1"
+                     role="group"
+                     aria-label="2 / 3 · Sảnh tiếp khách hiện đại"
+                     aria-hidden="true"
+                     inert
+                     style="background-image:url('{{ hero_image_02 }}');">
             </article>
 
-            <!-- SLIDE 04 -->
-            <article
-                class="ndt-home-slide ndt-home-slide--studio"
-                data-home-slide="3"
-                role="group"
-                aria-label="4 / 4 · Căn hộ mini"
-                aria-hidden="true"
-                inert
-                style="background-image: url('{% get_media_prefix %}phong_mau/can_ho_mini/CH01/01_toan_canh.jpg');"
-            >
-
-                <div class="ndt-home-art">
-                    <span class="ndt-art-house ndt-art-house--1"></span>
-                    <span class="ndt-art-house ndt-art-house--2"></span>
-                    <span class="ndt-art-house ndt-art-house--3"></span>
-                    <span class="ndt-art-sun"></span>
-                </div>
-
-                <div class="ndt-home-copy">
-
-                    <span class="ndt-home-eyebrow">
-                        Căn hộ mini đủ đầy
-                    </span>
-
-                    <h2>
-                        Căn hộ mini. Trọn nhịp sống riêng.
-                    </h2>
-
-                    <p>
-                        Khu bếp, bàn ăn và khoảng sinh hoạt liền mạch dành
-                        cho người muốn tự chủ trong không gian của mình.
-                    </p>
-
-                    <a
-                        href="{% url 'danh_sach_phong' %}"
-                        class="ndt-home-cta"
-                    >
-                        Xem căn hộ mini
-                    </a>
-
-                </div>
-
+            <article class="ndt-home-slide"
+                     data-home-slide="2"
+                     role="group"
+                     aria-label="3 / 3 · Phòng ngủ hiện đại"
+                     aria-hidden="true"
+                     inert
+                     style="background-image:url('{{ hero_image_03 }}');">
             </article>
 
         </div>
 
-        <!-- 01 / 02 / 03 / 04 -->
-        <div
-            class="ndt-home-index"
-            aria-label="Chọn nội dung nổi bật"
-        >
-            <button
-                type="button"
-                class="is-active"
-                data-home-go="0"
-                aria-current="true"
-                aria-label="Chuyển đến ảnh 1 · Phòng tiêu chuẩn"
-            >
+        <div class="ndt-home-copy">
+            <span class="ndt-home-eyebrow">NDT MOTEL · SMART LIVING</span>
+            <h1>Không gian sống hiện đại</h1>
+            <p>
+                Tìm kiếm không gian phù hợp với nhu cầu của bạn.
+                Trải nghiệm dịch vụ lưu trú tiện nghi, an toàn
+                và thuận tiện tại NDT MOTEL.
+            </p>
+            <a href="{% url 'danh_sach_phong' %}" class="ndt-home-cta">
+                Khám phá phòng
+            </a>
+        </div>
+
+        <div class="ndt-home-index" aria-label="Chọn nội dung nổi bật">
+
+            <button type="button"
+                    class="is-active"
+                    data-home-go="0"
+                    aria-current="true"
+                    aria-label="Chuyển đến ảnh 1">
                 01
             </button>
 
-            <button
-                type="button"
-                data-home-go="1"
-                aria-current="false"
-                aria-label="Chuyển đến ảnh 2 · Phòng cao cấp"
-            >
+            <button type="button"
+                    data-home-go="1"
+                    aria-current="false"
+                    aria-label="Chuyển đến ảnh 2">
                 02
             </button>
 
-            <button
-                type="button"
-                data-home-go="2"
-                aria-current="false"
-                aria-label="Chuyển đến ảnh 3 · Phòng gác lửng"
-            >
+            <button type="button"
+                    data-home-go="2"
+                    aria-current="false"
+                    aria-label="Chuyển đến ảnh 3">
                 03
             </button>
 
-            <button
-                type="button"
-                data-home-go="3"
-                aria-current="false"
-                aria-label="Chuyển đến ảnh 4 · Căn hộ mini"
-            >
-                04
+            <button type="button"
+                    class="ndt-home-pause"
+                    aria-pressed="false"
+                    aria-label="Tạm dừng trình chiếu tự động"
+                    title="Tạm dừng trình chiếu tự động">
+                <svg class="ndt-home-pause__pause" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 6v12M16 6v12"/>
+                </svg>
+                <svg class="ndt-home-pause__play" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 9 6-9 6Z"/>
+                </svg>
             </button>
-            <span class="ndt-home-progress" aria-hidden="true">
-                <span class="ndt-home-progress-bar"></span>
-            </span>
-            <button
-                type="button"
-                class="ndt-home-pause"
-                aria-pressed="false"
-                aria-label="Tạm dừng trình chiếu tự động"
-            >
-                Tạm dừng
-            </button>
-        </div>
 
-    </section>
-
-    <!-- =====================================================
-         P3 ROLE-AWARE QUICK ACCESS
-         All panels remain readable without JavaScript. The enhancement script
-         applies hidden/inert after wiring the tab interaction.
-         ===================================================== -->
-    <section class="ndt-home-tools" data-home-tools aria-label="Bảng chức năng nhanh">
-        <div class="ndt-home-tools-tabs" role="tablist" aria-label="Chức năng NDT MOTEL">
-            <button class="is-active" type="button" role="tab" id="home-tab-search"
-                    aria-selected="true" aria-controls="home-panel-search" tabindex="0">
-                <span>01</span>Tìm phòng
-            </button>
-            <button type="button" role="tab" id="home-tab-booking"
-                    aria-selected="false" aria-controls="home-panel-booking" tabindex="-1">
-                <span>02</span>Quản lý đặt phòng
-            </button>
-            <button type="button" role="tab" id="home-tab-smart"
-                    aria-selected="false" aria-controls="home-panel-smart" tabindex="-1">
-                <span>03</span>Smart Living
-            </button>
-            <button type="button" role="tab" id="home-tab-support"
-                    aria-selected="false" aria-controls="home-panel-support" tabindex="-1">
-                <span>04</span>Hỗ trợ
-            </button>
-            <button type="button" role="tab" id="home-tab-room"
-                    aria-selected="false" aria-controls="home-panel-room" tabindex="-1">
-                <span>05</span>Thông tin phòng
-            </button>
-        </div>
-
-        <div class="ndt-home-tools-body">
-            <div class="ndt-home-tools-panel is-active" id="home-panel-search" role="tabpanel"
-                 aria-labelledby="home-tab-search" tabindex="0">
-                <div class="ndt-home-tools-intro">
-                    <p class="ndt-home-tools-kicker">Khám phá NDT MOTEL</p>
-                    <h2>Tìm không gian phù hợp</h2>
-                    <p>Tìm theo số phòng, cơ sở, quận hoặc địa chỉ và giới hạn mức giá bạn mong muốn.</p>
-                </div>
-                <form class="ndt-home-tools-search" method="get" action="{% url 'danh_sach_phong' %}">
-                    <div class="ndt-home-tools-field">
-                        <label for="home-q">Từ khóa</label>
-                        <input id="home-q" name="q" type="search"
-                               placeholder="Số phòng, cơ sở, quận hoặc địa chỉ">
-                    </div>
-                    <div class="ndt-home-tools-field">
-                        <label for="home-price">Giá tối đa <span>(đ/tháng)</span></label>
-                        <input id="home-price" name="gia_max" type="number" min="0" step="any"
-                               inputmode="decimal" placeholder="Không giới hạn">
-                    </div>
-                    <div class="ndt-home-tools-field">
-                        <label for="home-checkin">Ngày nhận phòng</label>
-                        <input id="home-checkin" name="ngay_nhan_phong" type="date">
-                    </div>
-                    <div class="ndt-home-tools-field">
-                        <label for="home-duration">Thời hạn thuê <span>(tháng)</span></label>
-                        <input id="home-duration" name="so_thang_thue" type="number" min="1" max="36" step="1" placeholder="Ví dụ: 3">
-                    </div>
-                    <button class="ndt-home-tools-primary" type="submit">Tìm phòng theo thời gian thuê</button>
-                </form>
-                <p class="ndt-home-tools-hint">Để kiểm tra phòng theo thời gian thuê, nhập cả ngày nhận phòng và thời hạn. Bạn vẫn có thể tìm phòng theo từ khóa hoặc giá.</p>
-                <a class="ndt-home-tools-textlink" href="{% url 'danh_sach_phong' %}">Xem tất cả phòng →</a>
-            </div>
-
-            <div class="ndt-home-tools-panel" id="home-panel-booking" role="tabpanel"
-                 aria-labelledby="home-tab-booking" tabindex="0">
-                <div class="ndt-home-tools-intro">
-                    <p class="ndt-home-tools-kicker">Yêu cầu đặt phòng</p>
-                    <h2>Theo dõi hành trình thuê</h2>
-                    {% if home_panel.vai_tro == 'guest' %}
-                        <p>Đăng nhập để xem yêu cầu, tiền cọc và trạng thái xử lý của riêng bạn.</p>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <p>Có <strong>{{ home_panel.so_dat_phong_cho_duyet }}</strong> yêu cầu đang chờ quản trị xử lý.</p>
-                    {% elif not home_panel.nguoi_thue %}
-                        <p>Tài khoản chưa có hồ sơ người thuê hoạt động.</p>
-                    {% elif home_panel.dat_phong_gan_nhat %}
-                        <p>Yêu cầu gần nhất của bạn tại phòng {{ home_panel.dat_phong_gan_nhat.phong.so_phong }}.</p>
-                    {% else %}
-                        <p>Bạn chưa gửi yêu cầu đặt phòng nào.</p>
-                    {% endif %}
-                </div>
-                <div class="ndt-home-tools-summary">
-                    {% if home_panel.vai_tro == 'guest' %}
-                        <span class="ndt-home-tools-status">Cần đăng nhập</span>
-                        <strong>Dữ liệu đặt phòng được bảo vệ theo tài khoản.</strong>
-                        <div class="ndt-home-tools-actions">
-                            <a class="ndt-home-tools-primary" href="{% url 'dang_nhap' %}?next={% url 'dat_phong_cua_toi' %}">Đăng nhập</a>
-                            <a class="ndt-home-tools-secondary" href="{% url 'danh_sach_phong' %}">Khám phá phòng</a>
-                        </div>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <span class="ndt-home-tools-status">Quyền quản trị</span>
-                        <strong>{{ home_panel.so_dat_phong_cho_duyet }} yêu cầu chờ duyệt</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'quan_ly_dat_phong' %}">Mở quản lý đặt phòng</a>
-                    {% elif not home_panel.nguoi_thue %}
-                        <span class="ndt-home-tools-status">Thiếu hồ sơ</span>
-                        <strong>Hoàn thiện thông tin trước khi đặt phòng.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'cap_nhat_thong_tin' %}">Cập nhật hồ sơ</a>
-                    {% elif home_panel.dat_phong_gan_nhat %}
-                        <span class="ndt-home-tools-status">{{ home_panel.dat_phong_gan_nhat.get_trang_thai_display }}</span>
-                        <strong>{{ home_panel.dat_phong_gan_nhat.ma_yeu_cau }}</strong>
-                        <small>Gửi ngày {{ home_panel.dat_phong_gan_nhat.ngay_dat|date:'d/m/Y' }}</small>
-                        <div class="ndt-home-tools-actions">
-                            <a class="ndt-home-tools-primary" href="{% url 'chi_tiet_dat_phong_cua_toi' home_panel.dat_phong_gan_nhat.id %}">Xem chi tiết</a>
-                            <a class="ndt-home-tools-secondary" href="{% url 'dat_phong_cua_toi' %}">Tất cả yêu cầu</a>
-                        </div>
-                    {% else %}
-                        <span class="ndt-home-tools-status">Chưa có yêu cầu</span>
-                        <strong>Bắt đầu từ danh sách phòng đang có.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'danh_sach_phong' %}">Tìm phòng</a>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="ndt-home-tools-panel" id="home-panel-smart" role="tabpanel"
-                 aria-labelledby="home-tab-smart" tabindex="0">
-                <div class="ndt-home-tools-intro">
-                    <p class="ndt-home-tools-kicker">Trải nghiệm lưu trú</p>
-                    <h2>Smart Living đúng quyền</h2>
-                    {% if home_panel.vai_tro == 'guest' %}
-                        <p>Tìm hiểu quy trình thuê và các tiện ích quản lý lưu trú an toàn tại NDT MOTEL.</p>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <p>Theo dõi vận hành Smart Room bằng công cụ quản trị hiện có.</p>
-                    {% elif home_panel.hop_dong_hien_tai %}
-                        <p>Trạng thái Smart Living gắn với hợp đồng và phòng hiện tại của bạn.</p>
-                    {% else %}
-                        <p>Smart Living được mở khi bạn có hợp đồng lưu trú đang hiệu lực.</p>
-                    {% endif %}
-                </div>
-                <div class="ndt-home-tools-summary">
-                    {% if home_panel.vai_tro == 'guest' %}
-                        <span class="ndt-home-tools-status">Thông tin công khai</span>
-                        <strong>Không kích hoạt camera hoặc nhận diện từ trang chủ.</strong>
-                        <div class="ndt-home-tools-actions">
-                            <a class="ndt-home-tools-primary" href="{% url 'huong_dan_thue_phong' %}">Xem hướng dẫn</a>
-                            <a class="ndt-home-tools-secondary" href="{% url 'dang_nhap' %}?next={% url 'tai_khoan' %}">Đăng nhập</a>
-                        </div>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <span class="ndt-home-tools-status">{{ home_panel.so_quyen_ra_vao_hieu_luc }} quyền hiệu lực</span>
-                        <strong>Dashboard Smart Room dành cho quản trị.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'smart_room_dashboard' %}">Mở Smart Room</a>
-                    {% elif home_panel.hop_dong_hien_tai %}
-                        <span class="ndt-home-tools-status">{% if home_panel.quyen_ra_vao %}Quyền ra vào đang hoạt động{% else %}Chưa có quyền ra vào hiệu lực{% endif %}</span>
-                        <strong>Phòng {{ home_panel.hop_dong_hien_tai.dat_phong.phong.so_phong }}</strong>
-                        <small>Hợp đồng đến {{ home_panel.hop_dong_hien_tai.ngay_ket_thuc|date:'d/m/Y' }}</small>
-                        <a class="ndt-home-tools-primary" href="{% url 'nhan_dien_su_dung_phong' %}">Quản lý Face ID</a>
-                    {% else %}
-                        <span class="ndt-home-tools-status">Chưa đủ điều kiện</span>
-                        <strong>Không có hợp đồng lưu trú đang hiệu lực.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng</a>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="ndt-home-tools-panel" id="home-panel-support" role="tabpanel"
-                 aria-labelledby="home-tab-support" tabindex="0">
-                <div class="ndt-home-tools-intro">
-                    <p class="ndt-home-tools-kicker">Hỗ trợ khi cần</p>
-                    <h2>Đúng kênh, đúng yêu cầu</h2>
-                    {% if home_panel.vai_tro == 'tenant' and home_panel.nguoi_thue %}
-                        <p>Bạn có {{ home_panel.so_yeu_cau_sua_chua_dang_mo }} yêu cầu sửa chữa đang mở.</p>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <p>Có {{ home_panel.so_yeu_cau_sua_chua_dang_mo }} yêu cầu cần theo dõi trên hệ thống.</p>
-                    {% else %}
-                        <p>Xem hướng dẫn, câu hỏi thường gặp hoặc kết nối với NDT MOTEL.</p>
-                    {% endif %}
-                </div>
-                <div class="ndt-home-tools-linkgrid">
-                    {% if home_panel.vai_tro == 'tenant' and home_panel.nguoi_thue %}
-                        <a href="{% url 'yeu_cau_sua_chua_cua_toi' %}"><strong>Theo dõi sửa chữa</strong><span>Xem yêu cầu của bạn</span></a>
-                        {% if home_panel.hop_dong_hien_tai %}
-                            <a href="{% url 'tao_yeu_cau_sua_chua' %}"><strong>Tạo yêu cầu</strong><span>Báo sự cố phòng hiện tại</span></a>
-                        {% endif %}
-                        <a href="{% url 'trung_tam_tro_giup' %}"><strong>Trung tâm trợ giúp</strong><span>Tra cứu hướng dẫn</span></a>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <a href="{% url 'quan_ly_sua_chua' %}"><strong>Xử lý sửa chữa</strong><span>Mở hàng đợi quản trị</span></a>
-                        <a href="{% url 'quan_ly_chinh_sach' %}"><strong>Chính sách hỗ trợ</strong><span>Quản lý nội dung hỗ trợ</span></a>
-                    {% else %}
-                        <a href="{% url 'trung_tam_tro_giup' %}"><strong>Trung tâm trợ giúp</strong><span>Câu hỏi thường gặp</span></a>
-                        <a href="{% url 'huong_dan_thue_phong' %}"><strong>Hướng dẫn thuê phòng</strong><span>Các bước rõ ràng</span></a>
-                        <a href="#contact"><strong>Liên hệ</strong><span>Kết nối với NDT MOTEL</span></a>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="ndt-home-tools-panel" id="home-panel-room" role="tabpanel"
-                 aria-labelledby="home-tab-room" tabindex="0">
-                <div class="ndt-home-tools-intro">
-                    <p class="ndt-home-tools-kicker">Không gian của bạn</p>
-                    <h2>Thông tin phòng rõ ràng</h2>
-                    {% if home_panel.vai_tro == 'tenant' and home_panel.hop_dong_hien_tai %}
-                        <p>Thông tin lấy từ đúng hợp đồng lưu trú hiện tại của bạn.</p>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <p>Tổng quan danh mục phòng, không hiển thị hồ sơ Tenant tùy ý.</p>
-                    {% else %}
-                        <p>Khám phá giá thuê, sức chứa và trạng thái phòng công khai.</p>
-                    {% endif %}
-                </div>
-                <div class="ndt-home-tools-summary">
-                    {% if home_panel.vai_tro == 'tenant' and home_panel.hop_dong_hien_tai %}
-                        <span class="ndt-home-tools-status">{{ home_panel.hop_dong_hien_tai.get_trang_thai_display }}</span>
-                        <strong>Phòng {{ home_panel.hop_dong_hien_tai.dat_phong.phong.so_phong }} · {{ home_panel.hop_dong_hien_tai.dat_phong.phong.co_so.ten_co_so }}</strong>
-                        <small>{{ home_panel.hop_dong_hien_tai.ngay_bat_dau|date:'d/m/Y' }} — {{ home_panel.hop_dong_hien_tai.ngay_ket_thuc|date:'d/m/Y' }}</small>
-                        <div class="ndt-home-tools-actions">
-                            <a class="ndt-home-tools-primary" href="{% url 'chi_tiet_hop_dong_cua_toi' home_panel.hop_dong_hien_tai.id %}">Xem hợp đồng</a>
-                            {% if home_panel.hoa_don_gan_nhat %}
-                                <a class="ndt-home-tools-secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' home_panel.hoa_don_gan_nhat.id %}">Hóa đơn {{ home_panel.hoa_don_gan_nhat.thang }}/{{ home_panel.hoa_don_gan_nhat.nam }}</a>
-                            {% endif %}
-                        </div>
-                    {% elif home_panel.vai_tro == 'tenant' %}
-                        <span class="ndt-home-tools-status">Chưa có phòng hiện tại</span>
-                        <strong>Không có hợp đồng lưu trú đang hiệu lực.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'danh_sach_phong' %}">Khám phá phòng</a>
-                    {% elif home_panel.vai_tro == 'admin' %}
-                        <span class="ndt-home-tools-status">{{ home_panel.so_phong }} phòng</span>
-                        <strong>Quản lý danh mục và trạng thái phòng.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'quan_ly_phong' %}">Mở quản lý phòng</a>
-                    {% else %}
-                        <span class="ndt-home-tools-status">Thông tin công khai</span>
-                        <strong>So sánh phòng trước khi quyết định.</strong>
-                        <a class="ndt-home-tools-primary" href="{% url 'danh_sach_phong' %}">Xem danh sách phòng</a>
-                    {% endif %}
-                </div>
-            </div>
         </div>
     </section>
+    <!-- PHÒNG NỔI BẬT -->
+    <section class="ndt-home-section ndt-p4-featured"
+             data-p4-section="featured"
+             aria-labelledby="p4FeaturedTitle">
 
-    <section class="ndt-home-section ndt-p4-featured" data-p4-section="featured" aria-labelledby="p4FeaturedTitle">
         <header class="ndt-p4-heading">
             <div>
                 <p class="ndt-p4-eyebrow">Phòng nổi bật</p>
-                <h2 id="p4FeaturedTitle">Chọn từ những phòng đang được gợi ý</h2>
-                <p>Tối đa sáu phòng từ danh mục công khai, với giá thuê, diện tích, cơ sở và trạng thái được trình bày ngay tại đây.</p>
+                <h2 id="p4FeaturedTitle">Khám phá không gian sống</h2>
+                <p>
+                    Những căn phòng được lựa chọn để bạn dễ dàng tìm thấy
+                    nơi ở phù hợp.
+                </p>
             </div>
-            <a class="ndt-p4-outline" data-p4-action href="{% url 'danh_sach_phong' %}">Xem tất cả phòng</a>
+
+            <a class="ndt-p4-outline"
+               data-p4-action
+               href="{% url 'danh_sach_phong' %}">
+                Xem tất cả phòng
+            </a>
         </header>
 
         <div class="ndt-home-rooms ndt-p4-room-grid">
+
             {% for phong in phong_goi_y %}
                 {% with cover=phong.anh_dai_dien_hien_thi %}
-                <article class="ndt-home-room ndt-p4-room" data-room="{{ phong.so_phong }}" data-p4-room>
+
+                <article class="ndt-home-room ndt-p4-room"
+                         data-room="{{ phong.so_phong }}"
+                         data-p4-room>
+
                     <div class="ndt-home-room-visual">
+
                         <img src="{% if cover %}{{ cover.anh.url }}{% else %}{% static 'images/room-placeholder.svg' %}{% endif %}"
                              alt="{% if cover %}Phòng {{ phong.so_phong }} tại {{ phong.co_so.ten_co_so }}{% else %}Ảnh mặc định cho phòng {{ phong.so_phong }}{% endif %}"
-                             class="ndt-home-room-photo" loading="lazy">
-                        <span class="ndt-home-room-status{% if phong.trang_thai == 'trong' %} ndt-home-room-status--empty{% elif phong.trang_thai == 'bao_tri' %} ndt-home-room-status--maintenance{% elif phong.trang_thai == 'da_dat' %} ndt-home-room-status--booked{% endif %}">{{ phong.trang_thai_hien_thi }}</span>
+                             class="ndt-home-room-photo"
+                             loading="lazy">
+
+                        <span class="ndt-home-room-status{% if phong.trang_thai == 'trong' %} ndt-home-room-status--empty{% elif phong.trang_thai == 'bao_tri' %} ndt-home-room-status--maintenance{% elif phong.trang_thai == 'da_dat' %} ndt-home-room-status--booked{% endif %}">
+                            {{ phong.trang_thai_hien_thi }}
+                        </span>
+
                     </div>
+
                     <div class="ndt-home-room-body">
-                        <p class="ndt-home-room-type">{{ phong.get_loai_phong_display }}</p>
+
+                        <p class="ndt-home-room-type">
+                            {{ phong.get_loai_phong_display }}
+                        </p>
+
                         <h3>Phòng {{ phong.so_phong }}</h3>
-                        <p class="ndt-home-room-location"><strong>{{ phong.co_so.ten_co_so }}</strong>{% if phong.co_so.quan %} · {{ phong.co_so.quan }}{% endif %}{% if phong.co_so.dia_chi %}<br>{{ phong.co_so.dia_chi }}{% endif %}</p>
+
+                        <p class="ndt-home-room-location">
+                            <strong>{{ phong.co_so.ten_co_so }}</strong>
+                            {% if phong.co_so.quan %}
+                                · {{ phong.co_so.quan }}
+                            {% endif %}
+                            {% if phong.co_so.dia_chi %}
+                                <br>{{ phong.co_so.dia_chi }}
+                            {% endif %}
+                        </p>
+
                         <div class="ndt-home-room-meta">
                             <span>{{ phong.dien_tich }} m²</span>
-                            <span>{% if phong.suc_chua_da_cau_hinh %}Tối đa {{ phong.suc_chua_hien_thi }} người{% else %}Chưa cấu hình sức chứa{% endif %}</span>
-                        </div>
-                        <div class="ndt-home-room-foot">
-                            <div class="ndt-home-price"><small>Giá thuê mỗi tháng</small><strong>{{ phong.gia_thue|vnd }} đ</strong></div>
-                            <div class="ndt-home-actions">
-                                <a data-p4-action href="{% url 'chi_tiet_phong' phong.id %}" class="ndt-home-detail">Xem chi tiết</a>
-                                {% if phong.co_the_dat_phong_cong_khai and not user.is_staff and not user.is_superuser %}
-                                    {% if user.is_authenticated %}
-                                        <a data-p4-action data-p4-role-action href="{% url 'dat_phong' phong.id %}" class="ndt-home-book">Đặt phòng</a>
-                                    {% else %}
-                                        <a data-p4-action data-p4-role-action href="{% url 'dang_nhap' %}?next={% url 'dat_phong' phong.id %}" class="ndt-home-book">Đăng nhập để đặt</a>
-                                    {% endif %}
+
+                            <span>
+                                {% if phong.suc_chua_da_cau_hinh %}
+                                    Tối đa {{ phong.suc_chua_hien_thi }} người
+                                {% else %}
+                                    Chưa cấu hình sức chứa
                                 {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="ndt-home-room-foot">
+
+                            <div class="ndt-home-price">
+                                <small>Giá thuê mỗi tháng</small>
+                                <strong>{{ phong.gia_thue|vnd }} đ</strong>
+                            </div>
+
+                            <div class="ndt-home-actions">
+
+                                <a data-p4-action
+                                   href="{% url 'chi_tiet_phong' phong.id %}"
+                                   class="ndt-home-detail">
+                                    Xem chi tiết
+                                </a>
+
+                                {% if phong.co_the_dat_phong_cong_khai and not user.is_staff and not user.is_superuser %}
+
+                                    {% if user.is_authenticated %}
+                                        <a data-p4-action
+                                           data-p4-role-action
+                                           href="{% url 'dat_phong' phong.id %}"
+                                           class="ndt-home-book">
+                                            Đặt phòng
+                                        </a>
+                                    {% else %}
+                                        <a data-p4-action
+                                           data-p4-role-action
+                                           href="{% url 'dang_nhap' %}?next={% url 'dat_phong' phong.id %}"
+                                           class="ndt-home-book">
+                                            Đăng nhập để đặt
+                                        </a>
+                                    {% endif %}
+
+                                {% endif %}
+
                             </div>
                         </div>
+
                     </div>
                 </article>
+
                 {% endwith %}
+
             {% empty %}
+
                 <div class="ndt-home-empty ndt-p4-empty">
                     <strong>Hiện chưa có phòng để hiển thị.</strong>
-                    <span>Bạn vẫn có thể mở danh sách phòng để kiểm tra thông tin mới nhất.</span>
-                    <a data-p4-action href="{% url 'danh_sach_phong' %}">Mở danh sách phòng</a>
+                    <span>
+                        Bạn vẫn có thể mở danh sách phòng để kiểm tra
+                        thông tin mới nhất.
+                    </span>
+                    <a data-p4-action href="{% url 'danh_sach_phong' %}">
+                        Mở danh sách phòng
+                    </a>
                 </div>
+
             {% endfor %}
+
         </div>
     </section>
 
-    <section class="ndt-home-section ndt-p4-types" data-p4-section="types" aria-labelledby="p4TypesTitle">
+    <!-- DANH MỤC LOẠI PHÒNG -->
+    <section class="ndt-home-section ndt-p4-types"
+             data-p4-section="types"
+             aria-labelledby="p4TypesTitle">
+
         <header class="ndt-p4-heading ndt-p4-heading--compact">
             <div>
-                <p class="ndt-p4-eyebrow">Bốn loại phòng</p>
-                <h2 id="p4TypesTitle">Khám phá đúng phân loại đang có</h2>
-                <p>Đây là bốn phân loại được quản lý trong hệ thống. Danh sách phòng là nơi xem lựa chọn và tình trạng thực tế.</p>
+                <p class="ndt-p4-eyebrow">Khám phá không gian</p>
+                <h2 id="p4TypesTitle">Chọn phong cách sống của bạn</h2>
+                <p>
+                    Khám phá từng loại phòng để tìm không gian phù hợp
+                    với nhu cầu của bạn.
+                </p>
             </div>
         </header>
+
         <div class="ndt-p4-type-grid">
-            <article class="ndt-p4-type ndt-p4-type--wide" data-p4-room-type>
-                <img src="{% get_media_prefix %}phong_mau/phong_tieu_chuan/TC01/01_toan_canh.jpg" alt="Không gian phòng tiêu chuẩn" loading="lazy">
-                <div><span>01</span><h3>Phòng tiêu chuẩn</h3><p>Phân loại phòng tiêu chuẩn trong danh mục NDT MOTEL.</p><a data-p4-action href="{% url 'danh_sach_phong' %}">Xem danh sách</a></div>
-            </article>
-            <article class="ndt-p4-type" data-p4-room-type>
-                <img src="{% get_media_prefix %}phong_mau/phong_cao_cap/CC01/01_toan_canh.jpg" alt="Không gian phòng cao cấp" loading="lazy">
-                <div><span>02</span><h3>Phòng cao cấp</h3><p>Xem thông tin phòng cao cấp hiện có trong danh mục.</p><a data-p4-action href="{% url 'danh_sach_phong' %}">Xem danh sách</a></div>
-            </article>
-            <article class="ndt-p4-type" data-p4-room-type>
-                <img src="{% get_media_prefix %}phong_mau/phong_gac_lung/GL01/01_toan_canh.jpg" alt="Không gian phòng có gác" loading="lazy">
-                <div><span>03</span><h3>Phòng có gác</h3><p>Phân loại có gác trong dữ liệu phòng của hệ thống.</p><a data-p4-action href="{% url 'danh_sach_phong' %}">Xem danh sách</a></div>
-            </article>
-            <article class="ndt-p4-type ndt-p4-type--wide" data-p4-room-type>
-                <img src="{% get_media_prefix %}phong_mau/can_ho_mini/CH01/01_toan_canh.jpg" alt="Không gian căn hộ mini" loading="lazy">
-                <div><span>04</span><h3>Căn hộ mini</h3><p>Một phân loại riêng trong danh mục phòng công khai.</p><a data-p4-action href="{% url 'danh_sach_phong' %}">Xem danh sách</a></div>
-            </article>
-        </div>
-    </section>
 
-    <section class="ndt-home-section ndt-p4-amenities" data-p4-section="amenities" aria-labelledby="p4AmenitiesTitle">
-        <div class="ndt-p4-amenities-intro">
-            <p class="ndt-p4-eyebrow">Tiện ích nổi bật</p>
-            <h2 id="p4AmenitiesTitle">Thông tin đi cùng từng nơi ở</h2>
-            <p>Tiện ích được trình bày theo dữ liệu của từng phòng và từng cơ sở, để bạn kiểm tra trước khi gửi yêu cầu.</p>
-            <a class="ndt-p4-outline" data-p4-action href="{% url 'danh_sach_phong' %}">Đối chiếu từng phòng</a>
-        </div>
-        <div class="ndt-p4-amenity-list">
-            <article><span>01</span><div><h3>Tiện ích trong phòng</h3><p>Xem mô tả tiện ích riêng trong trang chi tiết của mỗi phòng.</p></div></article>
-            <article><span>02</span><div><h3>Tiện ích theo cơ sở</h3><p>Thông tin chung được gắn với đúng cơ sở quản lý phòng.</p></div></article>
-            <article><span>03</span><div><h3>Công cụ lưu trú</h3><p>Hợp đồng, hóa đơn và yêu cầu sửa chữa được quản lý theo tài khoản và quyền hiện có.</p></div></article>
-        </div>
-    </section>
+            <a class="ndt-p4-type ndt-p4-type--feature"
+               href="{% url 'danh_sach_phong' %}?loai_phong=phong_gac_lung"
+               data-p4-action
+               data-p4-room-type>
 
-    <section class="ndt-home-section ndt-p4-process" data-p4-section="process" aria-labelledby="p4ProcessTitle">
-        <header class="ndt-p4-heading">
-            <div>
-                <p class="ndt-p4-eyebrow">Quy trình thuê phòng</p>
-                <h2 id="p4ProcessTitle">Năm bước, từ xem phòng đến hợp đồng</h2>
-                <p>Báo đã thanh toán là bước gửi thông tin để quản trị viên kiểm tra; hợp đồng chỉ được lập sau khi tiền cọc được xác nhận.</p>
-            </div>
-            <a class="ndt-p4-outline" data-p4-action href="{% url 'huong_dan_thue_phong' %}">Xem hướng dẫn đầy đủ</a>
-        </header>
-        <ol class="ndt-p4-steps">
-            <li data-p4-step><span>01</span><h3>Tìm phòng</h3><p>Xem giá thuê, sức chứa, tiện ích và tình trạng phòng công khai.</p></li>
-            <li data-p4-step><span>02</span><h3>Gửi yêu cầu</h3><p>Đăng nhập, chọn phòng phù hợp và gửi yêu cầu đặt phòng.</p></li>
-            <li data-p4-step><span>03</span><h3>Thanh toán cọc</h3><p>Thực hiện theo hướng dẫn và báo đã thanh toán trên hệ thống.</p></li>
-            <li data-p4-step><span>04</span><h3>Admin xác nhận</h3><p>Quản trị viên kiểm tra và xác nhận thông tin tiền cọc.</p></li>
-            <li data-p4-step><span>05</span><h3>Tạo hợp đồng</h3><p>Sau khi cọc được xác nhận, hợp đồng được lập theo quy trình.</p></li>
-        </ol>
-    </section>
+                <img src="{% get_media_prefix %}phong_mau/phong_gac_lung/GL01/01_toan_canh.jpg"
+                     alt="Không gian phòng có gác"
+                     loading="lazy">
 
-    <section class="ndt-home-section ndt-p4-smart" id="features" data-p4-section="smart" aria-labelledby="p4SmartTitle">
-        <div class="ndt-p4-smart-copy">
-            <p class="ndt-p4-eyebrow">Smart Living</p>
-            <h2 id="p4SmartTitle">Quyền sử dụng gắn với phòng và hợp đồng</h2>
-            <p>Face Profile lưu hồ sơ nhận diện; quyền ra vào xác định phạm vi và thời gian sử dụng; lịch sử ra vào lưu kết quả kiểm tra theo chức năng hiện có.</p>
-            <p class="ndt-p4-note">Trang chủ chỉ giới thiệu và dẫn tới công cụ đúng quyền, không khởi động camera, nhận diện hay ghi lịch sử.</p>
-            {% if home_panel.vai_tro == 'admin' %}
-                <a class="ndt-p4-primary" data-p4-action data-p4-role-action href="{% url 'smart_room_dashboard' %}">Mở Smart Room</a>
-            {% elif home_panel.vai_tro == 'tenant' and home_panel.hop_dong_hien_tai %}
-                <a class="ndt-p4-primary" data-p4-action data-p4-role-action href="{% url 'nhan_dien_su_dung_phong' %}">Quản lý Face ID</a>
-            {% elif home_panel.vai_tro == 'tenant' %}
-                <a class="ndt-p4-primary" data-p4-action data-p4-role-action href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng của tôi</a>
-            {% else %}
-                <a class="ndt-p4-primary" data-p4-action data-p4-role-action href="{% url 'huong_dan_thue_phong' %}">Tìm hiểu quy trình thuê</a>
-            {% endif %}
-        </div>
-        <div class="ndt-p4-smart-list">
-            <article><span>01</span><h3>Face Profile</h3><p>Hồ sơ nhận diện gắn với người dùng đủ điều kiện.</p></article>
-            <article><span>02</span><h3>Quyền ra vào</h3><p>Quyền sử dụng được giới hạn theo phòng, hợp đồng và thời gian hiệu lực.</p></article>
-            <article><span>03</span><h3>Lịch sử ra vào</h3><p>Tra cứu thời điểm và kết quả truy cập trong công cụ được phân quyền.</p></article>
-        </div>
-    </section>
+                <span class="ndt-p4-type-copy">
+                    <strong>Phòng có gác</strong>
+                    <small>Cầu thang riêng mở lên không gian gác linh hoạt.</small>
+                </span>
 
-    <section class="ndt-home-section ndt-p4-support" id="support" data-p4-section="support" aria-labelledby="p4SupportTitle">
-        <header class="ndt-p4-heading ndt-p4-heading--light">
-            <div>
-                <p class="ndt-p4-eyebrow">Hỗ trợ người thuê</p>
-                <h2 id="p4SupportTitle">Đi đúng kênh khi bạn cần trợ giúp</h2>
-                <p>Tra cứu hướng dẫn, chính sách hoặc mở công cụ sửa chữa theo đúng vai trò và tình trạng lưu trú.</p>
-            </div>
-        </header>
-        <nav class="ndt-p4-support-links" aria-label="Các kênh hỗ trợ">
-            {% if home_panel.vai_tro == 'admin' %}
-                <a data-p4-action data-p4-role-action href="{% url 'quan_ly_sua_chua' %}"><span>Yêu cầu sửa chữa</span><strong>Mở hàng đợi quản trị</strong><b>→</b></a>
-                <a data-p4-action href="{% url 'quan_ly_chinh_sach' %}"><span>Chính sách hỗ trợ</span><strong>Quản lý nội dung</strong><b>→</b></a>
-            {% elif home_panel.vai_tro == 'tenant' and home_panel.nguoi_thue %}
-                <a data-p4-action data-p4-role-action href="{% url 'yeu_cau_sua_chua_cua_toi' %}"><span>Sửa chữa</span><strong>Theo dõi yêu cầu của tôi</strong><b>→</b></a>
-                {% if home_panel.hop_dong_hien_tai %}<a data-p4-action href="{% url 'tao_yeu_cau_sua_chua' %}"><span>Phòng hiện tại</span><strong>Tạo yêu cầu sửa chữa</strong><b>→</b></a>{% endif %}
-            {% else %}
-                <a data-p4-action href="{% url 'huong_dan_thue_phong' %}"><span>Bắt đầu</span><strong>Hướng dẫn thuê phòng</strong><b>→</b></a>
-                <a data-p4-action href="#contact"><span>Kết nối</span><strong>Thông tin liên hệ</strong><b>→</b></a>
-            {% endif %}
-            <a data-p4-action href="{% url 'trung_tam_tro_giup' %}"><span>Tra cứu</span><strong>Trung tâm trợ giúp</strong><b>→</b></a>
-            <a data-p4-action href="{% url 'chinh_sach_ho_tro' %}"><span>Thông tin</span><strong>Chính sách hỗ trợ</strong><b>→</b></a>
-        </nav>
+                <span class="ndt-p4-type-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="ndt-p4-type ndt-p4-type--standard"
+               href="{% url 'danh_sach_phong' %}?loai_phong=phong_tieu_chuan"
+               data-p4-action
+               data-p4-room-type>
+
+                <img src="{% get_media_prefix %}phong_mau/phong_tieu_chuan/TC01/01_toan_canh.jpg"
+                     alt="Không gian phòng tiêu chuẩn"
+                     loading="lazy">
+
+                <span class="ndt-p4-type-copy">
+                    <strong>Phòng tiêu chuẩn</strong>
+                    <small>Gọn gàng, đủ tiện nghi cho nhịp sống hằng ngày.</small>
+                </span>
+
+                <span class="ndt-p4-type-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="ndt-p4-type ndt-p4-type--premium"
+               href="{% url 'danh_sach_phong' %}?loai_phong=phong_cao_cap"
+               data-p4-action
+               data-p4-room-type>
+
+                <img src="{% get_media_prefix %}phong_mau/phong_cao_cap/CC01/01_toan_canh.jpg"
+                     alt="Không gian phòng cao cấp"
+                     loading="lazy">
+
+                <span class="ndt-p4-type-copy">
+                    <strong>Phòng cao cấp</strong>
+                    <small>Hoàn thiện tinh tế với nội thất hiện đại.</small>
+                </span>
+
+                <span class="ndt-p4-type-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="ndt-p4-type ndt-p4-type--apartment"
+               href="{% url 'danh_sach_phong' %}?loai_phong=can_ho_mini"
+               data-p4-action
+               data-p4-room-type>
+
+                <img src="{% get_media_prefix %}phong_mau/can_ho_mini/CH01/01_toan_canh.jpg"
+                     alt="Không gian căn hộ mini"
+                     loading="lazy">
+
+                <span class="ndt-p4-type-copy">
+                    <strong>Căn hộ mini</strong>
+                    <small>Không gian riêng tư với khu sinh hoạt độc lập.</small>
+                </span>
+
+                <span class="ndt-p4-type-arrow" aria-hidden="true">→</span>
+            </a>
+
+        </div>
     </section>
 
 </div>
 
 <script src="{% static 'js/home-slider.js' %}" defer></script>
 <script src="{% static 'js/home-panel.js' %}" defer></script>
+<script src="{% static 'js/search-controls.js' %}" defer></script>
+
 {% endblock %}

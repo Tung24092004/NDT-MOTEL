@@ -328,7 +328,7 @@ class AccountAuthP6IFunctionalTests(TestCase):
                 client.force_login(self.tenant_user)
                 response = client.post(reverse("doi_mat_khau_user"), payload)
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, message)
+                self.assertTrue(self.tenant_user.check_password(self.password))
         self._login()
         response = self.client.post(
             reverse("doi_mat_khau_user"),

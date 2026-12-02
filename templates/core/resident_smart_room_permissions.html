@@ -1,0 +1,19 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+{% block title %}Quyền ra vào - NDT MOTEL{% endblock %}
+{% block page_title %}Quyền ra vào{% endblock %}
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">{% endblock %}
+{% block tenant_content %}
+<main class="ndt-foundation ndt-f5 ndt-f5-page ndt-tenant-access-read-model">
+  <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+    <header class="ndt-page-header ndt-f5-page-header"><div class="ndt-page-header__content ndt-f5-page-header__content"><h1 class="ndt-page-header__title ndt-f5-page-header__title">Quyền ra vào</h1><p class="ndt-page-header__subtitle ndt-f5-page-header__description">Quyền ra vào gắn với lưu trú hiện tại của bạn.</p></div></header>
+    {% if effective_rights %}
+      <section class="ndt-f5-stack" aria-labelledby="resident-effective-rights"><div class="tenant-access-section-head"><div><h2 id="resident-effective-rights">Đang có hiệu lực</h2><p>Những quyền hiện đủ điều kiện sử dụng.</p></div><span class="ndt-f5-badge ndt-f5-badge--success">{{ effective_rights|length }} quyền</span></div><div class="ndt-f5-table-wrap"><table class="ndt-f5-table"><thead><tr><th>Phòng</th><th>Cơ sở</th><th>Hiệu lực</th><th>Trạng thái</th></tr></thead><tbody>{% for right in effective_rights %}<tr><td data-label="Phòng"><strong>{{ right.phong.so_phong }}</strong></td><td data-label="Cơ sở">{{ right.phong.co_so.ten_co_so }}</td><td data-label="Hiệu lực">{{ right.ngay_bat_dau|date:'d/m/Y' }} → {{ right.ngay_ket_thuc|date:'d/m/Y'|default:'không giới hạn' }}</td><td data-label="Trạng thái"><span class="ndt-f5-badge ndt-f5-badge--success">Đang có hiệu lực</span></td></tr>{% endfor %}</tbody></table></div></section>
+    {% endif %}
+    {% if other_rights %}
+      <section class="ndt-f5-stack" aria-labelledby="resident-other-rights"><div class="tenant-access-section-head"><div><h2 id="resident-other-rights">Quyền khác</h2><p>Các quyền chưa có hiệu lực hiện tại.</p></div></div><div class="ndt-f5-table-wrap"><table class="ndt-f5-table"><thead><tr><th>Phòng</th><th>Hiệu lực</th><th>Trạng thái</th><th>Đánh giá</th></tr></thead><tbody>{% for right in other_rights %}<tr><td data-label="Phòng"><strong>{{ right.phong.so_phong }}</strong><span class="tenant-access-note">{{ right.phong.co_so.ten_co_so }}</span></td><td data-label="Hiệu lực">{{ right.ngay_bat_dau|date:'d/m/Y' }} → {{ right.ngay_ket_thuc|date:'d/m/Y'|default:'không giới hạn' }}</td><td data-label="Trạng thái">{{ right.get_trang_thai_display }}</td><td data-label="Đánh giá"><span class="tenant-access-note">{{ right.danh_gia_hieu_luc.ly_do }}</span></td></tr>{% endfor %}</tbody></table></div></section>
+    {% endif %}
+    {% if not total_rights %}<div class="ndt-f5-empty"><h2 class="ndt-f5-empty__title">Chưa có quyền ra vào được ghi nhận</h2><p class="ndt-f5-empty__description">Quyền gắn với lưu trú của bạn sẽ hiển thị tại đây khi được cấp.</p></div>{% endif %}
+  </div>
+</main>
+{% endblock %}

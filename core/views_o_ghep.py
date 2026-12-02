@@ -53,6 +53,16 @@ def bat_tat_cho_phep_ghep(request, id):
     if la_admin(request):
         return redirect("dashboard_admin")
 
+    if request.method == "POST" and not HopDong.objects.filter(
+        pk=id,
+        dat_phong__nguoi_thue__tai_khoan=request.user,
+        dat_phong__nguoi_thue__dang_hoat_dong=True,
+    ).exists():
+        return redirect("tai_khoan")
+
+    messages.info(request, "Chức năng đăng ký ở ghép cũ đã ngừng hoạt động.")
+    return redirect("nguoi_o_cung_cua_toi")
+
     if request.method != "POST":
         return redirect("home")
 
@@ -221,6 +231,9 @@ def dang_ky_ghep_phong(request, id):
         -> Tạo NguoiOCungPhong
         -> Cập nhật số người trong hợp đồng.
     """
+    messages.info(request, "Chức năng đăng ký ở ghép cũ đã ngừng hoạt động.")
+    return redirect("nguoi_o_cung_cua_toi")
+
     if la_admin(request):
         return redirect("dashboard_admin")
 
@@ -676,7 +689,7 @@ def yeu_cau_ghep_cua_toi(request):
 
     return render(
         request,
-        "core/yeu_cau_ghep_cua_toi.html",
+        "core/yeu_cau_ghep_cua_toi.html" if la_admin(request) else "core/tenant_yeu_cau_ghep_lich_su.html",
         {
         "admin_mode": la_admin(request),
         "yeu_cau_can_duyet": yeu_cau_can_duyet,

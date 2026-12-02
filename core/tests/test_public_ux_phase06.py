@@ -14,18 +14,18 @@ class PublicDiscoveryPresentationTests(SimpleTestCase):
 
         self.assertIn('name="ngay_nhan_phong"', home)
         self.assertIn('name="so_thang_thue"', home)
-        self.assertIn("Tìm phòng theo thời gian thuê", home)
+        self.assertIn("Tìm phòng hoặc khu vực", home)
         self.assertIn("availability_period", rooms)
         self.assertIn("nhận phòng {{ availability_period.ngay_nhan_phong", rooms)
         self.assertIn("Có thể đặt cho thời gian đã chọn", rooms)
         self.assertIn("Xem phòng phù hợp", rooms)
-        self.assertIn("ngay_nhan_phong={{ availability_period.ngay_nhan_phong", rooms)
+        self.assertIn("?{{ room_list_query }}", rooms)
 
     def test_room_detail_keeps_actor_safe_period_cta_and_contextual_return(self):
         detail = (Path(settings.BASE_DIR) / "templates/core/chi_tiet_phong.html").read_text(
             encoding="utf-8"
         )
         self.assertIn("Tiếp tục đặt phòng", detail)
-        self.assertIn("ndt-contextual-back", detail)
-        self.assertIn("{% if availability_query %}?{{ availability_query }}{% endif %}", detail)
+        self.assertIn("core/foundation/contextual_back.html", detail)
+        self.assertIn("back_url=room_list_url", detail)
         self.assertIn("not user.is_staff and not user.is_superuser", detail)

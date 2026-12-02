@@ -1,0 +1,98 @@
+"""Hướng dẫn theo các chức năng mà người thuê có thể mở từ trang trợ giúp."""
+
+CHU_DE_TRO_GIUP = (
+    {
+        "id": "help-booking",
+        "title": "Bắt đầu thuê phòng",
+        "summary": "Từ chọn phòng đến nhận phòng.",
+        "keywords": "thuê phòng a-z đăng ký lần đầu giữ phòng",
+        "steps": (
+            "Mở Tìm phòng, xem giá thuê, sức chứa và tình trạng của phòng bạn quan tâm.",
+            "Đăng nhập, chọn Đặt phòng, kiểm tra hồ sơ, ngày nhận phòng, thời hạn thuê và người đi cùng. Đọc chi phí và điều khoản trước khi gửi yêu cầu.",
+            "Theo dõi yêu cầu trong Đặt phòng của tôi. Hoàn tất bước cọc và kiểm tra hợp đồng trước khi nhận phòng.",
+        ),
+        "tip": "Yêu cầu đã gửi chưa phải là hợp đồng thuê. Xem trạng thái trên hệ thống trước khi đến nhận phòng.",
+        "route": "danh_sach_phong", "action": "Tìm phòng",
+        "secondary_route": "huong_dan_thue_phong", "secondary_action": "Xem hướng dẫn đầy đủ",
+    },
+    {
+        "id": "help-deposit",
+        "title": "Đặt phòng và tiền cọc",
+        "summary": "Gửi chứng từ và kiểm tra trạng thái cọc.",
+        "keywords": "chuyển khoản giữ phòng mã qr ngân hàng cọc hết hạn",
+        "steps": (
+            "Mở Đặt phòng của tôi, chọn yêu cầu cần xử lý rồi chọn Chuyển khoản tiền cọc nếu nút này xuất hiện.",
+            "Kiểm tra hạn thanh toán, số tiền và nội dung chuyển khoản trên trang cọc. Sau khi chuyển, tải ảnh giao dịch thành công và gửi xác nhận.",
+            "Quay lại trang cọc để xem kết quả. Nếu chứng từ bị từ chối, đọc lý do và làm theo thao tác hệ thống hiển thị.",
+        ),
+        "tip": "Nếu đã chuyển tiền và đang chờ đối soát, đừng chuyển lần nữa. Nếu giao dịch hết hạn, chỉ báo khoản đã chuyển khi trang có nút Báo giao dịch đã chuyển.",
+        "route": "dat_phong_cua_toi", "action": "Mở đặt phòng của tôi",
+    },
+    {
+        "id": "help-contract",
+        "title": "Hợp đồng",
+        "summary": "Xem hợp đồng, phản hồi và kiểm tra hiệu lực.",
+        "keywords": "ký xác nhận dự thảo gia hạn kích hoạt",
+        "steps": (
+            "Mở Hợp đồng của tôi và chọn hợp đồng của phòng bạn thuê.",
+            "Kiểm tra người đứng tên, phòng, thời hạn và các khoản phí. Khi có bản cần xử lý, dùng nút xác nhận hoặc phản hồi trên trang chi tiết.",
+            "Theo dõi trạng thái. Hợp đồng có hiệu lực khi được quản lý kích hoạt theo quy trình.",
+        ),
+        "tip": "Nếu thông tin chưa đúng, phản hồi trên hợp đồng trước khi xác nhận.",
+        "route": "hop_dong_cua_toi", "action": "Mở hợp đồng của tôi",
+    },
+    {
+        "id": "help-invoice",
+        "title": "Hóa đơn và thanh toán",
+        "summary": "Xem số tiền, hạn trả và kết quả thanh toán.",
+        "keywords": "tiền phòng điện nước công nợ biên nhận chuyển khoản",
+        "steps": (
+            "Mở Hóa đơn của tôi, chọn đúng kỳ và kiểm tra các khoản thu, số tiền còn phải trả và hạn thanh toán.",
+            "Nếu hóa đơn còn phải trả, mở Thanh toán và làm theo hướng dẫn trên hóa đơn đó. Gửi chứng từ nếu hệ thống yêu cầu.",
+            "Quay lại chi tiết hóa đơn để kiểm tra trạng thái hoặc xem phản hồi về chứng từ.",
+        ),
+        "tip": "Giữ mã hóa đơn và mã giao dịch để đối chiếu khi cần hỗ trợ.",
+        "route": "hoa_don_cua_toi", "action": "Mở hóa đơn của tôi",
+    },
+    {
+        "id": "help-stay",
+        "title": "Lưu trú và phản ánh",
+        "summary": "Báo sự cố phòng và theo dõi xử lý.",
+        "keywords": "bảo trì hỏng mất nước sửa chữa người ở cùng ở ghép",
+        "steps": (
+            "Vào Lưu trú, chọn Phản ánh & hỗ trợ rồi chọn Gửi phản ánh.",
+            "Ghi rõ phòng, thời điểm và sự cố. Đính kèm ảnh nếu cần để quản lý nắm được tình trạng.",
+            "Mở lại phản ánh đã gửi để xem trạng thái và phản hồi của quản lý.",
+        ),
+        "tip": "Để khai báo hoặc theo dõi người ở cùng, mở mục Người ở cùng trong phần Lưu trú.",
+        "route": "yeu_cau_sua_chua_cua_toi", "action": "Mở phản ánh & hỗ trợ",
+        "secondary_route": "nguoi_o_cung_cua_toi", "secondary_action": "Xem người ở cùng",
+    },
+    {
+        "id": "help-smart",
+        "title": "Ra vào & Face ID",
+        "summary": "Kiểm tra hồ sơ nhận diện và quyền ra vào.",
+        "keywords": "khuôn mặt mở cửa lịch sử camera nhận diện smart room",
+        "steps": (
+            "Mở Face ID để xem trạng thái hồ sơ. Nếu đủ điều kiện và có nút đăng ký hoặc cập nhật, làm theo hướng dẫn chụp mặt và cho phép camera khi được hỏi.",
+            "Mở Quyền ra vào để kiểm tra phòng, trạng thái và thời hạn quyền của bạn.",
+            "Nếu hồ sơ hoặc quyền chưa khả dụng, xem lý do trên trang và liên hệ quản lý khi cần xử lý.",
+        ),
+        "tip": "Có hồ sơ Face ID chưa đồng nghĩa quyền ra vào đã được cấp.",
+        "route": "tenant_smart_room_face_id", "action": "Mở Face ID",
+        "secondary_route": "tenant_smart_room_permissions", "secondary_action": "Xem quyền ra vào",
+    },
+    {
+        "id": "help-account",
+        "title": "Tài khoản và bảo mật",
+        "summary": "Sửa thông tin liên hệ hoặc đổi mật khẩu.",
+        "keywords": "đăng nhập đăng ký quên mật khẩu email số điện thoại hồ sơ",
+        "steps": (
+            "Đăng nhập bằng tài khoản của bạn. Nếu bạn chưa có tài khoản khách thuê, chọn Đăng ký.",
+            "Mở Tài khoản, chọn Hồ sơ cá nhân để kiểm tra hoặc cập nhật thông tin liên hệ rồi lưu thay đổi.",
+            "Để đổi mật khẩu, mở Bảo mật trong trang Tài khoản và nhập mật khẩu hiện tại trước khi lưu mật khẩu mới.",
+        ),
+        "tip": "Nếu không vào được tài khoản, liên hệ kênh hỗ trợ được công bố và giữ kín mật khẩu của bạn.",
+        "route": "tai_khoan", "action": "Mở tài khoản",
+    },
+)

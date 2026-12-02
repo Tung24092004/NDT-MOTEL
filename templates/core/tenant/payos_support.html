@@ -1,0 +1,40 @@
+<details class="payos-expand payos-support" {% if support.buoc_thanh_toan == 'xac_thuc' or support.error %}open{% endif %}>
+    <summary>Gặp sự cố thanh toán?</summary>
+    <p>Nếu đã chuyển tiền mà chưa thấy cập nhật, gửi chứng từ để quản lý kiểm tra khoản thực nhận.</p>
+    {% if booking %}
+        {% if deposit.chung_tu %}<p><a href="{% url 'anh_chung_tu_thanh_toan' deposit.chung_tu.pk %}">Xem chứng từ đã gửi</a></p>{% endif %}
+        {% if booking_state.can_reassess_evidence %}
+        <form method="post" action="{{ submit_url }}">{% csrf_token %}<button class="payos-button payos-button--quiet" name="action" value="reassess">Kiểm tra lại chứng từ đã gửi</button></form>
+        {% elif deposit.trang_thai == 'chua_thanh_toan' %}
+            {% if booking_state.can_view_qr or booking_state.can_report_late %}
+            {% if booking_state.can_report_late %}<p>Hạn giữ phòng đã qua. Bạn vẫn có thể gửi chứng từ để quản lý kiểm tra khoản tiền thực nhận. Việc gửi chứng từ không tự gia hạn hoặc khôi phục yêu cầu đặt phòng.</p>{% endif %}
+            <form method="post" enctype="multipart/form-data" action="{{ submit_url }}" class="payos-support-form">
+                {% csrf_token %}<input type="hidden" name="action" value="{% if booking_state.can_report_late %}report_late{% else %}report{% endif %}">
+                <label>Ảnh chứng từ<input type="file" name="anh_chung_tu" accept="image/jpeg,image/png,image/webp" required></label>
+                {% if booking_state.can_report_late %}<label>Mã giao dịch<input name="ma_giao_dich" maxlength="100"></label>{% endif %}
+                <button type="submit" class="payos-button">Gửi đối soát</button>
+            </form>
+            {% endif %}
+        {% elif booking_state.can_pay %}
+        <form method="post" action="{{ submit_url }}">{% csrf_token %}
+            <button class="payos-button payos-button--quiet" name="action" value="{% if deposit %}retry{% else %}start{% endif %}">Chuẩn bị hồ sơ đối soát</button>
+        </form>
+        {% endif %}
+    {% elif invoice.trang_thai == 'chua_thanh_toan' or invoice.trang_thai == 'qua_han' %}
+        {% if support.reassessable_evidence %}<form method="post" action="{{ submit_url }}">{% csrf_token %}<button class="payos-button payos-button--quiet" name="action" value="reassess_ocr">Kiểm tra lại chứng từ</button></form>{% endif %}
+        <form method="post" enctype="multipart/form-data" action="{{ submit_url }}" class="payos-support-form">
+            {% csrf_token %}<input type="hidden" name="buoc" value="xac_thuc"><input type="hidden" name="phuong_thuc" value="chuyen_khoan">
+            <label>Ảnh chứng từ<input type="file" name="anh_chung_tu" accept="image/jpeg,image/png,image/webp" required></label>
+            <label><input type="checkbox" name="xac_nhan" value="dong_y" required> Tôi đã thực hiện chuyển khoản này.</label>
+            <button type="submit" class="payos-button">Gửi đối soát</button>
+        </form>
+        <details class="payos-expand" {% if support.phuong_thuc == 'tien_mat' %}open{% endif %}><summary>Đã thanh toán tiền mặt</summary>
+            <form method="post" action="{{ submit_url }}" class="payos-support-form">
+                {% csrf_token %}<input type="hidden" name="buoc" value="xac_thuc"><input type="hidden" name="phuong_thuc" value="tien_mat">
+                <label><input type="checkbox" name="xac_nhan" value="dong_y" required> Tôi đã thanh toán tiền mặt cho quản lý.</label>
+                <button type="submit" class="payos-button payos-button--quiet">Gửi xác nhận tiền mặt</button>
+            </form>
+        </details>
+    {% endif %}
+    <a href="{% url 'trung_tam_tro_giup' %}">Trung tâm trợ giúp</a>
+</details>

@@ -1,104 +1,1053 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
+
 {% block title %}Chỉnh sửa phòng {{ phong.so_phong }} - NDT MOTEL{% endblock %}
 {% block page_title %}Chỉnh sửa phòng{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/room_management_p6a.css' %}">
+
+<style>
+/* NDT MOTEL - Chỉnh sửa phòng */
+.ndt-room-management--form.re-compact {
+    --re-primary: #087975;
+    --re-text: #103642;
+    --re-muted: #607986;
+    --re-border: #d5e3e5;
+    --re-soft: #eaf3f4;
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--re-text);
+}
+.re-compact * { box-sizing: border-box; }
+.re-compact .re-container {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+.re-compact .re-header,
+.re-compact .re-panel-head,
+.re-compact .re-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.re-compact .re-header {
+    margin-bottom: 15px;
+}
+.re-compact .re-header h1 {
+    margin: 0 0 5px;
+    color: var(--re-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+.re-compact .re-header p {
+    margin: 0;
+    color: var(--re-muted);
+    font-size: 13px;
+}
+.re-compact .re-small {
+    color: var(--re-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.re-compact .ndt-room-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+.re-compact .re-layout {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: start;
+    gap: 13px;
+}
+.re-compact .re-column {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+.re-compact .re-panel {
+    min-width: 0;
+    padding: 15px 17px;
+    margin: 0;
+    border: 1px solid var(--re-border);
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(15,63,58,.035);
+}
+.re-compact .re-panel-head {
+    margin-bottom: 13px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--re-border);
+}
+.re-compact .re-panel-head h2 {
+    margin: 0;
+    color: var(--re-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+/* Biểu mẫu */
+.re-compact .ndt-room-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: start;
+    gap: 12px;
+}
+.re-compact .ndt-room-field--full {
+    grid-column: 1 / -1;
+}
+.re-compact .ndt-f5-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+    margin: 0;
+}
+.re-compact .ndt-f5-label {
+    display: block;
+    margin: 0;
+    min-height: 0;
+    color: var(--re-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.re-compact .ndt-f5-control {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 39px;
+    height: 39px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--re-text);
+    font-size: 14px;
+    box-shadow: none;
+}
+.re-compact .ndt-f5-control:focus {
+    outline: 2px solid rgba(8,121,117,.15);
+    border-color: var(--re-primary);
+}
+.re-compact .ndt-f5-help {
+    margin: 0;
+    color: var(--re-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.re-compact textarea.ndt-f5-control {
+    height: auto;
+    min-height: 70px;
+    resize: vertical;
+    line-height: 1.6;
+}
+.re-compact .ndt-room-field-unit {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+.re-compact .ndt-room-field-unit .ndt-f5-control {
+    padding-right: 10px;
+}
+.re-compact .re-unit {
+    color: var(--re-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+.re-compact .re-price-group + .re-price-group {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--re-border);
+}
+.re-compact .re-price-group h3 {
+    margin: 0 0 10px;
+    color: var(--re-primary);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* Trạng thái phòng */
+.re-compact .ndt-room-status-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--re-border);
+    border-radius: 8px;
+    background: #f7fafb;
+}
+.re-compact .ndt-room-status-summary strong {
+    color: var(--re-text);
+    font-size: 13px;
+}
+.re-compact .ndt-room-status-summary p {
+    margin: 4px 0 0;
+    color: var(--re-muted);
+    font-size: 12px;
+}
+.re-compact .ndt-f5-badge {
+    font-size: 12px;
+}
+.re-compact .ndt-room-status-summary .ndt-f5-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+}
+.re-compact .ndt-room-status-summary .ndt-f5-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.re-compact .ndt-f5-choice {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--re-text);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+.re-compact .ndt-f5-choice input {
+    flex-shrink: 0;
+    accent-color: var(--re-primary);
+}
+.re-compact .re-maintenance {
+    margin-top: 10px;
+}
+
+/* Hình ảnh */
+.re-compact .ndt-room-current-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(155px,1fr));
+    gap: 10px;
+    max-height: 310px;
+    overflow: auto;
+    padding: 2px;
+    scrollbar-width: thin;
+}
+.re-compact .ndt-room-image-item {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--re-border);
+    border-radius: 8px;
+    background: #fff;
+}
+.re-compact .ndt-room-image-item > img {
+    display: block;
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+.re-compact .ndt-room-cover-badge {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: #fff !important;
+    color: var(--re-primary) !important;
+    font-size: 11px;
+    font-weight: 750;
+}
+.re-compact .ndt-room-image-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+    padding: 9px;
+}
+.re-compact .ndt-room-image-controls .ndt-f5-choice {
+    font-size: 12px;
+}
+.re-compact .ndt-room-image-controls .is-danger {
+    color: #b42332;
+}
+.re-compact .ndt-room-upload {
+    margin-top: 12px;
+    padding: 11px;
+    border: 1px dashed #b7cdcf;
+    border-radius: 8px;
+    background: #f7fafb;
+}
+.re-compact input[type="file"].ndt-f5-control {
+    height: auto;
+    min-height: 37px;
+    padding: 6px;
+    font-size: 12px;
+}
+
+/* Thông tin bổ sung */
+.re-compact .re-details {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--re-border);
+    border-radius: 10px;
+    background: #fff;
+}
+.re-compact .re-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    color: var(--re-primary);
+    font-size: 14px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+.re-compact .re-details > summary::-webkit-details-marker {
+    display: none;
+}
+.re-compact .re-details > summary::marker {
+    content: "";
+}
+.re-compact .re-details > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .18s ease;
+}
+.re-compact .re-details[open] > summary::after {
+    transform: rotate(225deg);
+}
+.re-compact .re-details-body {
+    padding: 13px 15px;
+    border-top: 1px solid var(--re-border);
+}
+.re-compact .re-resident-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.re-compact .re-resident-info strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--re-text);
+    font-size: 15px;
+}
+.re-compact .ndt-room-residency-actions {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+.re-compact .ndt-room-residency-actions .ndt-f5-field {
+    flex: 1 1 200px;
+}
+.re-compact .ndt-room-warning-note {
+    margin: 10px 0 0;
+    padding: 9px 11px;
+    border: 1px solid #efdfbd;
+    border-radius: 7px;
+    background: #fffbf1;
+    color: #986713;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Nút lưu và hủy */
+.re-compact .ndt-f5-button {
+    min-height: 37px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.re-compact .ndt-f5-button--primary {
+    background: var(--re-primary);
+    border-color: var(--re-primary);
+    color: #fff !important;
+}
+.re-compact .ndt-f5-button--primary:hover {
+    background: #056460;
+}
+.re-compact .ndt-room-form-actions {
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--re-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(15,63,58,.08);
+}
+.re-compact .re-buttons {
+    justify-content: flex-end;
+    margin-left: auto;
+}
+.re-compact :focus-visible {
+    outline: 2px solid var(--re-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+    .re-compact .re-layout {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 600px) {
+    .ndt-room-management--form.re-compact { padding: 10px; }
+    .re-compact .re-header h1 { font-size: 23px; }
+    .re-compact .re-panel { padding: 12px; }
+    .re-compact .ndt-room-form-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .re-compact .ndt-room-current-images {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+</style>
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-room-management ndt-room-management--form" data-room-management-page="edit">
-<div class="ndt-f5-container ndt-f5-container--form">
-    <header class="ndt-f5-page-header">
-        <div class="ndt-f5-page-header__content">
-            <h1 class="ndt-f5-page-header__title">Chỉnh sửa phòng {{ phong.so_phong }}</h1>
-            <p class="ndt-f5-page-header__description">Cập nhật thông tin vận hành, chi phí và hình ảnh của phòng.</p>
-            <div class="ndt-f5-page-header__meta"><span>{{ phong.co_so.ten_co_so }}</span><span>{{ phong.get_loai_phong_display }}</span><span>Tầng {{ phong.tang }}</span></div>
+<main class="ndt-f5 ndt-f5-page ndt-room-management ndt-room-management--form re-compact"
+      data-room-management-page="edit">
+
+<div class="ndt-f5-container ndt-f5-container--form re-container">
+
+    <!-- Tiêu đề -->
+    <header class="re-header">
+
+        <div>
+            <h1>Chỉnh sửa phòng {{ phong.so_phong }}</h1>
+            <p>
+                {{ phong.co_so.ten_co_so }}
+                · {{ phong.get_loai_phong_display }}
+                · Tầng {{ phong.tang }}
+            </p>
         </div>
-        <div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'chi_tiet_phong' phong.id %}">Xem chi tiết phòng</a></div>
+
+        <a class="ndt-f5-button ndt-f5-button--neutral"
+           href="{% url 'chi_tiet_phong' phong.id %}">
+            Xem chi tiết →
+        </a>
+
     </header>
 
-    <section class="ndt-f5-form-section room-form-section" aria-labelledby="residency-heading">
-        <header class="ndt-room-form-section__header"><h2 id="residency-heading">Lưu trú &amp; Face ID</h2><p>Dữ liệu quản trị nội bộ của người đang thuê phòng, hợp đồng hiệu lực và quyền Smart Room.</p></header>
-        <div class="ndt-room-form-section__body">
-            {% with tt=thong_tin_luu_tru %}
-                {% if tt.nguoi_thue and tt.hop_dong %}
-                    <div class="ndt-room-residency-grid">
-                        <div class="ndt-room-resident-summary">
-                            <div class="ndt-room-face-thumb">{% if tt.face_profile and tt.face_profile.anh_dai_dien %}<img src="{% url 'face_profile_image' tt.face_profile.id %}" alt="Ảnh Face ID của {{ tt.nguoi_thue.ho_ten }}">{% else %}<span>FID</span>{% endif %}</div>
-                            <div><span class="ndt-room-eyebrow">Người thuê theo hợp đồng</span><h3>{{ tt.nguoi_thue.ho_ten }}</h3><p>Hợp đồng {{ tt.hop_dong.so_hop_dong }} · {{ tt.hop_dong.ngay_bat_dau|date:"d/m/Y" }} - {{ tt.hop_dong.ngay_ket_thuc|date:"d/m/Y" }}</p><p>CCCD: {{ tt.nguoi_thue.cccd|default:"Chưa cập nhật" }} · SĐT: {{ tt.nguoi_thue.so_dien_thoai|default:"Chưa cập nhật" }}</p></div>
-                        </div>
-                        <dl class="ndt-room-residency-facts"><div><dt>Trạng thái lưu trú</dt><dd>{{ tt.nguoi_thue.get_trang_thai_luu_tru_display }}</dd></div><div><dt>Face ID</dt><dd>{% if tt.face_profile %}{{ tt.face_profile.get_trang_thai_display }}{% else %}Chưa có hồ sơ{% endif %}</dd></div><div><dt>Quyền ra vào</dt><dd>{% if tt.quyen_ra_vao %}{{ tt.quyen_ra_vao.get_trang_thai_display }}{% else %}Chưa cấp{% endif %}</dd></div></dl>
-                    </div>
-                    <form class="ndt-room-residency-actions" data-room-save-form method="post">
-                        {% csrf_token %}<input type="hidden" name="hanh_dong" value="cap_nhat_luu_tru">
-                        <label class="ndt-f5-label" for="trang_thai_luu_tru">Cập nhật trạng thái lưu trú</label>
-                        <select class="ndt-f5-control" id="trang_thai_luu_tru" name="trang_thai_luu_tru"><option value="dang_o" {% if tt.nguoi_thue.trang_thai_luu_tru == "dang_o" %}selected{% endif %}>Đang ở</option><option value="tam_vang" {% if tt.nguoi_thue.trang_thai_luu_tru == "tam_vang" %}selected{% endif %}>Tạm vắng</option><option value="da_tra_phong" {% if tt.nguoi_thue.trang_thai_luu_tru == "da_tra_phong" %}selected{% endif %}>Đã trả phòng</option></select>
-                        <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu trạng thái</button>
-                        {% if tt.face_profile %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'chi_tiet_face_profile' tt.face_profile.id %}">Xem Face ID</a>{% endif %}
-                    </form>
-                    <p class="ndt-room-warning-note">Đánh dấu đã trả phòng sẽ thu hồi quyền ra vào đang hiệu lực nhưng không khóa hoặc xóa tài khoản người thuê.</p>
-                {% else %}
-                    <p class="ndt-room-inline-note">Phòng chưa có hợp đồng đang hiệu lực nên không hiển thị thông tin người thuê hoặc Face ID nội bộ.</p>
-                {% endif %}
-            {% endwith %}
-        </div>
-    </section>
-
-    <form class="room-form ndt-room-form" data-room-save-form method="post" enctype="multipart/form-data" id="room-edit-form">
+    <!-- Form lưu trú riêng -->
+    <form id="room-residency-form" data-room-save-form method="post">
         {% csrf_token %}
-        <section class="ndt-f5-form-section room-form-section" aria-labelledby="basic-heading">
-            <header class="ndt-room-form-section__header"><h2 id="basic-heading">Thông tin cơ bản</h2><p>Thông tin nhận diện và sức chứa của phòng.</p></header>
-            <div class="ndt-room-form-section__body"><div class="ndt-room-form-grid">
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="co_so">Cơ sở <span class="ndt-f5-required" aria-hidden="true">*</span></label><select class="ndt-f5-control" id="co_so" name="co_so" required>{% for cs in cac_co_so %}<option value="{{ cs.id }}" {% if phong.co_so_id == cs.id %}selected{% endif %}>{{ cs.ten_co_so }}</option>{% endfor %}</select></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_phong">Số phòng <span class="ndt-f5-required" aria-hidden="true">*</span></label><input class="ndt-f5-control" id="so_phong" name="so_phong" type="text" maxlength="50" value="{{ phong.so_phong }}" required></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="tang">Tầng <span class="ndt-f5-required" aria-hidden="true">*</span></label><input class="ndt-f5-control" id="tang" name="tang" type="number" min="1" step="1" value="{{ phong.tang }}" required></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="loai_phong">Loại phòng <span class="ndt-f5-required" aria-hidden="true">*</span></label><select class="ndt-f5-control" id="loai_phong" name="loai_phong" required><option value="phong_tieu_chuan" {% if phong.loai_phong == 'phong_tieu_chuan' %}selected{% endif %}>Phòng tiêu chuẩn</option><option value="phong_cao_cap" {% if phong.loai_phong == 'phong_cao_cap' %}selected{% endif %}>Phòng cao cấp</option><option value="phong_gac_lung" {% if phong.loai_phong == 'phong_gac_lung' %}selected{% endif %}>Phòng có gác</option><option value="can_ho_mini" {% if phong.loai_phong == 'can_ho_mini' %}selected{% endif %}>Căn hộ mini</option></select></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="dien_tich">Diện tích <span class="ndt-f5-required" aria-hidden="true">*</span></label><div class="ndt-room-field-unit"><input class="ndt-f5-control" id="dien_tich" name="dien_tich" type="number" min="0.01" step="0.01" value="{{ dien_tich_input }}" required><span class="ndt-room-field-unit__label">m²</span></div></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_nguoi_toi_da">Số người tối đa <span class="ndt-f5-required" aria-hidden="true">*</span></label><input class="ndt-f5-control" id="so_nguoi_toi_da" name="so_nguoi_toi_da" type="number" min="0" step="1" value="{{ phong.so_nguoi_toi_da }}" required><p class="ndt-f5-help">Hiện có {{ so_nguoi_dang_o }} người đang ở.</p></div>
-            </div></div>
-        </section>
-
-        <section class="ndt-f5-form-section room-form-section" aria-labelledby="pricing-heading">
-            <header class="ndt-room-form-section__header"><h2 id="pricing-heading">Giá và chi phí</h2><p>Các mức thu đang áp dụng cho phòng.</p></header>
-            <div class="ndt-room-form-section__body"><div class="ndt-room-form-grid">
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="gia_thue">Giá thuê <span class="ndt-f5-required" aria-hidden="true">*</span></label><div class="ndt-room-field-unit"><input class="ndt-f5-control" id="gia_thue" name="gia_thue" type="number" min="1" step="1" value="{{ phong.gia_thue }}" required><span class="ndt-room-field-unit__label">đ/tháng</span></div></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="tien_coc_mac_dinh">Tiền cọc mặc định</label><div class="ndt-room-field-unit"><input class="ndt-f5-control" id="tien_coc_mac_dinh" name="tien_coc_mac_dinh" type="number" min="0" step="1" value="{{ phong.tien_coc_mac_dinh|default:0 }}"><span class="ndt-room-field-unit__label">đ</span></div></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="tien_dien_moi_so">Tiền điện</label><div class="ndt-room-field-unit"><input class="ndt-f5-control" id="tien_dien_moi_so" name="tien_dien_moi_so" type="number" min="0" step="1" value="{{ phong.tien_dien_moi_so|default:0 }}"><span class="ndt-room-field-unit__label">đ/kWh</span></div></div>
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="tien_nuoc_moi_khoi">Tiền nước</label><div class="ndt-room-field-unit"><input class="ndt-f5-control" id="tien_nuoc_moi_khoi" name="tien_nuoc_moi_khoi" type="number" min="0" step="1" value="{{ phong.tien_nuoc_moi_khoi|default:0 }}"><span class="ndt-room-field-unit__label">VNĐ/người/tháng</span></div></div>
-                <div class="ndt-f5-field ndt-room-field--full"><label class="ndt-f5-label" for="phi_dich_vu">Phí dịch vụ</label><div class="ndt-room-field-unit"><input class="ndt-f5-control" id="phi_dich_vu" name="phi_dich_vu" type="number" min="0" step="1" value="{{ phong.phi_dich_vu|default:0 }}"><span class="ndt-room-field-unit__label">đ/tháng</span></div></div>
-            </div></div>
-        </section>
-
-        <section class="ndt-f5-form-section room-form-section" aria-labelledby="status-heading">
-            <header class="ndt-room-form-section__header"><h2 id="status-heading">Trạng thái vận hành</h2><p>Đặt phòng và thuê được đồng bộ tự động; bảo trì là trạng thái quản trị.</p></header>
-            <div class="ndt-room-form-section__body">
-                {% if phong.trang_thai == "bao_tri" %}
-                <div class="ndt-f5-field"><label class="ndt-f5-label" for="trang_thai">Trạng thái hiện tại</label><select class="ndt-f5-control" id="trang_thai" name="trang_thai" required><option value="bao_tri" selected>Bảo trì</option><option value="{{ trang_thai_nghiep_vu }}">Kết thúc bảo trì và đồng bộ trạng thái nghiệp vụ</option></select><p class="ndt-f5-help">Khi kết thúc bảo trì, hệ thống xác định lại trạng thái từ đặt phòng và hợp đồng.</p></div>
-                {% else %}
-                <input type="hidden" name="trang_thai" value="{{ trang_thai_nghiep_vu }}" data-business-status="{{ trang_thai_nghiep_vu }}">
-                <div class="ndt-room-status-summary"><div><strong>Trạng thái hiện tại</strong><p>Sức chứa: {{ so_nguoi_dang_o }}/{{ phong.so_nguoi_toi_da }} người. Trạng thái nghiệp vụ không chỉnh tay tại đây.</p></div>{% if trang_thai_nghiep_vu == "trong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Trống</span>{% elif trang_thai_nghiep_vu == "da_dat" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Đã đặt</span>{% elif trang_thai_nghiep_vu == "dang_thue" %}<span class="ndt-f5-badge ndt-f5-badge--info">Đang thuê</span>{% else %}<span class="ndt-f5-badge">{{ phong.get_trang_thai_display }}</span>{% endif %}</div>
-                {% if trang_thai_nghiep_vu == "trong" %}<label class="ndt-f5-choice" for="bat_bao_tri"><input id="bat_bao_tri" type="checkbox"> Chuyển phòng sang bảo trì khi lưu</label>{% endif %}
-                {% endif %}
-            </div>
-        </section>
-
-        <section class="ndt-f5-form-section room-form-section" aria-labelledby="details-heading">
-            <header class="ndt-room-form-section__header"><h2 id="details-heading">Tiện ích và mô tả</h2><p>Nội dung hiển thị trên các trang dành cho khách thuê.</p></header>
-            <div class="ndt-room-form-section__body"><div class="ndt-room-form-grid"><div class="ndt-f5-field ndt-room-field--full"><label class="ndt-f5-label" for="tien_ich">Tiện ích</label><textarea class="ndt-f5-control" id="tien_ich" name="tien_ich">{{ phong.tien_ich|default:'' }}</textarea><p class="ndt-f5-help">Phân cách các tiện ích bằng dấu phẩy.</p></div><div class="ndt-f5-field ndt-room-field--full"><label class="ndt-f5-label" for="mo_ta">Mô tả phòng</label><textarea class="ndt-f5-control" id="mo_ta" name="mo_ta">{{ phong.mo_ta|default:'' }}</textarea></div></div></div>
-        </section>
-
-        <section class="ndt-f5-form-section room-form-section" aria-labelledby="images-heading">
-            <header class="ndt-room-form-section__header"><h2 id="images-heading">Hình ảnh</h2><p>Quản lý ảnh riêng của phòng mà không thay đổi gallery fallback.</p></header>
-            <div class="ndt-room-form-section__body">
-                {% if hinh_anh_phong %}<div class="ndt-room-current-images">{% for hinh in hinh_anh_phong %}<article class="ndt-room-image-item"><img src="{{ hinh.anh.url }}" alt="Phòng {{ phong.so_phong }} - ảnh {{ forloop.counter }}">{% if hinh.la_anh_dai_dien %}<span class="ndt-f5-badge ndt-f5-badge--info ndt-room-cover-badge">Ảnh đại diện</span>{% endif %}<div class="ndt-room-image-controls"><label class="ndt-f5-choice"><input type="radio" name="anh_dai_dien_id" value="{{ hinh.id }}" {% if hinh.la_anh_dai_dien %}checked{% endif %}> Dùng làm ảnh đại diện</label><label class="ndt-f5-choice is-danger"><input type="checkbox" name="xoa_anh" value="{{ hinh.id }}"> Xóa ảnh khi lưu</label></div></article>{% endfor %}</div>{% else %}<p class="ndt-room-inline-note">Phòng chưa có ảnh riêng. Gallery hệ thống vẫn được giữ nguyên; ảnh đầu tiên tải lên sẽ làm ảnh đại diện riêng.</p>{% endif %}
-                <div class="ndt-room-upload"><div class="ndt-f5-field"><label class="ndt-f5-label" for="hinh_anh">Thêm ảnh mới</label><input class="ndt-f5-control" id="hinh_anh" name="hinh_anh" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="ndt-f5-help">Ảnh mới được thêm vào gallery riêng hiện tại.</p></div><div id="image-preview-grid" class="ndt-room-image-preview-grid"></div></div>
-            </div>
-        </section>
-
-        <div class="ndt-room-form-actions"><p class="ndt-room-form-actions__note">Lưu thay đổi sẽ ghi nhận vào nhật ký thao tác.</p><div class="ndt-room-form-actions__buttons"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_phong' %}">Hủy</a><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thay đổi</button></div></div>
+        <input type="hidden" name="hanh_dong" value="cap_nhat_luu_tru">
     </form>
+
+    <!-- Form chỉnh sửa phòng -->
+    <form class="room-form ndt-room-form"
+          data-room-save-form
+          method="post"
+          enctype="multipart/form-data"
+          id="room-edit-form">
+
+        {% csrf_token %}
+
+        <div class="re-layout">
+
+            <!-- CỘT TRÁI -->
+            <div class="re-column">
+
+                <!-- Thông tin cơ bản -->
+                <section class="re-panel" aria-labelledby="basic-heading">
+
+                    <div class="re-panel-head">
+                        <h2 id="basic-heading">Thông tin cơ bản</h2>
+                    </div>
+
+                    <div class="ndt-room-form-grid">
+
+                        <div class="ndt-f5-field ndt-room-field--full">
+                            <label class="ndt-f5-label" for="co_so">
+                                Cơ sở <span class="ndt-f5-required">*</span>
+                            </label>
+
+                            <select class="ndt-f5-control" id="co_so" name="co_so" required>
+                                {% for cs in cac_co_so %}
+                                    <option value="{{ cs.id }}"
+                                            {% if phong.co_so_id == cs.id %}selected{% endif %}>
+                                        {{ cs.ten_co_so }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="so_phong">
+                                Số phòng <span class="ndt-f5-required">*</span>
+                            </label>
+                            <input class="ndt-f5-control"
+                                   id="so_phong" name="so_phong"
+                                   type="text" maxlength="50"
+                                   value="{{ phong.so_phong }}" required>
+                        </div>
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="tang">
+                                Tầng <span class="ndt-f5-required">*</span>
+                            </label>
+                            <input class="ndt-f5-control"
+                                   id="tang" name="tang"
+                                   type="number" min="1" step="1"
+                                   value="{{ phong.tang }}" required>
+                        </div>
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="loai_phong">
+                                Loại phòng <span class="ndt-f5-required">*</span>
+                            </label>
+
+                            <select class="ndt-f5-control" id="loai_phong" name="loai_phong" required>
+
+                                <option value="phong_tieu_chuan"
+                                        {% if phong.loai_phong == 'phong_tieu_chuan' %}selected{% endif %}>
+                                    Phòng tiêu chuẩn
+                                </option>
+
+                                <option value="phong_cao_cap"
+                                        {% if phong.loai_phong == 'phong_cao_cap' %}selected{% endif %}>
+                                    Phòng cao cấp
+                                </option>
+
+                                <option value="phong_gac_lung"
+                                        {% if phong.loai_phong == 'phong_gac_lung' %}selected{% endif %}>
+                                    Phòng có gác
+                                </option>
+
+                                <option value="can_ho_mini"
+                                        {% if phong.loai_phong == 'can_ho_mini' %}selected{% endif %}>
+                                    Căn hộ mini
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="dien_tich">
+                                Diện tích (m²) <span class="ndt-f5-required">*</span>
+                            </label>
+                            <input class="ndt-f5-control"
+                                   id="dien_tich" name="dien_tich"
+                                   type="number" min="0.01" step="0.01"
+                                   value="{{ dien_tich_input }}" required>
+                        </div>
+
+                        <div class="ndt-f5-field ndt-room-field--full">
+                            <label class="ndt-f5-label" for="so_nguoi_toi_da">
+                                Sức chứa tối đa <span class="ndt-f5-required">*</span>
+                            </label>
+                            <input class="ndt-f5-control"
+                                   id="so_nguoi_toi_da" name="so_nguoi_toi_da"
+                                   type="number" min="0" step="1"
+                                   value="{{ phong.so_nguoi_toi_da }}" required>
+                            <p class="ndt-f5-help">Hiện có {{ so_nguoi_dang_o }} người đang ở.</p>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Trạng thái phòng -->
+                <section class="re-panel" aria-labelledby="status-heading">
+
+                    <div class="re-panel-head">
+                        <h2 id="status-heading">Trạng thái vận hành</h2>
+                    </div>
+
+                    {% if phong.trang_thai == "bao_tri" %}
+
+                        <div class="ndt-f5-field">
+
+                            <label class="ndt-f5-label" for="trang_thai">
+                                Trạng thái hiện tại
+                            </label>
+
+                            <select class="ndt-f5-control" id="trang_thai" name="trang_thai" required>
+
+                                <option value="bao_tri" selected>Bảo trì</option>
+
+                                <option value="{{ trang_thai_nghiep_vu }}">
+                                    Kết thúc bảo trì
+                                </option>
+
+                            </select>
+
+                            <p class="ndt-f5-help">
+                                Khi kết thúc bảo trì, hệ thống đồng bộ lại trạng thái từ đặt phòng và hợp đồng.
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+                        <input type="hidden"
+                               name="trang_thai"
+                               value="{{ trang_thai_nghiep_vu }}"
+                               data-business-status="{{ trang_thai_nghiep_vu }}">
+
+                        <div class="ndt-room-status-summary">
+
+                            <div>
+                                <strong>Trạng thái hiện tại</strong>
+                                <p>{{ so_nguoi_dang_o }}/{{ phong.so_nguoi_toi_da }} người đang ở</p>
+                            </div>
+
+                            {% if trang_thai_nghiep_vu == "trong" %}
+                                <span class="ndt-f5-badge ndt-f5-badge--success">Trống</span>
+                            {% elif trang_thai_nghiep_vu == "da_dat" %}
+                                <span class="ndt-f5-badge ndt-f5-badge--warning">Đã đặt</span>
+                            {% elif trang_thai_nghiep_vu == "dang_thue" %}
+                                <span class="ndt-f5-badge ndt-f5-badge--info">Đang thuê</span>
+                            {% else %}
+                                <span class="ndt-f5-badge">{{ phong.get_trang_thai_display }}</span>
+                            {% endif %}
+
+                        </div>
+
+                        {% if trang_thai_nghiep_vu == "trong" %}
+
+                            <label class="ndt-f5-choice re-maintenance" for="bat_bao_tri">
+                                <input id="bat_bao_tri" type="checkbox">
+                                Chuyển phòng sang bảo trì khi lưu
+                            </label>
+
+                        {% else %}
+
+                            <p class="ndt-f5-help" style="margin-top:8px">
+                                Trạng thái được đồng bộ tự động theo nghiệp vụ.
+                            </p>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </section>
+
+                <!-- Tiện ích và mô tả -->
+                <section class="re-panel" aria-labelledby="details-heading">
+
+                    <div class="re-panel-head">
+                        <h2 id="details-heading">Tiện ích và mô tả</h2>
+                    </div>
+
+                    <div class="ndt-room-form-grid">
+
+                        <div class="ndt-f5-field ndt-room-field--full">
+                            <label class="ndt-f5-label" for="tien_ich">Tiện ích</label>
+                            <textarea class="ndt-f5-control"
+                                      id="tien_ich"
+                                      name="tien_ich"
+                                      rows="2">{{ phong.tien_ich|default:'' }}</textarea>
+                            <p class="ndt-f5-help">Phân cách tiện ích bằng dấu phẩy.</p>
+                        </div>
+
+                        <div class="ndt-f5-field ndt-room-field--full">
+                            <label class="ndt-f5-label" for="mo_ta">Mô tả phòng</label>
+                            <textarea class="ndt-f5-control"
+                                      id="mo_ta"
+                                      name="mo_ta"
+                                      rows="3">{{ phong.mo_ta|default:'' }}</textarea>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="re-column">
+
+                <!-- Giá và chi phí -->
+                <section class="re-panel" aria-labelledby="pricing-heading">
+
+                    <div class="re-panel-head">
+                        <h2 id="pricing-heading">Giá và chi phí</h2>
+                        <span class="re-small">Đơn vị: VNĐ</span>
+                    </div>
+
+                    <div class="re-price-group">
+
+                        <h3>Tiền thuê và tiền cọc</h3>
+
+                        <div class="ndt-room-form-grid">
+
+                            <div class="ndt-f5-field">
+                                <label class="ndt-f5-label" for="gia_thue">
+                                    Giá thuê/tháng <span class="ndt-f5-required">*</span>
+                                </label>
+                                <input class="ndt-f5-control"
+                                       id="gia_thue" name="gia_thue"
+                                       type="number" min="1" step="1"
+                                       value="{{ phong.gia_thue }}" required>
+                                <p class="ndt-f5-help">Ví dụ: 2500000 VNĐ.</p>
+                            </div>
+
+                            <div class="ndt-f5-field">
+                                <label class="ndt-f5-label" for="tien_coc_mac_dinh">
+                                    Tiền cọc mặc định
+                                </label>
+                                <input class="ndt-f5-control"
+                                       id="tien_coc_mac_dinh"
+                                       name="tien_coc_mac_dinh"
+                                       type="number" min="0" step="1"
+                                       value="{{ phong.tien_coc_mac_dinh|default:0 }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="re-price-group">
+
+                        <h3>Chi phí sử dụng hàng tháng</h3>
+
+                        <div class="ndt-room-form-grid">
+
+                            <div class="ndt-f5-field ndt-room-field--full">
+
+                                <label class="ndt-f5-label" for="che_do_dien">
+                                    Chế độ tính điện
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="che_do_dien"
+                                        name="che_do_dien"
+                                        required>
+
+                                    {% for value, label in che_do_dien_choices %}
+                                        <option value="{{ value }}"
+                                                {% if che_do_dien_selected == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <p class="ndt-f5-help">
+                                    Chế độ mô phỏng tự sinh kWh, không sử dụng phí cố định hoặc chỉ số công tơ.
+                                </p>
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="tien_dien_moi_so">
+                                    Điện công tơ
+                                    <span class="re-unit">(VNĐ/kWh)</span>
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="tien_dien_moi_so"
+                                       name="tien_dien_moi_so"
+                                       type="number" min="0" step="1"
+                                       value="{{ tien_dien_moi_so_input }}">
+
+                                <p class="ndt-f5-help">Áp dụng cho công tơ thực tế.</p>
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="phi_dien_co_dinh">
+                                    Điện cố định
+                                    <span class="re-unit">(VNĐ/tháng)</span>
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="phi_dien_co_dinh"
+                                       name="phi_dien_co_dinh"
+                                       type="number" min="0" step="1000"
+                                       value="{{ phong.phi_dien_co_dinh|default_if_none:'' }}">
+
+                                <p class="ndt-f5-help">Bắt buộc khi chọn điện cố định.</p>
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="tien_nuoc_moi_khoi">
+                                    Tiền nước
+                                    <span class="re-unit">(VNĐ/người/tháng)</span>
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="tien_nuoc_moi_khoi"
+                                       name="tien_nuoc_moi_khoi"
+                                       type="number" min="0" step="1"
+                                       value="{{ phong.tien_nuoc_moi_khoi|default:0 }}">
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="phi_dich_vu">
+                                    Phí dịch vụ
+                                    <span class="re-unit">(VNĐ/tháng)</span>
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="phi_dich_vu"
+                                       name="phi_dich_vu"
+                                       type="number" min="0" step="1"
+                                       value="{{ phong.phi_dich_vu|default:0 }}">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Quản lý hình ảnh -->
+                <section class="re-panel" aria-labelledby="images-heading">
+
+                    <div class="re-panel-head">
+                        <h2 id="images-heading">Hình ảnh phòng</h2>
+                        <span class="re-small">{{ hinh_anh_phong|length }} ảnh riêng</span>
+                    </div>
+
+                    {% if hinh_anh_phong %}
+
+                        <div class="ndt-room-current-images">
+
+                            {% for hinh in hinh_anh_phong %}
+
+                                <article class="ndt-room-image-item">
+
+                                    <img src="{{ hinh.anh.url }}"
+                                         alt="Phòng {{ phong.so_phong }} - ảnh {{ forloop.counter }}"
+                                         loading="lazy">
+
+                                    {% if hinh.la_anh_dai_dien %}
+                                        <span class="ndt-f5-badge ndt-f5-badge--info ndt-room-cover-badge">
+                                            Ảnh đại diện
+                                        </span>
+                                    {% endif %}
+
+                                    <div class="ndt-room-image-controls">
+
+                                        <label class="ndt-f5-choice">
+
+                                            <input type="radio"
+                                                   name="anh_dai_dien_id"
+                                                   value="{{ hinh.id }}"
+                                                   {% if hinh.la_anh_dai_dien %}checked{% endif %}>
+
+                                            Làm ảnh đại diện
+
+                                        </label>
+
+                                        <label class="ndt-f5-choice is-danger">
+
+                                            <input type="checkbox"
+                                                   name="xoa_anh"
+                                                   value="{{ hinh.id }}">
+
+                                            Xóa khi lưu
+
+                                        </label>
+
+                                    </div>
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="re-small">
+                            Chưa có ảnh riêng. Phòng đang sử dụng ảnh mặc định của hệ thống.
+                        </p>
+
+                    {% endif %}
+
+                    <div class="ndt-room-upload">
+
+                        <div class="ndt-f5-field">
+
+                            <label class="ndt-f5-label" for="hinh_anh">
+                                Thêm ảnh mới
+                            </label>
+
+                            <input class="ndt-f5-control"
+                                   id="hinh_anh"
+                                   name="hinh_anh"
+                                   type="file"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   multiple>
+
+                            <p class="ndt-f5-help">
+                                Có thể chọn nhiều ảnh JPEG, PNG hoặc WEBP.
+                            </p>
+
+                        </div>
+
+                        <div id="image-preview-grid" class="ndt-room-image-preview-grid"></div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <!-- Lưu trú: chỉ hiển thị khi có hợp đồng -->
+        {% with tt=thong_tin_luu_tru %}
+
+            {% if tt.nguoi_thue and tt.hop_dong %}
+
+                <details class="re-details">
+
+                    <summary>Cập nhật lưu trú</summary>
+
+                    <div class="re-details-body">
+
+                        <div class="re-resident-info">
+
+                            <div>
+
+                                <strong>{{ tt.nguoi_thue.ho_ten }}</strong>
+
+                                <span class="re-small">
+                                    Hợp đồng {{ tt.hop_dong.so_hop_dong }}
+                                    · {{ tt.nguoi_thue.get_trang_thai_luu_tru_display }}
+                                </span>
+
+                            </div>
+
+                            {% if tt.face_profile %}
+
+                                <a class="ndt-f5-button ndt-f5-button--neutral"
+                                   href="{% url 'chi_tiet_face_profile' tt.face_profile.id %}">
+                                    Xem hồ sơ Face ID →
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="ndt-room-residency-actions">
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="trang_thai_luu_tru">
+                                    Trạng thái lưu trú
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="trang_thai_luu_tru"
+                                        name="trang_thai_luu_tru"
+                                        form="room-residency-form">
+
+                                    <option value="dang_o"
+                                            {% if tt.nguoi_thue.trang_thai_luu_tru == "dang_o" %}selected{% endif %}>
+                                        Đang ở
+                                    </option>
+
+                                    <option value="tam_vang"
+                                            {% if tt.nguoi_thue.trang_thai_luu_tru == "tam_vang" %}selected{% endif %}>
+                                        Tạm vắng
+                                    </option>
+
+                                    <option value="da_tra_phong"
+                                            {% if tt.nguoi_thue.trang_thai_luu_tru == "da_tra_phong" %}selected{% endif %}>
+                                        Đã trả phòng
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <button class="ndt-f5-button ndt-f5-button--primary"
+                                    type="submit"
+                                    form="room-residency-form">
+                                Lưu trạng thái
+                            </button>
+
+                        </div>
+
+                        <p class="ndt-room-warning-note">
+                            Đánh dấu đã trả phòng sẽ thu hồi quyền ra vào đang hiệu lực nhưng không khóa hoặc xóa tài khoản người thuê.
+                        </p>
+
+                    </div>
+
+                </details>
+
+            {% endif %}
+
+        {% endwith %}
+
+        <!-- Lưu thay đổi -->
+        <div class="ndt-room-form-actions">
+
+            <span class="re-small">
+                Các trường có dấu * là bắt buộc.
+            </span>
+
+            <div class="re-buttons">
+
+                <a class="ndt-f5-button ndt-f5-button--neutral"
+                   href="{% url 'quan_ly_phong' %}">
+                    Hủy
+                </a>
+
+                <button class="ndt-f5-button ndt-f5-button--primary"
+                        type="submit">
+                    Lưu thay đổi
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
 </div>
 </main>
+
 <script src="{% static 'js/room_management_p6a.js' %}" defer></script>
+
 {% endblock %}

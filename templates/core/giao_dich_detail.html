@@ -1,0 +1,547 @@
+
+{% extends "core/base.html" %}
+{% load static bo_loc %}
+
+{% block title %}Chi tiết giao dịch · NDT MOTEL{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}?v=ui01-transaction-drawer-20261128">
+
+<style>
+    /* ==============================
+       TRANG CHI TIẾT GIAO DỊCH
+       ============================== */
+
+    .ndt-f5.tx-detail-page {
+        --detail-primary: #066b80;
+        --detail-dark: #103642;
+        --detail-muted: #607986;
+        --detail-border: #d4e3e7;
+
+        padding: 20px;
+        background: transparent;
+        color: var(--detail-dark);
+        min-height: 0;
+    }
+
+    .tx-detail-page *,
+    .tx-detail-page *::before,
+    .tx-detail-page *::after {
+        box-sizing: border-box;
+    }
+
+    .tx-detail-page .tx-detail-container {
+        width: 100%;
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    /* ==============================
+       TIÊU ĐỀ
+       ============================== */
+
+    .tx-detail-page .tx-detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .tx-detail-page .tx-detail-eyebrow {
+        margin: 0 0 5px;
+        color: var(--detail-primary);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .tx-detail-page .tx-detail-title {
+        margin: 0;
+        color: var(--detail-dark);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .tx-detail-page .tx-detail-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 9px 14px;
+        border: 1px solid var(--detail-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--detail-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .tx-detail-page .tx-detail-back:hover {
+        background: #eaf3f4;
+    }
+
+    .tx-detail-page .tx-detail-back svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* ==============================
+       KHUNG THÔNG TIN
+       ============================== */
+
+    .tx-detail-page .tx-detail-content {
+        display: block;
+        padding: 24px;
+        margin: 0;
+        border: 1px solid var(--detail-border);
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 10px 28px rgba(15, 63, 58, .05);
+    }
+
+    /* ==============================
+       SỐ TIỀN GIAO DỊCH
+       ============================== */
+
+    .tx-detail-page .tx-detail-hero {
+        padding: 23px;
+        margin-bottom: 16px;
+        border: 1px solid #d5e6ea;
+        border-radius: 11px;
+        background: #f2f8f9;
+    }
+
+    .tx-detail-page .tx-detail-amount-label {
+        margin: 0 0 7px;
+        color: var(--detail-muted);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .tx-detail-page .tx-detail-amount {
+        margin: 0 0 12px;
+        color: var(--detail-dark);
+        font-size: 38px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .tx-detail-page .tx-detail-reference {
+        margin: 0 0 12px;
+        color: var(--detail-muted);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==============================
+       TRẠNG THÁI
+       ============================== */
+
+    .tx-detail-page .tx-detail-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #edf3f5;
+        color: #526f7c;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .tx-detail-page .tx-detail-status::before {
+        display: block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: currentColor;
+        content: "";
+    }
+
+    .tx-detail-page .tx-detail-status--success {
+        background: #e2f4eb;
+        color: #167653;
+    }
+
+    .tx-detail-page .tx-detail-status--warning {
+        background: #fff3df;
+        color: #a66b17;
+    }
+
+    .tx-detail-page .tx-detail-status--danger {
+        background: #fcecec;
+        color: #b83d3d;
+    }
+
+    .tx-detail-page .tx-detail-status--refund {
+        background: #eaf2fa;
+        color: #326da5;
+    }
+
+    /* ==============================
+       THÔNG TIN GIAO DỊCH
+       ============================== */
+
+    .tx-detail-page .tx-detail-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 26px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .tx-detail-page .tx-detail-row {
+        display: grid;
+        grid-template-columns: minmax(100px, .9fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: 12px;
+        padding: 15px 0;
+        border-bottom: 1px solid #e0e9ec;
+    }
+
+    .tx-detail-page .tx-detail-row dt {
+        margin: 0;
+        color: var(--detail-muted);
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .tx-detail-page .tx-detail-row dd {
+        margin: 0;
+        color: var(--detail-dark);
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.5;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .tx-detail-page .tx-detail-row a {
+        color: var(--detail-primary);
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .tx-detail-page .tx-detail-row a:hover {
+        text-decoration: underline;
+    }
+
+    .tx-detail-page .tx-detail-confirmation {
+        display: block;
+        margin-top: 4px;
+        color: var(--detail-muted);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    /* ==============================
+       THAO TÁC LIÊN QUAN
+       ============================== */
+
+    .tx-detail-page .tx-detail-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .tx-detail-page .tx-detail-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 9px 15px;
+        border: 1px solid #cbdde3;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--detail-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .tx-detail-page .tx-detail-action:hover {
+        background: #edf5f7;
+    }
+
+    .tx-detail-page a:focus-visible {
+        outline: 2px solid var(--detail-primary);
+        outline-offset: 3px;
+    }
+
+    /* ==============================
+       RESPONSIVE
+       ============================== */
+
+    @media (max-width: 900px) {
+        .tx-detail-page .tx-detail-fields {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 560px) {
+        .ndt-f5.tx-detail-page {
+            padding: 12px;
+        }
+
+        .tx-detail-page .tx-detail-title {
+            font-size: 24px;
+        }
+
+        .tx-detail-page .tx-detail-content {
+            padding: 16px;
+        }
+
+        .tx-detail-page .tx-detail-hero {
+            padding: 18px;
+        }
+
+        .tx-detail-page .tx-detail-amount {
+            font-size: 32px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<section class="ndt-f5 ndt-f5-page tx-detail-page">
+
+    <div class="tx-detail-container">
+
+        <!-- TIÊU ĐỀ TRANG ĐẦY ĐỦ -->
+
+        <header class="tx-detail-header">
+
+            <div>
+
+                <p class="tx-detail-eyebrow">
+                    {% if request.user.is_staff %}
+                        Tài chính
+                    {% else %}
+                        Thanh toán
+                    {% endif %}
+                </p>
+
+                <h1 class="tx-detail-title">
+                    Chi tiết giao dịch
+                </h1>
+
+            </div>
+
+            <a class="tx-detail-back"
+               href="{% if request.user.is_staff %}{% url 'payos_bank_history' %}{% else %}{% url 'giao_dich_cua_toi' %}{% endif %}">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+                </svg>
+
+                Lịch sử giao dịch
+
+            </a>
+
+        </header>
+
+        <!-- NỘI DUNG DÙNG CHUNG CHO DRAWER VÀ TRANG ĐẦY ĐỦ -->
+
+        <section class="ndt-f5 ndt-f5-transaction-detail tx-detail-content"
+                 data-ndt-f5-detail
+                 aria-labelledby="transaction-reference">
+
+            <!-- SỐ TIỀN VÀ TRẠNG THÁI -->
+
+            <div class="tx-detail-hero">
+
+                <p class="tx-detail-amount-label">
+                    Số tiền giao dịch
+                </p>
+
+                <div class="tx-detail-amount">
+
+                    {% if item.txn_amount is not None %}
+                        {{ item.txn_amount|vnd }} đ
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+
+                <h2 class="tx-detail-reference"
+                    id="transaction-reference">
+
+                    Mã giao dịch:
+                    {{ item.txn_reference|default:item.txn_subject|default:"Chưa có mã" }}
+
+                </h2>
+
+                <span class="tx-detail-status{% if item.txn_state == 'received' %} tx-detail-status--success{% elif item.txn_state == 'pending' %} tx-detail-status--warning{% elif item.txn_state == 'rejected' %} tx-detail-status--danger{% elif item.txn_state == 'refunded' %} tx-detail-status--refund{% endif %}">
+
+                    {{ item.state_label }}
+
+                </span>
+
+            </div>
+
+            <!-- THÔNG TIN CHI TIẾT -->
+
+            <dl class="tx-detail-fields">
+
+                <div class="tx-detail-row">
+
+                    <dt>Loại giao dịch</dt>
+
+                    <dd>
+                        {{ item.type_label }}
+                    </dd>
+
+                </div>
+
+                <div class="tx-detail-row">
+
+                    <dt>Nội dung</dt>
+
+                    <dd>
+
+                        {% if item.txn_invoice %}
+
+                            {% if request.user.is_staff %}
+
+                                <a href="{% url 'chi_tiet_hoa_don' item.txn_invoice %}">
+                                    {{ item.txn_subject|default:"Xem hóa đơn" }}
+                                </a>
+
+                            {% else %}
+
+                                <a href="{% url 'chi_tiet_hoa_don_cua_toi' item.txn_invoice %}#payment-history-title">
+                                    {{ item.txn_subject|default:"Xem hóa đơn" }}
+                                </a>
+
+                            {% endif %}
+
+                        {% elif item.txn_booking %}
+
+                            {% if request.user.is_staff %}
+
+                                <a href="{% url 'chi_tiet_dat_phong' item.txn_booking %}">
+                                    {{ item.txn_subject|default:"Xem đặt phòng" }}
+                                </a>
+
+                            {% else %}
+
+                                <a href="{% url 'chi_tiet_dat_phong_cua_toi' item.txn_booking %}">
+                                    {{ item.txn_subject|default:"Xem đặt phòng" }}
+                                </a>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            {{ item.txn_subject|default:"—" }}
+
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                <div class="tx-detail-row">
+
+                    <dt>Nguồn giao dịch</dt>
+
+                    <dd>
+
+                        {{ source_label }}
+
+                        {% if confirmation %}
+
+                        <span class="tx-detail-confirmation">
+                            {{ confirmation }}
+                        </span>
+
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                <div class="tx-detail-row">
+
+                    <dt>Phương thức</dt>
+
+                    <dd>
+                        {{ method|default:"Chưa có thông tin" }}
+                    </dd>
+
+                </div>
+
+                <div class="tx-detail-row">
+
+                    <dt>Thời gian</dt>
+
+                    <dd>
+                        {{ item.txn_when|date:"d/m/Y · H:i"|default:"—" }}
+                    </dd>
+
+                </div>
+
+            </dl>
+
+            <!-- THAO TÁC LIÊN QUAN -->
+
+            {% if evidence or request.user.is_staff and item.txn_source == "bank" %}
+
+            <div class="tx-detail-actions">
+
+                {% if evidence %}
+
+                <a class="tx-detail-action"
+                   href="{% url 'anh_chung_tu_thanh_toan' evidence %}">
+
+                    Xem chứng từ
+
+                </a>
+
+                {% endif %}
+
+                {% if request.user.is_staff and item.txn_source == "bank" %}
+
+                <a class="tx-detail-action"
+                   href="{% url 'payos_bank_event' item.pk %}">
+
+                    Mở trang đối soát
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}

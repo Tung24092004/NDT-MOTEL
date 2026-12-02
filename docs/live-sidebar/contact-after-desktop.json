@@ -1,0 +1,269 @@
+{
+  "url": "http://127.0.0.1:8000/#contact",
+  "capturedAt": "2026-10-01T12:58:01.575Z",
+  "stylesheets": [
+    "http://127.0.0.1:8000/static/css/style.css?v=guest-submenu-block-live-dom-20261001",
+    "http://127.0.0.1:8000/static/css/components/toast.css",
+    null,
+    "http://127.0.0.1:8000/static/css/ui-system.css",
+    null,
+    null,
+    null
+  ],
+  "textNodes": [
+    {
+      "text": "T\u00ecm ph\u00f2ng",
+      "html": "<a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>",
+      "parent": "<div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>",
+      "rect": {
+        "x": 98,
+        "y": 317.546875,
+        "width": 69.1875,
+        "height": 18.890625
+      }
+    },
+    {
+      "text": "Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+      "html": "<a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>",
+      "parent": "<div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>",
+      "rect": {
+        "x": 98,
+        "y": 361.546875,
+        "width": 112.890625,
+        "height": 18.890625
+      }
+    },
+    {
+      "text": "T\u00ecm ph\u00f2ng",
+      "html": "<a href=\"/phong/\">\n                T\u00ecm ph\u00f2ng\n            </a>",
+      "parent": "<nav class=\"ndt-home-booktabs\" aria-label=\"Truy c\u1eadp nhanh\">\n\n            <a href=\"/phong/\">\n                T\u00ecm ph\u00f2ng\n            </a>\n\n            \n                <a href=\"/dang-nhap/\" class=\"ndt-auth-open\" data-auth-mode=\"login\">\n                    Qu\u1ea3n l\u00fd \u0111\u1eb7t ph\u00f2ng\n                </a>\n            \n\n            \n\n                <a href=\"#features\">\n                    Smart Living\n                </a>\n\n                <a href=\"#support\">\n                    H\u1ed7 tr\u1ee3\n                </a>\n\n                <a href=\"/phong/\">\n                    Th\u00f4ng tin ph\u00f2ng\n                </a>\n\n            \n\n        </nav>",
+      "rect": {
+        "x": 360,
+        "y": -2328,
+        "width": 204,
+        "height": 70
+      }
+    },
+    {
+      "text": "T\u00ecm ph\u00f2ng",
+      "html": "<button type=\"submit\">T\u00ecm ph\u00f2ng</button>",
+      "parent": "<form class=\"ndt-home-search\" method=\"get\" action=\"/phong/\">\n            <div><label for=\"home-q\">B\u1ea1n mu\u1ed1n t\u00ecm ph\u00f2ng \u1edf \u0111\u00e2u?</label>\n                <input id=\"home-q\" name=\"q\" type=\"search\" placeholder=\"S\u1ed1 ph\u00f2ng, c\u01a1 s\u1edf, qu\u1eadn ho\u1eb7c \u0111\u1ecba ch\u1ec9\"></div>\n            <div><label for=\"home-price\">Gi\u00e1 t\u1ed1i \u0111a (\u0111/th\u00e1ng)</label>\n                <input id=\"home-price\" name=\"gia_max\" type=\"number\" min=\"0\" step=\"any\" placeholder=\"Kh\u00f4ng gi\u1edbi h\u1ea1n\"></div>\n            <button type=\"submit\">T\u00ecm ph\u00f2ng</button>\n        </form>",
+      "rect": {
+        "x": 1231.09375,
+        "y": -2202.609375,
+        "width": 124.90625,
+        "height": 48
+      }
+    },
+    {
+      "text": "T\u00ecm ph\u00f2ng",
+      "html": "<a href=\"/phong/\">T\u00ecm ph\u00f2ng</a>",
+      "parent": "<div class=\"ndt-home-final-actions\">\n            <a href=\"/phong/\">T\u00ecm ph\u00f2ng</a>\n            \n                <a class=\"ndt-home-secondary ndt-auth-open\" data-auth-mode=\"login\" href=\"/dang-nhap/\">\u0110\u0103ng nh\u1eadp</a>\n            \n        </div>",
+      "rect": {
+        "x": 1145.234375,
+        "y": 316.75,
+        "width": 106.015625,
+        "height": 48
+      }
+    },
+    {
+      "text": "T\u00ecm ph\u00f2ng",
+      "html": "<a href=\"/phong/\">\n                    T\u00ecm ph\u00f2ng\n                </a>",
+      "parent": "<div class=\"footer-column\">\n\n                <h4>\n                    Kh\u00e1m ph\u00e1\n                </h4>\n\n                <a href=\"/\">\n                    Trang ch\u1ee7\n                </a>\n\n                <a href=\"/phong/\">\n                    T\u00ecm ph\u00f2ng\n                </a>\n\n                <a href=\"/huong-dan-thue-phong/\">\n                    H\u01b0\u1edbng d\u1eabn thu\u00ea ph\u00f2ng\n                </a>\n\n                <a href=\"/#features\">\n                    Smart Living\n                </a>\n\n            </div>",
+      "rect": {
+        "x": 674.71875,
+        "y": 650.546875,
+        "width": 67.359375,
+        "height": 44
+      }
+    }
+  ],
+  "dom": "<details class=\"ndt-public-nav-group\" open=\"\">\n                    <summary class=\"ndt-side-link ndt-public-nav-summary\">\n                        <span class=\"ndt-side-icon\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13M2 20h20M8 9h3M8 13h3M15 9h1M15 13h1\"></path></svg></span><span class=\"ndt-side-label\">Kh\u00e1m ph\u00e1</span><svg class=\"ndt-nav-chevron\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg>\n                    </summary>\n                    <div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>\n                </details>",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "bodyClass": "ndt-premium-ui ndt-role-public",
+  "document": {
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "bodyScrollWidth": 1440
+  },
+  "wrapper": {
+    "tag": "DIV",
+    "className": "ndt-public-nav-links",
+    "text": "T\u00ecm ph\u00f2ng Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "263px",
+    "minWidth": "0px",
+    "minHeight": "0px",
+    "padding": "6px 0px 8px 54px",
+    "margin": "0px",
+    "whiteSpace": "normal",
+    "clear": "none",
+    "gap": "normal",
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "rect": {
+      "x": 18,
+      "y": 301,
+      "width": 263,
+      "height": 98
+    },
+    "inlineStyle": "display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;",
+    "matchedRules": []
+  },
+  "links": [
+    {
+      "tag": "A",
+      "className": "ndt-public-nav-link",
+      "text": "T\u00ecm ph\u00f2ng",
+      "display": "flex",
+      "flexDirection": "row",
+      "alignItems": "center",
+      "justifyContent": "normal",
+      "boxSizing": "border-box",
+      "width": "209px",
+      "minWidth": "0px",
+      "minHeight": "40px",
+      "padding": "8px 12px 8px 10px",
+      "margin": "0px",
+      "whiteSpace": "normal",
+      "clear": "both",
+      "gap": "9px",
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "rect": {
+        "x": 72,
+        "y": 307,
+        "width": 209,
+        "height": 40
+      },
+      "inlineStyle": "display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;",
+      "matchedRules": []
+    },
+    {
+      "tag": "A",
+      "className": "ndt-public-nav-link ndt-public-features-link",
+      "text": "Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+      "display": "flex",
+      "flexDirection": "row",
+      "alignItems": "center",
+      "justifyContent": "normal",
+      "boxSizing": "border-box",
+      "width": "209px",
+      "minWidth": "0px",
+      "minHeight": "40px",
+      "padding": "8px 12px 8px 10px",
+      "margin": "4px 0px 0px",
+      "whiteSpace": "normal",
+      "clear": "both",
+      "gap": "9px",
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "rect": {
+        "x": 72,
+        "y": 351,
+        "width": 209,
+        "height": 40
+      },
+      "inlineStyle": "display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;",
+      "matchedRules": []
+    }
+  ],
+  "summaryParent": {
+    "tag": "DETAILS",
+    "className": "ndt-public-nav-group",
+    "text": "Kh\u00e1m ph\u00e1 T\u00ecm ph\u00f2ng Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "263px",
+    "minWidth": "0px",
+    "minHeight": "auto",
+    "padding": "0px",
+    "margin": "0px",
+    "whiteSpace": "normal",
+    "clear": "none",
+    "gap": "normal",
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "rect": {
+      "x": 18,
+      "y": 237,
+      "width": 263,
+      "height": 162
+    },
+    "inlineStyle": null,
+    "matchedRules": []
+  },
+  "summary": {
+    "tag": "SUMMARY",
+    "className": "ndt-side-link ndt-public-nav-summary",
+    "text": "Kh\u00e1m ph\u00e1",
+    "display": "flex",
+    "flexDirection": "row",
+    "alignItems": "center",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "263px",
+    "minWidth": "0px",
+    "minHeight": "64px",
+    "padding": "0px 18px",
+    "margin": "0px",
+    "whiteSpace": "normal",
+    "clear": "none",
+    "gap": "14px",
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "rect": {
+      "x": 18,
+      "y": 237,
+      "width": 263,
+      "height": 64
+    },
+    "inlineStyle": null,
+    "matchedRules": []
+  },
+  "chevron": {
+    "tag": "svg",
+    "className": "[object SVGAnimatedString]",
+    "text": "",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "justifyContent": "normal",
+    "boxSizing": "border-box",
+    "width": "15px",
+    "minWidth": "auto",
+    "minHeight": "auto",
+    "padding": "0px",
+    "margin": "0px 0px 0px 70.5156px",
+    "whiteSpace": "normal",
+    "clear": "none",
+    "gap": "normal",
+    "overflow": "hidden",
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "rect": {
+      "x": 248,
+      "y": 261.5,
+      "width": 15,
+      "height": 15
+    },
+    "inlineStyle": null,
+    "matchedRules": []
+  }
+}

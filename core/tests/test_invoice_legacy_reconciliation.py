@@ -51,7 +51,7 @@ class LegacyInvoiceReviewTests(BusinessFixture):
         self.client.force_login(self.admin)
         response = self.client.get(reverse('admin:core_hoadon_legacy_review', args=[invoice.pk]))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, timezone.localtime(invoice.ngay_thanh_toan).strftime('%Y-%m-%d'))
+        self.assertContains(response, invoice.ngay_thanh_toan.strftime('%Y-%m-%d'))
         self.assertContains(response, 'tien_mat')
         self.assertContains(response, 'Không có / UNKNOWN')
         self.assertContains(response, 'transaction_reference')

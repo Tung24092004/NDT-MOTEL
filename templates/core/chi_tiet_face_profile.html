@@ -1,18 +1,684 @@
 {% extends "core/tenant_base.html" %}
 {% load static %}
-{% block title %}Chi tiết Face ID - NDT MOTEL{% endblock %}
-{% block page_title %}Chi tiết Face ID{% endblock %}
-{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}
+
+{% block title %}Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Face ID{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+
+<style>
+.ndt-smart-room-management.face-compact {
+    --fc-primary: #087975;
+    --fc-ink: #103642;
+    --fc-muted: #607986;
+    --fc-line: #d5e3e5;
+    --fc-soft: #eef6f5;
+    width: 100%;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--fc-ink);
+}
+.face-compact * { box-sizing: border-box; }
+.face-compact [hidden] { display: none !important; }
+.face-compact .fc-container {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    max-width: none !important;
+    padding: 12px 16px;
+    margin: 0 auto;
+    background: transparent !important;
+}
+.face-compact h1, .face-compact h2,
+.face-compact h3, .face-compact p { margin: 0; }
+.face-compact h1 { font-size: 27px; font-weight: 800; color: var(--fc-ink); }
+.face-compact h2 { font-size: 17px; font-weight: 800; color: var(--fc-ink); }
+.face-compact .fc-muted { color: var(--fc-muted); font-size: 12px; line-height: 1.6; }
+.face-compact .fc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.face-compact .fc-header p { margin-top: 4px; }
+
+/* Nút thao tác */
+.face-compact .ndt-f5-button {
+    min-height: 37px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.face-compact .ndt-f5-button--primary {
+    background: var(--fc-primary) !important;
+    border-color: var(--fc-primary) !important;
+    color: white !important;
+}
+.face-compact .ndt-f5-button--secondary {
+    background: white !important;
+    border: 1px solid #bdd5d8 !important;
+    color: var(--fc-primary) !important;
+}
+.face-compact .ndt-f5-button:disabled {
+    background: #e9eff0 !important;
+    border-color: #d5dfe2 !important;
+    color: #84969c !important;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* Hồ sơ Face ID */
+.face-compact .fc-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 19px;
+    border-radius: 10px;
+    background: linear-gradient(115deg,#07434d,#087975);
+    color: white;
+}
+.face-compact .fc-photo {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,.5);
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+    color: white;
+    font-weight: 800;
+}
+.face-compact .fc-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.face-compact .fc-profile h2 {
+    margin: 4px 0;
+    color: white !important;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+.face-compact .fc-profile small {
+    display: block;
+    color: #cce8e7;
+    font-size: 11px;
+}
+.face-compact .fc-profile-state {
+    margin-left: auto;
+    padding-left: 22px;
+    border-left: 1px solid rgba(255,255,255,.25);
+}
+.face-compact .fc-profile-state strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 14px;
+}
+.face-compact .fc-state-success { color: #a5f3ce !important; }
+.face-compact .fc-state-warning { color: #ffe0a0 !important; }
+.face-compact .fc-state-danger { color: #ffc2c2 !important; }
+
+/* Thông tin nhanh */
+.face-compact .fc-facts {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 10px;
+}
+.face-compact .fc-fact {
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid var(--fc-line);
+    border-radius: 8px;
+    background: white;
+}
+.face-compact .fc-fact span,
+.face-compact .fc-fact small {
+    display: block;
+    color: var(--fc-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.face-compact .fc-fact strong {
+    display: block;
+    margin: 4px 0;
+    color: var(--fc-primary);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Camera */
+.face-compact .fc-workspace {
+    overflow: hidden;
+    border: 1px solid var(--fc-line);
+    border-radius: 10px;
+    background: white;
+}
+.face-compact .fc-workspace-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--fc-line);
+}
+.face-compact .smart-camera.fc-camera {
+    display: grid;
+    grid-template-columns: minmax(0,1.65fr) minmax(0,1fr);
+    gap: 12px;
+    margin: 0;
+    padding: 12px;
+    border: 0;
+    background: white;
+}
+.face-compact .smart-camera__viewport {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 300px;
+    height: 340px;
+    max-height: 340px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #0c1722;
+    color: white;
+}
+.face-compact .smart-camera__preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.face-compact .smart-camera__viewport canvas { display: none; }
+.face-compact .fc-placeholder {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    color: #d7e9ec;
+}
+.face-compact .fc-placeholder svg {
+    width: 37px;
+    height: 37px;
+    margin-bottom: 5px;
+    fill: none;
+    stroke: #9cd6d5;
+    stroke-width: 1.5;
+}
+.face-compact .fc-placeholder strong { font-size: 14px; color: white; }
+.face-compact .fc-placeholder small { font-size: 12px; color: #a9c4cf; }
+
+/* Hướng dẫn camera */
+.face-compact .smart-camera__controls.fc-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 6px 5px;
+    background: white;
+}
+.face-compact .fc-steps {
+    display: grid;
+    gap: 13px;
+    margin-top: 13px;
+}
+.face-compact .fc-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.face-compact .fc-step-number {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    border-radius: 50%;
+    background: var(--fc-soft);
+    color: var(--fc-primary);
+    font-size: 12px;
+    font-weight: 800;
+}
+.face-compact .fc-step strong {
+    display: block;
+    color: var(--fc-ink);
+    font-size: 13px;
+}
+.face-compact .fc-step p { margin-top: 3px; }
+.face-compact .smart-camera__status {
+    padding: 10px 12px;
+    margin: 0 0 9px;
+    border: 1px solid var(--fc-line);
+    border-radius: 7px;
+    background: #f3f8f8;
+    color: var(--fc-ink);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.face-compact .fc-controls .ndt-f5-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0;
+}
+.face-compact .fc-consent {
+    margin: 12px 12px 0;
+    padding: 11px 13px;
+    border: 1px solid #e9d6ae;
+    border-radius: 7px;
+    background: #fff8e9;
+}
+.face-compact .fc-consent input { accent-color: var(--fc-primary); }
+
+/* Thông tin bổ sung */
+.face-compact .fc-panel {
+    padding: 15px 16px;
+    border: 1px solid var(--fc-line);
+    border-radius: 9px;
+    background: white;
+}
+.face-compact .fc-extra {
+    border: 1px solid var(--fc-line);
+    border-radius: 8px;
+    background: white;
+}
+.face-compact .fc-extra > summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 15px;
+    color: var(--fc-primary);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.face-compact .fc-extra > summary::-webkit-details-marker { display: none; }
+.face-compact .fc-extra > summary::after { content: "+"; }
+.face-compact .fc-extra[open] > summary::after { content: "−"; }
+.face-compact .fc-extra-body {
+    padding: 13px 15px;
+    border-top: 1px solid var(--fc-line);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.face-compact .fc-extra-body p + p { margin-top: 7px; }
+.face-compact :focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .face-compact .smart-camera.fc-camera { grid-template-columns: 1fr; }
+    .face-compact .fc-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 550px) {
+    .face-compact .fc-container { padding: 10px; }
+    .face-compact h1 { font-size: 23px; }
+    .face-compact .fc-profile { flex-wrap: wrap; }
+    .face-compact .fc-profile-state {
+        width: 100%;
+        margin: 0;
+        padding: 10px 0 0;
+        border-left: 0;
+        border-top: 1px solid rgba(255,255,255,.2);
+    }
+    .face-compact .smart-camera__viewport {
+        min-height: 230px;
+        height: 260px;
+    }
+}
+</style>
+{% endblock %}
+
 {% block tenant_content %}
-<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="face-detail"><div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack"><header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Smart Room / Hồ sơ Face ID / #{{ fp.id }}</p><h1 class="ndt-f5-page-header__title">Chi tiết hồ sơ nhận diện</h1><p class="ndt-f5-page-header__description">Quản lý ảnh khuôn mặt, trạng thái xác thực và quyền ra vào liên quan.</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% if la_admin_smart_room %}
-{% url 'quan_ly_face_profile' %}
-{% else %}
-{% url 'tai_khoan' %}
-{% endif %}">Quay lại</a></div></header><div class="smart-detail-grid"><section class="ndt-f5-panel smart-panel smart-stack"><div class="smart-profile-head">{% if fp.anh_dai_dien %}<img class="smart-profile-photo" src="{% url 'face_profile_image' fp.id %}" alt="Ảnh khuôn mặt">{% else %}<span class="smart-profile-photo smart-avatar">ID</span>{% endif %}<div><p class="ndt-f5-breadcrumb">FaceProfile #{{ fp.id }}</p><h2>{% if fp.nguoi_thue %}{{ fp.nguoi_thue.ho_ten }}
-{% elif fp.nguoi_o_cung %}{{ fp.nguoi_o_cung.ho_ten }}
-{% else %}Chưa xác định{% endif %}</h2><span class="ndt-f5-badge {% if fp.trang_thai == 'da_xac_thuc' %}ndt-f5-badge--success{% elif fp.trang_thai == 'bi_vo_hieu' %}ndt-f5-badge--danger{% else %}ndt-f5-badge--pending{% endif %}">{{ fp.get_trang_thai_display }}</span></div></div><dl class="smart-key-values"><div><dt>Loại chủ thể</dt><dd>{{ fp.get_loai_chu_the_display }}</dd></div><div><dt>Phòng</dt><dd>{% if phong %}Phòng {{ phong.so_phong }}
-{% else %}Chưa gắn{% endif %}</dd></div><div><dt>Cơ sở</dt><dd>{% if phong %}{{ phong.co_so.ten_co_so }}
-{% else %}—{% endif %}</dd></div><div><dt>Quyền ra vào</dt><dd>{% if quyen_ra_vao %}{{ quyen_ra_vao.get_trang_thai_display }}
-{% else %}Chưa cấp{% endif %}</dd></div><div><dt>Đồng ý dữ liệu</dt><dd>{% if fp.dong_y_du_lieu_khuon_mat %}Đã ghi nhận{% else %}Chưa có{% endif %}</dd></div><div><dt>Ngày tạo</dt><dd>{{ fp.ngay_tao|date:"d/m/Y H:i" }}</dd></div></dl>{% if fp.ghi_chu %}<div class="ndt-f5-alert ndt-f5-alert--info">{{ fp.ghi_chu|linebreaksbr }}</div>{% endif %}</section><aside class="smart-stack">{% if co_the_dang_ky_face %}<section class="ndt-f5-panel smart-panel smart-stack"><div><p class="ndt-f5-breadcrumb">Đăng ký sinh trắc học</p><h2>{% if fp.trang_thai == 'da_xac_thuc' %}Cập nhật ảnh Face ID{% else %}Đăng ký Face ID{% endif %}</h2></div>{% csrf_token %}
-{% if not fp.dong_y_du_lieu_khuon_mat %}<label class="smart-choice"><input type="checkbox" data-face-consent value="1"><span><strong>Đồng ý xử lý dữ liệu khuôn mặt</strong><span class="smart-meta">Bắt buộc để tiếp tục.</span></span></label>{% endif %}<div class="smart-camera" data-smart-camera data-camera-state="idle" data-mode="enroll" data-endpoint="{% url 'face_id_dang_ky' fp.id %}"><div class="smart-camera__viewport"><p class="smart-camera__placeholder" data-camera-placeholder>Mở camera và đặt khuôn mặt ở giữa khung hình.</p><video id="face-enrollment-preview" class="smart-camera__preview" playsinline muted hidden aria-label="Bản xem trước camera đăng ký Face ID"></video><canvas></canvas></div><div class="smart-camera__controls"><p id="face-enrollment-camera-status" class="smart-camera__status" data-camera-status role="status" aria-live="polite" aria-atomic="true">Camera chưa được mở.</p><div class="ndt-f5-actions"><button class="ndt-f5-button ndt-f5-button--secondary" type="button" data-camera-start data-start-label="Mở camera" data-restart-label="Mở lại camera" data-busy-label="Đang mở…" aria-controls="face-enrollment-preview" aria-describedby="face-enrollment-camera-status">Mở camera</button><button class="ndt-f5-button ndt-f5-button--secondary" type="button" data-camera-stop aria-controls="face-enrollment-preview" aria-describedby="face-enrollment-camera-status" hidden disabled>Dừng camera</button><button class="ndt-f5-button ndt-f5-button--primary" type="button" data-camera-submit data-busy-label="Đang đăng ký…" aria-describedby="face-enrollment-camera-status" disabled>Chụp và đăng ký</button></div></div></div></section>{% else %}<div class="ndt-f5-alert ndt-f5-alert--warning">{{ ly_do_khong_du_dieu_kien_face|default:'Hồ sơ hiện chưa đủ điều kiện đăng ký Face ID.' }}</div>{% endif %}</aside></div>{% if la_admin_smart_room %}<section class="ndt-f5-panel smart-panel smart-stack"><div class="smart-section-head"><div><h2>Quản trị hồ sơ</h2><p>Cập nhật trạng thái hoặc vô hiệu hồ sơ theo workflow hiện hành.</p></div></div><form class="smart-form" method="post" action="{% url 'xu_ly_face_profile' fp.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="cap_nhat_trang_thai"><div class="smart-form-grid"><div class="ndt-f5-field"><label class="ndt-f5-label" for="trang_thai">Trạng thái</label><select class="ndt-f5-control" id="trang_thai" name="trang_thai"><option value="chua_co_anh" {% if fp.trang_thai == 'chua_co_anh' %}selected{% endif %}>Chưa có ảnh</option><option value="co_anh" {% if fp.trang_thai == 'co_anh' %}selected{% endif %}>Đã có ảnh</option><option value="da_xac_thuc" {% if fp.trang_thai == 'da_xac_thuc' %}selected{% endif %}>Đã xác thực</option><option value="bi_vo_hieu" {% if fp.trang_thai == 'bi_vo_hieu' %}selected{% endif %}>Bị vô hiệu</option></select></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="ghi_chu">Ghi chú</label><textarea class="ndt-f5-control" id="ghi_chu" name="ghi_chu" rows="3">{{ fp.ghi_chu|default:"" }}</textarea></div></div>{% if fp.nguoi_thue_id and not fp.dong_y_du_lieu_khuon_mat %}<label class="smart-choice"><input type="checkbox" name="dong_y_du_lieu_khuon_mat" value="1"><span><strong>Ghi nhận đồng ý dữ liệu khuôn mặt</strong></span></label>{% endif %}<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thay đổi</button></form><form method="post" action="{% url 'xu_ly_face_profile' fp.id %}" data-smart-confirm data-smart-confirm-title="Vô hiệu hồ sơ Face ID?" data-smart-confirm-message="Quyền ra vào liên quan sẽ bị thu hồi; lịch sử vẫn được giữ nguyên.">{% csrf_token %}<input type="hidden" name="hanh_dong" value="xoa"><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Vô hiệu hồ sơ</button></form></section>{% include 'core/foundation/p5_dialog_root.html' %}
-{% endif %}</div></main><script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script><script src="{% static 'js/smart_room_p6h.js' %}" defer></script>{% endblock %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management face-compact"
+      data-smart-screen="face-detail">
+
+<div class="ndt-f5-container ndt-f5-container--full fc-container">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="fc-header">
+        <div>
+            <h1>Face ID</h1>
+            <p class="fc-muted">Đăng ký và cập nhật hồ sơ nhận diện khuôn mặt.</p>
+        </div>
+
+        <a class="ndt-f5-button ndt-f5-button--secondary"
+           href="{% if la_admin_smart_room %}{% url 'quan_ly_face_profile' %}{% else %}{% url 'tai_khoan' %}{% endif %}">
+            ← Quay lại
+        </a>
+    </header>
+
+    <!-- HỒ SƠ NHẬN DIỆN -->
+    <section class="fc-profile">
+        {% if fp.anh_dai_dien %}
+            <a class="fc-photo"
+               href="{% url 'face_profile_image' fp.id %}"
+               target="_blank" rel="noopener">
+                <img src="{% url 'face_profile_image' fp.id %}"
+                     alt="Ảnh khuôn mặt đã đăng ký">
+            </a>
+        {% else %}
+            <span class="fc-photo">ID</span>
+        {% endif %}
+
+        <div>
+            <small>{{ fp.get_loai_chu_the_display }}</small>
+            <h2>
+                {% if fp.nguoi_thue %}
+                    {{ fp.nguoi_thue.ho_ten }}
+                {% elif fp.nguoi_o_cung %}
+                    {{ fp.nguoi_o_cung.ho_ten }}
+                {% else %}
+                    Chưa xác định
+                {% endif %}
+            </h2>
+            <small>Hồ sơ nhận diện Face ID</small>
+        </div>
+
+        <div class="fc-profile-state">
+            <small>TRẠNG THÁI XÁC THỰC</small>
+
+            {% if fp.trang_thai == 'da_xac_thuc' %}
+                <strong class="fc-state-success">✓ Đã xác thực</strong>
+            {% elif fp.trang_thai == 'bi_vo_hieu' %}
+                <strong class="fc-state-danger">● Bị vô hiệu</strong>
+            {% else %}
+                <strong class="fc-state-warning">● {{ fp.get_trang_thai_display }}</strong>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- THÔNG TIN NHANH -->
+    <section class="fc-facts" aria-label="Thông tin hồ sơ">
+
+        <article class="fc-fact">
+            <span>Phòng hiện tại</span>
+            <strong>{% if phong %}Phòng {{ phong.so_phong }}{% else %}Chưa gắn phòng{% endif %}</strong>
+            {% if phong %}
+                <small>{{ phong.co_so.ten_co_so }}</small>
+            {% endif %}
+        </article>
+
+        <article class="fc-fact">
+            <span>Quyền ra vào</span>
+            <strong>
+                {% if quyen_ra_vao %}
+                    {{ quyen_ra_vao.get_trang_thai_display }}
+                {% else %}
+                    Chưa cấp quyền
+                {% endif %}
+            </strong>
+        </article>
+
+        <article class="fc-fact">
+            <span>Đồng ý dữ liệu khuôn mặt</span>
+            <strong>
+                {% if fp.dong_y_du_lieu_khuon_mat %}
+                    Đã ghi nhận
+                {% else %}
+                    Chưa ghi nhận
+                {% endif %}
+            </strong>
+        </article>
+
+        <article class="fc-fact">
+            <span>Hồ sơ Face ID</span>
+            <strong>{{ fp.get_trang_thai_display }}</strong>
+            <small>Cập nhật: {{ fp.ngay_cap_nhat|date:"d/m/Y H:i"|default:"—" }}</small>
+        </article>
+
+    </section>
+
+    <!-- ĐĂNG KÝ VÀ CẬP NHẬT FACE ID -->
+    {% if co_the_dang_ky_face %}
+
+    <section class="fc-workspace">
+        <header class="fc-workspace-head">
+            <h2>
+                {% if fp.trang_thai == 'da_xac_thuc' %}
+                    Cập nhật Face ID
+                {% else %}
+                    Đăng ký Face ID
+                {% endif %}
+            </h2>
+            <span class="fc-muted">Nhận diện khuôn mặt</span>
+        </header>
+
+        {% csrf_token %}
+
+        {% if not fp.dong_y_du_lieu_khuon_mat %}
+        <label class="smart-choice fc-consent">
+            <input type="checkbox" data-face-consent value="1">
+            <span>
+                <strong>Đồng ý xử lý dữ liệu khuôn mặt</strong>
+                <span class="smart-meta">Bắt buộc để tiếp tục.</span>
+            </span>
+        </label>
+        {% endif %}
+
+        <div class="smart-camera fc-camera"
+             data-smart-camera
+             data-camera-state="idle"
+             data-mode="enroll"
+             data-endpoint="{% url 'face_id_dang_ky' fp.id %}">
+
+            <!-- CAMERA -->
+            <div class="smart-camera__viewport">
+
+                <div class="smart-camera__placeholder fc-placeholder"
+                     data-camera-placeholder>
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h4l2-3h6l2 3h4v15H3Z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+
+                    <strong>Đặt khuôn mặt ở giữa khung hình</strong>
+                    <small>Đảm bảo đủ sáng và không che khuất khuôn mặt.</small>
+                </div>
+
+                <video id="face-enrollment-preview"
+                       class="smart-camera__preview"
+                       playsinline muted hidden
+                       aria-label="Bản xem trước camera đăng ký Face ID">
+                </video>
+
+                <canvas></canvas>
+
+            </div>
+
+            <!-- HƯỚNG DẪN VÀ ĐIỀU KHIỂN -->
+            <div class="smart-camera__controls fc-controls">
+
+                <div>
+                    <h2>Hướng dẫn thực hiện</h2>
+
+                    <div class="fc-steps">
+
+                        <div class="fc-step">
+                            <span class="fc-step-number">1</span>
+                            <div>
+                                <strong>Mở camera</strong>
+                                <p class="fc-muted">Cho phép trình duyệt truy cập camera.</p>
+                            </div>
+                        </div>
+
+                        <div class="fc-step">
+                            <span class="fc-step-number">2</span>
+                            <div>
+                                <strong>Chụp khuôn mặt</strong>
+                                <p class="fc-muted">Nhìn thẳng, giữ khuôn mặt rõ nét trong khung hình.</p>
+                            </div>
+                        </div>
+
+                        <div class="fc-step">
+                            <span class="fc-step-number">3</span>
+                            <div>
+                                <strong>Hoàn tất đăng ký</strong>
+                                <p class="fc-muted">Hệ thống kiểm tra ảnh và cập nhật hồ sơ khi đạt yêu cầu.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div>
+                    <p id="face-enrollment-camera-status"
+                       class="smart-camera__status"
+                       data-camera-status
+                       role="status"
+                       aria-live="polite"
+                       aria-atomic="true">
+                        Camera chưa được mở.
+                    </p>
+
+                    <div class="ndt-f5-actions">
+
+                        <button class="ndt-f5-button ndt-f5-button--secondary"
+                                type="button"
+                                data-camera-start
+                                data-start-label="Mở camera"
+                                data-restart-label="Mở lại camera"
+                                data-busy-label="Đang mở…"
+                                aria-controls="face-enrollment-preview"
+                                aria-describedby="face-enrollment-camera-status">
+                            Mở camera
+                        </button>
+
+                        <button class="ndt-f5-button ndt-f5-button--secondary"
+                                type="button"
+                                data-camera-stop
+                                aria-controls="face-enrollment-preview"
+                                aria-describedby="face-enrollment-camera-status"
+                                hidden disabled>
+                            Dừng camera
+                        </button>
+
+                        <button class="ndt-f5-button ndt-f5-button--primary"
+                                type="button"
+                                data-camera-submit
+                                data-busy-label="Đang đăng ký…"
+                                aria-describedby="face-enrollment-camera-status"
+                                disabled>
+                            {% if fp.trang_thai == 'da_xac_thuc' %}
+                                Chụp và cập nhật ảnh
+                            {% else %}
+                                Chụp và đăng ký
+                            {% endif %}
+                        </button>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    {% else %}
+
+    <div class="ndt-f5-alert ndt-f5-alert--warning">
+        {{ ly_do_khong_du_dieu_kien_face|default:'Hồ sơ hiện chưa đủ điều kiện đăng ký Face ID.' }}
+    </div>
+
+    {% endif %}
+
+    <!-- THÔNG TIN BỔ SUNG -->
+    <details class="fc-extra">
+        <summary>Thông tin hồ sơ nhận diện</summary>
+
+        <div class="fc-extra-body">
+            <p><strong>Mã hồ sơ:</strong> #{{ fp.id }}</p>
+            <p><strong>Ngày tạo:</strong> {{ fp.ngay_tao|date:"d/m/Y H:i" }}</p>
+
+            {% if fp.ghi_chu %}
+                <p><strong>Ghi chú:</strong> {{ fp.ghi_chu|linebreaksbr }}</p>
+            {% endif %}
+        </div>
+    </details>
+
+    <!-- QUẢN TRỊ HỒ SƠ -->
+    {% if la_admin_smart_room %}
+
+    <section class="fc-panel smart-stack">
+        <h2>Quản trị hồ sơ</h2>
+
+        <form class="smart-form" method="post"
+              action="{% url 'xu_ly_face_profile' fp.id %}">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="hanh_dong" value="cap_nhat_trang_thai">
+
+            <div class="smart-form-grid">
+                <div class="ndt-f5-field">
+                    <label class="ndt-f5-label" for="trang_thai">Trạng thái</label>
+
+                    <select class="ndt-f5-control" id="trang_thai" name="trang_thai">
+                        <option value="chua_co_anh" {% if fp.trang_thai == 'chua_co_anh' %}selected{% endif %}>Chưa có ảnh</option>
+                        <option value="co_anh" {% if fp.trang_thai == 'co_anh' %}selected{% endif %}>Đã có ảnh</option>
+                        <option value="da_xac_thuc" {% if fp.trang_thai == 'da_xac_thuc' %}selected{% endif %}>Đã xác thực</option>
+                        <option value="bi_vo_hieu" {% if fp.trang_thai == 'bi_vo_hieu' %}selected{% endif %}>Bị vô hiệu</option>
+                    </select>
+                </div>
+
+                <div class="ndt-f5-field">
+                    <label class="ndt-f5-label" for="ghi_chu">Ghi chú</label>
+                    <textarea class="ndt-f5-control" id="ghi_chu"
+                              name="ghi_chu" rows="3">{{ fp.ghi_chu|default:"" }}</textarea>
+                </div>
+            </div>
+
+            {% if fp.nguoi_thue_id and not fp.dong_y_du_lieu_khuon_mat %}
+                <label class="smart-choice">
+                    <input type="checkbox" name="dong_y_du_lieu_khuon_mat" value="1">
+                    <span><strong>Ghi nhận đồng ý dữ liệu khuôn mặt</strong></span>
+                </label>
+            {% endif %}
+
+            <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                Lưu thay đổi
+            </button>
+
+        </form>
+
+        <form method="post"
+              action="{% url 'xu_ly_face_profile' fp.id %}"
+              data-smart-confirm
+              data-smart-confirm-title="Vô hiệu hồ sơ Face ID?"
+              data-smart-confirm-message="Quyền ra vào liên quan sẽ bị thu hồi; lịch sử vẫn được giữ nguyên.">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="hanh_dong" value="xoa">
+
+            <button class="ndt-f5-button ndt-f5-button--danger" type="submit">
+                Vô hiệu hồ sơ
+            </button>
+
+        </form>
+    </section>
+
+    {% include 'core/foundation/p5_dialog_root.html' %}
+
+    {% endif %}
+
+</div>
+</main>
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+<script src="{% static 'js/smart_room_p6h.js' %}" defer></script>
+
+{% endblock %}

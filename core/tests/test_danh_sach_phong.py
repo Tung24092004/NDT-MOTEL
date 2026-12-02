@@ -1,5 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
+from html import escape
+from urllib.parse import quote, urlencode
 
 from django.contrib.auth.models import User
 from django.db import connection
@@ -72,6 +74,114 @@ class PublicRoomListTests(TestCase):
                 [room.pk for room in response.context["phong"]],
                 [room_a.pk, room_b.pk],
             )
+
+    def test_payos_demo_marker_is_excluded_from_public_room_discovery(self):
+        normal = self.room("NORMAL")
+        demo_facility = CoSo.objects.create(
+            ten_co_so="NDT MOTEL - DEMO PAYOS",
+            dia_chi="DEMO",
+            quan="DEMO",
+            mo_ta="NDT_PAYOS_DEMO_V1",
+            trang_thai="hoat_dong",
+        )
+        Phong.objects.create(
+            co_so=demo_facility,
+            so_phong="P-DEMO-01",
+            loai_phong="phong_tieu_chuan",
+            gia_thue=Decimal("5000"),
+            dien_tich=Decimal("20"),
+            so_nguoi_toi_da=1,
+            mo_ta="NDT_PAYOS_DEMO_V1",
+        )
+
+        response = self.client.get(reverse("danh_sach_phong"))
+
+        self.assertEqual(
+            [room.pk for room in response.context["phong"]],
+            [normal.pk],
+        )
+
+    def test_room_type_filter_accepts_all_choices_and_ignores_invalid_value(self):
+        rooms_by_type = {
+            kind: self.room(f"TYPE-{index:02d}", loai_phong=kind)
+            for index, (kind, _label) in enumerate(Phong.LOAI_PHONG, start=1)
+        }
+
+        for kind, room in rooms_by_type.items():
+            with self.subTest(kind=kind):
+                response = self.client.get(
+                    reverse("danh_sach_phong"),
+                    {"loai_phong": kind},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    [item.pk for item in response.context["phong"]],
+                    [room.pk],
+                )
+                self.assertEqual(response.context["loai_phong"], kind)
+                self.assertContains(
+                    response,
+                    f'<option value="{kind}" selected>',
+                )
+                self.assertContains(response, "Xóa bộ lọc")
+
+        unfiltered = self.client.get(reverse("danh_sach_phong"))
+        invalid = self.client.get(
+            reverse("danh_sach_phong"),
+            {"loai_phong": "khong-hop-le"},
+        )
+        expected_ids = sorted(room.pk for room in rooms_by_type.values())
+        self.assertEqual(
+            [item.pk for item in unfiltered.context["phong"]],
+            expected_ids,
+        )
+        self.assertEqual(
+            [item.pk for item in invalid.context["phong"]],
+            expected_ids,
+        )
+        self.assertEqual(invalid.context["loai_phong"], "")
+        self.assertNotContains(invalid, "Xóa bộ lọc")
+
+    def test_room_type_filter_combines_with_existing_filters_and_pagination(self):
+        matching = self.room(
+            "MATCH-CHEAP",
+            loai_phong="phong_cao_cap",
+            gia_thue=Decimal("2500000"),
+        )
+        self.room(
+            "MATCH-EXPENSIVE",
+            loai_phong="phong_cao_cap",
+            gia_thue=Decimal("4500000"),
+        )
+        self.room(
+            "MATCH-OTHER-TYPE",
+            loai_phong="phong_tieu_chuan",
+            gia_thue=Decimal("2500000"),
+        )
+        combined = self.client.get(
+            reverse("danh_sach_phong"),
+            {
+                "q": "MATCH",
+                "loai_phong": "phong_cao_cap",
+                "gia_max": "3000000",
+            },
+        )
+        self.assertEqual(
+            [item.pk for item in combined.context["phong"]],
+            [matching.pk],
+        )
+
+        for index in range(13):
+            self.room(f"PAGE-{index:02d}", loai_phong="phong_gac_lung")
+        paginated = self.client.get(
+            reverse("danh_sach_phong"),
+            {"loai_phong": "phong_gac_lung", "page": 1},
+        )
+        self.assertEqual(paginated.context["page_obj"].paginator.count, 13)
+        self.assertEqual(
+            paginated.context["pagination_query"],
+            "loai_phong=phong_gac_lung",
+        )
 
     def test_status_comes_from_live_booking_data_without_writing_rooms(self):
         available = self.room("A-01")
@@ -156,14 +266,19 @@ class PublicRoomListTests(TestCase):
         self.assertNotIn(hold_conflict.pk, result_ids)
         self.assertNotIn(unbounded_hold.pk, result_ids)
         self.assertContains(response, "ngay_nhan_phong=" + requested_start.isoformat())
-        detail = self.client.get(reverse("chi_tiet_phong", args=[free.pk]), {
-            "ngay_nhan_phong": requested_start.isoformat(), "so_thang_thue": "1",
-        })
-        self.assertContains(
-            detail,
-            reverse("dat_phong", args=[free.pk])
-            + "?ngay_nhan_phong=" + requested_start.isoformat() + "&amp;so_thang_thue=1",
-        )
+        period = {"ngay_nhan_phong": requested_start.isoformat(), "so_thang_thue": "1"}
+        detail_url = reverse("chi_tiet_phong", args=[free.pk])
+        booking_url = f'{reverse("dat_phong", args=[free.pk])}?{urlencode(period)}'
+        login_url = f'{reverse("dang_nhap")}?next={quote(booking_url, safe="/")}'
+        guest_detail = self.client.get(detail_url, period)
+        self.assertEqual(guest_detail.status_code, 200)
+        self.assertTrue(f'href="{login_url}"' in guest_detail.content.decode())
+        self.assertFalse(f'href="{escape(booking_url)}"' in guest_detail.content.decode())
+
+        self.client.force_login(self.user)
+        tenant_detail = self.client.get(detail_url, period)
+        self.assertEqual(tenant_detail.status_code, 200)
+        self.assertTrue(f'href="{escape(booking_url)}"' in tenant_detail.content.decode())
 
     def test_period_search_uses_inclusive_contract_boundaries_and_handles_bad_input(self):
         room = self.room("A-BOUNDARY")
@@ -187,8 +302,6 @@ class PublicRoomListTests(TestCase):
 
         for query in (
             {"ngay_nhan_phong": "not-a-date", "so_thang_thue": "1"},
-            {"ngay_nhan_phong": today.isoformat()},
-            {"so_thang_thue": "1"},
             {"ngay_nhan_phong": today.isoformat(), "so_thang_thue": "0"},
             {"ngay_nhan_phong": (today - timedelta(days=1)).isoformat(), "so_thang_thue": "1"},
         ):
@@ -196,3 +309,16 @@ class PublicRoomListTests(TestCase):
                 response = self.client.get(reverse("danh_sach_phong"), query)
                 self.assertEqual(response.status_code, 200)
                 self.assertTrue(response.context["availability_errors"])
+                self.assertIsNone(response.context["availability_period"])
+
+        list_url = reverse("danh_sach_phong")
+        browse = self.client.get(list_url)
+        browse_ids = [item.pk for item in browse.context["phong"]]
+        for query in ({"ngay_nhan_phong": today.isoformat()}, {"so_thang_thue": "1"}):
+            with self.subTest(query=query):
+                response = self.client.get(list_url, query)
+                self.assertEqual(response.status_code, 200)
+                self.assertIsNone(response.context["availability_errors"])
+                self.assertIsNone(response.context["availability_period"])
+                self.assertFalse(response.context["availability_form"].is_bound)
+                self.assertEqual([item.pk for item in response.context["phong"]], browse_ids)

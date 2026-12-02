@@ -1,0 +1,9 @@
+<nav class="account-local-nav" aria-label="Điều hướng tài khoản">
+    {% if la_cu_dan_o_cung_da_xac_minh %}
+        <a href="{% url 'luu_tru_cua_toi' %}">Lưu trú của tôi</a>
+    {% else %}
+        <a href="{% url 'tai_khoan' %}"{% if request.resolver_match.url_name == 'tai_khoan' %} aria-current="page"{% endif %}>Tổng quan</a>
+        <a href="{% url 'cap_nhat_thong_tin' %}"{% if request.resolver_match.url_name == 'cap_nhat_thong_tin' or request.resolver_match.url_name == 'cap_nhat_thong_tin_legacy' %} aria-current="page"{% endif %}>Hồ sơ</a>
+    {% endif %}
+    <a href="{% url 'doi_mat_khau_user' %}"{% if request.resolver_match.url_name == 'doi_mat_khau_user' %} aria-current="page"{% endif %}>Bảo mật</a>
+</nav>

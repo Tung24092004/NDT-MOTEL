@@ -1,12 +1,31 @@
+{% if window_mode %}
+<dialog class="ndt-f5-dialog ndt-f5-window ndt-f5-window--{{ window_mode }}" data-ndt-f5-window{% if window_close_icon %} data-ndt-f5-window-close-icon{% endif %}{% if window_backdrop_close %} data-ndt-f5-window-backdrop-close{% endif %} aria-labelledby="ndtWindowTitle">
+    <header class="ndt-f5-dialog__header">
+        <h2 class="ndt-f5-dialog__title" id="ndtWindowTitle" data-ndt-f5-window-title>{{ window_title|default:"Chi tiết giao dịch" }}</h2>
+        {% if window_close_icon %}
+        <button class="ndt-f5-window__close" type="button" data-ndt-f5-window-close aria-label="Đóng" title="Đóng" autofocus><span aria-hidden="true">&times;</span></button>
+        {% endif %}
+    </header>
+    <div class="ndt-f5-dialog__body" data-ndt-f5-window-body tabindex="0"></div>
+    <footer class="ndt-f5-dialog__footer">
+        <a class="ndt-f5-button ndt-f5-button--secondary" data-ndt-f5-window-link href="#" hidden>Mở trang đầy đủ</a>
+        {% if not window_close_icon %}
+        <button class="ndt-f5-button ndt-f5-button--neutral" type="button" data-ndt-f5-window-close autofocus>Đóng</button>
+        {% endif %}
+    </footer>
+</dialog>
+{% else %}
 <div class="ndt-f5-dialog" data-ndt-f5-dialog hidden>
     <div class="ndt-f5-dialog__backdrop" data-ndt-f5-dialog-cancel></div>
     <section class="ndt-f5-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="bookingDialogTitle" aria-describedby="bookingDialogMessage">
-        <p class="ndt-f5-dialog__eyebrow">Xác nhận thao tác</p>
-        <h2 class="ndt-f5-dialog__title" id="bookingDialogTitle" data-ndt-f5-dialog-title></h2>
-        <p class="ndt-f5-dialog__message" id="bookingDialogMessage" data-ndt-f5-dialog-message></p>
-        <div class="ndt-f5-dialog__actions">
+        <header class="ndt-f5-dialog__header">
+            <h2 class="ndt-f5-dialog__title" id="bookingDialogTitle" data-ndt-f5-dialog-title></h2>
+        </header>
+        <div class="ndt-f5-dialog__body" tabindex="0"><p class="ndt-f5-dialog__message" id="bookingDialogMessage" data-ndt-f5-dialog-message></p></div>
+        <div class="ndt-f5-dialog__actions ndt-f5-dialog__footer">
             <button class="ndt-f5-button ndt-f5-button--neutral" type="button" data-ndt-f5-dialog-cancel>Hủy</button>
             <button class="ndt-f5-button ndt-f5-button--danger" type="button" data-ndt-f5-dialog-confirm>Xác nhận</button>
         </div>
     </section>
 </div>
+{% endif %}

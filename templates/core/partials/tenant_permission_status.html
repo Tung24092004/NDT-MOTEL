@@ -1,0 +1,42 @@
+<article class="ndt-f5-panel tenant-smart-panel tenant-permission-card {% if permission_workspace %}tenant-permission-workspace {% endif %}{% if tenant_smart.effective %}tenant-smart-panel--ready{% else %}tenant-smart-panel--pending{% endif %}">
+    {% if permission_workspace %}
+    <div class="tenant-permission-workspace__state {% if tenant_smart.effective %}tenant-permission-workspace__state--effective{% elif tenant_smart.right %}tenant-permission-workspace__state--inactive{% else %}tenant-permission-workspace__state--empty{% endif %}">
+        <span class="tenant-permission-workspace__icon" aria-hidden="true">{% if tenant_smart.effective %}✓{% elif tenant_smart.right %}!{% else %}↔{% endif %}</span>
+        <div class="tenant-permission-workspace__state-copy">
+            <span class="tenant-permission-workspace__eyebrow">Trạng thái quyền</span>
+            {% if tenant_smart.effective %}
+                <span class="ndt-f5-badge ndt-f5-badge--success tenant-permission-workspace__status-label">Đang có hiệu lực</span>
+                <p class="tenant-permission-card__confirmation"><span aria-hidden="true">✓</span> Quyền hiện tại đủ điều kiện sử dụng.</p>
+            {% elif tenant_smart.right %}
+                <span class="ndt-f5-badge ndt-f5-badge--pending tenant-permission-workspace__status-label">Không có hiệu lực hiện tại</span>
+                <p class="tenant-permission-workspace__lead">Trạng thái đã ghi nhận: {{ tenant_smart.right.get_trang_thai_display }}.</p>
+            {% else %}
+                <span class="ndt-f5-badge ndt-f5-badge--info tenant-permission-workspace__status-label">Chưa có quyền</span>
+                <p class="tenant-permission-workspace__lead">Chưa có quyền truy cập phòng đang hoạt động.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="tenant-permission-card__head">
+        <div class="tenant-permission-card__title"><span class="tenant-permission-card__icon" aria-hidden="true">↔</span><h2>Quyền ra vào</h2></div>
+        {% if tenant_smart.effective %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang có hiệu lực</span>
+        {% elif tenant_smart.right %}<span class="ndt-f5-badge ndt-f5-badge--pending">Không có hiệu lực hiện tại</span>{% endif %}
+    </div>
+    {% endif %}
+    {% if tenant_smart.effective %}
+        <div class="tenant-permission-card__rights">
+            {% for right in tenant_smart.effective_rights %}<dl class="tenant-smart-facts"><div><dt>Phòng</dt><dd>{{ right.phong.so_phong }}</dd></div><div><dt>Cơ sở</dt><dd>{{ right.phong.co_so.ten_co_so }}</dd></div><div><dt>Hiệu lực</dt><dd>{{ right.ngay_bat_dau|date:'d/m/Y' }} → {{ right.ngay_ket_thuc|date:'d/m/Y'|default:'không giới hạn' }}</dd></div></dl>{% endfor %}
+        </div>
+        {% if not permission_workspace %}<p class="tenant-permission-card__confirmation"><span aria-hidden="true">✓</span> Quyền hiện tại đủ điều kiện sử dụng.</p>{% endif %}
+    {% elif tenant_smart.right %}
+        {% if permission_workspace %}
+        <dl class="tenant-smart-facts tenant-smart-facts--ineffective"><div><dt>Phòng</dt><dd>{{ tenant_smart.right.phong.so_phong }}</dd></div><div><dt>Cơ sở</dt><dd>{{ tenant_smart.right.phong.co_so.ten_co_so }}</dd></div><div><dt>Hiệu lực</dt><dd>{{ tenant_smart.right.ngay_bat_dau|date:'d/m/Y' }} → {{ tenant_smart.right.ngay_ket_thuc|date:'d/m/Y'|default:'không giới hạn' }}</dd></div></dl>
+        {% else %}
+        <dl class="tenant-smart-facts tenant-smart-facts--ineffective"><div><dt>Phòng</dt><dd>{{ tenant_smart.right.phong.so_phong }}</dd></div><div><dt>Cơ sở</dt><dd>{{ tenant_smart.right.phong.co_so.ten_co_so }}</dd></div><div><dt>Trạng thái đã ghi nhận</dt><dd>{{ tenant_smart.right.get_trang_thai_display }}</dd></div><div><dt>Hiệu lực</dt><dd>{{ tenant_smart.right.ngay_bat_dau|date:'d/m/Y' }} → {{ tenant_smart.right.ngay_ket_thuc|date:'d/m/Y'|default:'không giới hạn' }}</dd></div></dl>
+        {% endif %}
+        <div class="tenant-permission-card__reason"><strong>Hiện chưa thể sử dụng</strong><p>{{ tenant_smart.evaluation.ly_do }}</p></div>
+        <p class="tenant-permission-card__support">Liên hệ quản lý nếu bạn cần hỗ trợ.</p>
+    {% else %}
+        <div class="tenant-permission-card__empty">{% if not permission_workspace %}<span class="tenant-permission-card__icon" aria-hidden="true">↔</span>{% endif %}<div><h3>Chưa có quyền ra vào được ghi nhận</h3><p>Quyền truy cập sẽ hiển thị tại đây khi được cấp.</p></div></div>
+    {% endif %}
+</article>

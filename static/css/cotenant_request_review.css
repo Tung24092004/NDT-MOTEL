@@ -1,0 +1,598 @@
+/* ===== NDT MOTEL — COTENANT REVIEW ===== */
+
+.ndt-f5.cotenant-review {
+    --cr-teal: #08766f;
+    --cr-dark: #102e3a;
+    --cr-muted: #637985;
+    --cr-border: #d8e4e7;
+    --cr-soft: #f1f8f7;
+    --cr-success: #16765d;
+    --cr-warning: #886125;
+    --cr-danger: #a34343;
+    --ndt-f5-canvas: #f2f6f5;
+    --ndt-f5-surface: #fff;
+    --ndt-f5-navy: var(--cr-dark);
+    --ndt-f5-navy-soft: var(--cr-soft);
+    --ndt-f5-orange: var(--cr-teal);
+    --ndt-f5-orange-hover: #065f59;
+    --ndt-f5-text: var(--cr-dark);
+    --ndt-f5-text-muted: var(--cr-muted);
+    --ndt-f5-line: var(--cr-border);
+    --ndt-f5-focus: 0 0 0 3px rgb(8 118 111 / 20%);
+    container: cotenant-review / inline-size;
+    color: var(--cr-dark);
+}
+
+.cotenant-review .cotenant-review__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: none;
+}
+
+.cotenant-review .cotenant-review__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 0;
+    padding: 8px 0 4px;
+    background: transparent;
+}
+
+.cotenant-review .ndt-f5-eyebrow {
+    margin: 0 0 9px;
+    color: var(--cr-teal);
+    font-size: 14px;
+    font-weight: 750;
+    letter-spacing: .09em;
+}
+
+.ndt-f5.cotenant-review .ndt-f5-page-header__title {
+    margin: 0;
+    color: var(--cr-dark);
+    font-size: clamp(28px, 2.2vw, 32px);
+    line-height: 1.25;
+    font-weight: 750;
+}
+
+.cotenant-review .ndt-f5-page-header__description {
+    margin: 9px 0 0;
+    color: var(--cr-muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.cotenant-review .ndt-f5-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.cotenant-review .cotenant-review__header > a {
+    flex-shrink: 0;
+}
+
+.cotenant-review .ndt-f5-button--primary {
+    background: var(--cr-teal);
+    border-color: var(--cr-teal);
+    color: #fff;
+}
+
+.cotenant-review .ndt-f5-button--secondary {
+    background: #fff;
+    border: 1px solid #c6d9dc;
+    color: var(--cr-teal);
+}
+
+.cotenant-review .ndt-f5-button--danger {
+    background: #fff;
+    border: 1px solid #e3c7c7;
+    color: var(--cr-danger);
+}
+
+.cotenant-review .ndt-f5-button:hover {
+    filter: brightness(.96);
+}
+
+.cotenant-review .ndt-f5-panel {
+    background: #fff;
+    border: 1px solid var(--cr-border);
+    border-radius: 12px;
+    box-shadow: 0 7px 22px rgba(19, 65, 72, .035);
+}
+
+/* Person summary */
+
+.cotenant-review .cotenant-review__hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 24px;
+    margin: 0;
+}
+
+.cotenant-review .cotenant-review__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #e7f3f2;
+    color: var(--cr-teal);
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.cotenant-review .cotenant-review__hero-main {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cotenant-review .cotenant-review__hero-main > span {
+    display: block;
+    color: var(--cr-muted);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .045em;
+}
+
+.cotenant-review .cotenant-review__hero-main h2 {
+    margin: 5px 0 3px;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--cr-dark);
+}
+
+.cotenant-review .cotenant-review__hero-main > p {
+    margin: 0;
+    color: var(--cr-muted);
+    font-size: 14px;
+}
+
+.cotenant-review .cotenant-review__hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 20px;
+    margin-top: 13px;
+    color: #526e79;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cotenant-review .cotenant-review__hero-state {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cotenant-review .cotenant-review__hero-state small {
+    font-size: 14px;
+    color: var(--cr-muted);
+}
+
+/* Dot statuses, not filled pills */
+
+.cotenant-review .cr-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cr-warning);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cotenant-review .cr-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.cotenant-review .cr-status--success {
+    color: var(--cr-success);
+}
+
+.cotenant-review .cr-status--danger {
+    color: var(--cr-danger);
+}
+
+.cotenant-review .cr-status--pending {
+    color: var(--cr-warning);
+}
+
+/* Progress */
+
+.cotenant-review .cotenant-review__workflow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 15px 20px;
+    list-style: none;
+    border: 1px solid var(--cr-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.cotenant-review .cotenant-review__workflow li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: #7b8c94;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cotenant-review .cotenant-review__workflow li b {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #cbd9dc;
+    border-radius: 50%;
+    background: #f6f9f9;
+    font-size: 13px;
+}
+
+.cotenant-review .cotenant-review__workflow li.is-complete,
+.cotenant-review .cotenant-review__workflow li.is-active {
+    color: var(--cr-success);
+}
+
+.cotenant-review .cotenant-review__workflow li.is-complete b,
+.cotenant-review .cotenant-review__workflow li.is-active b {
+    background: #e8f5ef;
+    border-color: #b9ded0;
+}
+
+.cotenant-review .cotenant-review__workflow li.is-attention {
+    color: var(--cr-warning);
+}
+
+.cotenant-review .cotenant-review__workflow li.is-attention b {
+    background: #fcf4e5;
+    border-color: #ead5aa;
+}
+
+/* Full-width profile */
+
+.cotenant-review .cotenant-review__sheet {
+    padding: 24px;
+    min-width: 0;
+}
+
+.cotenant-review .cotenant-review__sheet > h2 {
+    margin: 0 0 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--cr-border);
+    color: var(--cr-dark);
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.cotenant-review .cotenant-review__sheet > section {
+    margin: 0;
+    padding: 0 0 20px;
+}
+
+.cotenant-review .cotenant-review__sheet > section + section {
+    padding-top: 20px;
+    border-top: 1px solid var(--cr-border);
+}
+
+.cotenant-review .cotenant-review__sheet > section:last-child {
+    padding-bottom: 0;
+}
+
+.cotenant-review .cotenant-review__sheet h3 {
+    margin: 0 0 16px;
+    color: var(--cr-dark);
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.cotenant-review .cotenant-review__sheet dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 24px;
+    margin: 0;
+}
+
+.cotenant-review .cotenant-review__sheet dl > div {
+    min-width: 0;
+}
+
+.cotenant-review .cotenant-review__sheet dt {
+    margin: 0 0 6px;
+    color: var(--cr-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.cotenant-review .cotenant-review__sheet dd {
+    margin: 0;
+    color: var(--cr-dark);
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Identity evidence */
+
+.cotenant-review .cotenant-review__evidence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: #f2f7f8;
+    border: 1px solid #e0e9eb;
+}
+
+.cotenant-review .cotenant-review__evidence > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cotenant-review .cotenant-review__evidence strong {
+    font-size: 15px;
+    color: var(--cr-dark);
+}
+
+.cotenant-review .cotenant-review__evidence span {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--cr-muted);
+}
+
+/* Decision */
+
+.cotenant-review .cotenant-review__decision {
+    padding: 24px;
+    min-width: 0;
+}
+
+.cotenant-review .cotenant-review__decision h2 {
+    margin: 0 0 10px;
+    color: var(--cr-dark);
+    font-size: 20px;
+    line-height: 1.35;
+}
+
+.cotenant-review .cotenant-review__decision p {
+    margin: 0 0 13px;
+    color: var(--cr-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* Compact outcomes above the workflow and profile */
+
+.cotenant-review .cotenant-review__result {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    border: 1px solid var(--cr-border);
+    border-radius: 12px;
+}
+
+.cotenant-review .cotenant-review__result > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cotenant-review .cotenant-review__result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.cotenant-review .cotenant-review__result h2 {
+    margin: 0;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.cotenant-review .cotenant-review__result p {
+    margin: 4px 0 0;
+    color: var(--cr-dark);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.cotenant-review .cotenant-review__result--warning p,
+.cotenant-review .cotenant-review__result--danger p {
+    white-space: pre-line;
+}
+
+.cotenant-review .cotenant-review__result small {
+    display: block;
+    margin-top: 4px;
+    color: var(--cr-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cotenant-review .cotenant-review__result--success {
+    border-color: #c8e3d7;
+    background: #eef8f3;
+    color: var(--cr-success);
+}
+
+.cotenant-review .cotenant-review__result--danger {
+    border-color: #ecd2d2;
+    background: #fff3f3;
+    color: var(--cr-danger);
+}
+
+.cotenant-review .cotenant-review__result--warning {
+    border-color: #eadbbb;
+    background: #fff9ed;
+    color: var(--cr-warning);
+}
+
+.cotenant-review .cotenant-review__approve {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 24px;
+    margin-top: 18px;
+    padding: 17px;
+    background: var(--cr-soft);
+    border: 1px solid #d6e8e5;
+    border-radius: 11px;
+}
+
+.cotenant-review .cotenant-review__approve strong {
+    font-size: 15px;
+}
+
+.cotenant-review .cotenant-review__approve > span {
+    grid-column: 1;
+    color: var(--cr-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cotenant-review .cotenant-review__approve form {
+    grid-column: 2;
+    grid-row: 1 / 3;
+}
+
+.cotenant-review .cotenant-review__disclosure {
+    margin-top: 15px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--cr-border);
+}
+
+.cotenant-review .cotenant-review__disclosure summary {
+    color: var(--cr-teal);
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.cotenant-review .cotenant-review__disclosure--danger summary {
+    color: var(--cr-danger);
+}
+
+.cotenant-review .cotenant-review__disclosure form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.cotenant-review .cotenant-review__disclosure label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cotenant-review .cotenant-review__disclosure textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    font-size: 14px;
+    resize: vertical;
+}
+
+@container cotenant-review (max-width: 760px) {
+    .cotenant-review .cotenant-review__sheet dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container cotenant-review (max-width: 700px) {
+    .cotenant-review .cotenant-review__header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cotenant-review .cotenant-review__hero {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 18px;
+    }
+
+    .cotenant-review .cotenant-review__hero-state {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .cotenant-review .cotenant-review__workflow {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .cotenant-review .cotenant-review__workflow li {
+        flex-direction: column;
+        align-items: flex-start;
+        font-size: 12px;
+    }
+
+    .cotenant-review .cotenant-review__sheet,
+    .cotenant-review .cotenant-review__decision,
+    .cotenant-review .cotenant-review__result {
+        padding: 18px;
+    }
+
+    .cotenant-review .cotenant-review__approve {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .cotenant-review .cotenant-review__approve form {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
+@container cotenant-review (max-width: 480px) {
+    .cotenant-review .cotenant-review__sheet dl {
+        grid-template-columns: 1fr;
+    }
+}

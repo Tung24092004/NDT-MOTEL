@@ -8,11 +8,26 @@ __pycache__/
 coverage.xml
 htmlcov/
 
-# Local artifacts: backups, QA evidence, and temporary files
+# Local artifacts: backups and temporary files
 luu_tru/ban_sao_luu/
-luu_tru/kiem_thu/
 luu_tru/tam/
 .tmp/
+/backups/
+*.bak
+*.bak.*
+*.log
+backup*.sql
+*_backup*.sql
+*.dump
+*.backup
+
+# Preserve QA screenshots, reports, checkpoints, and test transcripts.
+# Ignore copied source backups and runtime server output within QA folders.
+luu_tru/kiem_thu/**/backup_source/
+docs/live-sidebar/server.stdout.log
+docs/live-sidebar/server.stderr.log
+luu_tru/kiem_thu/**/manual_webcam_server_*.stdout.log
+luu_tru/kiem_thu/**/manual_webcam_server_*.stderr.log
 
 # Local environment and editor state
 .env
@@ -24,6 +39,8 @@ venv/
 # Local database
 db.sqlite3
 db.sqlite3-journal
+*.sqlite3
+*.sqlite3-*
 
 # Local test media
 .test-media/
@@ -43,5 +60,22 @@ Desktop.ini
 /smart_*.txt
 
 # Private/runtime uploaded media
+private_uploads/
 media/face_profiles/
 media/phong/
+media/yeu_cau_sua_chua/
+
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+*.dpapi
+
+# Isolated test storage
+.plan01-approved-storage/
+.financial-test-storage/
+.test-media/
+
+# Collected production static files
+/staticfiles/

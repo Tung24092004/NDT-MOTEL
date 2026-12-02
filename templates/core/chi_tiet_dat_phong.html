@@ -1,68 +1,1651 @@
-﻿{% extends 'core/base.html' %}
+﻿
+{% extends 'core/base.html' %}
 {% load static bo_loc %}
-{% block title %}Chi tiết {{ dat_phong.ma_yeu_cau }} - NDT MOTEL{% endblock %}
+
+{% block title %}Chi tiết {{ dat_phong.ma_hien_thi }} - NDT MOTEL{% endblock %}
 {% block page_title %}Chi tiết đặt phòng{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/booking_management_p6b.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_booking_detail.css' %}">
+
+<style>
+/* NDT MOTEL - Hồ sơ đặt phòng */
+.ndt-booking-management.bd-compact {
+    --bd-primary: #087975;
+    --bd-text: #103642;
+    --bd-muted: #607986;
+    --bd-border: #d5e3e5;
+    --bd-soft: #eaf3f4;
+    padding: 12px 18px;
+    min-height: 0;
+    background: transparent !important;
+    color: var(--bd-text);
+}
+.bd-compact * { box-sizing: border-box; }
+.bd-compact .bd-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+.bd-compact .bd-header,
+.bd-compact .bd-heading,
+.bd-compact .bd-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.bd-compact .bd-header h1 {
+    margin: 0 0 4px;
+    color: var(--bd-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+.bd-compact .bd-header p {
+    margin: 0;
+    color: var(--bd-muted);
+    font-size: 13px;
+}
+.bd-compact .bd-muted {
+    color: var(--bd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.bd-compact .bd-link {
+    color: var(--bd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.bd-compact .bd-link:hover {
+    text-decoration: underline;
+}
+.bd-compact .ndt-f5-button {
+    min-height: 37px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.bd-compact .ndt-f5-button--primary {
+    background: var(--bd-primary) !important;
+    border-color: var(--bd-primary);
+    color: white !important;
+}
+.bd-compact .ndt-f5-button--primary:hover {
+    background: #056460 !important;
+}
+
+/* Tổng quan hồ sơ */
+.bd-compact .bd-overview {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+}
+.bd-compact .bd-metric {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--bd-border);
+    border-radius: 10px;
+    background: white;
+}
+.bd-compact .bd-metric:first-child {
+    background: linear-gradient(115deg,#085b63,#087975);
+    border-color: var(--bd-primary);
+}
+.bd-compact .bd-metric-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--bd-muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+.bd-compact .bd-metric-value {
+    display: block;
+    color: var(--bd-text);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+.bd-compact .bd-metric-note {
+    display: block;
+    margin-top: 5px;
+    color: var(--bd-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.bd-compact .bd-metric:first-child .bd-metric-label,
+.bd-compact .bd-metric:first-child .bd-metric-note {
+    color: #cce5e4;
+}
+.bd-compact .bd-metric:first-child .bd-metric-value {
+    color: white;
+}
+.bd-compact .bd-money {
+    font-size: 25px;
+    font-variant-numeric: tabular-nums;
+}
+.bd-compact .bd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 750;
+}
+.bd-compact .bd-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.bd-compact .bd-success { color: #087454; }
+.bd-compact .bd-warning { color: #a66b0a; }
+.bd-compact .bd-danger { color: #b42332; }
+
+/* Bố cục nội dung */
+.bd-compact .bd-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: stretch;
+    gap: 13px;
+}
+
+.bd-compact .bd-grid > .bd-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.bd-compact .bd-grid > .bd-panel > .bd-facts {
+    flex: 1;
+    grid-auto-rows: 1fr;
+    align-content: stretch;
+}
+
+.bd-compact .bd-facts > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.bd-compact .bd-column {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+.bd-compact .bd-panel {
+    min-width: 0;
+    padding: 15px 17px;
+    margin: 0;
+    border: 1px solid var(--bd-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.bd-compact .bd-heading {
+    margin-bottom: 12px;
+}
+.bd-compact .bd-heading h2 {
+    margin: 0;
+    color: var(--bd-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.bd-compact .bd-room {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    margin-bottom: 12px;
+    border: 1px solid var(--bd-border);
+    border-radius: 8px;
+    background: #f6faf9;
+}
+.bd-compact .bd-room img {
+    display: block;
+    width: 88px;
+    height: 65px;
+    flex: 0 0 88px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+.bd-compact .bd-room strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--bd-text);
+    font-size: 15px;
+}
+.bd-compact .bd-room span {
+    display: block;
+    color: var(--bd-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.bd-compact .bd-person {
+    margin: 0 0 12px;
+    color: var(--bd-primary);
+    font-size: 18px;
+    font-weight: 800;
+}
+.bd-compact .bd-facts {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    margin: 0;
+    border: 1px solid var(--bd-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.bd-compact .bd-facts > div {
+    min-width: 0;
+    padding: 9px 11px;
+    border-bottom: 1px solid #e1e9eb;
+}
+.bd-compact .bd-facts > div:nth-child(odd) {
+    border-right: 1px solid #e1e9eb;
+}
+.bd-compact .bd-facts > div:last-child {
+    border-bottom: 0;
+}
+.bd-compact .bd-facts dt {
+    color: var(--bd-muted);
+    font-size: 12px;
+}
+.bd-compact .bd-facts dd {
+    margin: 4px 0 0;
+    color: var(--bd-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Tiền cọc */
+.bd-compact .bd-payment-info {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--bd-border);
+    border-radius: 8px;
+    background: #f6faf9;
+}
+.bd-compact .bd-payment-info > div {
+    min-width: 0;
+    padding: 11px 13px;
+    border-right: 1px solid var(--bd-border);
+}
+.bd-compact .bd-payment-info > div:last-child {
+    border-right: 0;
+}
+.bd-compact .bd-payment-info dt {
+    color: var(--bd-muted);
+    font-size: 11px;
+}
+.bd-compact .bd-payment-info dd {
+    margin: 5px 0 0;
+    color: var(--bd-text);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.bd-compact .bd-payment-info > div:first-child dd {
+    color: var(--bd-primary);
+    font-size: 18px;
+}
+
+/* Các thao tác nghiệp vụ */
+.bd-compact .bd-workflow {
+    border-left: 3px solid var(--bd-primary);
+}
+.bd-compact .bd-workflow p {
+    margin: 5px 0 10px;
+    color: var(--bd-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.bd-compact .bd-workflow form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+}
+.bd-compact .bd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+    margin-bottom: 3px;
+}
+.bd-compact .ndt-f5-field {
+    min-width: 0;
+    gap: 5px;
+    margin: 0;
+}
+.bd-compact .ndt-f5-label {
+    color: var(--bd-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.bd-compact .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: white;
+    color: var(--bd-text);
+    font-size: 13px;
+}
+.bd-compact textarea.ndt-f5-control {
+    min-height: 65px;
+    resize: vertical;
+}
+.bd-compact .bd-workflow button[type="submit"] {
+    align-self: flex-start;
+}
+.bd-compact .bd-alert {
+    padding: 10px 12px;
+    margin: 10px 0;
+    border-left: 3px solid #c38b2c;
+    border-radius: 6px;
+    background: #fffbf1;
+    color: #986713;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.bd-compact .bd-alert--danger {
+    border-color: #b42332;
+    background: #fff5f5;
+    color: #a23c46;
+}
+
+/* Nội dung bổ sung */
+.bd-compact .bd-details {
+    min-width: 0;
+    border: 1px solid var(--bd-border);
+    border-radius: 8px;
+    background: white;
+}
+.bd-compact .bd-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    color: var(--bd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+.bd-compact .bd-details > summary::-webkit-details-marker {
+    display: none;
+}
+.bd-compact .bd-details > summary::marker {
+    content: "";
+}
+.bd-compact .bd-details > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.bd-compact .bd-details[open] > summary::after {
+    transform: rotate(225deg);
+}
+.bd-compact .bd-details-body {
+    padding: 12px 13px;
+    border-top: 1px solid var(--bd-border);
+    color: var(--bd-text);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.bd-compact .bd-details-body form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.bd-compact .bd-secondary {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: start;
+    gap: 10px;
+    margin-top: 12px;
+}
+.bd-compact .bd-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+}
+.bd-compact .bd-companion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bd-border);
+}
+.bd-compact .bd-companion:last-child {
+    border-bottom: 0;
+}
+
+/* Bảng tra cứu tiền cọc */
+.bd-compact .bd-table-wrap {
+    width: 100%;
+    max-height: 300px;
+    overflow: auto;
+    border: 1px solid var(--bd-border);
+    border-radius: 7px;
+}
+.bd-compact .bd-table {
+    display: table;
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.bd-compact .bd-table th,
+.bd-compact .bd-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #dce7e9;
+    text-align: left;
+    vertical-align: middle;
+    color: var(--bd-text);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.bd-compact .bd-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bd-soft);
+    color: #224e59;
+    font-size: 11px;
+    font-weight: 800;
+}
+.bd-compact .bd-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.bd-compact .bd-table small {
+    display: block;
+    margin-top: 3px;
+    color: var(--bd-muted);
+}
+.bd-compact .bd-terms {
+    max-height: 260px;
+    overflow: auto;
+    padding: 10px 0;
+}
+.bd-compact :focus-visible {
+    outline: 2px solid var(--bd-primary);
+    outline-offset: 2px;
+}
+.bd-compact #payment-review {
+    scroll-margin-top: 90px;
+}
+
+/* Hộp thoại xác nhận */
+[data-ndt-f5-dialog] .ndt-f5-dialog__panel {
+    max-width: 440px;
+    padding: 24px;
+}
+[data-ndt-f5-dialog] .ndt-f5-dialog__title {
+    margin: 0 0 12px;
+    line-height: 1.4;
+}
+[data-ndt-f5-dialog] .ndt-f5-dialog__message {
+    line-height: 1.7;
+}
+
+@media (max-width: 1000px) {
+    .bd-compact .bd-payment-info {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .bd-compact .bd-payment-info > div {
+        border-bottom: 1px solid var(--bd-border);
+    }
+}
+@media (max-width: 800px) {
+    .bd-compact .bd-grid,
+    .bd-compact .bd-form-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media (max-width: 600px) {
+    .ndt-booking-management.bd-compact {
+        padding: 10px;
+    }
+    .bd-compact .bd-overview,
+    .bd-compact .bd-secondary {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .bd-compact .bd-panel {
+        padding: 12px;
+    }
+}
+</style>
 {% endblock %}
+
 {% block content %}
-<div class="ndt-f5 ndt-booking-management admin-booking ndt-f5-page" data-admin-booking-screen="detail">
-    <div class="ndt-f5-container ndt-f5-container--full">
-    <header class="ndt-f5-page-header">
-        <div class="ndt-f5-page-header__content"><div class="ndt-f5-breadcrumb"><a href="{% url 'quan_ly_dat_phong' %}">Quản lý đặt phòng</a> / {{ dat_phong.ma_yeu_cau }}</div><h1 class="ndt-f5-page-header__title">Xem xét yêu cầu đặt phòng</h1><p class="ndt-f5-page-header__description">Đối chiếu booking và tiền cọc trước khi thực hiện hành động quản trị.</p></div>
-        {% if hop_dong %}<div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_hop_dong' hop_dong.id %}">Xem hợp đồng</a></div>{% endif %}
+<div class="ndt-f5 ndt-booking-management admin-booking ndt-f5-page bd-compact"
+     data-admin-booking-screen="detail">
+
+<div class="ndt-f5-container ndt-f5-container--full bd-container">
+
+    <!-- Tiêu đề -->
+    <header class="bd-header">
+        <div>
+            <h1>{{ dat_phong.ma_hien_thi }}</h1>
+            <p>Chi tiết yêu cầu đặt phòng · Phòng {{ dat_phong.phong.so_phong }}</p>
+        </div>
+
+        <a class="ndt-f5-button ndt-f5-button--neutral"
+           href="{% url 'quan_ly_dat_phong' %}">
+            ← Danh sách đặt phòng
+        </a>
     </header>
 
-    <section class="admin-booking-status-band" aria-labelledby="overview-title">
-        <div class="admin-booking-status-band__heading"><span class="booking-eyebrow">{{ dat_phong.ma_yeu_cau }}</span><h2 id="overview-title">Trạng thái xử lý</h2><div class="admin-booking-record__badges">{% if dat_phong.trang_thai == 'da_duyet' %}<span class="ndt-f5-badge ndt-f5-badge--success">Booking: {{ dat_phong.get_trang_thai_display }}</span>{% elif dat_phong.trang_thai == 'tu_choi' or dat_phong.trang_thai == 'da_huy' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Booking: {{ dat_phong.get_trang_thai_display }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--warning">Booking: {{ dat_phong.get_trang_thai_display }}</span>{% endif %}{% if dat_phong.coc_hien_tai and dat_phong.coc_hien_tai.trang_thai == 'da_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--success">Cọc: {{ dat_phong.trang_thai_coc_hien_thi }}</span>{% elif dat_phong.coc_hien_tai and dat_phong.coc_hien_tai.trang_thai == 'cho_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--warning">Cọc: {{ dat_phong.trang_thai_coc_hien_thi }}</span>{% elif dat_phong.coc_hien_tai and dat_phong.coc_hien_tai.trang_thai == 'tu_choi' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Cọc: {{ dat_phong.trang_thai_coc_hien_thi }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">Cọc: {{ dat_phong.trang_thai_coc_hien_thi }}</span>{% endif %}</div></div>
-        <div class="admin-booking-status-band__fact"><span>Số tiền cọc</span><strong>{{ dat_phong.tien_coc_du_kien|vnd }} VNĐ</strong></div>
-        <div class="admin-booking-status-band__fact"><span>Hạn thanh toán</span><strong>{{ dat_phong.han_thanh_toan_coc|date:'d/m/Y H:i'|default:'Chưa xác định' }}</strong></div>
-        <div class="admin-booking-status-band__fact is-next"><span>Bước tiếp theo</span><strong>{% if dat_phong.co_the_xac_nhan_coc %}Đối soát và xác nhận cọc{% elif hop_dong %}Theo dõi hợp đồng{% elif dat_phong.trang_thai == 'cho_duyet' %}Xem xét yêu cầu{% else %}Không có thao tác bắt buộc{% endif %}</strong></div>
+    <!-- Tổng quan hồ sơ -->
+    <section class="bd-overview" aria-label="Tổng quan đặt phòng">
+
+        <div class="bd-metric">
+            <span class="bd-metric-label">Tiền cọc dự kiến</span>
+            <strong class="bd-metric-value bd-money">
+                {{ dat_phong.tien_coc_du_kien|vnd }} VNĐ
+            </strong>
+            <span class="bd-metric-note">Theo yêu cầu đặt phòng</span>
+        </div>
+
+        <div class="bd-metric">
+            <span class="bd-metric-label">Trạng thái đặt phòng</span>
+
+            <strong class="bd-status
+                {% if dat_phong.trang_thai == 'da_duyet' %}bd-success
+                {% elif dat_phong.trang_thai == 'cho_duyet' %}bd-warning
+                {% elif dat_phong.trang_thai == 'tu_choi' or dat_phong.trang_thai == 'da_huy' %}bd-danger{% endif %}">
+                {{ dat_phong.get_trang_thai_display }}
+            </strong>
+
+            <span class="bd-metric-note">
+                Gửi lúc {{ dat_phong.ngay_dat|date:'d/m/Y H:i' }}
+            </span>
+        </div>
+
+        <div class="bd-metric">
+            <span class="bd-metric-label">Trạng thái tiền cọc</span>
+
+            <strong class="bd-status
+                {% if dat_phong.coc_hien_tai.trang_thai == 'da_xac_nhan' %}bd-success
+                {% elif dat_phong.coc_hien_tai.trang_thai == 'cho_xac_nhan' %}bd-warning
+                {% elif dat_phong.coc_hien_tai.trang_thai == 'tu_choi' %}bd-danger{% endif %}">
+                {{ dat_phong.trang_thai_coc_hien_thi }}
+            </strong>
+
+            <span class="bd-metric-note">
+                {% if hop_dong %}
+                    Đã có hợp đồng
+                {% else %}
+                    Chưa tạo hợp đồng
+                {% endif %}
+            </span>
+        </div>
+
     </section>
 
-    {% if dat_phong.co_the_xac_nhan_coc %}
-    <section class="admin-booking-action-panel ndt-f5-panel booking-attention" aria-labelledby="action-title">
-        <div class="admin-booking-action-panel__intro"><span class="booking-eyebrow">Cần xử lý</span><h2 id="action-title">Đối soát tiền cọc</h2><p>Chỉ xác nhận sau khi đã kiểm tra tiền thực nhận. Thao tác này không tạo hợp đồng.</p>{% if dat_phong.coc_hien_tai.chung_tu %}<p><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'anh_chung_tu_thanh_toan' dat_phong.coc_hien_tai.chung_tu.id %}" target="_blank" rel="noopener">Mở ảnh chứng từ riêng tư</a> · {{ dat_phong.coc_hien_tai.chung_tu.get_trang_thai_display }}</p>{% endif %}</div>
-        <form class="admin-booking-primary-action" method="post" action="{% url 'xac_nhan_dat_phong_va_tao_hop_dong' dat_phong.id %}" data-admin-booking-confirm data-confirm-title="Xác nhận đã nhận cọc" data-confirm-message="Xác nhận chỉ lưu kết quả đối soát tiền cọc, không tạo hợp đồng.">{% csrf_token %}<input type="hidden" name="payment_id" value="{{ dat_phong.coc_hien_tai.id }}"><div class="ndt-f5-field"><label class="ndt-f5-label" for="deposit-actual-amount">Số tiền thực nhận <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="deposit-actual-amount" type="number" name="so_tien_thuc_nhan" min="1" step="1" required><small>Nếu khác số tiền cọc dự kiến, chỉ xác nhận khi đã đối soát rõ.</small></div><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Xác nhận đã nhận cọc</button></form>
-        <div class="admin-booking-secondary-actions">
-            <details><summary>Từ chối chứng từ</summary><form method="post" action="{% url 'tu_choi_thanh_toan_coc' dat_phong.id %}" data-admin-booking-confirm data-confirm-danger="true" data-confirm-title="Từ chối chứng từ" data-confirm-message="Chứng từ cọc sẽ bị từ chối; booking chưa bị hủy và người thuê có thể gửi lại.">{% csrf_token %}<input type="hidden" name="payment_id" value="{{ dat_phong.coc_hien_tai.id }}"><div class="ndt-f5-field"><label class="ndt-f5-label" for="deposit-reject-reason">Lý do từ chối <span class="ndt-f5-required">*</span></label><textarea class="ndt-f5-control" id="deposit-reject-reason" name="ly_do" required></textarea></div><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Từ chối chứng từ</button></form></details>
-            <details><summary>Từ chối yêu cầu đặt phòng</summary><form method="post" action="{% url 'tu_choi_yeu_cau_dat_phong' dat_phong.id %}" data-admin-booking-confirm data-confirm-danger="true" data-confirm-title="Từ chối yêu cầu đặt phòng" data-confirm-message="Booking sẽ bị từ chối. Việc hoàn tiền, nếu có, không được thực hiện tự động.">{% csrf_token %}<div class="ndt-f5-field"><label class="ndt-f5-label" for="booking-reject-reason">Lý do từ chối booking <span class="ndt-f5-required">*</span></label><textarea class="ndt-f5-control" id="booking-reject-reason" name="ly_do" required></textarea></div><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Từ chối booking</button></form></details>
-        </div>
-    </section>
-    {% elif dat_phong.co_the_tao_hop_dong %}
-    <section class="admin-booking-action-panel ndt-f5-panel"><div class="admin-booking-action-panel__intro"><span class="booking-eyebrow">Bước tiếp theo</span><h2>Đủ điều kiện tạo hợp đồng</h2><p>Hợp đồng được tạo ở trạng thái nháp để kiểm tra lại.</p></div><form method="post" action="{% url 'tao_hop_dong' dat_phong.id %}">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Tạo hợp đồng</button></form></section>
-    {% elif dat_phong.trang_thai == 'cho_duyet' %}
-    <section class="admin-booking-action-panel ndt-f5-panel booking-attention" aria-labelledby="action-title">
-        <div class="admin-booking-action-panel__intro"><span class="booking-eyebrow">Cần xử lý</span><h2 id="action-title">Yêu cầu đang chờ duyệt</h2><p>Xác nhận cọc chỉ xuất hiện khi có giao dịch chờ đối soát.</p></div>
-        <form class="admin-booking-primary-action" method="post" action="{% url 'xu_ly_dat_phong' dat_phong.id %}" data-admin-booking-confirm data-confirm-title="Duyệt booking" data-confirm-message="Booking sẽ được duyệt theo workflow hiện hữu; thao tác này không xác nhận cọc và không tự tạo hợp đồng.">{% csrf_token %}<input type="hidden" name="hanh_dong" value="duyet"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Duyệt booking</button></form>
-        <div class="admin-booking-secondary-actions">
-            <details><summary>Từ chối booking</summary><form method="post" action="{% url 'xu_ly_dat_phong' dat_phong.id %}" data-admin-booking-confirm data-confirm-danger="true" data-confirm-title="Từ chối booking" data-confirm-message="Booking sẽ bị từ chối và người thuê nhận lý do bên dưới.">{% csrf_token %}<input type="hidden" name="hanh_dong" value="tu_choi"><div class="ndt-f5-field"><label class="ndt-f5-label" for="legacy-reject-reason">Lý do từ chối <span class="ndt-f5-required">*</span></label><textarea class="ndt-f5-control" id="legacy-reject-reason" name="ly_do_tu_choi" required></textarea></div><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Từ chối booking</button></form></details>
-            <details><summary>Hủy booking</summary><form method="post" action="{% url 'xu_ly_dat_phong' dat_phong.id %}" data-admin-booking-confirm data-confirm-danger="true" data-confirm-title="Hủy booking" data-confirm-message="Booking sẽ bị hủy theo workflow hiện hữu và vẫn giữ lịch sử.">{% csrf_token %}<input type="hidden" name="hanh_dong" value="huy"><div class="ndt-f5-field"><label class="ndt-f5-label" for="legacy-cancel-reason">Lý do hủy <span class="ndt-f5-required">*</span></label><textarea class="ndt-f5-control" id="legacy-cancel-reason" name="ly_do_huy" required></textarea></div><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Hủy booking</button></form></details>
-        </div>
-    </section>
+    <!-- Thông tin đặt phòng và người đặt -->
+    <div class="bd-grid">
+
+        <section class="bd-panel" aria-labelledby="stay-info-title">
+
+            <div class="bd-heading">
+                <h2 id="stay-info-title">Thông tin đặt phòng</h2>
+            </div>
+
+            <div class="bd-room">
+
+                {% with image=dat_phong.phong.anh_dai_dien_hien_thi %}
+                    {% if image %}
+                        <img src="{{ image.anh.url }}"
+                             alt="Phòng {{ dat_phong.phong.so_phong }}">
+                    {% else %}
+                        <img src="{% static 'images/room-placeholder.svg' %}"
+                             alt="Ảnh mặc định của phòng">
+                    {% endif %}
+                {% endwith %}
+
+                <div>
+                    <strong>Phòng {{ dat_phong.phong.so_phong }}</strong>
+                    <span>{{ dat_phong.phong.co_so.ten_co_so }}</span>
+                    <span>{{ dat_phong.phong.get_loai_phong_display }}</span>
+                </div>
+
+            </div>
+
+            <dl class="bd-facts">
+
+                <div>
+                    <dt>Ngày nhận phòng</dt>
+                    <dd>{{ dat_phong.ngay_nhan_phong|date:'d/m/Y' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Ngày trả dự kiến</dt>
+                    <dd>{{ dat_phong.ngay_tra_du_kien|date:'d/m/Y'|default:'Chưa xác định' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Thời hạn thuê</dt>
+                    <dd>{{ dat_phong.so_thang_thue|default:'Chưa xác định' }} tháng</dd>
+                </div>
+
+                <div>
+                    <dt>Số người đăng ký</dt>
+                    <dd>{{ dat_phong.so_nguoi_o }} người</dd>
+                </div>
+
+                <div>
+                    <dt>Giá thuê tại thời điểm đặt</dt>
+                    <dd>
+                        {% if dat_phong.gia_thue_thang_tai_thoi_diem_dat != None %}
+                            {{ dat_phong.gia_thue_thang_tai_thoi_diem_dat|vnd }} VNĐ
+                        {% else %}
+                            Chưa ghi nhận
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Đồng ý nhận yêu cầu ở ghép</dt>
+                    <dd>{{ dat_phong.dong_y_nhan_yeu_cau_ghep|yesno:'Có,Không' }}</dd>
+                </div>
+
+            </dl>
+
+            {% if dat_phong.ghi_chu %}
+                <div class="bd-extra">
+                    <details class="bd-details">
+                        <summary>Ghi chú đặt phòng</summary>
+                        <div class="bd-details-body">
+                            {{ dat_phong.ghi_chu|linebreaksbr }}
+                        </div>
+                    </details>
+                </div>
+            {% endif %}
+
+        </section>
+
+        <!-- Người đặt -->
+        <section class="bd-panel" aria-labelledby="person-info-title">
+
+            <div class="bd-heading">
+                <h2 id="person-info-title">Thông tin người đặt</h2>
+            </div>
+
+            <p class="bd-person">{{ dat_phong.nguoi_thue.ho_ten }}</p>
+
+            <dl class="bd-facts">
+
+                <div>
+                    <dt>CCCD</dt>
+                    <dd>{{ dat_phong.nguoi_thue.cccd|default:'Chưa cung cấp' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Điện thoại</dt>
+                    <dd>{{ dat_phong.nguoi_thue.so_dien_thoai|default:'Chưa cung cấp' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Email</dt>
+                    <dd>{{ dat_phong.nguoi_thue.email|default:'Chưa cung cấp' }}</dd>
+                </div>
+
+                <div>
+                    <dt>Ngày sinh</dt>
+                    <dd>{{ dat_phong.nguoi_thue.ngay_sinh|date:'d/m/Y'|default:'Chưa cung cấp' }}</dd>
+                </div>
+
+            </dl>
+
+            {% if nguoi_di_cung_khai_bao %}
+
+                <div class="bd-extra">
+
+                    <details class="bd-details">
+
+                        <summary>
+                            Người đi cùng ({{ nguoi_di_cung_khai_bao|length }})
+                        </summary>
+
+                        <div class="bd-details-body">
+
+                            {% for nguoi in nguoi_di_cung_khai_bao %}
+
+                                <div class="bd-companion">
+                                    <div>
+                                        <strong>{{ nguoi.ho_ten }}</strong>
+                                        <div class="bd-muted">
+                                            CCCD {{ nguoi.cccd|default:'Chưa cung cấp' }}
+                                        </div>
+                                    </div>
+
+                                    <span>{{ nguoi.trang_thai_xac_minh|status_label }}</span>
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            {% endif %}
+
+            <!-- Hợp đồng -->
+            {% if hop_dong %}
+
+                <div class="bd-actions" style="margin-top:14px">
+
+                    <div>
+                        <strong class="bd-success">Hợp đồng đã được tạo</strong>
+                        <div class="bd-muted">{{ hop_dong.so_hop_dong }}</div>
+                    </div>
+
+                    <a class="ndt-f5-button ndt-f5-button--primary"
+                       href="{% url 'chi_tiet_hop_dong' hop_dong.id %}">
+                        Xem hợp đồng →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <!-- Tiền cọc đã xác nhận -->
+    {% if dat_phong.coc_hien_tai and dat_phong.coc_hien_tai.trang_thai == 'da_xac_nhan' %}
+
+        {% with coc=dat_phong.coc_hien_tai %}
+
+            <section class="bd-panel" aria-labelledby="deposit-summary-title">
+
+                <div class="bd-heading">
+                    <h2 id="deposit-summary-title">Thanh toán tiền cọc</h2>
+                    <span class="bd-status bd-success">Đã xác nhận</span>
+                </div>
+
+                <dl class="bd-payment-info">
+
+                    <div>
+
+                        <dt>
+                            {% if coc.so_tien_thuc_nhan != None %}
+                                Số tiền thực nhận
+                            {% else %}
+                                Số tiền giao dịch
+                            {% endif %}
+                        </dt>
+
+                        <dd>
+                            {% if coc.so_tien_thuc_nhan != None %}
+                                {{ coc.so_tien_thuc_nhan|vnd }} VNĐ
+                            {% else %}
+                                {{ coc.so_tien|vnd }} VNĐ
+                            {% endif %}
+                        </dd>
+
+                    </div>
+
+                    <div>
+                        <dt>Thời gian xác nhận</dt>
+                        <dd>{{ coc.thoi_diem_xac_nhan|date:'d/m/Y H:i'|default:'Chưa ghi nhận' }}</dd>
+                    </div>
+
+                    <div>
+
+                        <dt>Nguồn xác nhận</dt>
+
+                        <dd>
+
+                            {% if coc.nguon_xac_nhan == 'payos' %}
+                                PayOS
+                            {% elif coc.nguon_xac_nhan == 'ocr_policy' %}
+                                Tự động OCR
+                            {% elif coc.nguon_xac_nhan %}
+                                {{ coc.get_nguon_xac_nhan_display|default:coc.nguon_xac_nhan }}
+                            {% else %}
+                                Chưa ghi nhận
+                            {% endif %}
+
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Mã giao dịch ngân hàng</dt>
+
+                        <dd>
+                            {% if coc.ma_giao_dich_ngan_hang_xac_nhan %}
+                                {{ coc.ma_giao_dich_ngan_hang_xac_nhan }}
+                            {% elif coc.ma_giao_dich %}
+                                {{ coc.ma_giao_dich }}
+                            {% else %}
+                                Chưa ghi nhận
+                            {% endif %}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+                {% if coc.so_tien_thuc_nhan != None and coc.so_tien_thuc_nhan != coc.so_tien %}
+
+                    <div class="bd-alert">
+                        Số tiền thực nhận khác số tiền cọc của giao dịch.
+                        Cần kiểm tra khoản chênh lệch trước khi xử lý tiếp.
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endwith %}
+
     {% endif %}
 
-    <div class="admin-booking-detail-grid">
-        <main class="admin-booking-detail-main">
-            <section class="admin-booking-section" id="payment-review"><div class="booking-section-heading"><div><span class="booking-eyebrow">Cọc / thanh toán</span><h2>Đối soát giao dịch</h2></div></div>{% for coc in giao_dich_coc %}<article class="admin-payment {% if coc.active_slot == 1 %}is-active{% endif %}"><div class="admin-payment__header"><div><strong>{{ coc.ma_tham_chieu }}</strong><span>Thời gian tạo: {{ coc.ngay_tao|date:'d/m/Y H:i' }}</span></div>{% if coc.trang_thai == 'da_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--success">Đã xác nhận cọc</span>{% elif coc.trang_thai == 'cho_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--warning">Chờ đối soát</span>{% elif coc.trang_thai == 'tu_choi' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Cọc bị từ chối</span>{% elif coc.trang_thai == 'da_huy' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Đã hủy giao dịch</span>{% elif coc.trang_thai == 'da_hoan_tien' %}<span class="ndt-f5-badge ndt-f5-badge--success">Đã hoàn tiền</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">Chờ thanh toán</span>{% endif %}</div><dl class="booking-facts"><div><dt>Số tiền</dt><dd class="admin-booking-money">{{ coc.so_tien|vnd }} VNĐ</dd></div><div><dt>Phương thức</dt><dd>{% if coc.phuong_thuc == 'chuyen_khoan' %}Chuyển khoản{% elif coc.phuong_thuc == 'tien_mat' %}Tiền mặt{% else %}{{ coc.get_phuong_thuc_display }}{% endif %}</dd></div><div><dt>Nội dung chuyển khoản</dt><dd><code>{{ coc.noi_dung_chuyen_khoan }}</code></dd></div><div><dt>Mã giao dịch ngân hàng</dt><dd>{{ coc.ma_giao_dich|default:'Chưa cung cấp' }}</dd></div><div><dt>Người thuê báo chuyển lúc</dt><dd>{{ coc.thoi_diem_user_bao_da_thanh_toan|date:'d/m/Y H:i'|default:'Chưa báo' }}</dd></div><div><dt>Admin xác nhận lúc</dt><dd>{{ coc.thoi_diem_admin_xac_nhan|date:'d/m/Y H:i'|default:'Chưa xác nhận' }}</dd></div></dl>{% if coc.ly_do_tu_choi %}<p class="admin-booking-feedback admin-booking-feedback--danger"><strong>Lý do từ chối:</strong> {{ coc.ly_do_tu_choi }}</p>{% endif %}</article>{% empty %}{% include 'core/foundation/empty_state.html' with title='Chưa có giao dịch cọc' description='Người thuê chưa có giao dịch cọc gắn với yêu cầu này.' %}{% endfor %}</section>
+    <!-- Bước xử lý tiếp theo -->
+    {% if dat_phong.co_the_tao_hop_dong %}
 
-            {% for coc in giao_dich_coc %}{% if coc.so_tien_thuc_nhan != None %}<section class="admin-booking-section"><div class="booking-section-heading"><div><span class="booking-eyebrow">Kết quả đối soát</span><h2>Tiền cọc thực nhận</h2></div></div><p class="admin-booking-money">{{ coc.so_tien_thuc_nhan|vnd }} VNĐ</p>{% if coc.so_tien_thuc_nhan != coc.so_tien %}<p class="admin-booking-feedback admin-booking-feedback--danger">Cảnh báo: số tiền thực nhận khác số tiền cọc dự kiến.</p>{% endif %}</section>{% endif %}{% endfor %}
-            <section class="admin-booking-section"><div class="booking-section-heading"><div><span class="booking-eyebrow">Thông tin đặt phòng</span><h2>Lịch lưu trú</h2></div></div><dl class="booking-facts"><div><dt>Ngày gửi</dt><dd>{{ dat_phong.ngay_dat|date:'d/m/Y H:i' }}</dd></div><div><dt>Ngày nhận phòng</dt><dd>{{ dat_phong.ngay_nhan_phong|date:'d/m/Y' }}</dd></div><div><dt>Ngày trả dự kiến</dt><dd>{{ dat_phong.ngay_tra_du_kien|date:'d/m/Y'|default:'Chưa xác định' }}</dd></div><div><dt>Thời hạn</dt><dd>{{ dat_phong.so_thang_thue|default:'Chưa xác định' }} tháng</dd></div><div><dt>Số người</dt><dd>{{ dat_phong.so_nguoi_o }}</dd></div><div><dt>Nhận yêu cầu ghép</dt><dd>{{ dat_phong.dong_y_nhan_yeu_cau_ghep|yesno:'Có,Không' }}</dd></div></dl>{% if dat_phong.ghi_chu %}<div class="admin-booking-note-box"><strong>Ghi chú</strong><p>{{ dat_phong.ghi_chu|linebreaksbr }}</p></div>{% endif %}</section>
+        <section class="bd-panel bd-workflow admin-next-action--ready"
+                 aria-labelledby="next-action-title">
 
-            <section class="admin-booking-section"><div class="booking-section-heading"><div><span class="booking-eyebrow">Người đặt</span><h2>{{ dat_phong.nguoi_thue.ho_ten }}</h2></div></div><dl class="booking-facts"><div><dt>CCCD</dt><dd>{{ dat_phong.nguoi_thue.cccd }}</dd></div><div><dt>Điện thoại</dt><dd>{{ dat_phong.nguoi_thue.so_dien_thoai }}</dd></div><div><dt>Email</dt><dd>{{ dat_phong.nguoi_thue.email|default:'Chưa cung cấp' }}</dd></div><div><dt>Ngày sinh</dt><dd>{{ dat_phong.nguoi_thue.ngay_sinh|date:'d/m/Y'|default:'Chưa cung cấp' }}</dd></div></dl></section>
+            <div class="bd-heading">
 
-            <section class="admin-booking-section"><div class="booking-section-heading"><div><span class="booking-eyebrow">Người đi cùng</span><h2>Khai báo lưu trú</h2></div></div>{% for nguoi in nguoi_di_cung_khai_bao %}<div class="admin-companion"><strong>{{ nguoi.ho_ten }}</strong><span>CCCD {{ nguoi.cccd }} · {{ nguoi.trang_thai_xac_minh|status_label }}</span></div>{% empty %}<p>Không có người đi cùng được khai báo.</p>{% endfor %}</section>
-        </main>
+                <div>
+                    <h2 id="next-action-title">Sẵn sàng tạo hợp đồng</h2>
+                    <p>Tiền cọc đã được xác nhận.</p>
+                </div>
 
-        <aside class="admin-booking-detail-side">
-            <section class="admin-booking-room ndt-f5-panel">{% with image=dat_phong.phong.anh_dai_dien_hien_thi %}{% if image %}<img src="{{ image.anh.url }}" alt="Phòng {{ dat_phong.phong.so_phong }} tại {{ dat_phong.phong.co_so.ten_co_so }}">{% else %}<img src="{% static 'images/room-placeholder.svg' %}" alt="Ảnh mặc định cho phòng {{ dat_phong.phong.so_phong }}">{% endif %}{% endwith %}<div><span class="booking-eyebrow">Phòng</span><h2>Phòng {{ dat_phong.phong.so_phong }}</h2><p>{{ dat_phong.phong.co_so.ten_co_so }} · {{ dat_phong.phong.get_loai_phong_display }}</p><dl class="booking-facts booking-facts--stack"><div><dt>Giá thuê snapshot</dt><dd>{% if dat_phong.gia_thue_thang_tai_thoi_diem_dat != None %}{{ dat_phong.gia_thue_thang_tai_thoi_diem_dat|vnd }} VNĐ{% else %}Chưa có{% endif %}</dd></div><div><dt>Sức chứa</dt><dd>{{ dat_phong.phong.so_nguoi_toi_da }} người</dd></div><div><dt>Đang ở / còn lại</dt><dd>{{ so_nguoi_dang_o }} / {{ so_cho_con_lai }}</dd></div></dl></div></section>
-            <section class="admin-booking-policy-panel"><div class="booking-section-heading"><div><span class="booking-eyebrow">Điều khoản snapshot</span><h2>Chính sách đặt cọc</h2></div></div><dl class="booking-facts booking-facts--stack"><div><dt>Đã chấp thuận</dt><dd>{{ dat_phong.da_dong_y_dieu_khoan|yesno:'Có,Không' }}</dd></div><div><dt>Thời điểm chấp thuận</dt><dd>{{ dat_phong.thoi_diem_dong_y_dieu_khoan|date:'d/m/Y H:i'|default:'Chưa có' }}</dd></div><div><dt>Tỷ lệ hoàn mặc định</dt><dd>{{ dat_phong.ty_le_hoan_coc_snapshot|default_if_none:'Chưa có' }}%</dd></div></dl>{% if dat_phong.noi_dung_dieu_khoan_snapshot %}<details class="admin-booking-policy"><summary>Xem điều khoản đã lưu</summary><div>{{ dat_phong.noi_dung_dieu_khoan_snapshot|linebreaksbr }}</div></details>{% endif %}</section>
-        </aside>
+                <form method="post"
+                      action="{% url 'tao_hop_dong' dat_phong.id %}">
+                    {% csrf_token %}
+                    <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                        Tạo hợp đồng →
+                    </button>
+                </form>
+
+            </div>
+
+        </section>
+
+    {% elif hop_dong %}
+
+        {# Hợp đồng đã hiển thị tại thông tin người đặt #}
+
+    {% elif dat_phong.co_the_xac_nhan_coc %}
+
+        <section class="bd-panel bd-workflow"
+                 id="payment-review"
+                 aria-labelledby="action-title">
+
+            <div class="bd-heading">
+                <h2 id="action-title">Đối soát tiền cọc</h2>
+                <span class="bd-status bd-warning">Chờ xác nhận</span>
+            </div>
+
+            <p>
+                Số tiền dự kiến:
+                <strong>{{ dat_phong.coc_hien_tai.so_tien|vnd }} VNĐ</strong>.
+                Chỉ xác nhận sau khi đã kiểm tra tiền thực nhận.
+            </p>
+
+            {% if dat_phong.coc_hien_tai.chung_tu %}
+
+                <p>
+                    <a class="bd-link"
+                       href="{% url 'anh_chung_tu_thanh_toan' dat_phong.coc_hien_tai.chung_tu.id %}"
+                       target="_blank" rel="noopener">
+                        Mở chứng từ cần đối soát ↗
+                    </a>
+                </p>
+
+            {% endif %}
+
+            <form class="admin-booking-primary-action"
+                  method="post"
+                  action="{% url 'xac_nhan_dat_phong_va_tao_hop_dong' dat_phong.id %}"
+                  data-admin-booking-confirm
+                  data-confirm-title="Xác nhận đã nhận cọc"
+                  data-confirm-message="Xác nhận chỉ lưu kết quả đối soát tiền cọc, không tạo hợp đồng.">
+
+                {% csrf_token %}
+                <input type="hidden" name="payment_id" value="{{ dat_phong.coc_hien_tai.id }}">
+
+                <div class="bd-form-grid">
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="deposit-actual-amount">
+                            Số tiền thực nhận (VNĐ) *
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="deposit-actual-amount"
+                               type="number"
+                               name="so_tien_thuc_nhan"
+                               min="1" step="1" required>
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="deposit-received-at">
+                            Thời điểm thực nhận *
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="deposit-received-at"
+                               type="datetime-local"
+                               name="thoi_diem_thuc_nhan"
+                               required>
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label class="ndt-f5-label" for="deposit-confirmed-reference">
+                            Mã giao dịch ngân hàng
+                        </label>
+                        <input class="ndt-f5-control"
+                               id="deposit-confirmed-reference"
+                               name="ma_giao_dich_ngan_hang_xac_nhan"
+                               maxlength="100">
+                    </div>
+
+                </div>
+
+                <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                    Xác nhận đã nhận cọc
+                </button>
+
+            </form>
+
+            <div class="bd-secondary admin-booking-secondary-actions">
+
+                <details class="bd-details">
+
+                    <summary>Từ chối chứng từ</summary>
+
+                    <div class="bd-details-body">
+
+                        <form method="post"
+                              action="{% url 'tu_choi_thanh_toan_coc' dat_phong.id %}"
+                              data-admin-booking-confirm
+                              data-confirm-danger="true"
+                              data-confirm-title="Từ chối chứng từ"
+                              data-confirm-message="Chứng từ cọc sẽ bị từ chối; yêu cầu đặt phòng chưa bị hủy và người thuê có thể gửi lại.">
+
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_id" value="{{ dat_phong.coc_hien_tai.id }}">
+
+                            <div class="ndt-f5-field">
+                                <label class="ndt-f5-label" for="deposit-reject-reason">Lý do từ chối *</label>
+                                <textarea class="ndt-f5-control"
+                                          id="deposit-reject-reason"
+                                          name="ly_do"
+                                          required></textarea>
+                            </div>
+
+                            <button class="ndt-f5-button ndt-f5-button--danger" type="submit">
+                                Từ chối chứng từ
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+                <details class="bd-details">
+
+                    <summary>Từ chối yêu cầu đặt phòng</summary>
+
+                    <div class="bd-details-body">
+
+                        <form method="post"
+                              action="{% url 'tu_choi_yeu_cau_dat_phong' dat_phong.id %}"
+                              data-admin-booking-confirm
+                              data-confirm-danger="true"
+                              data-confirm-title="Từ chối yêu cầu đặt phòng"
+                              data-confirm-message="Yêu cầu sẽ bị từ chối. Việc hoàn tiền, nếu có, không được thực hiện tự động.">
+
+                            {% csrf_token %}
+
+                            <div class="ndt-f5-field">
+                                <label class="ndt-f5-label" for="booking-reject-reason">Lý do từ chối *</label>
+                                <textarea class="ndt-f5-control"
+                                          id="booking-reject-reason"
+                                          name="ly_do"
+                                          required></textarea>
+                            </div>
+
+                            <button class="ndt-f5-button ndt-f5-button--danger" type="submit">
+                                Từ chối đặt phòng
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        </section>
+
+    {% elif dat_phong.trang_thai == 'cho_duyet' %}
+
+        <section class="bd-panel bd-workflow" aria-labelledby="action-title">
+
+            <div class="bd-heading">
+
+                <div>
+                    <h2 id="action-title">Yêu cầu đang chờ duyệt</h2>
+                    <p>Kiểm tra thông tin trước khi duyệt yêu cầu.</p>
+                </div>
+
+                <form class="admin-booking-primary-action"
+                      method="post"
+                      action="{% url 'xu_ly_dat_phong' dat_phong.id %}"
+                      data-admin-booking-confirm
+                      data-confirm-title="Duyệt yêu cầu"
+                      data-confirm-message="Thao tác này không xác nhận tiền cọc và không tự tạo hợp đồng.">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="hanh_dong" value="duyet">
+
+                    <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                        Duyệt yêu cầu
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="bd-secondary admin-booking-secondary-actions">
+
+                <details class="bd-details">
+
+                    <summary>Từ chối yêu cầu</summary>
+
+                    <div class="bd-details-body">
+
+                        <form method="post"
+                              action="{% url 'xu_ly_dat_phong' dat_phong.id %}"
+                              data-admin-booking-confirm
+                              data-confirm-danger="true"
+                              data-confirm-title="Từ chối yêu cầu"
+                              data-confirm-message="Yêu cầu sẽ bị từ chối và người đặt nhận lý do bên dưới.">
+
+                            {% csrf_token %}
+                            <input type="hidden" name="hanh_dong" value="tu_choi">
+
+                            <div class="ndt-f5-field">
+                                <label class="ndt-f5-label" for="legacy-reject-reason">Lý do từ chối *</label>
+                                <textarea class="ndt-f5-control"
+                                          id="legacy-reject-reason"
+                                          name="ly_do_tu_choi"
+                                          required></textarea>
+                            </div>
+
+                            <button class="ndt-f5-button ndt-f5-button--danger" type="submit">
+                                Xác nhận từ chối
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+                <details class="bd-details">
+
+                    <summary>Hủy đặt phòng</summary>
+
+                    <div class="bd-details-body">
+
+                        <form method="post"
+                              action="{% url 'xu_ly_dat_phong' dat_phong.id %}"
+                              data-admin-booking-confirm
+                              data-confirm-danger="true"
+                              data-confirm-title="Hủy đặt phòng"
+                              data-confirm-message="Yêu cầu sẽ bị hủy theo quy trình hiện hữu và vẫn giữ lịch sử.">
+
+                            {% csrf_token %}
+                            <input type="hidden" name="hanh_dong" value="huy">
+
+                            <div class="ndt-f5-field">
+                                <label class="ndt-f5-label" for="legacy-cancel-reason">Lý do hủy *</label>
+                                <textarea class="ndt-f5-control"
+                                          id="legacy-cancel-reason"
+                                          name="ly_do_huy"
+                                          required></textarea>
+                            </div>
+
+                            <button class="ndt-f5-button ndt-f5-button--danger" type="submit">
+                                Xác nhận hủy
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+    <!-- Yêu cầu hủy và hoàn tiền -->
+    {% if cancellation_request %}
+
+        <section class="bd-panel bd-workflow"
+                 aria-labelledby="cancellation-title">
+
+            <div class="bd-heading">
+
+                <h2 id="cancellation-title">Yêu cầu hủy đặt phòng</h2>
+
+                {% if cancellation_request.trang_thai == 'yeu_cau' %}
+                    <span class="bd-status bd-warning">Chờ xử lý</span>
+                {% elif cancellation_request.trang_thai == 'tu_choi' %}
+                    <span class="bd-status bd-danger">Đã từ chối</span>
+                {% else %}
+                    <span class="bd-status bd-success">Đã xử lý</span>
+                {% endif %}
+
+            </div>
+
+            <dl class="bd-facts">
+
+                <div>
+                    <dt>Người yêu cầu</dt>
+                    <dd>{{ cancellation_request.nguoi_yeu_cau.ho_ten }}</dd>
+                </div>
+
+                <div>
+                    <dt>Thời điểm yêu cầu</dt>
+                    <dd>{{ cancellation_request.thoi_diem_tao|date:'d/m/Y H:i' }}</dd>
+                </div>
+
+            </dl>
+
+            <p><strong>Lý do:</strong> {{ cancellation_request.ly_do }}</p>
+
+            {% if cancellation_request.ly_do_quyet_dinh %}
+                <p>
+                    <strong>Quyết định:</strong>
+                    {{ cancellation_request.ly_do_quyet_dinh }}
+                    · {{ cancellation_request.thoi_diem_xu_ly|date:'d/m/Y H:i' }}
+                </p>
+            {% endif %}
+
+            {% if cancellation_request.trang_thai == 'yeu_cau' %}
+
+                {% if cancellation_contract_blocked %}
+
+                    <div class="bd-alert">
+                        Không thể hủy tại bước đặt phòng vì hợp đồng đã được chấp nhận hoặc đang hiệu lực.
+                    </div>
+
+                {% elif cancellation_pending_claim %}
+
+                    <div class="bd-alert">
+                        Cần đối soát khoản cọc trước khi xử lý yêu cầu hủy.
+                    </div>
+
+                {% elif cancellation_needs_excess %}
+
+                    <div class="bd-alert">
+                        Khoản tiền nhận dư cần hoàn:
+                        <strong>{{ cancellation_excess|vnd }} VNĐ</strong>
+                    </div>
+
+                    <form method="post"
+                          action="{% url 'hoan_tien_coc_huy_dat_phong' dat_phong.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="cancellation_request_id" value="{{ cancellation_request.id }}">
+                        <input type="hidden" name="payment_id" value="{{ cancellation_payment.id }}">
+                        <input type="hidden" name="scope" value="phan_du">
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="excess-refund-reference">Mã giao dịch hoàn tiền</label>
+                            <input class="ndt-f5-control"
+                                   id="excess-refund-reference"
+                                   name="refund_reference"
+                                   required>
+                        </div>
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="excess-refund-reason">Lý do hoàn tiền</label>
+                            <textarea class="ndt-f5-control"
+                                      id="excess-refund-reason"
+                                      name="reason"
+                                      required></textarea>
+                        </div>
+
+                        <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                            Ghi nhận hoàn phần dư
+                        </button>
+
+                    </form>
+
+                {% elif cancellation_needs_full_refund %}
+
+                    <div class="bd-alert">
+                        Cần hoàn lại khoản tiền thực nhận.
+                    </div>
+
+                    <form method="post"
+                          action="{% url 'hoan_tien_coc_huy_dat_phong' dat_phong.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="cancellation_request_id" value="{{ cancellation_request.id }}">
+                        <input type="hidden" name="payment_id" value="{{ cancellation_payment.id }}">
+                        <input type="hidden" name="scope" value="toan_bo">
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="full-refund-reference">Mã giao dịch hoàn tiền</label>
+                            <input class="ndt-f5-control"
+                                   id="full-refund-reference"
+                                   name="refund_reference"
+                                   required>
+                        </div>
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="full-refund-reason">Lý do hoàn tiền</label>
+                            <textarea class="ndt-f5-control"
+                                      id="full-refund-reason"
+                                      name="reason"
+                                      required></textarea>
+                        </div>
+
+                        <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                            Ghi nhận hoàn toàn bộ
+                        </button>
+
+                    </form>
+
+                {% elif cancellation_can_decide %}
+
+                    <form method="post"
+                          action="{% url 'xu_ly_yeu_cau_huy_dat_phong' dat_phong.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="cancellation_request_id" value="{{ cancellation_request.id }}">
+
+                        <!-- Phương án tài chính -->
+                        {% if cancellation_previews %}
+
+                            <div class="bd-table-wrap">
+
+                                <table class="bd-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Phương án</th>
+                                            <th>Cơ sở tính</th>
+                                            <th>Hoàn lại</th>
+                                            <th>Giữ lại</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for preview in cancellation_previews %}
+
+                                            <tr>
+                                                <td>
+                                                    {{ preview.label }}
+                                                    {% if preview.rate != None %}
+                                                        ({{ preview.rate }}%)
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ preview.base|vnd }} VNĐ</td>
+                                                <td>{{ preview.refund|vnd }} VNĐ</td>
+                                                <td>{{ preview.retained|vnd }} VNĐ</td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="bd-form-grid">
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="refund-policy">
+                                    Phương án hoàn cọc
+                                </label>
+
+                                <select class="ndt-f5-control" id="refund-policy" name="policy" required>
+                                    <option value="hoan_100">Hoàn 100%</option>
+                                    <option value="hoan_theo_dieu_khoan">Hoàn theo điều khoản ({{ dat_phong.ty_le_hoan_coc_snapshot }}%)</option>
+                                    <option value="khong_hoan">Không hoàn</option>
+                                </select>
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="decision-refund-reference">
+                                    Mã giao dịch hoàn tiền
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="decision-refund-reference"
+                                       name="refund_reference"
+                                       placeholder="Bắt buộc nếu có hoàn tiền">
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label" for="decision-reason">
+                                    Lý do quyết định
+                                </label>
+
+                                <textarea class="ndt-f5-control"
+                                          id="decision-reason"
+                                          name="decision_reason"
+                                          required></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="bd-actions" style="justify-content:flex-end">
+
+                            <button class="ndt-f5-button ndt-f5-button--danger"
+                                    type="submit" name="decision" value="reject">
+                                Từ chối yêu cầu hủy
+                            </button>
+
+                            <button class="ndt-f5-button ndt-f5-button--primary"
+                                    type="submit" name="decision" value="approve">
+                                Phê duyệt hủy
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% else %}
+
+                    <form method="post"
+                          action="{% url 'xu_ly_yeu_cau_huy_dat_phong' dat_phong.id %}">
+
+                        {% csrf_token %}
+                        <input type="hidden" name="cancellation_request_id" value="{{ cancellation_request.id }}">
+
+                        <div class="ndt-f5-field">
+                            <label class="ndt-f5-label" for="cancel-decision-reason">Lý do từ chối</label>
+                            <textarea class="ndt-f5-control"
+                                      id="cancel-decision-reason"
+                                      name="decision_reason"
+                                      required></textarea>
+                        </div>
+
+                        <button class="ndt-f5-button ndt-f5-button--danger"
+                                type="submit" name="decision" value="reject">
+                            Từ chối yêu cầu hủy
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+    <!-- Tra cứu bổ sung -->
+    <div class="bd-grid">
+
+        <!-- Lịch sử giao dịch cọc -->
+        <details class="bd-details"
+                 {% if not dat_phong.co_the_xac_nhan_coc or hop_dong or dat_phong.co_the_tao_hop_dong %}id="payment-review"{% endif %}>
+
+            <summary>
+                Tra cứu giao dịch cọc
+                <span class="bd-muted">{{ giao_dich_coc|length }} giao dịch</span>
+            </summary>
+
+            <div class="bd-details-body">
+
+                {% if giao_dich_coc %}
+
+                    {% for coc in giao_dich_coc %}
+
+                        <div class="bd-panel" style="margin-bottom:9px">
+
+                            <div class="bd-heading">
+
+                                <div>
+                                    <strong>{{ coc.ma_hien_thi }}</strong>
+                                    <div class="bd-muted">{{ coc.ngay_tao|date:'d/m/Y H:i' }}</div>
+                                </div>
+
+                                <span class="bd-status
+                                    {% if coc.trang_thai == 'da_xac_nhan' or coc.trang_thai == 'da_hoan_tien' %}bd-success
+                                    {% elif coc.trang_thai == 'tu_choi' or coc.trang_thai == 'da_huy' %}bd-danger
+                                    {% else %}bd-warning{% endif %}">
+                                    {{ coc.get_trang_thai_display }}
+                                </span>
+
+                            </div>
+
+                            <dl class="bd-facts">
+
+                                <div>
+                                    <dt>Số tiền giao dịch</dt>
+                                    <dd>{{ coc.so_tien|vnd }} VNĐ</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Phương thức</dt>
+                                    <dd>{{ coc.get_phuong_thuc_display }}</dd>
+                                </div>
+
+                                {% if coc.so_tien_thuc_nhan != None %}
+
+                                    <div>
+                                        <dt>Thực nhận</dt>
+                                        <dd>{{ coc.so_tien_thuc_nhan|vnd }} VNĐ</dd>
+                                    </div>
+
+                                {% endif %}
+
+                                {% if coc.noi_dung_chuyen_khoan %}
+
+                                    <div>
+                                        <dt>Nội dung chuyển khoản</dt>
+                                        <dd>{{ coc.noi_dung_chuyen_khoan }}</dd>
+                                    </div>
+
+                                {% endif %}
+
+                                {% if coc.trang_thai == 'da_xac_nhan' %}
+
+                                    <div>
+                                        <dt>Nguồn xác nhận</dt>
+
+                                        <dd>
+                                            {% if coc.nguon_xac_nhan == 'payos' %}
+                                                PayOS
+                                            {% elif coc.nguon_xac_nhan == 'ocr_policy' %}
+                                                Tự động OCR
+                                            {% elif coc.nguon_xac_nhan %}
+                                                {{ coc.get_nguon_xac_nhan_display|default:coc.nguon_xac_nhan }}
+                                            {% else %}
+                                                Chưa ghi nhận
+                                            {% endif %}
+                                        </dd>
+
+                                    </div>
+
+                                    <div>
+                                        <dt>Thời gian xác nhận</dt>
+                                        <dd>{{ coc.thoi_diem_xac_nhan|date:'d/m/Y H:i'|default:'Chưa ghi nhận' }}</dd>
+                                    </div>
+
+                                {% endif %}
+
+                                {% if coc.ma_giao_dich_ngan_hang_xac_nhan %}
+
+                                    <div>
+                                        <dt>Mã ngân hàng đã đối chiếu</dt>
+                                        <dd>{{ coc.ma_giao_dich_ngan_hang_xac_nhan }}</dd>
+                                    </div>
+
+                                {% endif %}
+
+                                {% if coc.ma_giao_dich %}
+
+                                    <div>
+                                        <dt>Mã giao dịch được cung cấp</dt>
+                                        <dd>{{ coc.ma_giao_dich }}</dd>
+                                    </div>
+
+                                {% endif %}
+
+                                {% if coc.thoi_diem_user_bao_da_thanh_toan %}
+
+                                    <div>
+                                        <dt>Người thuê báo thanh toán</dt>
+                                        <dd>{{ coc.thoi_diem_user_bao_da_thanh_toan|date:'d/m/Y H:i' }}</dd>
+                                    </div>
+
+                                {% endif %}
+
+                            </dl>
+
+                            {% if coc.ly_do_tu_choi %}
+                                <div class="bd-alert bd-alert--danger">
+                                    {{ coc.ly_do_tu_choi }}
+                                </div>
+                            {% endif %}
+
+                            {% if coc.so_tien_thuc_nhan != None and coc.so_tien_thuc_nhan != coc.so_tien %}
+                                <div class="bd-alert">
+                                    Số tiền thực nhận khác số tiền giao dịch.
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="bd-muted">Chưa có giao dịch tiền cọc.</p>
+
+                {% endif %}
+
+            </div>
+
+        </details>
+
+        <!-- Chính sách đã chấp thuận -->
+        <details class="bd-details">
+
+            <summary>Chính sách đặt cọc</summary>
+
+            <div class="bd-details-body">
+
+                <dl class="bd-facts">
+
+                    <div>
+                        <dt>Trạng thái</dt>
+                        <dd>{{ dat_phong.da_dong_y_dieu_khoan|yesno:'Đã chấp thuận,Chưa chấp thuận' }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Thời điểm chấp thuận</dt>
+                        <dd>{{ dat_phong.thoi_diem_dong_y_dieu_khoan|date:'d/m/Y H:i'|default:'Chưa có' }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Mức hoàn cọc theo chính sách</dt>
+                        <dd>
+                            {% if dat_phong.ty_le_hoan_coc_snapshot != None %}
+                                {{ dat_phong.ty_le_hoan_coc_snapshot }}%
+                            {% else %}
+                                Chưa ghi nhận
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                </dl>
+
+                {% if dat_phong.noi_dung_dieu_khoan_snapshot %}
+
+                    <details class="bd-details" style="margin-top:10px">
+
+                        <summary>Xem điều khoản đã chấp thuận</summary>
+
+                        <div class="bd-details-body bd-terms">
+                            {{ dat_phong.noi_dung_dieu_khoan_snapshot|linebreaksbr }}
+                        </div>
+
+                    </details>
+
+                {% endif %}
+
+            </div>
+
+        </details>
+
     </div>
+
 </div>
 </div>
+
 {% include 'core/foundation/p5_dialog_root.html' %}
 <script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
 <script src="{% static 'js/admin_booking.js' %}" defer></script>
+
 {% endblock %}

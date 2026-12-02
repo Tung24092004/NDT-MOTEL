@@ -1,0 +1,358 @@
+{
+  "url": "http://127.0.0.1:8000/#contact",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "exactTextMatches": {
+    "T\u00ecm ph\u00f2ng": [
+      {
+        "outerHTML": "<span>T\u00ecm ph\u00f2ng</span>",
+        "parentOuterHTML": "<a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>",
+        "visible": true,
+        "element": {
+          "display": "block",
+          "width": "72.1719px",
+          "minHeight": "auto",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 82,
+            "y": 309,
+            "width": 72.171875,
+            "height": 24
+          }
+        },
+        "parent": {
+          "tag": "A",
+          "className": "ndt-public-nav-link",
+          "display": "flex",
+          "width": "189px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 72,
+            "y": 301,
+            "width": 189,
+            "height": 40
+          }
+        }
+      },
+      {
+        "outerHTML": "<a href=\"/phong/\">\n                T\u00ecm ph\u00f2ng\n            </a>",
+        "parentOuterHTML": "<nav class=\"ndt-home-booktabs\" aria-label=\"Truy c\u1eadp nhanh\">\n\n            <a href=\"/phong/\">\n                T\u00ecm ph\u00f2ng\n            </a>\n\n            \n                <a href=\"/dang-nhap/\" class=\"ndt-auth-open\" data-auth-mode=\"login\">\n                    Qu\u1ea3n l\u00fd \u0111\u1eb7t ph\u00f2ng\n                </a>\n            \n\n            \n\n                <a href=\"#features\">\n                    Smart Living\n                </a>\n\n                <a href=\"#support\">\n                    H\u1ed7 tr\u1ee3\n                </a>\n\n                <a href=\"/phong/\">\n                    Th\u00f4ng tin ph\u00f2ng\n                </a>\n\n            \n\n        </nav>",
+        "visible": true,
+        "element": {
+          "display": "flex",
+          "width": "179px",
+          "minHeight": "70px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 16,
+            "y": -6228,
+            "width": 179,
+            "height": 70
+          }
+        },
+        "parent": {
+          "tag": "NAV",
+          "className": "ndt-home-booktabs",
+          "display": "grid",
+          "width": "358px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 16,
+            "y": -6228,
+            "width": 358,
+            "height": 211
+          }
+        }
+      },
+      {
+        "outerHTML": "<button type=\"submit\">T\u00ecm ph\u00f2ng</button>",
+        "parentOuterHTML": "<form class=\"ndt-home-search\" method=\"get\" action=\"/phong/\">\n            <div><label for=\"home-q\">B\u1ea1n mu\u1ed1n t\u00ecm ph\u00f2ng \u1edf \u0111\u00e2u?</label>\n                <input id=\"home-q\" name=\"q\" type=\"search\" placeholder=\"S\u1ed1 ph\u00f2ng, c\u01a1 s\u1edf, qu\u1eadn ho\u1eb7c \u0111\u1ecba ch\u1ec9\"></div>\n            <div><label for=\"home-price\">Gi\u00e1 t\u1ed1i \u0111a (\u0111/th\u00e1ng)</label>\n                <input id=\"home-price\" name=\"gia_max\" type=\"number\" min=\"0\" step=\"any\" placeholder=\"Kh\u00f4ng gi\u1edbi h\u1ea1n\"></div>\n            <button type=\"submit\">T\u00ecm ph\u00f2ng</button>\n        </form>",
+        "visible": true,
+        "element": {
+          "display": "block",
+          "width": "326px",
+          "minHeight": "48px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 32,
+            "y": -5812.21875,
+            "width": 326,
+            "height": 48
+          }
+        },
+        "parent": {
+          "tag": "FORM",
+          "className": "ndt-home-search",
+          "display": "grid",
+          "width": "358px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 16,
+            "y": -6017,
+            "width": 358,
+            "height": 268.78125
+          }
+        }
+      },
+      {
+        "outerHTML": "<a href=\"/phong/\">T\u00ecm ph\u00f2ng</a>",
+        "parentOuterHTML": "<div class=\"ndt-home-final-actions\">\n            <a href=\"/phong/\">T\u00ecm ph\u00f2ng</a>\n            \n                <a class=\"ndt-home-secondary ndt-auth-open\" data-auth-mode=\"login\" href=\"/dang-nhap/\">\u0110\u0103ng nh\u1eadp</a>\n            \n        </div>",
+        "visible": true,
+        "element": {
+          "display": "flex",
+          "width": "106.016px",
+          "minHeight": "48px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 41,
+            "y": -149.046875,
+            "width": 106.015625,
+            "height": 48
+          }
+        },
+        "parent": {
+          "tag": "DIV",
+          "className": "ndt-home-final-actions",
+          "display": "flex",
+          "width": "308px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 41,
+            "y": -149.046875,
+            "width": 308,
+            "height": 48
+          }
+        }
+      },
+      {
+        "outerHTML": "<a href=\"/phong/\">\n                    T\u00ecm ph\u00f2ng\n                </a>",
+        "parentOuterHTML": "<div class=\"footer-column\">\n\n                <h4>\n                    Kh\u00e1m ph\u00e1\n                </h4>\n\n                <a href=\"/\">\n                    Trang ch\u1ee7\n                </a>\n\n                <a href=\"/phong/\">\n                    T\u00ecm ph\u00f2ng\n                </a>\n\n                <a href=\"/huong-dan-thue-phong/\">\n                    H\u01b0\u1edbng d\u1eabn thu\u00ea ph\u00f2ng\n                </a>\n\n                <a href=\"/#features\">\n                    Smart Living\n                </a>\n\n            </div>",
+        "visible": true,
+        "element": {
+          "display": "flex",
+          "width": "67.3594px",
+          "minHeight": "44px",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 16,
+            "y": 249.71875,
+            "width": 67.359375,
+            "height": 44
+          }
+        },
+        "parent": {
+          "tag": "DIV",
+          "className": "footer-column",
+          "display": "flex",
+          "width": "358px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 16,
+            "y": 161.71875,
+            "width": 358,
+            "height": 228
+          }
+        }
+      }
+    ],
+    "Ti\u1ec7n \u00edch & d\u1ecbch v\u1ee5": [
+      {
+        "outerHTML": "<span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span>",
+        "parentOuterHTML": "<a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>",
+        "visible": true,
+        "element": {
+          "display": "block",
+          "width": "118.875px",
+          "minHeight": "auto",
+          "clear": "none",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 82,
+            "y": 349,
+            "width": 118.875,
+            "height": 24
+          }
+        },
+        "parent": {
+          "tag": "A",
+          "className": "ndt-public-nav-link ndt-public-features-link",
+          "display": "flex",
+          "width": "189px",
+          "whiteSpace": "normal",
+          "rect": {
+            "x": 72,
+            "y": 341,
+            "width": 189,
+            "height": 40
+          }
+        }
+      }
+    ]
+  },
+  "sidebarRoomTextNode": {
+    "outerHTML": "<span>T\u00ecm ph\u00f2ng</span>",
+    "parentOuterHTML": "<a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>",
+    "visible": true,
+    "element": {
+      "display": "block",
+      "width": "72.1719px",
+      "minHeight": "auto",
+      "clear": "none",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 82,
+        "y": 309,
+        "width": 72.171875,
+        "height": 24
+      }
+    },
+    "parent": {
+      "tag": "A",
+      "className": "ndt-public-nav-link",
+      "display": "flex",
+      "width": "189px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 72,
+        "y": 301,
+        "width": 189,
+        "height": 40
+      }
+    }
+  },
+  "sidebarFeaturesTextNode": {
+    "outerHTML": "<span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span>",
+    "parentOuterHTML": "<a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>",
+    "visible": true,
+    "element": {
+      "display": "block",
+      "width": "118.875px",
+      "minHeight": "auto",
+      "clear": "none",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 82,
+        "y": 349,
+        "width": 118.875,
+        "height": 24
+      }
+    },
+    "parent": {
+      "tag": "A",
+      "className": "ndt-public-nav-link ndt-public-features-link",
+      "display": "flex",
+      "width": "189px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 72,
+        "y": 341,
+        "width": 189,
+        "height": 40
+      }
+    }
+  },
+  "sidebarRoomLink": {
+    "outerHTML": "<a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>",
+    "parentOuterHTML": "<div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>",
+    "visible": true,
+    "element": {
+      "display": "flex",
+      "width": "189px",
+      "minHeight": "40px",
+      "clear": "both",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 72,
+        "y": 301,
+        "width": 189,
+        "height": 40
+      }
+    },
+    "parent": {
+      "tag": "DIV",
+      "className": "ndt-public-nav-links",
+      "display": "block",
+      "width": "243px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 18,
+        "y": 301,
+        "width": 243,
+        "height": 80
+      }
+    }
+  },
+  "sidebarFeaturesLink": {
+    "outerHTML": "<a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>",
+    "parentOuterHTML": "<div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>",
+    "visible": true,
+    "element": {
+      "display": "flex",
+      "width": "189px",
+      "minHeight": "40px",
+      "clear": "both",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 72,
+        "y": 341,
+        "width": 189,
+        "height": 40
+      }
+    },
+    "parent": {
+      "tag": "DIV",
+      "className": "ndt-public-nav-links",
+      "display": "block",
+      "width": "243px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 18,
+        "y": 301,
+        "width": 243,
+        "height": 80
+      }
+    }
+  },
+  "submenuParent": {
+    "outerHTML": "<div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>",
+    "parentOuterHTML": "<details class=\"ndt-public-nav-group\" open=\"\">\n                    <summary class=\"ndt-side-link ndt-public-nav-summary\">\n                        <span class=\"ndt-side-icon\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13M2 20h20M8 9h3M8 13h3M15 9h1M15 13h1\"></path></svg></span><span class=\"ndt-side-label\">Kh\u00e1m ph\u00e1</span><svg class=\"ndt-nav-chevron\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg>\n                    </summary>\n                    <div class=\"ndt-public-nav-links\" style=\"display: block; width: 100%; box-sizing: border-box; padding-left: 54px; white-space: normal;\">\n                        <a href=\"/phong/\" class=\"ndt-public-nav-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>T\u00ecm ph\u00f2ng</span></a>\n                        <a href=\"/#features\" class=\"ndt-public-nav-link ndt-public-features-link\" style=\"display: flex; width: 100%; min-height: 40px; clear: both; float: none; box-sizing: border-box; padding: 8px 12px 8px 10px;\"><span>Ti\u1ec7n \u00edch &amp; d\u1ecbch v\u1ee5</span></a>\n                    </div>\n                </details>",
+    "visible": true,
+    "element": {
+      "display": "block",
+      "width": "243px",
+      "minHeight": "0px",
+      "clear": "none",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 18,
+        "y": 301,
+        "width": 243,
+        "height": 80
+      }
+    },
+    "parent": {
+      "tag": "DETAILS",
+      "className": "ndt-public-nav-group",
+      "display": "block",
+      "width": "243px",
+      "whiteSpace": "normal",
+      "rect": {
+        "x": 18,
+        "y": 237,
+        "width": 243,
+        "height": 144
+      }
+    }
+  },
+  "document": {
+    "clientWidth": 390,
+    "scrollWidth": 390
+  }
+}

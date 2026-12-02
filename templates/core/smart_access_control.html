@@ -1,1 +1,766 @@
-{% extends "core/base.html" %}{% load static %}{% block title %}Mô phỏng kiểm soát ra vào - NDT MOTEL{% endblock %}{% block page_title %}Kiểm soát ra vào{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}{% block content %}<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="access-simulator"><div class="ndt-f5-container ndt-f5-container--readable ndt-f5-stack"><header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Smart Room / Công cụ vận hành</p><h1 class="ndt-f5-page-header__title">Mô phỏng kiểm soát ra vào</h1><p class="ndt-f5-page-header__description">Đối chiếu hồ sơ, quyền hiệu lực và đúng phòng bằng dữ liệu đã chọn.</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'smart_room_dashboard' %}">Tổng quan</a></div></header><form class="ndt-f5-panel smart-panel smart-form" method="post">{% csrf_token %}<div class="smart-form-grid"><div class="ndt-f5-field"><label class="ndt-f5-label" for="phong">Phòng</label><select class="ndt-f5-control" id="phong" name="phong" required><option value="">Chọn phòng</option>{% for p in phong_ds %}<option value="{{ p.id }}">{{ p.co_so.ten_co_so }} — Phòng {{ p.so_phong }}</option>{% endfor %}</select></div><div class="ndt-f5-field"><label class="ndt-f5-label" for="chu_the">Loại chủ thể</label><select class="ndt-f5-control" id="chu_the" name="chu_the" required><option value="nguoi_thue">Người thuê</option><option value="nguoi_o_cung">Người ở cùng</option></select></div><div class="ndt-f5-field smart-field--wide"><label class="ndt-f5-label" for="nguoi_id">Người cần kiểm tra</label><select class="ndt-f5-control" id="nguoi_id" name="nguoi_id" required><option value="">Chọn một người</option><optgroup label="Người thuê">{% for nt in nguoi_thue_ds %}<option value="{{ nt.id }}" data-subject="nguoi_thue">{{ nt.ho_ten }}</option>{% endfor %}</optgroup><optgroup label="Người ở cùng">{% for n in nguoi_o_cung_ds %}<option value="{{ n.id }}" data-subject="nguoi_o_cung">{{ n.ho_ten }}</option>{% endfor %}</optgroup></select></div></div><div class="ndt-f5-actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit" data-busy-label="Đang kiểm tra…">Kiểm tra quyền</button></div></form>{% if ket_qua %}<section class="ndt-f5-panel smart-panel smart-result" data-state="{% if ket_qua.duoc_phep %}success{% else %}error{% endif %}" role="status"><p class="ndt-f5-breadcrumb">Kết quả mô phỏng</p><h2>{{ ket_qua.tieu_de }}</h2><p>{{ ket_qua.ly_do }}</p><dl class="smart-key-values"><div><dt>Hồ sơ Face ID</dt><dd>{% if ket_qua.face %}Hợp lệ{% else %}Chưa hợp lệ{% endif %}</dd></div><div><dt>Quyền ra vào</dt><dd>{% if ket_qua.quyen %}Đang hiệu lực{% else %}Không hợp lệ{% endif %}</dd></div><div><dt>Đúng phòng</dt><dd>{% if ket_qua.dung_phong %}Có{% else %}Không{% endif %}</dd></div><div><dt>Người</dt><dd>{{ ket_qua.nguoi.ho_ten|default:"Không xác định" }}</dd></div></dl></section>{% endif %}</div></main><script src="{% static 'js/smart_room_p6h.js' %}" defer></script>{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Kiểm tra quyền ra vào - NDT MOTEL{% endblock %}
+{% block page_title %}Kiểm tra quyền ra vào{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_access_readiness.css' %}">
+
+<style>
+/* NDT MOTEL - Kiểm tra quyền ra vào */
+.access-readiness.ac-compact {
+    --ac-primary: #087975;
+    --ac-dark: #103642;
+    --ac-muted: #607986;
+    --ac-border: #d5e3e5;
+    --ac-soft: #eaf3f4;
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--ac-dark);
+}
+
+.ac-compact *, .ac-compact *::before, .ac-compact *::after {
+    box-sizing: border-box;
+}
+
+.ac-compact .ac-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.ac-compact .ac-header {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.ac-compact .ac-title {
+    margin: 0 0 5px;
+    color: var(--ac-dark) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.ac-compact .ac-description {
+    margin: 0;
+    color: var(--ac-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Bố cục hai cột */
+.ac-compact .ac-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr);
+    align-items: start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.ac-compact .ac-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 18px;
+    border: 1px solid var(--ac-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(15,63,58,.035);
+}
+
+.ac-compact .ac-panel-title {
+    margin: 0 0 15px;
+    color: var(--ac-dark);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.ac-compact .ac-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Biểu mẫu */
+.ac-compact .ac-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+}
+
+.ac-compact .ac-field {
+    min-width: 0;
+    margin: 0;
+}
+
+.ac-compact .ac-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--ac-dark);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.ac-compact .ac-field select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ac-dark);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ac-compact .ac-field select:focus {
+    outline: 2px solid rgba(8,121,117,.15);
+    border-color: var(--ac-primary);
+}
+
+.ac-compact .ac-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 14px;
+    margin-top: 2px;
+    border: 1px solid var(--ac-primary);
+    border-radius: 8px;
+    background: var(--ac-primary);
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.ac-compact .ac-button:hover {
+    border-color: #056460;
+    background: #056460;
+}
+
+.ac-compact .ac-error {
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #efd1d4;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #b42332;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Kết quả tổng thể */
+.ac-compact .ac-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    margin: 0 0 14px;
+    border: 1px solid #cde7dd;
+    border-radius: 9px;
+    background: #eef8f3;
+}
+
+.ac-compact .ac-result.is-blocked {
+    border-color: #efd1d4;
+    background: #fff5f5;
+}
+
+.ac-compact .ac-result-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 8px;
+    background: #dcefeb;
+    color: #087454;
+}
+
+.ac-compact .ac-result.is-blocked .ac-result-icon {
+    background: #f8e0e3;
+    color: #b42332;
+}
+
+.ac-compact .ac-result-icon .ac-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.ac-compact .ac-result-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ac-compact .ac-result-title {
+    margin: 0 0 6px;
+    color: #087454 !important;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.ac-compact .ac-result.is-blocked .ac-result-title {
+    color: #b42332 !important;
+}
+
+.ac-compact .ac-result-person {
+    margin: 0 0 5px;
+    color: var(--ac-dark);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ac-compact .ac-result-meta {
+    margin: 0;
+    color: var(--ac-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Bảng đối chiếu điều kiện */
+.ac-compact .ac-table-title {
+    margin: 0 0 10px;
+    color: var(--ac-dark);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.ac-compact .ac-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    max-height: 390px;
+    overflow: auto;
+    border: 1px solid var(--ac-border);
+    border-radius: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+
+.ac-compact .ac-table {
+    display: table;
+    width: 100%;
+    min-width: 460px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: #fff;
+}
+
+.ac-compact .ac-table thead {
+    display: table-header-group;
+}
+
+.ac-compact .ac-table tbody {
+    display: table-row-group;
+}
+
+.ac-compact .ac-table tr {
+    display: table-row;
+}
+
+.ac-compact .ac-table th {
+    display: table-cell;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 11px 12px;
+    border-bottom: 1px solid #cddfe3;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+    line-height: 1.5;
+}
+
+.ac-compact .ac-table td {
+    display: table-cell;
+    padding: 11px 12px;
+    border-bottom: 1px solid #dce7e9;
+    background: #fff;
+    color: var(--ac-dark);
+    font-size: 13px;
+    line-height: 1.6;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.ac-compact .ac-table td::before {
+    display: none;
+    content: none;
+}
+
+.ac-compact .ac-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.ac-compact .ac-table tbody tr:hover td {
+    background: #f4f9f9;
+}
+
+.ac-compact .ac-condition-name {
+    display: block;
+    color: var(--ac-dark);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.ac-compact .ac-condition-reason {
+    color: var(--ac-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Trạng thái dạng chấm màu */
+.ac-compact .ac-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ac-muted);
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.ac-compact .ac-dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ac-compact .ac-dot--success {
+    color: #087454;
+}
+
+.ac-compact .ac-dot--danger {
+    color: #b42332;
+}
+
+.ac-compact .ac-link {
+    display: block;
+    width: fit-content;
+    margin-top: 5px;
+    color: var(--ac-primary);
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.ac-compact .ac-link:hover {
+    text-decoration: underline;
+}
+
+/* Lưu ý nghiệp vụ */
+.ac-compact .ac-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 11px 0 0;
+    margin: 0;
+    color: var(--ac-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ac-compact .ac-note .ac-icon {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+}
+
+/* Chưa có kết quả */
+.ac-compact .ac-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 245px;
+    padding: 22px;
+    border: 1px dashed var(--ac-border);
+    border-radius: 9px;
+    background: #f8fbfb;
+    text-align: center;
+}
+
+.ac-compact .ac-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 13px;
+    border-radius: 11px;
+    background: #e5f2ef;
+    color: var(--ac-primary);
+}
+
+.ac-compact .ac-empty-icon .ac-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.ac-compact .ac-empty h3 {
+    margin: 0 0 7px;
+    color: var(--ac-dark);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ac-compact .ac-empty p {
+    max-width: 310px;
+    margin: 0;
+    color: var(--ac-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ac-compact a:focus-visible,
+.ac-compact button:focus-visible,
+.ac-compact .ac-table-wrap:focus-visible {
+    outline: 2px solid var(--ac-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+    .ac-compact .ac-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .access-readiness.ac-compact { padding: 12px; }
+    .ac-compact .ac-title { font-size: 24px; }
+    .ac-compact .ac-panel { padding: 13px; }
+    .ac-compact .ac-empty { min-height: 180px; }
+    .ac-compact .ac-result-title { font-size: 15px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management access-readiness ac-compact">
+
+    <div class="ndt-f5-container ndt-f5-container--full ac-container">
+
+        <!-- Tiêu đề -->
+        <header class="ac-header">
+            <h1 class="ac-title">Kiểm tra quyền ra vào</h1>
+            <p class="ac-description">
+                Đối chiếu Face ID, quyền ra vào và điều kiện sử dụng phòng.
+            </p>
+        </header>
+
+        <div class="ac-layout">
+
+            <!-- CỘT TRÁI: THÔNG TIN KIỂM TRA -->
+            <section class="ac-panel" aria-labelledby="lookup-title">
+
+                <h2 class="ac-panel-title" id="lookup-title">
+                    Thông tin kiểm tra
+                </h2>
+
+                <form class="ac-form" method="post">
+                    {% csrf_token %}
+
+                    <div class="ac-field">
+                        <label for="phong">Phòng</label>
+
+                        <select id="phong" name="phong" required>
+                            <option value="">Chọn phòng</option>
+
+                            {% for p in phong_ds %}
+                                <option value="{{ p.id }}"
+                                    {% if selected.phong == p.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ p.co_so.ten_co_so }} — Phòng {{ p.so_phong }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="ac-field">
+                        <label for="chu_the">Vai trò</label>
+
+                        <select id="chu_the" name="chu_the" required>
+                            <option value="nguoi_thue"
+                                {% if selected.chu_the == "nguoi_thue" %}selected{% endif %}>
+                                Người thuê chính
+                            </option>
+
+                            <option value="nguoi_o_cung"
+                                {% if selected.chu_the == "nguoi_o_cung" %}selected{% endif %}>
+                                Người ở cùng
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="ac-field">
+                        <label for="nguoi_id">Người cần kiểm tra</label>
+
+                        <select id="nguoi_id" name="nguoi_id" required>
+
+                            <option value="">Chọn một người</option>
+
+                            <optgroup label="Người thuê chính" data-role="nguoi_thue">
+
+                                {% for n in nguoi_thue_ds %}
+                                    <option value="{{ n.id }}"
+                                        {% if selected.chu_the == "nguoi_thue" and selected.nguoi_id == n.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ n.ho_ten }}
+                                    </option>
+                                {% endfor %}
+
+                            </optgroup>
+
+                            <optgroup label="Người ở cùng" data-role="nguoi_o_cung">
+
+                                {% for n in nguoi_o_cung_ds %}
+                                    <option value="{{ n.id }}"
+                                        {% if selected.chu_the == "nguoi_o_cung" and selected.nguoi_id == n.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ n.ho_ten }} —
+                                        {{ n.hop_dong.dat_phong.phong.co_so.ten_co_so }}
+                                        · Phòng {{ n.hop_dong.dat_phong.phong.so_phong }}
+                                    </option>
+                                {% endfor %}
+
+                            </optgroup>
+
+                        </select>
+                    </div>
+
+                    {% if error %}
+                        <p class="ac-error" role="alert">{{ error }}</p>
+                    {% endif %}
+
+                    <button class="ac-button" type="submit">
+                        <svg class="ac-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5"/>
+                            <path d="m16 16 5 5"/>
+                        </svg>
+                        Kiểm tra điều kiện
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- CỘT PHẢI: KẾT QUẢ -->
+            <section class="ac-panel" aria-labelledby="readiness-title">
+
+                <h2 class="ac-panel-title" id="readiness-title">
+                    Kết quả kiểm tra
+                </h2>
+
+                {% if ket_qua %}
+
+                    <!-- Kết quả tổng thể -->
+                    <div class="ac-result {% if not ket_qua.ready %}is-blocked{% endif %}"
+                         role="status">
+
+                        <span class="ac-result-icon" aria-hidden="true">
+                            <svg class="ac-icon" viewBox="0 0 24 24">
+
+                                {% if ket_qua.ready %}
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="m8 12 3 3 5-6"/>
+                                {% else %}
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="m9 9 6 6m0-6-6 6"/>
+                                {% endif %}
+
+                            </svg>
+                        </span>
+
+                        <div class="ac-result-info">
+
+                            <h3 class="ac-result-title">
+
+                                {% if ket_qua.ready %}
+                                    Đủ điều kiện sử dụng Face ID
+                                {% else %}
+                                    Chưa đủ điều kiện sử dụng Face ID
+                                {% endif %}
+
+                            </h3>
+
+                            <p class="ac-result-person">
+                                {{ ket_qua.nguoi.ho_ten }}
+                                ·
+                                {% if ket_qua.role == "nguoi_thue" %}
+                                    Người thuê chính
+                                {% else %}
+                                    Người ở cùng
+                                {% endif %}
+                            </p>
+
+                            <p class="ac-result-meta">
+                                Phòng {{ ket_qua.phong.so_phong }}
+                                · {{ ket_qua.phong.co_so.ten_co_so }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Bảng điều kiện -->
+                    <h3 class="ac-table-title">Chi tiết điều kiện</h3>
+
+                    <div class="ac-table-wrap"
+                         tabindex="0"
+                         role="region"
+                         aria-label="Bảng đối chiếu điều kiện ra vào">
+
+                        <table class="ac-table">
+
+                            <colgroup>
+                                <col style="width:29%">
+                                <col style="width:24%">
+                                <col style="width:47%">
+                            </colgroup>
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Điều kiện</th>
+                                    <th scope="col">Trạng thái</th>
+                                    <th scope="col">Kết quả đối chiếu</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in ket_qua.conditions %}
+                                    <tr>
+
+                                        <td>
+                                            <strong class="ac-condition-name">
+                                                {{ item.title }}
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            {% if item.ok %}
+                                                <span class="ac-dot ac-dot--success">
+                                                    Đã đáp ứng
+                                                </span>
+                                            {% else %}
+                                                <span class="ac-dot ac-dot--danger">
+                                                    Chưa đáp ứng
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+
+                                            <span class="ac-condition-reason">
+                                                {{ item.reason }}
+                                            </span>
+
+                                            {% if item.object and item.kind == "face" %}
+
+                                                <a class="ac-link"
+                                                   href="{% url 'chi_tiet_face_profile' item.object.id %}">
+                                                    Xem hồ sơ Face ID →
+                                                </a>
+
+                                            {% elif item.object and item.kind == "permission" %}
+
+                                                <a class="ac-link"
+                                                   href="{% url 'chi_tiet_quyen_ra_vao' item.object.id %}">
+                                                    Xem quyền ra vào →
+                                                </a>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Lưu ý quan trọng -->
+                    <p class="ac-note">
+                        <svg class="ac-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 11v5M12 8h.01"/>
+                        </svg>
+
+                        <span>
+                            Kết quả phản ánh điều kiện hiện tại.
+                            Quyết định cho phép ra vào thực tế được xác định
+                            tại điểm kiểm soát khi nhận diện khuôn mặt.
+                        </span>
+                    </p>
+
+                {% else %}
+
+                    <!-- Chưa thực hiện kiểm tra -->
+                    <div class="ac-empty">
+
+                        <span class="ac-empty-icon" aria-hidden="true">
+                            <svg class="ac-icon" viewBox="0 0 24 24">
+                                <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </span>
+
+                        <h3>Chưa có kết quả kiểm tra</h3>
+
+                        <p>
+                            Chọn phòng và người cần kiểm tra để xem
+                            các điều kiện sử dụng Face ID.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script src="{% static 'js/admin_access_readiness.js' %}" defer></script>
+{% endblock %}

@@ -3,7 +3,7 @@
 body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools {
     position: relative;
     z-index: 5;
-    width: min(82%, 1120px);
+    width: min(90%, 1220px);
     margin: clamp(-104px, -7vw, -72px) auto 0;
     overflow: hidden;
     border: 1px solid rgba(15, 88, 101, .13);
@@ -132,9 +132,14 @@ body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-intro > p:last-child {
 
 body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(160px, .65fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     align-items: end;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search .ndt-home-tools-primary {
+    grid-column: 1 / -1;
+    justify-self: start;
 }
 
 body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field label {
@@ -150,7 +155,8 @@ body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field label span {
     font-weight: 600;
 }
 
-body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field input {
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field input,
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field select {
     width: 100%;
     min-width: 0;
     height: 48px;
@@ -161,6 +167,46 @@ body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field input {
     color: #173b43;
     font: inherit;
     font-size: 14px;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-field small {
+    display: block;
+    margin-top: 5px;
+    color: #71878b;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-presets button {
+    min-height: 28px;
+    padding: 4px 7px;
+    border: 1px solid #b7cdd1;
+    border-radius: 999px;
+    background: #fff;
+    color: #36555c;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-presets button:hover,
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-presets button[aria-pressed="true"] {
+    border-color: #087f91;
+    background: #e7f4f2;
+    color: #056a79;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-presets button:focus-visible {
+    outline: 3px solid #ffc83d;
+    outline-offset: 2px;
 }
 
 body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-primary,
@@ -388,8 +434,238 @@ body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-linkgrid span {
 
     body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-actions,
     body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-actions a,
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search .ndt-home-tools-primary,
     body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-summary > .ndt-home-tools-primary {
         width: 100%;
+    }
+}
+
+/* HOME-UI-02: compact account utility panel replacing the public search bar. */
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools.ndt-home-tools--utility {
+    width: calc(100% - 72px);
+    max-width: 1320px;
+    margin-top: -88px;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 24px 64px rgba(10, 48, 56, .18);
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: #ffffff;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs button {
+    min-height: 70px;
+    padding: 14px 20px;
+    border-top: 0;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs button:nth-child(3) {
+    border-right: 0;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-body {
+    min-height: 0;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-panel {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    padding: 24px clamp(24px, 3vw, 40px);
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-panel[hidden] {
+    display: none;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px clamp(32px, 5vw, 72px);
+    align-items: end;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-item {
+    display: flex;
+    min-width: 0;
+    min-height: 92px;
+    padding: 0 0 16px;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-bottom: 1px solid #d9e4e6;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-item > span {
+    margin-bottom: 7px;
+    color: #678087;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-item > strong {
+    color: #173d45;
+    font-size: clamp(18px, 1.6vw, 23px);
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-item > small {
+    margin-top: 6px;
+    color: #6c8186;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-action {
+    grid-column: 1 / -1;
+    justify-self: end;
+    min-height: 42px;
+    padding: 9px 17px;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    align-items: end;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-field,
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-note {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-field > span,
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-note > span {
+    margin-bottom: 8px;
+    color: #647d83;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-field > span small {
+    font-size: inherit;
+    font-weight: 500;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-field input,
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-field select {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #b9cbd0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #173d45;
+    font: inherit;
+    font-size: 14px;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-note > strong {
+    color: #173d45;
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-note {
+    justify-content: flex-start;
+    padding: 11px 14px;
+    border: 1px solid #d7e3e5;
+    border-radius: 9px;
+    background: #f8fbfb;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-note > small {
+    margin-top: 5px;
+    color: #6d8287;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-submit {
+    grid-column: 1 / -1;
+    justify-self: end;
+    min-width: 172px;
+    min-height: 48px;
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools.ndt-home-tools--utility {
+        width: calc(100% - 24px);
+        margin-top: 16px;
+        border-radius: 20px;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs button,
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs button:nth-child(3),
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs button:last-child {
+        grid-column: auto;
+        min-height: 72px;
+        padding: 10px 6px;
+        border-top: 0;
+        border-right: 1px solid #dbe5e7;
+        font-size: 11px;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-tabs button:last-child {
+        border-right: 0;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools--utility .ndt-home-tools-panel {
+        padding: 20px 16px;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-item {
+        min-height: 0;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-action {
+        width: 100%;
+        justify-self: stretch;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-form {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-action-submit {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-self: stretch;
     }
 }
 
@@ -397,5 +673,53 @@ body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-linkgrid span {
     body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools * {
         scroll-behavior: auto;
         transition: none;
+    }
+}
+
+/* Public room search: the task, not explanatory copy, owns the panel width. */
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools {
+    width: min(94%, 1340px);
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search {
+    display: grid;
+    grid-template-columns: minmax(250px, 2fr) minmax(150px, 1.1fr) minmax(155px, 1.1fr) minmax(165px, 1.1fr) minmax(184px, auto);
+    gap: 14px;
+    align-items: end;
+    padding: clamp(22px, 2.5vw, 34px) clamp(22px, 3.5vw, 48px);
+}
+
+body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search .ndt-home-tools-primary {
+    grid-column: auto;
+    min-height: 48px;
+    white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search {
+        grid-template-columns: minmax(230px, 1.4fr) minmax(170px, 1fr) minmax(170px, 1fr) minmax(170px, 1fr);
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search .ndt-home-tools-primary {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}
+
+@media (max-width: 900px) {
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 24px;
+    }
+}
+
+@media (max-width: 520px) {
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search {
+        grid-template-columns: 1fr;
+        padding: 22px 18px;
+    }
+
+    body.ndt-premium-ui:has(.ndt-home) .ndt-home-tools-search .ndt-home-tools-primary {
+        width: 100%;
     }
 }

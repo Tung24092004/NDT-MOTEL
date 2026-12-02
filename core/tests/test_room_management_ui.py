@@ -134,6 +134,7 @@ class RoomManagementUITests(BusinessFixture):
         create_response = self.client.post(reverse("tao_phong"), payload)
         self.assertRedirects(create_response, reverse("quan_ly_phong"))
         created = Phong.objects.get(so_phong="P6A-NEW")
+        self.assertEqual(created.che_do_dien, "mo_phong_demo")
 
         payload.update({"so_phong": "P6A-UPDATED", "gia_thue": "3300000"})
         edit_response = self.client.post(reverse("sua_phong", args=[created.pk]), payload)
@@ -141,6 +142,37 @@ class RoomManagementUITests(BusinessFixture):
         created.refresh_from_db()
         self.assertEqual(created.so_phong, "P6A-UPDATED")
         self.assertEqual(created.gia_thue, Decimal("3300000"))
+        self.assertEqual(created.che_do_dien, "mo_phong_demo")
+
+        payload.update({
+            "che_do_dien": "phi_co_dinh",
+            "phi_dien_co_dinh": "120000",
+        })
+        self.client.post(reverse("sua_phong", args=[created.pk]), payload)
+        created.refresh_from_db()
+        self.assertEqual(created.che_do_dien, "phi_co_dinh")
+
+        payload.pop("che_do_dien")
+        self.client.post(reverse("sua_phong", args=[created.pk]), payload)
+        created.refresh_from_db()
+        self.assertEqual(created.che_do_dien, "phi_co_dinh")
+
+    def test_invalid_electricity_mode_is_rejected(self):
+        payload = {
+            "co_so": str(self.facility.pk),
+            "so_phong": "P6A-BAD-ELECTRIC",
+            "tang": "2",
+            "loai_phong": "phong_tieu_chuan",
+            "dien_tich": "20",
+            "so_nguoi_toi_da": "2",
+            "gia_thue": "3000000",
+            "che_do_dien": "khong_hop_le",
+            "trang_thai": "trong",
+        }
+        response = self.client.post(reverse("tao_phong"), payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Chế độ điện không hợp lệ.")
+        self.assertFalse(Phong.objects.filter(so_phong="P6A-BAD-ELECTRIC").exists())
 
     def test_delete_remains_post_only_and_uses_existing_endpoint(self):
         get_response = self.client.get(reverse("xoa_phong", args=[self.room.pk]))

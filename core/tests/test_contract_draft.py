@@ -12,6 +12,11 @@ class ContractDraftTests(Phase5BookingFixture):
         payment.trang_thai = "da_xac_nhan"
         payment.so_tien_thuc_nhan = payment.so_tien
         payment.thoi_diem_admin_xac_nhan = timezone.now()
+        payment.nguon_xac_nhan = "admin_manual"
+        payment.thoi_diem_xac_nhan = payment.thoi_diem_admin_xac_nhan
+        payment.thoi_diem_thuc_nhan = payment.thoi_diem_admin_xac_nhan
+        payment.ma_giao_dich_ngan_hang_xac_nhan = f"DRAFT-TEST-{payment.pk}"
+        payment.ma_giao_dich_ngan_hang_xac_nhan_chuan = f"DRAFT-TEST-{payment.pk}"
         payment.nguoi_xac_nhan = self.admin
         payment.save()
         return booking, payment
@@ -41,7 +46,11 @@ class ContractDraftTests(Phase5BookingFixture):
         self.assertNotContains(
             self.client.get(reverse("chi_tiet_dat_phong", args=[booking.pk])), "Tạo hợp đồng"
         )
-        self.assertEqual(self.client.get(reverse("tao_hop_dong", args=[booking.pk])).status_code, 405)
+        before = (HopDong.objects.count(), HoaDon.objects.count(), QuyenRaVao.objects.count(), BanChupHopDong.objects.count())
+        response = self.client.get(reverse("tao_hop_dong", args=[booking.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual((HopDong.objects.count(), HoaDon.objects.count(), QuyenRaVao.objects.count(), BanChupHopDong.objects.count()), before)
+        self.assertFalse(HopDong.objects.filter(dat_phong=booking).exists())
         self.client.post(reverse("tao_hop_dong", args=[booking.pk]))
         self.assertFalse(HopDong.objects.filter(dat_phong=booking).exists())
 

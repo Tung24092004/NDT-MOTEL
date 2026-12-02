@@ -1,5 +1,1144 @@
-{% extends "core/base.html" %}{% load static %}{% block title %}Hồ sơ Face ID - NDT MOTEL{% endblock %}{% block page_title %}Hồ sơ Face ID{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}{% block content %}<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="face-list"><div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-<header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Smart Room / Nhận diện</p><h1 class="ndt-f5-page-header__title">Hồ sơ Face ID</h1><p class="ndt-f5-page-header__description">Quản lý dữ liệu nhận diện và mức sẵn sàng của từng chủ thể.</p></div><div class="ndt-f5-page-header__actions ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'trang_xac_thuc_face_id' %}">Terminal</a><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_face_profile' %}">Tạo hồ sơ</a></div></header>
-<form class="ndt-f5-filter smart-filter" method="get"><div class="ndt-f5-field"><label class="ndt-f5-label" for="trang_thai">Trạng thái hồ sơ</label><select class="ndt-f5-control" id="trang_thai" name="trang_thai"><option value="">Tất cả trạng thái</option><option value="chua_co_anh" {% if trang_thai_filter == 'chua_co_anh' %}selected{% endif %}>Chưa có ảnh</option><option value="co_anh" {% if trang_thai_filter == 'co_anh' %}selected{% endif %}>Đã có ảnh</option><option value="da_xac_thuc" {% if trang_thai_filter == 'da_xac_thuc' %}selected{% endif %}>Đã xác thực</option><option value="bi_vo_hieu" {% if trang_thai_filter == 'bi_vo_hieu' %}selected{% endif %}>Bị vô hiệu</option></select></div><div class="smart-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lọc</button><a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quan_ly_face_profile' %}">Đặt lại</a></div></form>
-{% if ds %}<div class="ndt-f5-table-wrap"><table class="ndt-f5-table"><thead><tr><th>Hồ sơ</th><th>Chủ sở hữu</th><th>Phòng</th><th>Trạng thái</th><th>Đồng ý</th><th>Cập nhật</th><th>Thao tác</th></tr></thead><tbody>{% for fp in ds %}<tr><td data-label="Hồ sơ"><div class="smart-person">{% if fp.anh_dai_dien %}<img class="smart-avatar" src="{% url 'face_profile_image' fp.id %}" alt="Ảnh hồ sơ">{% else %}<span class="smart-avatar">ID</span>{% endif %}<div><strong>FaceProfile #{{ fp.id }}</strong><span class="smart-table-note">{{ fp.get_loai_chu_the_display }}</span></div></div></td><td data-label="Chủ sở hữu"><strong>{% if fp.nguoi_thue %}{{ fp.nguoi_thue.ho_ten }}{% elif fp.nguoi_o_cung %}{{ fp.nguoi_o_cung.ho_ten }}{% else %}Chưa xác định{% endif %}</strong></td><td data-label="Phòng">{% if fp.nguoi_o_cung and fp.nguoi_o_cung.hop_dong.dat_phong.phong %}Phòng {{ fp.nguoi_o_cung.hop_dong.dat_phong.phong.so_phong }}{% else %}Xem chi tiết{% endif %}</td><td data-label="Trạng thái"><span class="ndt-f5-badge {% if fp.trang_thai == 'da_xac_thuc' %}ndt-f5-badge--success{% elif fp.trang_thai == 'bi_vo_hieu' %}ndt-f5-badge--danger{% else %}ndt-f5-badge--pending{% endif %}">{{ fp.get_trang_thai_display }}</span></td><td data-label="Đồng ý">{% if fp.dong_y_du_lieu_khuon_mat %}Đã đồng ý{% else %}Chưa có{% endif %}</td><td data-label="Cập nhật">{{ fp.ngay_tao|date:"d/m/Y H:i" }}</td><td data-label="Thao tác"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_face_profile' fp.id %}">Chi tiết</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="ndt-f5-empty"><div class="ndt-f5-empty__icon">ID</div><h2 class="ndt-f5-empty__title">Chưa có hồ sơ nhận diện</h2><p class="ndt-f5-empty__description">Tạo hồ sơ để bắt đầu đăng ký Face ID.</p><div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_face_profile' %}">Tạo hồ sơ</a></div></div>{% endif %}
-</div></main>{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Hồ sơ Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Hồ sơ Face ID{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_face_id_management.css' %}">
+
+<style>
+/* =========================================
+   NDT MOTEL - QUẢN LÝ HỒ SƠ FACE ID
+   ========================================= */
+
+.admin-face-id-management.face-compact[data-smart-screen="face-list"] {
+    --fc-primary: #087975;
+    --fc-dark: #103642;
+    --fc-muted: #607986;
+    --fc-border: #d5e3e5;
+    --fc-soft: #eaf3f4;
+
+    padding: 12px 18px;
+    min-height: 0;
+    color: var(--fc-dark);
+    background: transparent !important;
+}
+
+.face-compact *,
+.face-compact *::before,
+.face-compact *::after {
+    box-sizing: border-box;
+}
+
+.face-compact[data-smart-screen="face-list"] .fc-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+/* TIÊU ĐỀ */
+
+.face-compact .fc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+
+.face-compact .fc-title {
+    margin: 0 0 5px;
+    color: var(--fc-dark) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.face-compact .fc-description {
+    margin: 0;
+    color: var(--fc-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.face-compact .fc-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* NÚT THAO TÁC */
+
+.face-compact .fc-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 8px 13px;
+    margin: 0;
+    border: 1px solid var(--fc-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--fc-primary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.face-compact .fc-button:hover {
+    background: var(--fc-soft);
+    border-color: #aacbd0;
+}
+
+.face-compact .fc-button--primary {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #fff;
+}
+
+.face-compact .fc-button--primary:hover {
+    background: #056460;
+    border-color: #056460;
+    color: #fff;
+}
+
+/* KHUNG DANH SÁCH */
+
+.face-compact .fc-panel {
+    min-width: 0;
+    padding: 18px 20px;
+    margin: 0;
+    border: 1px solid var(--fc-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15,63,58,.04);
+}
+
+.face-compact .fc-list-title {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--fc-dark);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.face-compact .fc-list-description {
+    display: block;
+    color: var(--fc-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* BỘ LỌC ĐÓNG MỞ */
+
+.face-compact .fc-filter {
+    padding: 0;
+    margin: 0 0 15px;
+}
+
+.face-compact .fc-filter > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.face-compact .fc-filter > summary::-webkit-details-marker {
+    display: none;
+}
+
+.face-compact .fc-filter > summary::marker {
+    content: "";
+}
+
+.face-compact .fc-summary-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.face-compact .fc-count {
+    color: var(--fc-muted);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.face-compact .fc-count strong {
+    color: var(--fc-primary);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.face-compact .fc-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform .18s ease;
+}
+
+.face-compact .fc-filter[open] .fc-chevron {
+    transform: rotate(180deg);
+}
+
+.face-compact .fc-filter[open] summary .fc-button {
+    background: var(--fc-soft);
+    border-color: #b7d0d5;
+}
+
+.face-compact .fc-filter-box {
+    padding: 13px;
+    margin-top: 14px;
+    border: 1px solid var(--fc-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+
+.face-compact .fc-filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.face-compact .fc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+}
+
+.face-compact .fc-field label {
+    color: var(--fc-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.face-compact .fc-field .ndt-f5-control {
+    width: 100%;
+    min-height: 39px;
+    min-width: 0;
+    padding: 8px 11px;
+    margin: 0;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--fc-dark);
+    font-size: 14px;
+}
+
+.face-compact .fc-filter-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* =========================================
+   BẢNG HỒ SƠ THEO MẪU DASHBOARD
+   ========================================= */
+
+.face-compact[data-smart-screen="face-list"] .fc-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: clamp(240px, calc(100dvh - 330px), 570px);
+    padding: 0;
+    margin: 0;
+    overflow: auto;
+    border: 1px solid var(--fc-border);
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: none;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+
+.face-compact[data-smart-screen="face-list"] .fc-table {
+    display: table;
+    width: 100%;
+    min-width: 850px;
+    padding: 0;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: #fff;
+}
+
+.face-compact .fc-table thead {
+    display: table-header-group;
+}
+
+.face-compact .fc-table tbody {
+    display: table-row-group;
+}
+
+.face-compact .fc-table tr {
+    display: table-row;
+}
+
+/* TIÊU ĐỀ BẢNG */
+
+.face-compact[data-smart-screen="face-list"] .fc-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: table-cell;
+    padding: 13px 12px;
+    border: 0;
+    border-bottom: 1px solid #cddfe3;
+    background: #eaf3f4 !important;
+    color: #224e59 !important;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .35px;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: normal;
+    vertical-align: middle;
+}
+
+/* DỮ LIỆU BẢNG */
+
+.face-compact[data-smart-screen="face-list"] .fc-table tbody td {
+    display: table-cell;
+    padding: 11px 12px;
+    border: 0;
+    border-bottom: 1px solid #dce7e9;
+    background: transparent;
+    color: var(--fc-dark);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.face-compact[data-smart-screen="face-list"] .fc-table tbody tr {
+    background: #fff;
+}
+
+.face-compact[data-smart-screen="face-list"] .fc-table tbody tr:hover,
+.face-compact[data-smart-screen="face-list"] .fc-table tbody tr:focus-within {
+    background: #f1f8f8;
+}
+
+.face-compact .fc-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.face-compact .fc-table td::before {
+    display: none;
+    content: none;
+}
+
+/* THÔNG TIN NGƯỜI DÙNG */
+
+.face-compact .fc-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.face-compact .fc-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 1px solid #d5e3e5;
+    border-radius: 9px;
+    object-fit: cover;
+    object-position: center;
+    background: #e5f2ef;
+    color: var(--fc-primary);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.face-compact .fc-person-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.face-compact .fc-name {
+    display: block;
+    margin: 0;
+    color: var(--fc-dark);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.face-compact .fc-meta {
+    display: block;
+    margin-top: 4px;
+    color: #6a8490;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.face-compact .fc-muted {
+    color: var(--fc-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.face-compact .fc-date {
+    display: block;
+    color: var(--fc-dark);
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+/* TRẠNG THÁI */
+
+.face-compact .fc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--fc-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.face-compact .fc-status::before {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.face-compact .fc-status--success {
+    color: #087454;
+}
+
+.face-compact .fc-status--warning {
+    color: #a66b0a;
+}
+
+.face-compact .fc-status--danger {
+    color: #b42332;
+}
+
+.face-compact .fc-status--info {
+    color: #236b91;
+}
+
+.face-compact .fc-status--neutral {
+    color: #607986;
+}
+
+/* THAO TÁC CHI TIẾT */
+
+.face-compact .fc-detail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fc-primary);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.face-compact .fc-detail-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.face-compact .fc-detail-link .fc-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* KHÔNG CÓ DỮ LIỆU */
+
+.face-compact .fc-empty {
+    padding: 28px 16px;
+    margin: 0;
+    border: 1px dashed var(--fc-border);
+    border-radius: 10px;
+    background: #f8fbfb;
+    text-align: center;
+}
+
+.face-compact .fc-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    border-radius: 10px;
+    background: #e5f2ef;
+    color: var(--fc-primary);
+}
+
+.face-compact .fc-empty-icon .fc-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.face-compact .fc-empty h2 {
+    margin: 0 0 7px;
+    color: var(--fc-dark);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.face-compact .fc-empty p {
+    margin: 0 0 13px;
+    color: var(--fc-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* FOCUS */
+
+.face-compact a:focus-visible,
+.face-compact button:focus-visible,
+.face-compact summary:focus-visible,
+.face-compact .fc-table-wrap:focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .face-compact .fc-filter-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .face-compact .fc-filter-actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-face-id-management.face-compact[data-smart-screen="face-list"] {
+        padding: 12px;
+    }
+
+    .face-compact .fc-title {
+        font-size: 24px;
+    }
+
+    .face-compact .fc-panel {
+        padding: 13px;
+    }
+
+    .face-compact .fc-summary-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .face-compact .fc-table-wrap {
+        max-height: 55vh;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management admin-face-id-management face-compact"
+      data-smart-screen="face-list">
+
+    <div class="ndt-f5-container ndt-f5-container--full fc-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="fc-header">
+
+            <div>
+
+                <h1 class="fc-title">
+                    Hồ sơ Face ID
+                </h1>
+
+                <p class="fc-description">
+                    Quản lý hồ sơ nhận diện của người thuê và người ở cùng.
+                </p>
+
+            </div>
+
+            <a class="fc-button"
+               href="{% url 'trang_xac_thuc_face_id' %}">
+
+                <svg class="fc-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3
+                             M16 3h3a2 2 0 0 1 2 2v3
+                             M3 16v3a2 2 0 0 0 2 2h3
+                             M21 16v3a2 2 0 0 1-2 2h-3
+                             M9 10h.01M15 10h.01
+                             M9 15a5 5 0 0 0 6 0"/>
+
+                </svg>
+
+                Xác thực Face ID
+
+            </a>
+
+        </header>
+
+        <!-- DANH SÁCH HỒ SƠ -->
+
+        <section class="fc-panel"
+                 aria-labelledby="face-list-title">
+
+            <!-- BỘ LỌC ĐÓNG MỞ -->
+
+            <details class="fc-filter"
+                     {% if trang_thai_filter %}open{% endif %}>
+
+                <summary>
+
+                    <span>
+
+                        <span class="fc-list-title"
+                              id="face-list-title">
+
+                            Danh sách hồ sơ
+
+                        </span>
+
+                        <span class="fc-list-description">
+                            Kiểm tra trạng thái xác thực và đồng ý dữ liệu sinh trắc học.
+                        </span>
+
+                    </span>
+
+                    <span class="fc-summary-right">
+
+                        <span class="fc-count">
+
+                            <strong>{{ ds|length }}</strong> hồ sơ
+
+                        </span>
+
+                        <span class="fc-button">
+
+                            <svg class="fc-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M4 7h16M4 12h16M4 17h16"/>
+                                <circle cx="8" cy="7" r="2" fill="white"/>
+                                <circle cx="16" cy="12" r="2" fill="white"/>
+                                <circle cx="10" cy="17" r="2" fill="white"/>
+
+                            </svg>
+
+                            {% if trang_thai_filter %}
+
+                                Bộ lọc đang áp dụng
+
+                            {% else %}
+
+                                Bộ lọc trạng thái
+
+                            {% endif %}
+
+                            <svg class="fc-icon fc-chevron"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="m6 9 6 6 6-6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+                <!-- FORM LỌC -->
+
+                <div class="fc-filter-box">
+
+                    <form class="fc-filter-form"
+                          method="get"
+                          aria-label="Bộ lọc hồ sơ Face ID">
+
+                        <div class="ndt-f5-field fc-field">
+
+                            <label for="trang_thai">
+
+                                Trạng thái Face ID
+
+                            </label>
+
+                            <select class="ndt-f5-control"
+                                    id="trang_thai"
+                                    name="trang_thai">
+
+                                <option value="">
+
+                                    Tất cả trạng thái
+
+                                </option>
+
+                                <option value="chua_co_anh"
+                                    {% if trang_thai_filter == 'chua_co_anh' %}selected{% endif %}>
+
+                                    Chưa có ảnh
+
+                                </option>
+
+                                <option value="co_anh"
+                                    {% if trang_thai_filter == 'co_anh' %}selected{% endif %}>
+
+                                    Đã có ảnh
+
+                                </option>
+
+                                <option value="da_xac_thuc"
+                                    {% if trang_thai_filter == 'da_xac_thuc' %}selected{% endif %}>
+
+                                    Đã xác thực
+
+                                </option>
+
+                                <option value="bi_vo_hieu"
+                                    {% if trang_thai_filter == 'bi_vo_hieu' %}selected{% endif %}>
+
+                                    Bị vô hiệu
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="fc-filter-actions">
+
+                            <a class="fc-button"
+                               href="{% url 'quan_ly_face_profile' %}">
+
+                                Xóa bộ lọc
+
+                            </a>
+
+                            <button class="fc-button fc-button--primary"
+                                    type="submit">
+
+                                Áp dụng
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- BẢNG HỒ SƠ -->
+
+            {% if ds %}
+
+                <div class="ndt-f5-table-wrap fc-table-wrap"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Danh sách hồ sơ Face ID">
+
+                    <table class="ndt-f5-table fc-table">
+
+                        <colgroup>
+
+                            <col style="width:27%">
+                            <col style="width:20%">
+                            <col style="width:16%">
+                            <col style="width:17%">
+                            <col style="width:12%">
+                            <col style="width:8%">
+
+                        </colgroup>
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">Người dùng</th>
+
+                                <th scope="col">Phòng hiện tại</th>
+
+                                <th scope="col">Trạng thái Face ID</th>
+
+                                <th scope="col">Đồng ý dữ liệu</th>
+
+                                <th scope="col">Cập nhật</th>
+
+                                <th scope="col">Thao tác</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for fp in ds %}
+
+                                <tr>
+
+                                    <!-- NGƯỜI DÙNG -->
+
+                                    <td data-label="Người dùng">
+
+                                        <div class="fc-person">
+
+                                            {% if fp.anh_dai_dien %}
+
+                                                <img class="fc-avatar"
+                                                     src="{% url 'face_profile_image' fp.id %}"
+                                                     alt="Ảnh hồ sơ Face ID"
+                                                     loading="lazy"
+                                                     width="42"
+                                                     height="42">
+
+                                            {% else %}
+
+                                                <span class="fc-avatar"
+                                                      aria-hidden="true">
+
+                                                    <svg class="fc-icon"
+                                                         viewBox="0 0 24 24">
+
+                                                        <circle cx="12"
+                                                                cy="8"
+                                                                r="4"/>
+
+                                                        <path d="M4 21a8 8 0 0 1 16 0"/>
+
+                                                    </svg>
+
+                                                </span>
+
+                                            {% endif %}
+
+                                            <div class="fc-person-info">
+
+                                                <strong class="fc-name">
+
+                                                    {{ fp.list_subject_name }}
+
+                                                </strong>
+
+                                                <span class="fc-meta">
+
+                                                    {{ fp.get_loai_chu_the_display }}
+                                                    · #{{ fp.id }}
+
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <!-- PHÒNG HIỆN TẠI -->
+
+                                    <td data-label="Phòng hiện tại">
+
+                                        {% if fp.list_room %}
+
+                                            <strong class="fc-name">
+
+                                                Phòng {{ fp.list_room.so_phong }}
+
+                                            </strong>
+
+                                            <span class="fc-meta">
+
+                                                {{ fp.list_room.co_so.ten_co_so }}
+
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="fc-muted">
+
+                                                Chưa có phòng hiện tại
+
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <!-- TRẠNG THÁI FACE ID -->
+
+                                    <td data-label="Trạng thái Face ID">
+
+                                        {% if fp.trang_thai == 'da_xac_thuc' %}
+
+                                            <span class="fc-status fc-status--success">
+
+                                                Đã xác thực
+
+                                            </span>
+
+                                        {% elif fp.trang_thai == 'bi_vo_hieu' %}
+
+                                            <span class="fc-status fc-status--danger">
+
+                                                Bị vô hiệu
+
+                                            </span>
+
+                                        {% elif fp.trang_thai == 'co_anh' %}
+
+                                            <span class="fc-status fc-status--info">
+
+                                                Đã có ảnh
+
+                                            </span>
+
+                                        {% elif fp.trang_thai == 'chua_co_anh' %}
+
+                                            <span class="fc-status fc-status--warning">
+
+                                                Chưa có ảnh
+
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="fc-status fc-status--neutral">
+
+                                                {{ fp.get_trang_thai_display }}
+
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <!-- ĐỒNG Ý SINH TRẮC HỌC -->
+
+                                    <td data-label="Đồng ý dữ liệu">
+
+                                        {% if fp.list_consent_recorded %}
+
+                                            <span class="fc-status fc-status--success">
+
+                                                Đã ghi nhận
+
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="fc-status fc-status--warning">
+
+                                                Chưa ghi nhận
+
+                                            </span>
+
+                                        {% endif %}
+
+                                        <span class="fc-meta">
+
+                                            {% if fp.nguoi_thue_id %}
+
+                                                Theo hồ sơ người thuê
+
+                                            {% else %}
+
+                                                Theo hồ sơ danh tính
+
+                                            {% endif %}
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- THỜI GIAN CẬP NHẬT -->
+
+                                    <td data-label="Cập nhật">
+
+                                        <span class="fc-date">
+
+                                            {{ fp.ngay_cap_nhat|date:"d/m/Y" }}
+
+                                        </span>
+
+                                        <span class="fc-meta">
+
+                                            {{ fp.ngay_cap_nhat|date:"H:i" }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- CHI TIẾT -->
+
+                                    <td data-label="Thao tác">
+
+                                        <a class="fc-detail-link"
+                                           href="{% url 'chi_tiet_face_profile' fp.id %}"
+                                           aria-label="Chi tiết hồ sơ Face ID {{ fp.id }}">
+
+                                            Chi tiết
+
+                                            <svg class="fc-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="M5 12h14m-6-6 6 6-6 6"/>
+
+                                            </svg>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <!-- TRẠNG THÁI TRỐNG -->
+
+                <div class="fc-empty" role="status">
+
+                    <div class="fc-empty-icon"
+                         aria-hidden="true">
+
+                        <svg class="fc-icon"
+                             viewBox="0 0 24 24">
+
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3
+                                     M16 3h3a2 2 0 0 1 2 2v3
+                                     M3 16v3a2 2 0 0 0 2 2h3
+                                     M21 16v3a2 2 0 0 1-2 2h-3"/>
+
+                            <circle cx="12" cy="9" r="3"/>
+
+                            <path d="M7 18a5 5 0 0 1 10 0"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h2>
+
+                        {% if trang_thai_filter %}
+
+                            Không có hồ sơ phù hợp
+
+                        {% else %}
+
+                            Chưa có hồ sơ Face ID
+
+                        {% endif %}
+
+                    </h2>
+
+                    <p>
+
+                        {% if trang_thai_filter %}
+
+                            Thử chọn trạng thái khác hoặc xóa bộ lọc.
+
+                        {% else %}
+
+                            Hồ sơ sẽ xuất hiện khi người dùng bắt đầu đăng ký Face ID.
+
+                        {% endif %}
+
+                    </p>
+
+                    {% if trang_thai_filter %}
+
+                        <a class="fc-button"
+                           href="{% url 'quan_ly_face_profile' %}">
+
+                            Xem tất cả hồ sơ
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</main>
+
+{% endblock %}

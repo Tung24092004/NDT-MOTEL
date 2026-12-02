@@ -1,3 +1,4 @@
+
 {% extends "core/tenant_base.html" %}
 {% load static bo_loc %}
 
@@ -5,124 +6,530 @@
 {% block page_title %}Hóa đơn &amp; thanh toán{% endblock %}
 
 {% block tenant_styles %}
-    <link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/typography.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
-    <link rel="stylesheet" href="{% static 'css/tenant/hoa_don_cua_toi.css' %}">
-    <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
-    <link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/typography.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/hoa_don_cua_toi.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+
+<style>
+.billing-page.bi-compact {
+    --bi-primary: #087975;
+    --bi-dark: #103642;
+    --bi-muted: #607986;
+    --bi-line: #d5e3e5;
+    width: 100%;
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--bi-dark);
+}
+.bi-compact * { box-sizing: border-box; }
+.bi-compact .bi-stack {
+    display: grid;
+    gap: 15px;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 auto;
+    padding: 12px 16px;
+    background: transparent !important;
+}
+.bi-compact h1, .bi-compact h2,
+.bi-compact p { margin: 0; }
+.bi-compact h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--bi-dark);
+}
+.bi-compact h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--bi-dark);
+}
+.bi-compact .bi-muted {
+    color: var(--bi-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.bi-compact .bi-header,
+.bi-compact .bi-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.bi-compact .bi-header p { margin-top: 5px; }
+.bi-compact .bi-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid #bdd5d8;
+    border-radius: 7px;
+    background: white;
+    color: var(--bi-primary) !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.bi-compact .bi-button:hover { background: #edf6f5; }
+.bi-compact .bi-button--primary {
+    background: var(--bi-primary) !important;
+    border-color: var(--bi-primary);
+    color: white !important;
+}
+.bi-compact .bi-button--primary:hover {
+    background: #05615e !important;
+}
+.bi-compact .bi-link {
+    color: var(--bi-primary) !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.bi-compact .bi-link:hover { text-decoration: underline; }
+
+/* Tổng quan tài chính */
+.bi-compact .bi-summary {
+    display: grid;
+    grid-template-columns: 1.2fr .85fr 1.2fr;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--bi-line);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(16,54,66,.04);
+}
+.bi-compact .bi-summary > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 19px 21px;
+}
+.bi-compact .bi-balance {
+    background: linear-gradient(115deg,#07434d,#087975);
+    color: white;
+}
+.bi-compact .bi-balance small {
+    font-size: 12px;
+    color: #cce8e7;
+}
+.bi-compact .bi-balance strong {
+    color: white;
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+.bi-compact .bi-deadline {
+    border-right: 1px solid var(--bi-line);
+}
+.bi-compact .bi-deadline strong {
+    font-size: 21px;
+    color: var(--bi-dark);
+}
+.bi-compact .bi-summary-action {
+    align-items: flex-start;
+}
+.bi-compact .bi-summary-action p {
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 650;
+}
+
+/* Danh sách hóa đơn */
+.bi-compact .bi-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--bi-line);
+    border-radius: 10px;
+    background: white;
+}
+.bi-compact .bi-heading {
+    padding: 15px 17px;
+}
+.bi-compact .bi-table-wrap {
+    width: 100%;
+    max-height: 465px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #bdd4d9 #f1f6f7;
+}
+.bi-compact .bi-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.bi-compact .bi-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 13px 12px;
+    background: #e9f2f3;
+    color: #28515c;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 750;
+    border-top: 1px solid var(--bi-line);
+    border-bottom: 1px solid var(--bi-line);
+    white-space: nowrap;
+}
+.bi-compact .bi-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e2ebed;
+    color: var(--bi-dark);
+    vertical-align: middle;
+    line-height: 1.55;
+}
+.bi-compact .bi-table tr:last-child td {
+    border-bottom: 0;
+}
+.bi-compact .bi-table tbody tr:hover {
+    background: #f5faf9;
+}
+.bi-compact .bi-table td:first-child,
+.bi-compact .bi-table th:first-child {
+    padding-left: 17px;
+}
+.bi-compact .bi-table td:last-child,
+.bi-compact .bi-table th:last-child {
+    padding-right: 17px;
+}
+.bi-compact .bi-table strong {
+    font-weight: 750;
+}
+.bi-compact .bi-table small {
+    display: block;
+    margin-top: 3px;
+    color: var(--bi-muted);
+    font-size: 11px;
+}
+.bi-compact .bi-money {
+    font-weight: 750;
+    white-space: nowrap;
+}
+.bi-compact .bi-money--due {
+    color: var(--bi-primary);
+}
+.bi-compact .bi-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+/* Trạng thái */
+.bi-compact .bi-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bi-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 750;
+}
+.bi-compact .bi-status::before {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+.bi-compact .bi-success { color: #087454; }
+.bi-compact .bi-warning { color: #a16a0c; }
+.bi-compact .bi-danger { color: #b42332; }
+.bi-compact .bi-demo {
+    color: #a16a0c !important;
+}
+.bi-compact .bi-empty {
+    padding: 38px 18px;
+    text-align: center;
+    border-top: 1px solid var(--bi-line);
+}
+.bi-compact .bi-empty p { margin-top: 6px; }
+.bi-compact :focus-visible {
+    outline: 2px solid var(--bi-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .bi-compact .bi-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+    .bi-compact .bi-summary-action {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--bi-line);
+    }
+}
+@media (max-width: 550px) {
+    .bi-compact .bi-stack { padding: 10px; }
+    .bi-compact .bi-summary {
+        grid-template-columns: 1fr;
+    }
+    .bi-compact .bi-summary > div {
+        padding: 15px;
+    }
+    .bi-compact .bi-summary-action {
+        grid-column: auto;
+    }
+    .bi-compact .bi-deadline { border-right: 0; }
+    .bi-compact h1 { font-size: 23px; }
+    .bi-compact .bi-balance strong { font-size: 26px; }
+}
+</style>
 {% endblock %}
 
 {% block tenant_content %}
-<main class="ndt-foundation ndt-f5 ndt-invoice-management ndt-f5-page billing-page" data-invoice-screen="tenant-list">
-  <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
-    <nav class="billing-breadcrumb" aria-label="Điều hướng">
-        <a href="{% url 'tai_khoan' %}">Tài khoản</a>
-        <span>/</span>
-        <span>Hóa đơn &amp; thanh toán</span>
-    </nav>
+<main class="ndt-foundation ndt-f5 ndt-invoice-management ndt-f5-page billing-page bi-compact"
+      data-invoice-screen="tenant-list">
 
-    <header class="ndt-page-header ndt-f5-page-header billing-heading">
-        <div class="ndt-page-header__content">
-            <p class="billing-kicker">Hồ sơ thanh toán</p>
-            <h1 class="ndt-page-header__title">Hóa đơn của tôi</h1>
-            <p class="ndt-page-header__subtitle">Theo dõi kỳ thu, hạn thanh toán và kết quả đối soát từ quản trị viên.</p>
+<div class="ndt-f5-container ndt-f5-container--full bi-stack">
+
+    <header class="bi-header">
+        <div>
+            <h1>Hóa đơn &amp; thanh toán</h1>
+            <p class="bi-muted">Theo dõi các khoản phí và thanh toán trong thời gian thuê.</p>
         </div>
-        <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'tai_khoan' %}">Tài khoản</a>
+
+        <a class="bi-button" href="{% url 'giao_dich_cua_toi' %}">
+            <svg width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>
+                <path d="M12 7v5l3 2"/>
+            </svg>
+            Lịch sử giao dịch
+        </a>
     </header>
 
+    <!-- TỔNG QUAN THANH TOÁN -->
     {% if hoa_don %}
-        <section class="billing-overview" aria-label="Tổng quan hóa đơn">
-            <div class="overview-primary">
-                <span>Cần xử lý</span>
-                <strong>{{ chua_thanh_toan|add:qua_han }}</strong>
-                <small>hóa đơn chưa thanh toán hoặc quá hạn</small>
-            </div>
-            <dl class="overview-stats">
-                <div><dt>Tổng hóa đơn</dt><dd>{{ tong_hoa_don }}</dd></div>
-                <div><dt>Chờ Admin xác nhận</dt><dd>{{ cho_xac_nhan }}</dd></div>
-                <div><dt>Đã thanh toán</dt><dd>{{ da_thanh_toan }}</dd></div>
-                <div><dt>Quá hạn</dt><dd>{{ qua_han }}</dd></div>
-                <div><dt>Đã hủy</dt><dd>{{ da_huy }}</dd></div>
-            </dl>
-        </section>
-    {% endif %}
+    <section class="bi-summary" aria-label="Tổng quan thanh toán">
 
-    <section class="invoice-register" aria-labelledby="invoice-register-title">
-        <div class="register-head">
-            <div>
-                <p>Chứng từ</p>
-                <h2 id="invoice-register-title">Danh sách hóa đơn</h2>
-            </div>
-            <span>{{ tong_hoa_don }} hóa đơn</span>
+        <div class="bi-balance">
+            <small>Còn phải thanh toán</small>
+            <strong>{{ tong_con_lai|vnd }} ₫</strong>
         </div>
 
-        {% for hd in hoa_don %}
-            <article class="ndt-f5-card invoice-row invoice-row--{{ hd.trang_thai }}">
-                <div class="invoice-identity">
-                    <span class="invoice-code">HĐ-{{ hd.id }}</span>
-                    <div><p>Kỳ hóa đơn</p><h3>Tháng {{ hd.thang }}/{{ hd.nam }}</h3></div>
-                </div>
+        <div class="bi-deadline">
+            <span class="bi-muted">Hạn thanh toán gần nhất</span>
 
-                <div class="invoice-priority">
-                    <div class="invoice-amount"><span>Tổng tiền</span><strong>{{ hd.tong_tien|vnd }} VNĐ</strong></div>
-                    <div class="invoice-due"><span>Hạn thanh toán</span><strong>{{ hd.han_thanh_toan|date:"d/m/Y"|default:"Chưa xác định" }}</strong></div>
-                    {% if hd.trang_thai == "da_thanh_toan" %}
-                        <span class="ndt-badge ndt-badge--success ndt-f5-badge ndt-f5-badge--success status status--paid">Đã thanh toán</span>
-                    {% elif hd.trang_thai == "cho_xac_nhan" %}
-                        <span class="ndt-f5-badge ndt-f5-badge--pending status status--pending">Chờ xác nhận</span>
-                    {% elif hd.trang_thai == "qua_han" %}
-                        <span class="ndt-f5-badge ndt-f5-badge--danger status status--overdue">Quá hạn</span>
-                    {% elif hd.trang_thai == "chua_thanh_toan" %}
-                        <span class="ndt-f5-badge ndt-f5-badge--warning status status--unpaid">Chưa thanh toán</span>
-                    {% elif hd.trang_thai == "huy" %}
-                        <span class="ndt-f5-badge status status--cancelled">Đã hủy</span>
-                    {% else %}
-                        <span class="ndt-f5-badge status">{{ hd.get_trang_thai_display }}</span>
-                    {% endif %}
-                </div>
+            <strong>
+                {% if hoa_don_han_gan_nhat and hoa_don_han_gan_nhat.han_thanh_toan %}
+                    {{ hoa_don_han_gan_nhat.han_thanh_toan|date:"d/m/Y" }}
+                {% else %}
+                    —
+                {% endif %}
+            </strong>
 
-                <dl class="invoice-context">
-                    <div>
-                        <dt>Phòng / cơ sở</dt>
-                        <dd>{{ hd.hop_dong.dat_phong.phong.so_phong }} · {{ hd.hop_dong.dat_phong.phong.co_so.ten_co_so }}</dd>
-                    </div>
-                    <div><dt>Hợp đồng</dt><dd>{{ hd.hop_dong.so_hop_dong }}</dd></div>
-                </dl>
+            {% if hoa_don_han_gan_nhat %}
+                <small class="bi-muted">
+                    Hóa đơn tháng {{ hoa_don_han_gan_nhat.thang }}/{{ hoa_don_han_gan_nhat.nam }}
+                </small>
+            {% endif %}
+        </div>
 
-                <div class="invoice-next-step">
-                    <span>Bước tiếp theo</span>
-                    {% if hd.trang_thai == "chua_thanh_toan" %}
-                        <p>Thanh toán hoặc mở VietQR trước hạn.</p>
-                    {% elif hd.trang_thai == "qua_han" %}
-                        <p>Hóa đơn đã quá hạn. Vui lòng thanh toán sớm.</p>
-                    {% elif hd.trang_thai == "cho_xac_nhan" %}
-                        <p>Đã báo thanh toán. Chờ Admin đối soát và xác nhận.</p>
-                    {% elif hd.trang_thai == "da_thanh_toan" %}
-                        <p>Admin đã xác nhận thanh toán. Không cần thao tác thêm.</p>
-                    {% elif hd.trang_thai == "huy" %}
-                        <p>Hóa đơn đã hủy. Không cần thanh toán.</p>
-                    {% else %}
-                        <p>Xem chi tiết để theo dõi hóa đơn.</p>
-                    {% endif %}
-                </div>
+        <div class="bi-summary-action">
 
-                <div class="invoice-actions">
-                    <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_hoa_don_cua_toi' hd.id %}">Xem chi tiết</a>
-                    {% if hd.trang_thai == "chua_thanh_toan" or hd.trang_thai == "qua_han" %}
-                        <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'thanh_toan_hoa_don_cua_toi' hd.id %}">Thanh toán / QR</a>
-                    {% endif %}
-                </div>
-            </article>
-        {% empty %}
-            <div class="ndt-empty-state ndt-f5-empty billing-empty">
-                <p class="billing-empty__eyebrow">Hóa đơn</p>
-                <h2>Chưa có hóa đơn</h2>
-                <p>Hóa đơn sẽ xuất hiện khi hợp đồng của bạn phát sinh kỳ thu.</p>
-                <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'tai_khoan' %}">Tài khoản</a>
-            </div>
-        {% endfor %}
+            {% if hoa_don_han_gan_nhat and hoa_don_han_gan_nhat.trang_thai == "cho_xac_nhan" %}
+                <span class="bi-status bi-warning">Chờ xác nhận thanh toán</span>
+
+            {% elif hoa_don_han_gan_nhat and hoa_don_han_gan_nhat.trang_thai == "qua_han" %}
+                <span class="bi-status bi-danger">Có hóa đơn quá hạn</span>
+
+            {% elif hoa_don_han_gan_nhat and hoa_don_han_gan_nhat.da_thu > 0 and hoa_don_han_gan_nhat.con_no > 0 %}
+                <span class="bi-status bi-warning">Đã thanh toán một phần</span>
+
+            {% elif hoa_don_han_gan_nhat %}
+                <span class="bi-status bi-warning">Chưa thanh toán</span>
+
+            {% else %}
+                <p>{{ tom_tat_viec_can_lam }}</p>
+            {% endif %}
+
+            {% if tom_tat_hanh_dong_url %}
+                <a class="bi-button bi-button--primary"
+                   href="{{ tom_tat_hanh_dong_url }}">
+                    Thanh toán hóa đơn →
+                </a>
+            {% endif %}
+
+        </div>
+
     </section>
-  </div>
+    {% endif %}
+
+    <!-- DANH SÁCH HÓA ĐƠN -->
+    <section class="bi-panel" aria-labelledby="invoice-register-title">
+
+        <header class="bi-heading">
+            <h2 id="invoice-register-title">Danh sách hóa đơn</h2>
+            <span class="bi-muted">{{ tong_hoa_don }} hóa đơn</span>
+        </header>
+
+        {% if hoa_don %}
+
+        <div class="bi-table-wrap">
+            <table class="bi-table">
+
+                <thead>
+                    <tr>
+                        <th>Hóa đơn / Kỳ thu</th>
+                        <th>Phòng / Cơ sở</th>
+                        <th>Tổng hóa đơn</th>
+                        <th>Còn phải trả</th>
+                        <th>Hạn thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for hd in hoa_don %}
+                    <tr>
+
+                        <td>
+                            <strong>Tháng {{ hd.thang }}/{{ hd.nam }}</strong>
+                            <small>HĐ-{{ hd.id }}</small>
+                        </td>
+
+                        <td>
+                            <strong>Phòng {{ hd.hop_dong.dat_phong.phong.so_phong }}</strong>
+                            <small>{{ hd.hop_dong.dat_phong.phong.co_so.ten_co_so }}</small>
+                            <small>{{ hd.hop_dong.so_hop_dong }}</small>
+                        </td>
+
+                        <td>
+                            <span class="bi-money">{{ hd.tong_tien|vnd }} ₫</span>
+
+                            {% if hd.dieu_chinh_giam_da_ap_dung > 0 %}
+                                <small>Giảm: {{ hd.dieu_chinh_giam_da_ap_dung|vnd }} ₫</small>
+                            {% endif %}
+
+                            {% if hd.tien_bu_tru_coc > 0 %}
+                                <small>Cấn trừ: {{ hd.tien_bu_tru_coc|vnd }} ₫</small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if hd.trang_thai == "da_thanh_toan" or hd.trang_thai == "huy" %}
+                                <span class="bi-muted">—</span>
+                            {% else %}
+                                <strong class="bi-money bi-money--due">
+                                    {{ hd.con_no|vnd }} ₫
+                                </strong>
+                            {% endif %}
+
+                            {% if hd.da_thu > 0 and hd.con_no > 0 %}
+                                <small>Đã thu: {{ hd.da_thu|vnd }} ₫</small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ hd.han_thanh_toan|date:"d/m/Y"|default:"Chưa xác định" }}
+                        </td>
+
+                        <td>
+                            {% if hd.trang_thai == "da_thanh_toan" %}
+
+                                <span class="bi-status bi-success">Đã thanh toán</span>
+
+                            {% elif hd.con_no <= 0 and hd.tien_bu_tru_coc > 0 %}
+
+                                <span class="bi-status bi-success">Đã cấn trừ đủ</span>
+
+                            {% elif hd.trang_thai == "cho_xac_nhan" %}
+
+                                <span class="bi-status bi-warning">Chờ xác nhận</span>
+
+                            {% elif hd.trang_thai == "qua_han" %}
+
+                                <span class="bi-status bi-danger">Quá hạn</span>
+
+                            {% elif hd.da_thu > 0 and hd.con_no > 0 %}
+
+                                <span class="bi-status bi-warning">Thanh toán một phần</span>
+
+                            {% elif hd.trang_thai == "chua_thanh_toan" %}
+
+                                <span class="bi-status bi-warning">Chưa thanh toán</span>
+
+                            {% elif hd.trang_thai == "huy" %}
+
+                                <span class="bi-status">Đã hủy</span>
+
+                            {% else %}
+
+                                <span class="bi-status">{{ hd.get_trang_thai_display }}</span>
+
+                            {% endif %}
+
+                            {% if hd.demo_thanh_cong %}
+                                <small class="bi-demo">
+                                    Mô phỏng · chưa ghi nhận tiền thật
+                                </small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="bi-actions">
+
+                                <a class="bi-link tenant-invoice-detail-link"
+                                   href="{% url 'chi_tiet_hoa_don_cua_toi' hd.id %}">
+                                    Chi tiết →
+                                </a>
+
+                                {% if hd.trang_thai == "chua_thanh_toan" or hd.trang_thai == "qua_han" %}
+                                    {% if hd.con_no > 0 %}
+                                        {% if not hd.demo_thanh_cong or not demo_mode %}
+
+                                            {% load ndt_payos_checkout %}{% ndt_payos_enabled as ndt_payos_active %}{% if ndt_payos_active %}<form method="post" action="{% url 'payos_start' 'invoice' hd.id %}" style="display:inline-flex;margin:0">{% csrf_token %}<button type="submit" class="bi-button bi-button--primary"
+                                               >
+                                                Thanh toán
+                                            </button></form>{% else %}<a class="bi-button bi-button--primary"
+                                               href="{% url 'thanh_toan_hoa_don_cua_toi' hd.id %}">
+                                                Thanh toán
+                                            </a>{% endif %}
+
+                                        {% endif %}
+                                    {% endif %}
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="bi-empty">
+            <h2>Chưa có hóa đơn</h2>
+            <p class="bi-muted">
+                Hóa đơn sẽ xuất hiện tại đây khi được phát hành cho bạn.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
 </main>
 {% endblock %}

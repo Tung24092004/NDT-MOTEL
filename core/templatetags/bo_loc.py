@@ -27,6 +27,23 @@ def vnd(value):
         return str(value)
 
 
+@register.filter
+def nghin_dong(value):
+    """Hiển thị VND theo đơn vị nghìn đồng, giữ tối đa phần lẻ cần thiết."""
+    if value is None or value == "":
+        return "0"
+
+    try:
+        amount = Decimal(str(value)) / Decimal("1000")
+        sign = "-" if amount < 0 else ""
+        integer, _, fraction = format(abs(amount), "f").partition(".")
+        grouped_integer = f"{int(integer):,}".replace(",", ".")
+        fraction = fraction.rstrip("0")
+        return f"{sign}{grouped_integer},{fraction}" if fraction else f"{sign}{grouped_integer}"
+    except (InvalidOperation, ValueError, TypeError):
+        return str(value)
+
+
 STATUS_LABELS = {
     "cho_xac_minh": "Chờ xác minh",
     "da_xac_minh": "Đã xác minh",

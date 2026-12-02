@@ -3,11 +3,16 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Case, Exists, IntegerField, OuterRef, Prefetch, Q, Value, When
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from .models import DatPhong, HopDong, KhaiBaoNguoiOCungDatPhong, ThanhToanCocDatPhong
+from .models import (DatPhong, HopDong, KhaiBaoNguoiOCungDatPhong, ThanhToanCocDatPhong,
+    QuyetToanCocDatPhong, YeuCauHuyDatPhong)
 from .dich_vu import hop_dong
+from .dich_vu import huy_dat_phong, tien_coc
+from .dich_vu.thong_bao_dat_phong import notify_tenant_booking_event
 
 
 def _admin_required(request):
@@ -43,6 +48,29 @@ def _decorate_booking(booking):
     )
     booking.co_the_tao_hop_dong = hop_dong.co_the_tao_hop_dong_nhap(booking, latest)
     return booking
+
+
+def _cancellation_context(booking, contract):
+    payment = booking.coc_hien_tai
+    request = booking.yeu_cau_huy.filter(trang_thai="yeu_cau").first()
+    request = request or booking.yeu_cau_huy.first()
+    actual = payment.so_tien_thuc_nhan if payment else None
+    excess = actual - payment.so_tien if payment and actual and actual > payment.so_tien else 0
+    settlements = payment.quyet_toan_coc.all() if payment else []
+    excess_settlement = next((item for item in settlements if item.pham_vi == "phan_du"), None)
+    full_settlement = next((item for item in settlements if item.pham_vi == "toan_bo"), None)
+    return {
+        "cancellation_request": request,
+        "cancellation_payment": payment,
+        "cancellation_excess": excess,
+        "cancellation_excess_settlement": excess_settlement,
+        "cancellation_full_settlement": full_settlement,
+        "cancellation_contract_blocked": bool(contract and contract.trang_thai not in ("nhap", "cho_nguoi_thue_xac_nhan", "yeu_cau_chinh_sua")),
+        "cancellation_pending_claim": bool(request and payment and payment.trang_thai == "cho_xac_nhan"),
+        "cancellation_needs_excess": bool(request and excess and not excess_settlement),
+        "cancellation_needs_full_refund": bool(request and payment and payment.trang_thai in ("da_doi_soat_thieu", "da_doi_soat_mat_quyen") and not full_settlement),
+        "cancellation_can_decide": False,
+    }
 
 
 @login_required(login_url="dang_nhap")
@@ -142,10 +170,7 @@ def chi_tiet_dat_phong(request, id):
         "da_xac_nhan_coc": bool(booking.coc_hien_tai and booking.coc_hien_tai.trang_thai == "da_xac_nhan"),
         "da_co_hop_dong": bool(contract),
     }
-    return render(
-        request,
-        "core/chi_tiet_dat_phong.html",
-        {
+    context = {
             "dat_phong": booking,
             "hop_dong": contract,
             "da_co_hop_dong": bool(contract),
@@ -155,7 +180,15 @@ def chi_tiet_dat_phong(request, id):
             "tien_trinh": progress,
             "giao_dich_coc": list(booking.giao_dich_coc.all()),
             "nguoi_di_cung_khai_bao": list(booking.nguoi_di_cung_khai_bao.all()),
-        },
+        }
+    context.update(_cancellation_context(booking, contract))
+    c = context
+    c["cancellation_can_decide"] = bool(c["cancellation_request"] and c["cancellation_payment"] and c["cancellation_payment"].trang_thai == "da_xac_nhan" and not c["cancellation_needs_excess"] and not c["cancellation_contract_blocked"])
+    c["cancellation_previews"] = huy_dat_phong.cancellation_financial_preview(booking=booking, payment=booking.coc_hien_tai)
+    return render(
+        request,
+        "core/chi_tiet_dat_phong.html",
+        context,
     )
 
 
@@ -179,4 +212,76 @@ def tu_choi_yeu_cau_dat_phong(request, id):
         messages.warning(request, "Yêu cầu đặt phòng đã bị từ chối.")
     except (PermissionDenied, ValidationError) as exc:
         _service_error(request, exc)
+    return redirect("chi_tiet_dat_phong", id=id)
+
+
+@require_POST
+@login_required(login_url="dang_nhap")
+def xu_ly_yeu_cau_huy_dat_phong(request, id):
+    guard = _admin_required(request)
+    if guard: return guard
+    cancellation_id = request.POST.get("cancellation_request_id")
+    try:
+        request_obj = YeuCauHuyDatPhong.objects.get(pk=cancellation_id, dat_phong_id=id)
+        decision = request.POST.get("decision")
+        reason = request.POST.get("decision_reason", "")
+        if decision == "reject":
+            huy_dat_phong.resolve_non_money_cancellation_request(actor=request.user, request_id=request_obj.pk, approve=False, decision_reason=reason)
+            transaction.on_commit(
+                lambda: notify_tenant_booking_event(
+                    booking=request_obj.dat_phong, event=f'CANCELLATION_REJECTED:{request_obj.pk}',
+                    title='Yêu cầu hủy đặt phòng không được chấp thuận',
+                    text=f'Yêu cầu hủy đặt phòng {request_obj.dat_phong.ma_hien_thi} không được chấp thuận. Lý do: {reason.strip()}',
+                    url=reverse('chi_tiet_dat_phong_cua_toi', args=[id]),
+                ), robust=True,
+            )
+            messages.success(request, "Đã từ chối yêu cầu hủy; booking và tiền cọc giữ nguyên.")
+        elif decision == "approve":
+            policy = request.POST.get("policy")
+            # Both canonical operations must share one outer transaction: a failed
+            # tenant-origin terminalization must also roll back the disposition.
+            with transaction.atomic():
+                huy_dat_phong.record_booking_cancellation_disposition(actor=request.user, request_id=request_obj.pk, policy=policy, decision_reason=reason, refund_reference=request.POST.get("refund_reference", ""))
+                huy_dat_phong.terminalize_booking(actor=request_obj.nguoi_yeu_cau.tai_khoan, booking_id=id, reason=reason, origin="tenant_cancel", request_id=request_obj.pk)
+            transaction.on_commit(
+                lambda: notify_tenant_booking_event(
+                    booking=request_obj.dat_phong, event=f'CANCELLATION_APPROVED:{request_obj.pk}',
+                    title='Yêu cầu hủy đặt phòng đã được chấp thuận',
+                    text=f'Yêu cầu hủy đặt phòng {request_obj.dat_phong.ma_hien_thi} đã được chấp thuận; đặt phòng đã được hủy.',
+                    url=reverse('chi_tiet_dat_phong_cua_toi', args=[id]),
+                ), robust=True,
+            )
+            messages.success(request, "Đã hoàn tất hủy booking theo quyết định tài chính.")
+        else: raise ValidationError("Quyết định hủy không hợp lệ.")
+    except (YeuCauHuyDatPhong.DoesNotExist, PermissionDenied, ValidationError) as exc: _service_error(request, exc)
+    return redirect("chi_tiet_dat_phong", id=id)
+
+
+@require_POST
+@login_required(login_url="dang_nhap")
+def hoan_tien_coc_huy_dat_phong(request, id):
+    guard = _admin_required(request)
+    if guard: return guard
+    try:
+        request_obj = YeuCauHuyDatPhong.objects.get(pk=request.POST.get("cancellation_request_id"), dat_phong_id=id, trang_thai="yeu_cau")
+        with transaction.atomic():
+            settlement = tien_coc.record_deposit_refund(actor=request.user, payment_id=request.POST.get("payment_id"), scope=request.POST.get("scope"), refund_reference=request.POST.get("refund_reference"), reason=request.POST.get("reason"), cancellation_request_id=request_obj.pk)
+            if settlement.pham_vi == "toan_bo":
+                huy_dat_phong.resolve_non_money_cancellation_request(actor=request.user, request_id=request_obj.pk, approve=True, decision_reason=request.POST.get("reason", ""))
+        if settlement.pham_vi == "toan_bo":
+            title = 'Hoàn tiền và hủy đặt phòng đã được ghi nhận'
+            text = f'Khoản hoàn tiền cho đặt phòng {request_obj.dat_phong.ma_hien_thi} đã được ghi nhận; đặt phòng đã được hủy.'
+            event = f'CANCELLATION_FULL_REFUND:{request_obj.pk}:{settlement.pk}'
+        else:
+            title = 'Khoản tiền nhận dư đã được hoàn'
+            text = f'Khoản tiền nhận dư của đặt phòng {request_obj.dat_phong.ma_hien_thi} đã được ghi nhận hoàn; yêu cầu hủy vẫn đang chờ xử lý.'
+            event = f'CANCELLATION_EXCESS_REFUND:{request_obj.pk}:{settlement.pk}'
+        transaction.on_commit(
+            lambda: notify_tenant_booking_event(
+                booking=request_obj.dat_phong, event=event, title=title, text=text,
+                url=reverse('chi_tiet_dat_phong_cua_toi', args=[id]),
+            ), robust=True,
+        )
+        messages.success(request, "Đã ghi nhận hoàn tiền và hoàn tất hủy booking." if settlement.pham_vi == "toan_bo" else "Đã ghi nhận hoàn tiền; yêu cầu hủy vẫn chờ bước tiếp theo.")
+    except (YeuCauHuyDatPhong.DoesNotExist, PermissionDenied, ValidationError) as exc: _service_error(request, exc)
     return redirect("chi_tiet_dat_phong", id=id)

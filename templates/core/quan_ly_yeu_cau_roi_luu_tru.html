@@ -1,0 +1,477 @@
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Yêu cầu rời lưu trú - NDT MOTEL{% endblock %}
+{% block page_title %}Yêu cầu rời lưu trú{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">
+
+<style>
+.leave-compact {
+    --lv-primary: #087975;
+    --lv-text: #103642;
+    --lv-muted: #607986;
+    --lv-border: #d5e3e5;
+    padding: 12px 18px !important;
+    background: transparent !important;
+    color: var(--lv-text);
+}
+.leave-compact * { box-sizing: border-box; }
+.leave-compact .lv-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+    max-width: none !important;
+    padding: 0;
+    margin: 0;
+}
+.leave-compact .lv-header,
+.leave-compact .lv-heading,
+.leave-compact .lv-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.leave-compact h1 {
+    margin: 0 0 5px;
+    color: var(--lv-text);
+    font-size: 27px;
+    font-weight: 800;
+}
+.leave-compact h2 {
+    margin: 0;
+    color: var(--lv-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.leave-compact .lv-header p {
+    margin: 0;
+    color: var(--lv-muted);
+    font-size: 13px;
+}
+.leave-compact .lv-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 7px 12px;
+    border: 1px solid var(--lv-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--lv-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.leave-compact .lv-button:hover {
+    background: #eaf3f4;
+}
+.leave-compact .lv-button--danger {
+    background: #aa2935;
+    border-color: #aa2935;
+    color: white;
+}
+.leave-compact .lv-button--danger:hover {
+    background: #92232d;
+}
+
+/* Danh sách yêu cầu */
+.leave-compact .lv-panel {
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--lv-border);
+    border-radius: 11px;
+    background: white;
+}
+.leave-compact .lv-heading {
+    margin-bottom: 13px;
+}
+.leave-compact .lv-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--lv-muted);
+}
+.leave-compact .lv-summary strong {
+    color: var(--lv-primary);
+    font-size: 20px;
+    font-weight: 800;
+}
+.leave-compact .lv-table-wrap {
+    width: 100%;
+    max-height: 65vh;
+    overflow: auto;
+    border: 1px solid var(--lv-border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+.leave-compact .lv-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+.leave-compact .lv-table th,
+.leave-compact .lv-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #dce7e9;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.leave-compact .lv-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #eaf3f4;
+    color: #224e59;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.leave-compact .lv-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.leave-compact .lv-table tbody tr:hover td {
+    background: #f7fafb;
+}
+.leave-compact .lv-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--lv-muted);
+    font-size: 12px;
+}
+.leave-compact .lv-person {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.leave-compact .lv-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    background: #e7f2f1;
+    color: var(--lv-primary);
+    font-size: 14px;
+    font-weight: 800;
+}
+.leave-compact .lv-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--lv-muted);
+}
+.leave-compact .lv-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.leave-compact .lv-pending { color: #a66b0a; }
+
+/* Biểu mẫu xử lý */
+.leave-compact .lv-decision {
+    min-width: 140px;
+}
+.leave-compact .lv-decision > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--lv-primary);
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.leave-compact summary::-webkit-details-marker {
+    display: none;
+}
+.leave-compact .lv-decision > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.leave-compact .lv-decision[open] > summary::after {
+    transform: rotate(225deg);
+}
+.leave-compact .lv-decision-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 220px;
+    margin-top: 10px;
+    padding: 11px;
+    border: 1px solid var(--lv-border);
+    border-radius: 8px;
+    background: white;
+}
+.leave-compact .lv-warning {
+    padding: 9px 10px;
+    border-left: 3px solid #c38b2c;
+    border-radius: 5px;
+    background: #fffaf0;
+    color: #956710;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.leave-compact form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+.leave-compact .ndt-f5-label {
+    color: var(--lv-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.leave-compact .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: white;
+    font-size: 13px;
+}
+.leave-compact .lv-empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--lv-muted);
+}
+.leave-compact .lv-empty p {
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+.leave-compact :focus-visible {
+    outline: 2px solid var(--lv-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 600px) {
+    .leave-compact { padding: 10px !important; }
+    .leave-compact h1 { font-size: 23px; }
+    .leave-compact .lv-panel { padding: 12px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-f5-page leave-compact">
+
+<div class="ndt-f5-container ndt-f5-container--full lv-container">
+
+    <header class="lv-header">
+        <div>
+            <h1>Yêu cầu rời lưu trú</h1>
+            <p>Theo dõi và xác nhận kết thúc cư trú của người ở cùng.</p>
+        </div>
+
+        <a class="lv-button" href="{% url 'quan_ly_nguoi_o_cung' %}">
+            ← Danh sách người ở cùng
+        </a>
+    </header>
+
+    <section class="lv-panel" aria-labelledby="leave-list-title">
+
+        <div class="lv-heading">
+            <h2 id="leave-list-title">Danh sách yêu cầu</h2>
+
+            <div class="lv-summary">
+                <strong>{{ pending_count }}</strong>
+                <span>yêu cầu chờ xác nhận</span>
+            </div>
+        </div>
+
+        {% if leave_requests %}
+
+        <div class="lv-table-wrap"
+             role="region"
+             aria-label="Danh sách yêu cầu rời lưu trú"
+             tabindex="0">
+
+            <table class="lv-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Người cùng ở</th>
+                        <th scope="col">Phòng / Cơ sở</th>
+                        <th scope="col">Lý do / Thời điểm gửi</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Xử lý</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for request in leave_requests %}
+                    <tr>
+
+                        <td>
+                            <div class="lv-person">
+                                <span class="lv-avatar" aria-hidden="true">
+                                    {{ request.residency.ho_ten|first|upper }}
+                                </span>
+
+                                <div>
+                                    <strong>{{ request.residency.ho_ten }}</strong>
+
+                                    <span class="lv-note">
+                                        {{ request.nguoi_yeu_cau.username }}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong>
+                                Phòng {{ request.residency.hop_dong.dat_phong.phong.so_phong }}
+                            </strong>
+
+                            <span class="lv-note">
+                                {{ request.residency.hop_dong.dat_phong.phong.co_so.ten_co_so }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ request.ly_do|default:'Không nêu lý do' }}
+
+                            <span class="lv-note">
+                                {{ request.ngay_tao|date:'H:i, d/m/Y' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="lv-status {% if request.trang_thai == 'cho_xac_nhan' %}lv-pending{% endif %}">
+                                {{ request.get_trang_thai_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if request.trang_thai == 'cho_xac_nhan' %}
+
+                                <details class="lv-decision">
+
+                                    <summary>Xử lý yêu cầu</summary>
+
+                                    <div class="lv-decision-body">
+
+                                        <div class="lv-warning">
+                                            Xác nhận sẽ kết thúc lưu trú
+                                            và thu hồi quyền ra vào.
+                                        </div>
+
+                                        <form method="post"
+                                              action="{% url 'xu_ly_yeu_cau_roi_luu_tru' request.pk %}">
+
+                                            {% csrf_token %}
+
+                                            <input type="hidden"
+                                                   name="hanh_dong"
+                                                   value="xac_nhan">
+
+                                            <label class="ndt-f5-label"
+                                                   for="decision-{{ request.pk }}">
+                                                Ghi chú quyết định
+                                            </label>
+
+                                            <input class="ndt-f5-control"
+                                                   id="decision-{{ request.pk }}"
+                                                   name="ly_do_xu_ly"
+                                                   maxlength="500"
+                                                   placeholder="Nhập ghi chú nếu cần">
+
+                                            <button class="lv-button lv-button--danger"
+                                                    type="submit">
+                                                Xác nhận rời lưu trú
+                                            </button>
+
+                                        </form>
+
+                                        <form method="post"
+                                              action="{% url 'xu_ly_yeu_cau_roi_luu_tru' request.pk %}">
+
+                                            {% csrf_token %}
+
+                                            <input type="hidden"
+                                                   name="hanh_dong"
+                                                   value="tu_choi">
+
+                                            <button class="lv-button" type="submit">
+                                                Từ chối yêu cầu
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </details>
+
+                            {% else %}
+
+                                <span class="lv-note">
+                                    {{ request.ly_do_xu_ly|default:'—' }}
+                                </span>
+
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="lv-empty" role="status">
+
+            <svg width="38" height="38"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="#829da4"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <rect x="5" y="3" width="14" height="18" rx="2"/>
+                <path d="M9 8h6M9 12h6M9 16h4"/>
+            </svg>
+
+            <h2 style="margin-top:10px">
+                Chưa có yêu cầu rời lưu trú
+            </h2>
+
+            <p>Yêu cầu mới sẽ xuất hiện tại đây.</p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+</main>
+{% endblock %}

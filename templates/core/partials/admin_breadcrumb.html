@@ -1,0 +1,13 @@
+{% if admin_breadcrumb %}
+<div class="ndt-f5 ndt-page-breadcrumb-shell ndt-admin-breadcrumb-shell">
+  <div class="ndt-f5-container ndt-f5-container--full">
+    <nav class="ndt-breadcrumb" aria-label="Đường dẫn">
+      <ol class="ndt-breadcrumb__list">
+        {% for item in admin_breadcrumb %}
+        <li class="ndt-breadcrumb__item">{% if item.url and not forloop.last %}<a href="{{ item.url }}">{{ item.label }}</a>{% else %}<span{% if forloop.last %} aria-current="page"{% endif %}>{{ item.label }}</span>{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </nav>
+  </div>
+</div>
+{% endif %}

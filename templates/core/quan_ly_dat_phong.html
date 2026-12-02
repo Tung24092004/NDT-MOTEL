@@ -1,26 +1,829 @@
+
 {% extends 'core/base.html' %}
 {% load static bo_loc %}
+
 {% block title %}Quản lý đặt phòng - NDT MOTEL{% endblock %}
 {% block page_title %}Quản lý đặt phòng{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/booking_management_p6b.css' %}">{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/booking_management_p6b.css' %}">
+
+<style>
+/* NDT MOTEL - Quản lý đặt phòng */
+.ndt-booking-management.bk-compact {
+    --bk-primary: #087975;
+    --bk-text: #103642;
+    --bk-muted: #607986;
+    --bk-border: #d5e3e5;
+    --bk-soft: #eaf3f4;
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--bk-text);
+}
+.bk-compact * { box-sizing: border-box; }
+.bk-compact .bk-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+.bk-compact .bk-header,
+.bk-compact .bk-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.bk-compact .bk-header h1 {
+    margin: 0 0 5px;
+    color: var(--bk-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+.bk-compact .bk-header p {
+    margin: 0;
+    color: var(--bk-muted);
+    font-size: 13px;
+}
+.bk-compact .bk-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Thống kê */
+.bk-compact .bk-stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+}
+.bk-compact .bk-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 10px;
+    padding: 15px 17px;
+    border: 1px solid var(--bk-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(15,63,58,.025);
+}
+.bk-compact .bk-stat:first-child {
+    border-color: var(--bk-primary);
+    background: linear-gradient(115deg,#085b63,#087975);
+}
+.bk-compact .bk-stat-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--bk-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+.bk-compact .bk-stat strong {
+    display: block;
+    color: var(--bk-text);
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.bk-compact .bk-stat:first-child strong {
+    color: white;
+}
+.bk-compact .bk-stat:first-child .bk-stat-label {
+    color: #d2e9e8;
+}
+.bk-compact .bk-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    border-radius: 8px;
+    background: #eaf5f2;
+    color: var(--bk-primary);
+}
+.bk-compact .bk-stat:first-child .bk-stat-icon {
+    color: white;
+    background: rgba(255,255,255,.13);
+}
+.bk-compact .bk-warning { color: #a66b0a !important; }
+.bk-compact .bk-success { color: #087454 !important; }
+.bk-compact .bk-danger { color: #b42332 !important; }
+
+/* Bộ lọc thu gọn */
+.bk-compact .bk-filter {
+    margin: 0;
+    border: 1px solid var(--bk-border);
+    border-radius: 9px;
+    background: #fff;
+}
+.bk-compact .bk-filter > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    color: var(--bk-primary);
+    font-size: 13px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+.bk-compact .bk-filter > summary::-webkit-details-marker {
+    display: none;
+}
+.bk-compact .bk-filter > summary::marker { content: ""; }
+.bk-compact .bk-filter > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.bk-compact .bk-filter[open] > summary::after {
+    transform: rotate(225deg);
+}
+.bk-compact .bk-filter-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bk-compact .bk-filter-label .bk-icon {
+    width: 16px;
+    height: 16px;
+}
+.bk-compact .admin-booking-filter__form {
+    display: grid;
+    grid-template-columns: minmax(180px,1.5fr) repeat(3,minmax(115px,1fr)) auto;
+    align-items: end;
+    gap: 10px;
+    margin: 0;
+    padding: 13px 15px;
+    border: 0;
+    border-top: 1px solid var(--bk-border);
+    border-radius: 0 0 9px 9px;
+    background: white;
+    box-shadow: none;
+}
+.bk-compact .ndt-f5-field {
+    min-width: 0;
+    margin: 0;
+    gap: 5px;
+}
+.bk-compact .ndt-f5-label {
+    color: var(--bk-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.bk-compact .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 37px;
+    height: 37px;
+    padding: 7px 9px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 13px;
+}
+.bk-compact .ndt-f5-filter__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+}
+.bk-compact .ndt-f5-button {
+    min-height: 37px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.bk-compact .ndt-f5-button--primary {
+    border-color: var(--bk-primary);
+    background: var(--bk-primary);
+    color: white !important;
+}
+
+/* Danh sách */
+.bk-compact .bk-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--bk-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(15,63,58,.035);
+}
+.bk-compact .bk-panel-head {
+    margin-bottom: 11px;
+}
+.bk-compact .bk-panel-head h2 {
+    margin: 0;
+    color: var(--bk-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.bk-compact .bk-result {
+    color: var(--bk-muted);
+    font-size: 12px;
+}
+.bk-compact .booking-table-wrap {
+    width: 100%;
+    max-height: clamp(240px,calc(100dvh - 360px),580px);
+    overflow: auto;
+    border: 1px solid var(--bk-border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+.bk-compact .booking-table {
+    display: table;
+    width: 100%;
+    min-width: 780px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+.bk-compact .booking-table thead {
+    display: table-header-group;
+}
+.bk-compact .booking-table tbody {
+    display: table-row-group;
+}
+.bk-compact .booking-table tr {
+    display: table-row;
+}
+.bk-compact .booking-table th,
+.bk-compact .booking-table td {
+    display: table-cell;
+    padding: 9px 12px;
+    border-bottom: 1px solid #dce7e9;
+    color: var(--bk-text);
+    font-size: 13px;
+    line-height: 1.45;
+    vertical-align: middle;
+    text-align: left;
+}
+.bk-compact .booking-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bk-soft) !important;
+    color: #224e59 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.bk-compact .booking-table td::before {
+    display: none;
+    content: none;
+}
+.bk-compact .booking-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.bk-compact .booking-table tbody tr:hover td {
+    background: #f4f9f8;
+}
+.bk-compact .booking-table strong {
+    color: var(--bk-text);
+    font-size: 13px;
+    font-weight: 750;
+}
+.bk-compact .booking-cell-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--bk-muted);
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.bk-compact .booking-money {
+    color: var(--bk-primary) !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Trạng thái đặt phòng và tiền cọc */
+.bk-compact .bk-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bk-muted);
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+.bk-compact .bk-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.bk-compact .bk-deposit-status {
+    display: block;
+    margin-top: 4px;
+    color: var(--bk-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+.bk-compact .booking-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+.bk-compact .booking-action-link {
+    color: var(--bk-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.bk-compact .booking-action-link:hover {
+    text-decoration: underline;
+}
+.bk-compact .bk-review-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: 1px solid #b9d8d4;
+    border-radius: 6px;
+    background: #edf7f4;
+    color: var(--bk-primary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+.bk-compact .bk-review-link:hover {
+    background: #dcefeb;
+}
+
+/* Phân trang */
+.bk-compact .booking-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 11px 0 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.bk-compact .booking-pagination a,
+.bk-compact .booking-pagination__current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px 11px;
+    border: 1px solid var(--bk-border);
+    border-radius: 6px;
+    background: white;
+    color: var(--bk-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.bk-compact .booking-pagination__current {
+    background: var(--bk-soft);
+}
+.bk-compact .ndt-f5-empty {
+    padding: 26px 12px;
+}
+.bk-compact :focus-visible {
+    outline: 2px solid var(--bk-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 1150px) {
+    .bk-compact .admin-booking-filter__form {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .bk-compact .admin-booking-filter__search {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 750px) {
+    .bk-compact .bk-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .bk-compact .bk-stat {
+        padding: 12px;
+    }
+}
+@media (max-width: 500px) {
+    .ndt-booking-management.bk-compact {
+        padding: 10px;
+    }
+    .bk-compact .bk-header h1 {
+        font-size: 23px;
+    }
+    .bk-compact .admin-booking-filter__form {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .bk-compact .bk-stat strong {
+        font-size: 25px;
+    }
+    .bk-compact .bk-stat-icon {
+        width: 30px;
+        height: 30px;
+        flex-basis: 30px;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="ndt-f5 ndt-booking-management admin-booking ndt-f5-page" data-admin-booking-screen="list"><div class="ndt-f5-container ndt-f5-container--full">
-<header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><h1 class="ndt-f5-page-header__title">Quản lý đặt phòng</h1><p class="ndt-f5-page-header__description">Ưu tiên yêu cầu cần đối soát, theo dõi trạng thái và xử lý đúng bước tiếp theo.</p><div class="ndt-f5-page-header__meta"><span>{{ tong_ket_qua }} kết quả</span><span>{{ cho_doi_soat }} giao dịch chờ đối soát</span></div></div></header>
-<section class="booking-summary" aria-label="Tóm tắt đặt phòng"><div><span>Tất cả</span><strong>{{ tong_don }}</strong></div><div><span>Chờ duyệt</span><strong>{{ cho_duyet }}</strong></div><div><span>Chờ đối soát</span><strong>{{ cho_doi_soat }}</strong></div><div><span>Đã duyệt</span><strong>{{ da_duyet }}</strong></div></section>
-<form class="ndt-f5-filter admin-booking-filter__form" method="get" action="{% url 'quan_ly_dat_phong' %}" aria-label="Tìm kiếm và lọc đặt phòng">
-<div class="ndt-f5-field admin-booking-filter__search"><label class="ndt-f5-label" for="booking-query">Tìm kiếm</label><input class="ndt-f5-control" id="booking-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Mã yêu cầu, người thuê, CCCD, SĐT, phòng hoặc cơ sở"></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="booking-status">Trạng thái booking</label><select class="ndt-f5-control" id="booking-status" name="trang_thai"><option value="">Tất cả</option><option value="cho_duyet" {% if trang_thai == 'cho_duyet' %}selected{% endif %}>Chờ duyệt</option><option value="da_duyet" {% if trang_thai == 'da_duyet' %}selected{% endif %}>Đã duyệt</option><option value="tu_choi" {% if trang_thai == 'tu_choi' %}selected{% endif %}>Từ chối</option><option value="da_huy" {% if trang_thai == 'da_huy' %}selected{% endif %}>Đã hủy</option></select></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="deposit-status">Trạng thái cọc</label><select class="ndt-f5-control" id="deposit-status" name="coc"><option value="">Tất cả</option><option value="chua_co" {% if coc == 'chua_co' %}selected{% endif %}>Chưa có giao dịch</option><option value="chua_thanh_toan" {% if coc == 'chua_thanh_toan' %}selected{% endif %}>Chờ thanh toán</option><option value="cho_xac_nhan" {% if coc == 'cho_xac_nhan' %}selected{% endif %}>Chờ đối soát</option><option value="da_xac_nhan" {% if coc == 'da_xac_nhan' %}selected{% endif %}>Đã xác nhận cọc</option><option value="tu_choi" {% if coc == 'tu_choi' %}selected{% endif %}>Cọc bị từ chối</option><option value="da_huy" {% if coc == 'da_huy' %}selected{% endif %}>Đã hủy giao dịch</option><option value="da_hoan_tien" {% if coc == 'da_hoan_tien' %}selected{% endif %}>Đã hoàn tiền</option></select></div>
-<div class="ndt-f5-field"><label class="ndt-f5-label" for="contract-status">Hợp đồng</label><select class="ndt-f5-control" id="contract-status" name="hop_dong"><option value="">Tất cả</option><option value="da_co" {% if hop_dong == 'da_co' %}selected{% endif %}>Đã có</option><option value="chua_co" {% if hop_dong == 'chua_co' %}selected{% endif %}>Chưa có</option></select></div>
-<div class="ndt-f5-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Áp dụng</button>{% if tu_khoa or trang_thai or coc or hop_dong %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_dat_phong' %}">Đặt lại</a>{% endif %}</div></form>
-{% if dat_phong %}<div class="ndt-f5-table-wrap booking-table-wrap"><table class="ndt-f5-table booking-table"><thead><tr><th>Yêu cầu / người thuê</th><th>Phòng / thời gian</th><th>Tiền cọc</th><th>Trạng thái</th><th>Hành động</th></tr></thead><tbody>{% for don in dat_phong %}<tr>
-<td data-label="Yêu cầu / người thuê"><strong>{{ don.ma_yeu_cau|default:don.id }}</strong><span class="booking-cell-note">{{ don.nguoi_thue.ho_ten }} · {{ don.nguoi_thue.so_dien_thoai }}</span></td>
-<td data-label="Phòng / thời gian"><strong>Phòng {{ don.phong.so_phong }}</strong><span class="booking-cell-note">{{ don.phong.co_so.ten_co_so }} · nhận {{ don.ngay_nhan_phong|date:'d/m/Y' }}</span></td>
-<td data-label="Tiền cọc"><strong class="booking-money">{{ don.tien_coc_du_kien|vnd }} VNĐ</strong></td>
-<td data-label="Trạng thái"><div class="booking-badges">{% if don.coc_hien_tai and don.coc_hien_tai.trang_thai == 'da_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--success">Cọc: {{ don.trang_thai_coc_hien_thi }}</span>{% elif don.coc_hien_tai and don.coc_hien_tai.trang_thai == 'cho_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--warning">Cọc: {{ don.trang_thai_coc_hien_thi }}</span>{% elif don.coc_hien_tai and don.coc_hien_tai.trang_thai == 'tu_choi' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Cọc: {{ don.trang_thai_coc_hien_thi }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">Cọc: {{ don.trang_thai_coc_hien_thi }}</span>{% endif %}{% if don.trang_thai == 'da_duyet' %}<span class="ndt-f5-badge ndt-f5-badge--success">Booking: {{ don.get_trang_thai_display }}</span>{% elif don.trang_thai == 'tu_choi' or don.trang_thai == 'da_huy' %}<span class="ndt-f5-badge ndt-f5-badge--danger">Booking: {{ don.get_trang_thai_display }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--warning">Booking: {{ don.get_trang_thai_display }}</span>{% endif %}</div></td>
-<td data-label="Hành động"><div class="ndt-f5-table__actions"><a class="ndt-f5-button {% if don.co_the_xac_nhan_coc_va_tao_hop_dong %}ndt-f5-button--primary{% else %}ndt-f5-button--secondary{% endif %} ndt-f5-button--small" href="{% url 'chi_tiet_dat_phong' don.id %}{% if don.co_the_xac_nhan_coc_va_tao_hop_dong %}#payment-review{% endif %}">{% if don.co_the_xac_nhan_coc_va_tao_hop_dong %}Xem xét và xác nhận{% else %}Xem chi tiết{% endif %}</a></div></td>
-</tr>{% endfor %}</tbody></table></div>
-{% if page_obj.paginator.num_pages > 1 %}<nav class="ndt-f5-pagination booking-pagination" aria-label="Phân trang">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ tu_khoa|urlencode }}&trang_thai={{ trang_thai }}&coc={{ coc }}&hop_dong={{ hop_dong }}">Trước</a>{% endif %}<span aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ tu_khoa|urlencode }}&trang_thai={{ trang_thai }}&coc={{ coc }}&hop_dong={{ hop_dong }}">Sau</a>{% endif %}</nav>{% endif %}
-{% else %}<div class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">0</div><h2 class="ndt-f5-empty__title">{% if tu_khoa or trang_thai or coc or hop_dong %}Không có yêu cầu phù hợp{% else %}Chưa có yêu cầu đặt phòng{% endif %}</h2><p class="ndt-f5-empty__description">{% if tu_khoa or trang_thai or coc or hop_dong %}Hãy điều chỉnh hoặc xóa bộ lọc để xem các yêu cầu khác.{% else %}Các yêu cầu mới sẽ xuất hiện tại đây khi người thuê hoàn tất bước đặt phòng.{% endif %}</p>{% if tu_khoa or trang_thai or coc or hop_dong %}<div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_dat_phong' %}">Xóa bộ lọc</a></div>{% endif %}</div>{% endif %}
-</div></div>
+<div class="ndt-f5 ndt-booking-management admin-booking ndt-f5-page bk-compact"
+     data-admin-booking-screen="list">
+
+<div class="ndt-f5-container ndt-f5-container--full bk-container">
+
+    <!-- Tiêu đề -->
+    <header class="bk-header">
+        <div>
+            <h1>Quản lý đặt phòng</h1>
+            <p>Theo dõi yêu cầu đặt phòng và tình trạng thanh toán tiền cọc.</p>
+        </div>
+    </header>
+
+    <!-- Thống kê -->
+    <section class="bk-stats" aria-label="Tóm tắt đặt phòng">
+
+        <div class="bk-stat">
+            <div>
+                <span class="bk-stat-label">Tổng yêu cầu</span>
+                <strong>{{ tong_don }}</strong>
+            </div>
+            <span class="bk-stat-icon" aria-hidden="true">
+                <svg class="bk-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3M7 17h3"/>
+                </svg>
+            </span>
+        </div>
+
+        <div class="bk-stat">
+            <div>
+                <span class="bk-stat-label">Chờ duyệt</span>
+                <strong class="{% if cho_duyet %}bk-warning{% endif %}">
+                    {{ cho_duyet }}
+                </strong>
+            </div>
+            <span class="bk-stat-icon" aria-hidden="true">
+                <svg class="bk-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </span>
+        </div>
+
+        <div class="bk-stat">
+            <div>
+                <span class="bk-stat-label">Chờ đối soát cọc</span>
+                <strong class="{% if cho_doi_soat %}bk-warning{% endif %}">
+                    {{ cho_doi_soat }}
+                </strong>
+            </div>
+            <span class="bk-stat-icon" aria-hidden="true">
+                <svg class="bk-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                    <path d="M3 10h18M7 15h4"/>
+                </svg>
+            </span>
+        </div>
+
+        <div class="bk-stat">
+            <div>
+                <span class="bk-stat-label">Đã duyệt</span>
+                <strong class="bk-success">{{ da_duyet }}</strong>
+            </div>
+            <span class="bk-stat-icon" aria-hidden="true">
+                <svg class="bk-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+            </span>
+        </div>
+
+    </section>
+
+    <!-- Bộ lọc -->
+    <details class="bk-filter"
+             {% if tu_khoa or trang_thai or coc or hop_dong %}open{% endif %}>
+
+        <summary>
+            <span class="bk-filter-label">
+                <svg class="bk-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M7 12h10m-7 5h4"/>
+                </svg>
+                Tìm kiếm và bộ lọc
+                {% if tu_khoa or trang_thai or coc or hop_dong %}
+                    · Đang áp dụng
+                {% endif %}
+            </span>
+        </summary>
+
+        <form class="ndt-f5-filter admin-booking-filter__form"
+              method="get"
+              action="{% url 'quan_ly_dat_phong' %}"
+              aria-label="Tìm kiếm và lọc đặt phòng">
+
+            <div class="ndt-f5-field admin-booking-filter__search">
+                <label class="ndt-f5-label" for="booking-query">Tìm kiếm</label>
+                <input class="ndt-f5-control"
+                       id="booking-query"
+                       type="search"
+                       name="q"
+                       value="{{ tu_khoa }}"
+                       placeholder="Mã yêu cầu, người thuê, phòng, cơ sở...">
+            </div>
+
+            <div class="ndt-f5-field">
+                <label class="ndt-f5-label" for="booking-status">
+                    Trạng thái đặt phòng
+                </label>
+
+                <select class="ndt-f5-control" id="booking-status" name="trang_thai">
+                    <option value="">Tất cả</option>
+                    <option value="cho_duyet" {% if trang_thai == 'cho_duyet' %}selected{% endif %}>Chờ duyệt</option>
+                    <option value="da_duyet" {% if trang_thai == 'da_duyet' %}selected{% endif %}>Đã duyệt</option>
+                    <option value="tu_choi" {% if trang_thai == 'tu_choi' %}selected{% endif %}>Từ chối</option>
+                    <option value="da_huy" {% if trang_thai == 'da_huy' %}selected{% endif %}>Đã hủy</option>
+                </select>
+            </div>
+
+            <div class="ndt-f5-field">
+                <label class="ndt-f5-label" for="deposit-status">
+                    Trạng thái cọc
+                </label>
+
+                <select class="ndt-f5-control" id="deposit-status" name="coc">
+                    <option value="">Tất cả</option>
+                    <option value="chua_co" {% if coc == 'chua_co' %}selected{% endif %}>Chưa có giao dịch</option>
+                    <option value="chua_thanh_toan" {% if coc == 'chua_thanh_toan' %}selected{% endif %}>Chờ thanh toán</option>
+                    <option value="cho_xac_nhan" {% if coc == 'cho_xac_nhan' %}selected{% endif %}>Chờ đối soát</option>
+                    <option value="da_xac_nhan" {% if coc == 'da_xac_nhan' %}selected{% endif %}>Đã xác nhận cọc</option>
+                    <option value="tu_choi" {% if coc == 'tu_choi' %}selected{% endif %}>Cọc bị từ chối</option>
+                    <option value="da_huy" {% if coc == 'da_huy' %}selected{% endif %}>Đã hủy giao dịch</option>
+                    <option value="da_hoan_tien" {% if coc == 'da_hoan_tien' %}selected{% endif %}>Đã hoàn tiền</option>
+                </select>
+            </div>
+
+            <div class="ndt-f5-field">
+                <label class="ndt-f5-label" for="contract-status">Hợp đồng</label>
+
+                <select class="ndt-f5-control" id="contract-status" name="hop_dong">
+                    <option value="">Tất cả</option>
+                    <option value="da_co" {% if hop_dong == 'da_co' %}selected{% endif %}>Đã có</option>
+                    <option value="chua_co" {% if hop_dong == 'chua_co' %}selected{% endif %}>Chưa có</option>
+                </select>
+            </div>
+
+            <div class="ndt-f5-filter__actions">
+
+                <button class="ndt-f5-button ndt-f5-button--primary" type="submit">
+                    Áp dụng
+                </button>
+
+                {% if tu_khoa or trang_thai or coc or hop_dong %}
+                    <a class="ndt-f5-button ndt-f5-button--neutral"
+                       href="{% url 'quan_ly_dat_phong' %}">
+                        Đặt lại
+                    </a>
+                {% endif %}
+
+            </div>
+        </form>
+
+    </details>
+
+    <!-- Danh sách đặt phòng -->
+    <section class="bk-panel" aria-labelledby="booking-list-title">
+
+        <div class="bk-panel-head">
+            <h2 id="booking-list-title">Danh sách đặt phòng</h2>
+            <span class="bk-result">{{ tong_ket_qua }} kết quả</span>
+        </div>
+
+        {% if dat_phong %}
+
+            <div class="ndt-f5-table-wrap booking-table-wrap"
+                 role="region"
+                 aria-label="Danh sách đặt phòng"
+                 tabindex="0">
+
+                <table class="ndt-f5-table booking-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã yêu cầu / Người thuê</th>
+                            <th scope="col">Phòng / Cơ sở</th>
+                            <th scope="col">Ngày nhận</th>
+                            <th scope="col">Tiền cọc dự kiến</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for don in dat_phong %}
+
+                            <tr>
+
+                                <td data-label="Mã yêu cầu / Người thuê">
+                                    <strong>{{ don.ma_hien_thi|default:don.id }}</strong>
+                                    <span class="booking-cell-note">
+                                        {{ don.nguoi_thue.ho_ten }}
+                                    </span>
+                                </td>
+
+                                <td data-label="Phòng / Cơ sở">
+                                    <strong>Phòng {{ don.phong.so_phong }}</strong>
+                                    <span class="booking-cell-note">
+                                        {{ don.phong.co_so.ten_co_so }}
+                                    </span>
+                                </td>
+
+                                <td data-label="Ngày nhận">
+                                    {{ don.ngay_nhan_phong|date:'d/m/Y' }}
+                                </td>
+
+                                <td data-label="Tiền cọc dự kiến">
+                                    <strong class="booking-money">
+                                        {{ don.tien_coc_du_kien|vnd }} VNĐ
+                                    </strong>
+                                </td>
+
+                                <td data-label="Trạng thái">
+
+                                    {% if don.trang_thai == 'da_duyet' %}
+
+                                        <span class="bk-status bk-success">
+                                            {{ don.get_trang_thai_display }}
+                                        </span>
+
+                                    {% elif don.trang_thai == 'tu_choi' or don.trang_thai == 'da_huy' %}
+
+                                        <span class="bk-status bk-danger">
+                                            {{ don.get_trang_thai_display }}
+                                        </span>
+
+                                    {% elif don.trang_thai == 'cho_duyet' %}
+
+                                        <span class="bk-status bk-warning">
+                                            {{ don.get_trang_thai_display }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="bk-status">
+                                            {{ don.get_trang_thai_display }}
+                                        </span>
+
+                                    {% endif %}
+
+                                    {% if don.coc_hien_tai and don.coc_hien_tai.trang_thai == 'cho_xac_nhan' %}
+
+                                        <span class="bk-deposit-status bk-warning">
+                                            Cọc: {{ don.trang_thai_coc_hien_thi }}
+                                        </span>
+
+                                    {% elif don.coc_hien_tai and don.coc_hien_tai.trang_thai == 'tu_choi' %}
+
+                                        <span class="bk-deposit-status bk-danger">
+                                            Cọc: {{ don.trang_thai_coc_hien_thi }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="bk-deposit-status">
+                                            Cọc: {{ don.trang_thai_coc_hien_thi }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td data-label="Thao tác">
+
+                                    <div class="ndt-f5-table__actions booking-actions">
+
+                                        {% if don.co_the_xac_nhan_coc_va_tao_hop_dong %}
+
+                                            <a class="bk-review-link"
+                                               href="{% url 'chi_tiet_dat_phong' don.id %}#payment-review">
+                                                Đối soát →
+                                            </a>
+
+                                        {% else %}
+
+                                            <a class="booking-action-link"
+                                               href="{% url 'chi_tiet_dat_phong' don.id %}">
+                                                Chi tiết →
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Phân trang -->
+            {% if page_obj.paginator.num_pages > 1 %}
+
+                <nav class="ndt-f5-pagination booking-pagination"
+                     aria-label="Phân trang">
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="?page={{ page_obj.previous_page_number }}&amp;q={{ tu_khoa|urlencode }}&amp;trang_thai={{ trang_thai|urlencode }}&amp;coc={{ coc|urlencode }}&amp;hop_dong={{ hop_dong|urlencode }}">
+                            ← Trước
+                        </a>
+
+                    {% endif %}
+
+                    <span class="booking-pagination__current" aria-current="page">
+                        Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+
+                        <a href="?page={{ page_obj.next_page_number }}&amp;q={{ tu_khoa|urlencode }}&amp;trang_thai={{ trang_thai|urlencode }}&amp;coc={{ coc|urlencode }}&amp;hop_dong={{ hop_dong|urlencode }}">
+                            Sau →
+                        </a>
+
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="ndt-f5-empty" role="status">
+
+                <h2 class="ndt-f5-empty__title">
+                    {% if tu_khoa or trang_thai or coc or hop_dong %}
+                        Không có yêu cầu phù hợp
+                    {% else %}
+                        Chưa có yêu cầu đặt phòng
+                    {% endif %}
+                </h2>
+
+                {% if tu_khoa or trang_thai or coc or hop_dong %}
+
+                    <p class="ndt-f5-empty__description">
+                        Thử điều chỉnh hoặc xóa bộ lọc.
+                    </p>
+
+                    <div class="ndt-f5-empty__action">
+                        <a class="ndt-f5-button ndt-f5-button--neutral"
+                           href="{% url 'quan_ly_dat_phong' %}">
+                            Xóa bộ lọc
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+</div>
 {% endblock %}

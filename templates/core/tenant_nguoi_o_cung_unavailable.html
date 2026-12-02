@@ -1,0 +1,14 @@
+{% extends "core/tenant_base.html" %}
+{% block title %}Người ở cùng - NDT MOTEL{% endblock %}
+{% block page_title %}Người ở cùng{% endblock %}
+{% block tenant_content %}
+<section class="ndt-f5-card">
+    <h1>Người ở cùng</h1>
+    {% if ambiguous %}
+    <p>Không thể xác định hợp đồng lưu trú hiện tại của bạn. Vui lòng liên hệ quản lý để được hỗ trợ.</p>
+    {% else %}
+    <p>Bạn chưa có hợp đồng lưu trú hiện tại đủ điều kiện để quản lý người ở cùng.</p>
+    {% endif %}
+    <a href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng của tôi</a>
+</section>
+{% endblock %}

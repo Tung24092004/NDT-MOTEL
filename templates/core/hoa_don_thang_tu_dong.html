@@ -1,0 +1,93 @@
+{% extends "core/base.html" %}
+{% load static bo_loc %}
+{% block title %}Lập hóa đơn tháng - NDT MOTEL{% endblock %}
+{% block page_title %}Lập hóa đơn tháng{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/typography.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/components.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_management.css' %}">
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_management_p6d.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoice_monthly_auto.css' %}?v=1">
+{% endblock %}
+{% block content %}
+<main class="ndt-foundation ndt-f5 ndt-invoice-management ndt-f5-page invoice-management ndt-auto-monthly">
+  <div class="ndt-f5-container ndt-f5-container--full invoice-p6d-stack">
+    <header class="ndt-page-header ndt-f5-page-header invoice-list-header">
+      <div class="ndt-page-header__content ndt-f5-page-header__content">
+        <h1 class="ndt-page-header__title ndt-f5-page-header__title">Lập hóa đơn tháng</h1>
+        <p class="ndt-page-header__subtitle ndt-f5-page-header__description">Hệ thống tính tiền, đồng bộ nháp và tách trường hợp cần xử lý. Chỉ gửi khi quản trị viên xác nhận.</p>
+      </div>
+      <div class="ndt-page-header__actions ndt-f5-actions ndt-f5-page-header__actions">
+        <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_hoa_don' %}">Tất cả hóa đơn</a>
+        
+      </div>
+    </header>
+    <section class="ndt-f5-card auto-controls" aria-label="Kỳ hóa đơn">
+      <form method="post" action="{% url 'quan_ly_hoa_don' %}?review=auto" class="auto-scope">
+        {% csrf_token %}
+        <input type="hidden" name="auto_action" value="prepare">
+        <label>Kỳ hóa đơn <input type="month" name="period" value="{{ period }}" max="{{ current_period }}" required></label>
+        <label>Cơ sở
+          <select name="co_so">
+            <option value="">Tất cả cơ sở</option>
+            {% for facility in facilities %}<option value="{{ facility.pk }}"{% if facility.pk == facility_id %} selected{% endif %}>{{ facility.ten_co_so }}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit" class="ndt-f5-button ndt-f5-button--primary">Tính và đồng bộ hóa đơn</button>
+      </form>
+      <p class="auto-muted">Chỉ cập nhật nháp đủ điều kiện. Không thay đổi hóa đơn đã phát hành, dữ liệu lịch sử hoặc thanh toán. Kỳ thiếu không mặc nhiên là khoản nợ; xem rà soát tại từng dòng. Số tiền hiển thị theo nghìn đồng, không phải số tiền QR đã được xác minh.</p>
+    </section>
+    <section class="invoice-stats auto-stats" aria-label="Kết quả rà soát">
+      <article class="ndt-f5-card invoice-stat invoice-stat--paid"><span>Sẵn sàng gửi</span><strong>{{ counts.ready }}</strong></article>
+      <article class="ndt-f5-card invoice-stat invoice-stat--warning"><span>Cần chuẩn bị / cập nhật</span><strong>{{ counts.missing|add:counts.stale }}</strong></article>
+      <article class="ndt-f5-card invoice-stat invoice-stat--danger"><span>Cần xử lý riêng</span><strong>{{ counts.blocked }}</strong></article>
+      <article class="ndt-f5-card invoice-stat"><span>Đã phát hành</span><strong>{{ counts.issued }}</strong></article>
+    </section>
+    <section class="ndt-f5-card auto-publish" aria-label="Phát hành hóa đơn">
+      <div><span class="auto-muted">Tổng nhóm sẵn sàng gửi (nghìn đồng)</span><strong class="auto-total">{{ ready_total|nghin_dong }}</strong>
+        <span class="auto-muted">Kỳ {{ period }} · {{ counts.ready }} hóa đơn. Nếu dữ liệu thay đổi sau lúc mở trang, hóa đơn đó sẽ bị bỏ qua.</span>
+      </div>
+      {% if counts.ready %}
+      <form method="post" action="{% url 'quan_ly_hoa_don' %}?review=auto">
+        {% csrf_token %}
+        <input type="hidden" name="auto_action" value="publish">
+        <input type="hidden" name="period" value="{{ period }}">
+        <input type="hidden" name="co_so" value="{{ facility_id|default_if_none:'' }}">
+        <input type="hidden" name="review_token" value="{{ review_token }}">
+        <button type="submit" class="ndt-f5-button ndt-f5-button--primary">Xác nhận và gửi {{ counts.ready }} hóa đơn</button>
+      </form>
+      {% else %}<span class="auto-muted">Chưa có hóa đơn đủ điều kiện gửi.</span>{% endif %}
+    </section>
+    <section class="invoice-table-section ndt-f5-card">
+      {% if rows %}
+      <div class="auto-scroll"><table class="ndt-f5-table auto-table">
+        <thead><tr><th scope="col">Phòng / hợp đồng</th><th scope="col">Hóa đơn</th><th scope="col">Tổng tiền (nghìn đồng)</th><th scope="col">Trạng thái / lý do</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><strong>{{ row.room }}</strong> · {{ row.contract_number }}<span class="auto-muted">{{ row.facility }}</span></td>
+            <td>{% if row.invoice_id %}<a href="{% url 'chi_tiet_hoa_don' row.invoice_id %}">HĐ-{{ row.invoice_id }}</a>{% else %}—{% endif %}{% if row.owner_name %}<span class="auto-muted">{{ row.owner_name }}{% if row.due %} · Hạn {{ row.due|date:'d/m/Y' }}{% endif %}</span>{% endif %}</td>
+            <td>{% if row.amount is not None %}<strong class="invoice-money">{{ row.amount|nghin_dong }}</strong>{% if row.amount_parts %}<span class="auto-muted">Phòng {{ row.amount_parts.tien_phong|nghin_dong }} · Điện {{ row.amount_parts.tien_dien|nghin_dong }} · Nước {{ row.amount_parts.tien_nuoc|nghin_dong }} · DV {{ row.amount_parts.tien_dich_vu|nghin_dong }}{% if row.amount_parts.phi_khac %} · Khác {{ row.amount_parts.phi_khac|nghin_dong }}{% endif %}</span>{% endif %}{% else %}—{% endif %}</td>
+            <td><span class="auto-state auto-state--{{ row.status }}">
+              {% if row.status == 'ready' %}Sẵn sàng gửi{% elif row.status == 'blocked' %}Cần xử lý{% elif row.status == 'stale' %}Cần cập nhật{% elif row.status == 'missing' %}Chưa lập nháp{% else %}Đã phát hành{% endif %}
+            </span><span class="auto-muted">{{ row.reason }}</span>
+              {% if row.history_review %}
+              <details style="margin-top: .5rem">
+                <summary>Rà soát các kỳ liên quan ({{ row.history_review|length }})</summary>
+                {% for period_label, record_id, explanation in row.history_review %}
+                <p class="auto-muted"><strong>{{ period_label }}</strong> — {{ explanation }}{% if record_id %} <a href="{% url 'chi_tiet_hoa_don' record_id %}">HĐ-{{ record_id }}</a>{% endif %}</p>
+                {% endfor %}
+              </details>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="auto-empty">Không có hợp đồng hoặc bản nháp trong kỳ này.</p>{% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

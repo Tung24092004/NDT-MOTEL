@@ -65,8 +65,22 @@ class SmartRoomP6HUiContractTests(SimpleTestCase):
         ):
             self.assertIn(contract, self.js)
 
+    def test_face_terminal_uses_native_direction_inputs_and_a_full_width_result_panel(self):
+        terminal = (self.template_root / "xac_thuc_face_id.html").read_text(encoding="utf-8")
+        dashboard = (self.template_root / "smart_room_dashboard.html").read_text(encoding="utf-8")
+        self.assertIn("Chiều di chuyển", terminal)
+        self.assertIn('name="loai_su_kien" value="vao" checked', terminal)
+        self.assertIn('name="loai_su_kien" value="ra"', terminal)
+        self.assertIn("Chưa có kết quả", terminal)
+        self.assertIn("Chọn phòng, mở camera và xác thực khuôn mặt để kiểm tra quyền ra vào.", terminal)
+        self.assertNotIn("<ol>", terminal)
+        self.assertIn("data-terminal-result", terminal)
+        self.assertIn(".face-terminal__workspace { display: grid; gap: 18px; }", self.css)
+        self.assertIn("trang_xac_thuc_face_id", dashboard)
+        self.assertIn("Xác thực Face ID", dashboard)
+
     def test_dangerous_workflows_use_accessible_p5_dialog(self):
-        for name in ("chi_tiet_face_profile.html", "chi_tiet_quyen_ra_vao.html", "chi_tiet_lich_su_ra_vao.html"):
+        for name in ("chi_tiet_face_profile.html", "chi_tiet_quyen_ra_vao.html"):
             source = (self.template_root / name).read_text(encoding="utf-8")
             self.assertIn("data-smart-confirm", source)
             self.assertIn("core/foundation/p5_dialog_root.html", source)

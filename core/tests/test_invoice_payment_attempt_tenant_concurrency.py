@@ -76,34 +76,58 @@ class TenantInvoiceAttemptConcurrencyTests(TransactionTestCase):
         )
 
     def _concurrent_report(self, first, second):
-        barrier = threading.Barrier(2, timeout=10)
-        results, result_lock = [], threading.Lock()
+        # OCR_CONCURRENCY_FIXTURE
+        from unittest.mock import patch
+        from core.dich_vu.ocr_chung_tu_thanh_toan import ReceiptFacts
+        from core.dich_vu.xac_minh_chung_tu_ocr import (
+            expected_transfer_amount, payment_reference,
+        )
 
-        def worker(upload):
-            close_old_connections()
-            try:
-                client = Client()
-                client.force_login(User.objects.get(pk=self.user.pk))
-                barrier.wait()
-                response = client.post(reverse("thanh_toan_hoa_don_cua_toi", args=[self.invoice.pk]), {
-                    "buoc": "xac_thuc", "phuong_thuc": "chuyen_khoan", "xac_nhan": "dong_y",
-                    "anh_chung_tu": upload,
-                })
-                outcome = ("response", response.status_code)
-            except Exception as exc:  # Assert worker failures rather than losing them in a thread.
-                outcome = ("error", repr(exc))
-            finally:
-                with result_lock:
-                    results.append(outcome)
+        def valid_ocr(uploaded):
+            from hashlib import sha256
+            uploaded.seek(0)
+            digest = sha256(uploaded.read()).hexdigest()
+            uploaded.seek(0)
+            return ReceiptFacts(
+                amount=int(expected_transfer_amount(self.invoice)),
+                payment_reference=payment_reference(self.invoice),
+                transaction_reference="TEST-" + digest[:20].upper(),
+                completed=True,
+                status="success",
+            )
+
+        with patch(
+            "core.dich_vu.xac_minh_chung_tu_ocr.read_receipt",
+            side_effect=valid_ocr,
+        ):
+            barrier = threading.Barrier(2, timeout=10)
+            results, result_lock = [], threading.Lock()
+
+            def worker(upload):
                 close_old_connections()
+                try:
+                    client = Client()
+                    client.force_login(User.objects.get(pk=self.user.pk))
+                    barrier.wait()
+                    response = client.post(reverse("thanh_toan_hoa_don_cua_toi", args=[self.invoice.pk]), {
+                        "buoc": "xac_thuc", "phuong_thuc": "chuyen_khoan", "xac_nhan": "dong_y",
+                        "anh_chung_tu": upload,
+                    })
+                    outcome = ("response", response.status_code)
+                except Exception as exc:  # Assert worker failures rather than losing them in a thread.
+                    outcome = ("error", repr(exc))
+                finally:
+                    with result_lock:
+                        results.append(outcome)
+                    close_old_connections()
 
-        threads = [threading.Thread(target=worker, args=(upload,)) for upload in (first, second)]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join(timeout=15)
-        self.assertFalse(any(thread.is_alive() for thread in threads), "A tenant race worker hung.")
-        self.assertEqual(sorted(results), [("response", 302), ("response", 302)])
+            threads = [threading.Thread(target=worker, args=(upload,)) for upload in (first, second)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=15)
+            self.assertFalse(any(thread.is_alive() for thread in threads), "A tenant race worker hung.")
+            self.assertEqual(sorted(results), [("response", 302), ("response", 302)])
 
     def test_concurrent_first_submission_creates_one_attempt_and_one_file(self):
         self._concurrent_report(receipt("first-a.png", "red"), receipt("first-b.png", "blue"))

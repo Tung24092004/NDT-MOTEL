@@ -4,6 +4,8 @@ from django.utils import timezone
 
 from core.models import HopDong, ThongBao
 from core.views_hop_dong import cap_nhat_trang_thai_hop_dong
+from core.dich_vu.vong_doi_hop_dong import du_doan_trang_thai_hop_dong
+from core.dich_vu.thong_bao import create_notification
 
 
 class Command(BaseCommand):
@@ -184,13 +186,14 @@ class Command(BaseCommand):
                     if da_ton_tai:
                         continue
 
-                    ThongBao.objects.create(
-                        nguoi_thue=nguoi_thue,
-                        tieu_de=thong_bao["tieu_de"],
-                        noi_dung=thong_bao["noi_dung"],
-                        loai="hop_dong",
-                        muc_do=thong_bao["muc_do"],
-                        ma_tham_chieu=ma_tham_chieu,
+                    create_notification(
+                        recipient=nguoi_thue,
+                        title=thong_bao["tieu_de"],
+                        text=thong_bao["noi_dung"],
+                        notice_type="hop_dong",
+                        priority=thong_bao["muc_do"],
+                        reference=ma_tham_chieu,
+                        url=f"/hop-dong-cua-toi/{hop_dong.pk}/",
                     )
 
                     tong_thong_bao += 1
@@ -271,23 +274,7 @@ class Command(BaseCommand):
         cap_nhat_trang_thai_hop_dong().
         """
 
-        if hop_dong.trang_thai == "da_huy":
-            return "da_huy"
-
-        if hom_nay < hop_dong.ngay_bat_dau:
-            return "cho_hieu_luc"
-
-        if hom_nay > hop_dong.ngay_ket_thuc:
-            return "da_het_han"
-
-        so_ngay_con_lai = (
-            hop_dong.ngay_ket_thuc - hom_nay
-        ).days
-
-        if 0 <= so_ngay_con_lai <= 30:
-            return "sap_het_han"
-
-        return "dang_hieu_luc"
+        return du_doan_trang_thai_hop_dong(hop_dong, today=hom_nay)
 
     def _xac_dinh_thong_bao(
         self,

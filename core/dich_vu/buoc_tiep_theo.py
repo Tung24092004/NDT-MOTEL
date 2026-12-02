@@ -44,10 +44,16 @@ def _yeu_cau_coc(nguoi_thue):
         attempts = list(booking.giao_dich_coc.all())
         active = next((item for item in attempts if item.active_slot == 1), None)
         latest = active or max(attempts, key=lambda item: item.pk, default=None)
+        reported_before_deadline = bool(
+            active and active.trang_thai == "cho_xac_nhan"
+            and active.thoi_diem_user_bao_da_thanh_toan
+            and booking.han_thanh_toan_coc
+            and active.thoi_diem_user_bao_da_thanh_toan <= booking.han_thanh_toan_coc
+        )
         expired = bool(
             booking.han_thanh_toan_coc
             and booking.han_thanh_toan_coc <= timezone.now()
-            and not (active and active.trang_thai in ("cho_xac_nhan", "da_xac_nhan"))
+            and not (active and (active.trang_thai == "da_xac_nhan" or reported_before_deadline))
         )
         snapshot = bool(
             booking.da_dong_y_dieu_khoan
@@ -116,7 +122,7 @@ def lay_viec_tiep_theo(nguoi_thue):
 
     hoa_don = (
         HoaDon.objects.filter(
-            hop_dong__dat_phong__nguoi_thue=nguoi_thue,
+            nguoi_chiu_trach_nhiem=nguoi_thue,
             trang_thai__in=("chua_thanh_toan", "qua_han"),
         )
         .order_by("han_thanh_toan", "id")

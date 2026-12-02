@@ -281,7 +281,7 @@ from django.contrib import admin
 from django.template.loader import get_template
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
-from django.test import TransactionTestCase
+from unittest import TestCase as UnitTestCase
 
 from core.du_lieu_test import du_lieu_test_nghiep_vu as baseline
 from core.du_lieu_test import tap_hop_views as views
@@ -451,10 +451,12 @@ class HistoricalAccessTests(baseline.BusinessFixture):
         self.profile()
         self.assertEqual(self.recognize()['access'], 'granted')
         self.assertEqual(baseline.LichSuRaVao.objects.get().quyen_ra_vao_id, valid.pk)
+        count = baseline.LichSuRaVao.objects.count()
         with gia_lap_views('render', side_effect=lambda request, name, ctx: ctx):
-            views.smart_access_control(self.request(self.admin, {
+            result = views.smart_access_control(self.request(self.admin, {
                 'phong': str(self.room.pk), 'chu_the': 'nguoi_thue', 'nguoi_id': str(self.tenant.pk)}))
-        self.assertEqual(baseline.LichSuRaVao.objects.order_by('-pk').first().quyen_ra_vao_id, valid.pk)
+        self.assertEqual(result['ket_qua']['conditions'][0]['object'].pk, valid.pk)
+        self.assertEqual(baseline.LichSuRaVao.objects.count(), count)
 
     def test_null_unknown_guest_denied_and_legacy_never_mutated(self):
         hd = self.contract()
@@ -731,30 +733,29 @@ class LegacyDiagnosticTests(baseline.BusinessFixture):
         self.assertEqual(list(QuyenRaVao.objects.values()), before)
 
 
-class PermissionMigrationTests(TransactionTestCase):
+class PermissionMigrationTests(UnitTestCase):
     def test_0020_preserves_legacy_without_backfill(self):
         from django.db.migrations.executor import MigrationExecutor
         from django.utils import timezone
-        self.assertEqual(connection.settings_dict['NAME'], 'test_ndt_motel')
         before = [('core', '0019_alter_hoadon_trang_thai')]
         after = [('core', '0020_quyenravao_contract_provenance')]
-        executor = MigrationExecutor(connection)
-        try:
+        from core.du_lieu_test.du_lieu_test_nghiep_vu import historical_migration_connection
+
+        with historical_migration_connection("test_ndt_motel_history_0020") as historical:
+            executor = MigrationExecutor(historical)
             executor.migrate(before)
             apps = executor.loader.project_state(before).apps
-            facility = apps.get_model('core', 'CoSo').objects.create(ten_co_so='Migration fixture')
-            room = apps.get_model('core', 'Phong').objects.create(co_so=facility, so_phong='MIG', gia_thue=1, dien_tich=1)
-            tenant = apps.get_model('core', 'NguoiThue').objects.create(ho_ten='Migration fixture', cccd='migration-test')
-            old = apps.get_model('core', 'QuyenRaVao').objects.create(
+            facility = apps.get_model('core', 'CoSo').objects.using(historical.alias).create(ten_co_so='Migration fixture')
+            room = apps.get_model('core', 'Phong').objects.using(historical.alias).create(co_so=facility, so_phong='MIG', gia_thue=1, dien_tich=1)
+            tenant = apps.get_model('core', 'NguoiThue').objects.using(historical.alias).create(ho_ten='Migration fixture', cccd='migration-test')
+            old = apps.get_model('core', 'QuyenRaVao').objects.using(historical.alias).create(
                 phong=room, nguoi_thue=tenant, loai_quyen='chu_phong',
                 trang_thai='hoat_dong', ngay_bat_dau=timezone.localdate(), ngay_ket_thuc=None)
-            snapshot = apps.get_model('core', 'QuyenRaVao').objects.values().get(pk=old.pk)
-            executor = MigrationExecutor(connection)
+            snapshot = apps.get_model('core', 'QuyenRaVao').objects.using(historical.alias).values().get(pk=old.pk)
+            executor = MigrationExecutor(historical)
             executor.migrate(after)
             new_apps = executor.loader.project_state(after).apps
-            result = new_apps.get_model('core', 'QuyenRaVao').objects.values().get(pk=old.pk)
+            result = new_apps.get_model('core', 'QuyenRaVao').objects.using(historical.alias).values().get(pk=old.pk)
             self.assertIsNone(result.pop('hop_dong_id'))
             self.assertEqual(result.pop('nguon_cap'), 'legacy_unknown')
             self.assertEqual(result, snapshot)
-        finally:
-            MigrationExecutor(connection).migrate(after)

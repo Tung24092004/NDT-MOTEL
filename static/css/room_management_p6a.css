@@ -146,3 +146,384 @@
     .ndt-room-form-actions__buttons .ndt-f5-button { width: 100%; }
     .ndt-room-admin-detail .stay-gallery > img { height: 270px; }
 }
+
+/* NDT_MOTEL — Room edit desktop layout */
+@media (min-width: 1100px) {
+  .ndt-room-management--form
+  .ndt-f5-container--form {
+    width: min(100%, 1200px);
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .ndt-room-management--form
+  .ndt-room-form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ndt-room-management--form
+  .ndt-room-field--full {
+    grid-column: 1 / -1;
+  }
+
+  .ndt-room-management--form
+  .ndt-room-current-images,
+  .ndt-room-management--form
+  .ndt-room-image-preview-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ndt-room-management--form
+.ndt-room-form-section__header {
+  padding: 20px 24px;
+}
+
+.ndt-room-management--form
+.ndt-room-form-section__body {
+  padding: 24px;
+}
+
+.ndt-room-management--form
+.ndt-room-field-unit__label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ndt-room-management--form
+.ndt-room-image-item img {
+  aspect-ratio: 16 / 9;
+}
+
+.ndt-room-management--form .ndt-room-pricing {
+  display: grid;
+  gap: var(--ndt-f5-space-6);
+}
+
+.ndt-room-management--form .ndt-room-pricing-group + .ndt-room-pricing-group {
+  padding-top: var(--ndt-f5-space-5);
+  border-top: 1px solid var(--ndt-f5-line);
+}
+
+.ndt-room-management--form .ndt-room-pricing-group h3 {
+  margin: 0 0 var(--ndt-f5-space-4);
+  color: var(--ndt-f5-navy);
+  font-size: var(--ndt-f5-text-sm);
+}
+
+.ndt-room-management--form .ndt-room-field-unit .ndt-f5-control {
+  min-width: 0;
+  padding-right: 132px;
+}
+
+.ndt-room-management--form .ndt-room-form-actions {
+  padding: 20px 24px;
+}
+
+@media (max-width: 720px) {
+  .ndt-room-management--form
+  .ndt-room-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ndt-room-management--form
+  .ndt-room-current-images,
+  .ndt-room-management--form
+  .ndt-room-image-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* NDT MOTEL — Quản lý phòng / Hospitality Teal */
+.ndt-room-management {
+    --room-teal: #075b63;
+    --room-teal-hover: #087783;
+    --room-text: #15383e;
+    --room-muted: #607b80;
+    --room-line: #dce8e8;
+    --room-surface: #f1f8f7;
+    color: var(--room-text);
+}
+
+/* Tiêu đề và thống kê */
+.ndt-room-management .ndt-f5-page-header {
+    background: var(--room-teal);
+    color: #fff;
+    border: 0;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+}
+
+.ndt-room-management .ndt-f5-page-header__title {
+    color: #fff;
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.ndt-room-management .ndt-f5-page-header__description,
+.ndt-room-management .ndt-f5-page-header__meta {
+    color: #d6e9e9;
+    font-size: 15px;
+}
+
+.ndt-room-management .ndt-f5-page-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 18px;
+}
+
+.ndt-room-management .ndt-f5-page-header__actions
+.ndt-f5-button--primary {
+    background: #fff;
+    color: var(--room-teal);
+    border-color: #fff;
+}
+
+/* Tiêu đề khu vực */
+.ndt-room-management .ndt-room-section-title,
+.ndt-room-management .ndt-room-list-heading h2 {
+    color: var(--room-text);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+/* Bộ lọc */
+.ndt-room-management .ndt-f5-filter {
+    background: #fff;
+    border: 1px solid var(--room-line);
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.ndt-room-management .ndt-f5-label {
+    color: var(--room-text);
+    font-size: 14px;
+}
+
+.ndt-room-management .ndt-f5-control {
+    min-height: 44px;
+    font-size: 15px;
+    border-color: #cbdcdd;
+    border-radius: 8px;
+}
+
+.ndt-room-management .ndt-f5-control:focus {
+    outline: 2px solid #91cbc8;
+    outline-offset: 1px;
+    border-color: var(--room-teal-hover);
+}
+
+.ndt-room-management .ndt-f5-filter__actions
+.ndt-f5-button--primary {
+    background: var(--room-teal);
+    border-color: var(--room-teal);
+    color: #fff;
+}
+
+/* Bảng phòng */
+.ndt-room-management .ndt-f5-table-wrap {
+    background: #fff;
+    border: 1px solid var(--room-line);
+    border-radius: 14px;
+    overflow-x: auto;
+}
+
+.ndt-room-management .ndt-room-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ndt-room-management .ndt-room-table thead {
+    background: #eaf4f4;
+}
+
+.ndt-room-management .ndt-room-table th {
+    color: #466b70;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--room-line);
+}
+
+.ndt-room-management .ndt-room-table td {
+    color: var(--room-text);
+    font-size: 15px;
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--room-line);
+    vertical-align: middle;
+}
+
+.ndt-room-management .ndt-room-table tbody tr:hover {
+    background: #f3faf9;
+}
+
+.ndt-room-management .ndt-room-code,
+.ndt-room-management .ndt-room-price {
+    color: #075b63;
+    font-weight: 700;
+}
+
+.ndt-room-management .ndt-room-muted {
+    color: var(--room-muted);
+    font-size: 14px;
+}
+
+/* Trạng thái dạng chấm + chữ, không badge nền */
+.ndt-room-management .ndt-room-table td .ndt-f5-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ndt-room-management .ndt-room-table td .ndt-f5-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 7px;
+}
+
+.ndt-room-management .ndt-room-table .ndt-f5-badge--success {
+    color: #217d70;
+}
+
+.ndt-room-management .ndt-room-table .ndt-f5-badge--info {
+    color: #176e80;
+}
+
+.ndt-room-management .ndt-room-table .ndt-f5-badge--warning {
+    color: #a4772d;
+}
+
+.ndt-room-management .ndt-room-table .ndt-f5-badge--danger {
+    color: #b45f59;
+}
+
+/* Nút thao tác */
+.ndt-room-management .ndt-room-table .ndt-room-action {
+    min-height: 36px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 7px;
+}
+
+.ndt-room-management .ndt-room-table
+.ndt-f5-button--neutral {
+    background: #fff;
+    color: #075b63;
+    border-color: #bdd4d4;
+}
+
+.ndt-room-management .ndt-room-table
+.ndt-f5-button--secondary {
+    background: #f1f8f7;
+    color: #075b63;
+    border-color: #bdd4d4;
+}
+
+.ndt-room-management .ndt-room-table
+.ndt-f5-button--danger {
+    background: #fff;
+    color: #a34e4e;
+    border-color: #e3b9b9;
+}
+
+.ndt-room-management .ndt-room-table
+.ndt-f5-button--danger:hover {
+    background: #fbeeee;
+}
+
+/* Màn hình nhỏ */
+@media (max-width: 767px) {
+    .ndt-room-management .ndt-f5-page-header {
+        padding: 22px 18px;
+    }
+
+    .ndt-room-management .ndt-f5-page-header__title {
+        font-size: 26px;
+    }
+
+    .ndt-room-management .ndt-f5-filter {
+        padding: 16px;
+    }
+}
+
+/* ===== PHÂN TRANG QUẢN LÝ PHÒNG ===== */
+
+.ndt-room-management .ndt-room-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 16px 20px;
+    background: #ffffff;
+    border: 1px solid #dce8e8;
+    border-radius: 12px;
+}
+
+.ndt-room-management .ndt-room-pagination__info {
+    font-size: 14px;
+    font-weight: 500;
+    color: #607b80;
+}
+
+.ndt-room-management .ndt-room-pagination__buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ndt-room-management .ndt-room-pagination__buttons a,
+.ndt-room-management .ndt-room-pagination__buttons span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #d5e3e4;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #075b63;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.ndt-room-management .ndt-room-pagination__buttons a:hover {
+    background: #eaf5f4;
+    border-color: #075b63;
+}
+
+.ndt-room-management .ndt-room-pagination__buttons .is-active {
+    background: #075b63;
+    border-color: #075b63;
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .ndt-room-management .ndt-room-pagination {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .ndt-room-management .ndt-room-pagination__buttons {
+        justify-content: center;
+    }
+}

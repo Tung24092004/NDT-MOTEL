@@ -1,0 +1,1691 @@
+
+{% extends "core/base.html" %}
+{% load static bo_loc %}
+
+{% block title %}Thống kê doanh thu - NDT MOTEL{% endblock %}
+{% block page_title %}Thống kê doanh thu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/bao_cao_doanh_thu.css' %}?v=revenue-filter-3rows-03">
+
+<style>
+    /* =========================================
+       NDT MOTEL - REVENUE DASHBOARD
+       ========================================= */
+
+    .ndt-f5.revenue-report.revenue-compact {
+        --rv-primary: #087975;
+        --rv-dark: #103642;
+        --rv-muted: #607986;
+        --rv-border: #d5e3e5;
+        --rv-light: #eaf3f4;
+
+        min-height: 0;
+        padding: 12px 18px;
+        color: var(--rv-dark);
+        background: transparent;
+    }
+
+    .revenue-compact *,
+    .revenue-compact *::before,
+    .revenue-compact *::after {
+        box-sizing: border-box;
+    }
+
+    .revenue-compact .revenue-report__stack {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0 auto;
+        background: transparent;
+    }
+
+    /* =========================================
+       HEADER
+       ========================================= */
+
+    .revenue-compact .rv-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .revenue-compact .rv-title {
+        margin: 0 0 6px;
+        color: var(--rv-dark);
+        font-size: 28px;
+        line-height: 1.25;
+        font-weight: 800;
+    }
+
+    .revenue-compact .rv-scope {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .revenue-compact .rv-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .revenue-compact .rv-scope-separator {
+        color: #a0b6bf;
+    }
+
+    /* =========================================
+       BUTTONS
+       ========================================= */
+
+    .revenue-compact .rv-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 9px 14px;
+        border: 1px solid var(--rv-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--rv-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .revenue-compact .rv-button:hover {
+        background: var(--rv-light);
+        border-color: #a7c8ce;
+    }
+
+    .revenue-compact .rv-button--primary {
+        color: #ffffff;
+        background: var(--rv-primary);
+        border-color: var(--rv-primary);
+    }
+
+    .revenue-compact .rv-button--primary:hover {
+        color: #ffffff;
+        background: #056460;
+        border-color: #056460;
+    }
+
+    /* =========================================
+       COLLAPSIBLE FILTER
+       ========================================= */
+
+    .revenue-compact .rv-top {
+        position: relative;
+        min-width: 0;
+    }
+
+    .revenue-compact .rv-filter-details {
+        margin: 0;
+        padding: 0;
+    }
+
+    .revenue-compact .rv-header-main {
+        min-width: 0;
+        padding-right: 240px;
+    }
+
+    .revenue-compact .rv-filter-details > summary {
+        position: absolute;
+        top: 4px;
+        right: 116px;
+        display: inline-flex;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .revenue-compact
+    .rv-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .revenue-compact
+    .rv-filter-details > summary::marker {
+        content: "";
+    }
+
+    .revenue-compact .rv-export {
+        position: absolute;
+        top: 4px;
+        right: 0;
+    }
+
+    .revenue-compact .rv-chevron {
+        width: 14px;
+        height: 14px;
+        transition: transform .18s ease;
+    }
+
+    .revenue-compact .rv-filter-details[open] .rv-chevron {
+        transform: rotate(180deg);
+    }
+
+    .revenue-compact .rv-filter-details[open] > summary {
+        background: var(--rv-light);
+        border-color: #a7c8ce;
+    }
+
+    .revenue-compact .revenue-report__filter {
+        display: block;
+        min-width: 0;
+        padding: 14px;
+        margin: 13px 0 0;
+        border: 1px solid var(--rv-border);
+        border-radius: 11px;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(15,63,58,.035);
+    }
+
+    .revenue-compact .revenue-report__filter-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0 0 12px;
+        padding: 0;
+    }
+
+    .revenue-compact .rv-filter-title {
+        margin: 0;
+        color: var(--rv-dark);
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .revenue-compact .revenue-report__quick-ranges {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .revenue-compact .revenue-report__quick-ranges button {
+        min-height: 32px;
+        padding: 6px 11px;
+        border: 1px solid var(--rv-border);
+        border-radius: 6px;
+        background: #ffffff;
+        color: var(--rv-primary);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .revenue-compact
+    .revenue-report__quick-ranges button:hover {
+        background: var(--rv-light);
+    }
+
+    .revenue-compact
+    .revenue-report__quick-ranges button[aria-pressed="true"] {
+        color: #ffffff;
+        background: var(--rv-primary);
+        border-color: var(--rv-primary);
+    }
+
+    .revenue-compact .revenue-report__form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .revenue-compact .revenue-report__fields {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0;
+    }
+
+    .revenue-compact .revenue-report__fields .ndt-f5-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .revenue-compact .revenue-report__fields .ndt-f5-label {
+        color: var(--rv-dark);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .revenue-compact .revenue-report__fields .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 39px;
+        padding: 8px 11px;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--rv-dark);
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .revenue-compact
+    .revenue-report__fields .ndt-f5-control:focus {
+        border-color: var(--rv-primary);
+        outline: 2px solid rgba(8,121,117,.1);
+    }
+
+    .revenue-compact .revenue-report__actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* =========================================
+       FOUR FINANCIAL INDICATORS
+       ========================================= */
+
+    .revenue-compact .rv-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .revenue-compact .rv-stat {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        min-height: 100px;
+        padding: 13px 15px;
+        margin: 0;
+        border: 1px solid var(--rv-border);
+        border-radius: 11px;
+        background: #ffffff;
+        box-shadow: 0 3px 12px rgba(15,63,58,.025);
+    }
+
+    .revenue-compact .rv-stat--primary {
+        border-color: #bcdcd8;
+        background: #eef8f5;
+    }
+
+    .revenue-compact .rv-stat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .revenue-compact .rv-stat-label {
+        margin: 0;
+        color: #526e78;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .revenue-compact .rv-stat-icon {
+        display: grid;
+        place-items: center;
+        width: 31px;
+        height: 31px;
+        flex-shrink: 0;
+        border-radius: 7px;
+        background: #e5f1ef;
+        color: var(--rv-primary);
+    }
+
+    .revenue-compact .rv-stat-value {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 7px;
+        margin: 0;
+        color: var(--rv-primary);
+        font-size: clamp(22px, 1.8vw, 29px);
+        font-weight: 800;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    .revenue-compact .rv-stat-value small {
+        color: var(--rv-muted);
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .revenue-compact .rv-stat--debt .rv-stat-value {
+        color: #a87629;
+    }
+
+    .revenue-compact .rv-stat--debt .rv-stat-icon {
+        background: #fff3df;
+        color: #a87629;
+    }
+
+    .revenue-compact .rv-stat--invoice .rv-stat-value {
+        color: #376d80;
+    }
+
+    .revenue-compact .rv-stat--invoice .rv-stat-icon {
+        background: #e8f2f7;
+        color: #376d80;
+    }
+
+    /* =========================================
+       COMMON PANEL
+       ========================================= */
+
+    .revenue-compact .rv-panel {
+        min-width: 0;
+        padding: 14px 16px;
+        margin: 0;
+        border: 1px solid var(--rv-border);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 6px 18px rgba(15,63,58,.035);
+    }
+
+    .revenue-compact .revenue-report__card-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 11px;
+        padding: 0;
+    }
+
+    .revenue-compact .revenue-report__card-heading h2 {
+        margin: 0;
+        color: var(--rv-dark);
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .revenue-compact .rv-unit {
+        color: var(--rv-muted);
+        font-size: 11px;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       REVENUE CHART
+       ========================================= */
+
+    .revenue-compact .revenue-report__primary {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .revenue-compact .revenue-report__chart-card {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .revenue-compact .revenue-chart__frame {
+        min-height: 0;
+        height: clamp(155px, 20vh, 210px);
+        max-height: 210px;
+        margin: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+
+    .revenue-compact .revenue-chart__axis {
+        min-height: 0;
+        height: 100%;
+        color: var(--rv-muted);
+        font-size: 11px;
+    }
+
+    .revenue-compact .revenue-chart {
+        min-height: 0;
+        height: 100%;
+        max-height: 210px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .revenue-compact .revenue-report__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 125px;
+        padding: 20px;
+        border: 1px dashed var(--rv-border);
+        border-radius: 9px;
+        background: #f8fbfb;
+        text-align: center;
+    }
+
+    .revenue-compact .revenue-report__empty h3 {
+        margin: 0;
+        color: var(--rv-dark);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .revenue-compact .revenue-report__empty p {
+        margin: 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+    }
+
+    /* =========================================
+       TWO SUMMARY TABLES
+       ========================================= */
+
+    .revenue-compact .rv-tables {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .revenue-compact .revenue-report__table-card,
+    .revenue-compact .revenue-report__period-card {
+        min-width: 0;
+        width: 100%;
+        margin: 0;
+    }
+
+    .revenue-compact .rv-table-scroll {
+        width: 100%;
+        max-width: 100%;
+        max-height: 300px;
+        padding: 0;
+        margin: 0;
+        overflow: auto;
+        border: 1px solid var(--rv-border);
+        border-radius: 9px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #bfd4d9 #f4f8f8;
+    }
+
+    .revenue-compact .revenue-report__table {
+        width: 100%;
+        min-width: 420px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        background: #ffffff;
+    }
+
+    .revenue-compact .revenue-report__table col {
+        width: auto;
+    }
+
+    .revenue-compact .revenue-report__table thead {
+        display: table-header-group;
+    }
+
+    .revenue-compact .revenue-report__table tbody {
+        display: table-row-group;
+    }
+
+    .revenue-compact .revenue-report__table tfoot {
+        display: table-footer-group;
+    }
+
+    .revenue-compact .revenue-report__table tr {
+        display: table-row;
+    }
+
+    .revenue-compact .revenue-report__table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 10px 9px;
+        color: #224e59;
+        background: #eaf3f4;
+        border-bottom: 1px solid #cddfe3;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .25px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        vertical-align: middle;
+    }
+
+    .revenue-compact .revenue-report__table tbody td {
+        display: table-cell;
+        padding: 10px 9px;
+        color: var(--rv-dark);
+        background: transparent;
+        border-bottom: 1px solid #dce7e9;
+        font-size: 13px;
+        line-height: 1.45;
+        vertical-align: middle;
+    }
+
+    .revenue-compact .revenue-report__table tbody tr {
+        background: #ffffff;
+    }
+
+    .revenue-compact .revenue-report__table tbody tr:hover {
+        background: #f1f8f8;
+    }
+
+    .revenue-compact
+    .revenue-report__table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .revenue-compact .revenue-report__table td::before {
+        content: none;
+        display: none;
+    }
+
+    .revenue-compact .revenue-report__table td strong {
+        font-size: 13px;
+        color: var(--rv-dark);
+        font-weight: 750;
+    }
+
+    .revenue-compact .revenue-report__table td:first-child,
+    .revenue-compact .revenue-report__table th:first-child {
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .revenue-compact .revenue-report__numeric,
+    .revenue-compact .revenue-report__money {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .revenue-compact .revenue-report__money {
+        color: var(--rv-dark);
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    .revenue-compact .rv-collected {
+        color: #087975;
+        font-weight: 750;
+    }
+
+    .revenue-compact .revenue-report__table tfoot th {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        display: table-cell;
+        padding: 11px 9px;
+        background: #eaf3f4;
+        color: #224e59;
+        border-top: 1px solid #c3dadd;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .revenue-compact .rv-empty-cell {
+        padding: 23px 10px !important;
+        color: var(--rv-muted) !important;
+        text-align: center !important;
+    }
+
+    /* =========================================
+       CALCULATION NOTE
+       ========================================= */
+
+    .revenue-compact .rv-calculation {
+        padding: 10px 13px;
+        margin: 0;
+        border: 1px solid var(--rv-border);
+        border-radius: 8px;
+        background: #ffffff;
+    }
+
+    .revenue-compact .rv-calculation > summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--rv-primary);
+        font-size: 13px;
+        font-weight: 700;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .revenue-compact
+    .rv-calculation > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .revenue-compact .rv-calculation > summary::marker {
+        content: "";
+    }
+
+    .revenue-compact .rv-calculation .rv-chevron {
+        margin-left: auto;
+    }
+
+    .revenue-compact .rv-calculation[open] .rv-chevron {
+        transform: rotate(180deg);
+    }
+
+    .revenue-compact .rv-calculation p {
+        margin: 8px 0 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* =========================================
+       KEYBOARD ACCESS
+       ========================================= */
+
+    .revenue-compact a:focus-visible,
+    .revenue-compact button:focus-visible,
+    .revenue-compact summary:focus-visible,
+    .revenue-compact .rv-table-scroll:focus-visible {
+        outline: 2px solid var(--rv-primary);
+        outline-offset: 3px;
+    }
+
+    /* =========================================
+       RESPONSIVE
+       ========================================= */
+
+    @media (max-width: 1250px) {
+        .revenue-compact .rv-stat {
+            padding: 12px;
+        }
+
+        .revenue-compact .rv-stat-icon {
+            display: none;
+        }
+
+        .revenue-compact .rv-tables {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 1050px) {
+        .revenue-compact .rv-tables {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .revenue-compact .rv-stats {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 800px) {
+        .ndt-f5.revenue-report.revenue-compact {
+            padding: 12px;
+        }
+
+        .revenue-compact .rv-header-main {
+            padding-right: 0;
+        }
+
+        .revenue-compact .rv-filter-details > summary {
+            position: static;
+            margin-top: 10px;
+        }
+
+        .revenue-compact .rv-export {
+            position: static;
+            display: inline-flex;
+            margin-top: 8px;
+        }
+
+        .revenue-compact .revenue-report__fields {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+        }
+
+        .revenue-compact .rv-panel {
+            padding: 12px;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .revenue-compact .rv-title {
+            font-size: 24px;
+        }
+
+        .revenue-compact .rv-stat-label {
+            font-size: 12px;
+        }
+
+        .revenue-compact .rv-stat-value {
+            font-size: 21px;
+        }
+
+        .revenue-compact .rv-stat {
+            min-height: 90px;
+            padding: 10px;
+        }
+
+        .revenue-compact .revenue-report__fields {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .revenue-compact .revenue-report__card-heading h2 {
+            font-size: 16px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<main class="ndt-f5 ndt-f5-page revenue-report revenue-compact"
+      data-revenue-report>
+
+    <div class="ndt-f5-container ndt-f5-container--full revenue-report__stack">
+
+        <!-- =====================================
+             HEADER AND REPORT SCOPE
+             ===================================== -->
+
+        <div class="rv-top">
+
+            <header class="rv-header">
+
+                <div class="rv-header-main">
+
+                    <h1 class="rv-title">
+                        Thống kê doanh thu
+                    </h1>
+
+                    <p class="rv-scope">
+
+                        <svg class="rv-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+                            <rect x="3" y="5"
+                                  width="18" height="16" rx="2"/>
+                            <path d="M16 3v4M8 3v4M3 10h18"/>
+                        </svg>
+
+                        <span>
+                            {{ tu_ngay }} – {{ den_ngay }}
+                        </span>
+
+                        <span class="rv-scope-separator">
+                            ·
+                        </span>
+
+                        <span>
+
+                            {% if co_so %}
+
+                                {% for item in co_so_list %}
+                                    {% if co_so == item.id|stringformat:'s' %}
+                                        {{ item.ten_co_so }}
+                                    {% endif %}
+                                {% endfor %}
+
+                            {% else %}
+
+                                Tất cả cơ sở
+
+                            {% endif %}
+
+                        </span>
+
+                        <span class="rv-scope-separator">
+                            ·
+                        </span>
+
+                        <span>
+                            Theo {{ che_do }}
+                        </span>
+
+                    </p>
+
+                </div>
+
+            </header>
+
+            <!-- FILTER -->
+
+            <details class="rv-filter-details">
+
+                <summary class="rv-button">
+
+                    <svg class="rv-icon"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M4 7h16M4 12h16M4 17h16"/>
+                        <circle cx="8" cy="7" r="2" fill="white"/>
+                        <circle cx="16" cy="12" r="2" fill="white"/>
+                        <circle cx="10" cy="17" r="2" fill="white"/>
+
+                    </svg>
+
+                    Bộ lọc
+
+                    <svg class="rv-icon rv-chevron"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="m6 9 6 6 6-6"/>
+
+                    </svg>
+
+                </summary>
+
+                <section class="ndt-f5-filter revenue-report__filter"
+                         aria-labelledby="revenue-filter-title">
+
+                    <div class="revenue-report__filter-head">
+
+                        <h2 class="rv-filter-title"
+                            id="revenue-filter-title">
+
+                            Phạm vi báo cáo
+
+                        </h2>
+
+                        <div class="revenue-report__quick-ranges"
+                             aria-label="Chọn nhanh khoảng thời gian">
+
+                            <button type="button"
+                                    data-revenue-range="7-days"
+                                    aria-pressed="false">
+                                7 ngày
+                            </button>
+
+                            <button type="button"
+                                    data-revenue-range="current-month"
+                                    aria-pressed="false">
+                                Tháng này
+                            </button>
+
+                            <button type="button"
+                                    data-revenue-range="previous-month"
+                                    aria-pressed="false">
+                                Tháng trước
+                            </button>
+
+                            <button type="button"
+                                    data-revenue-range="3-months"
+                                    aria-pressed="false">
+                                3 tháng
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <form class="ndt-filter-bar__form revenue-report__form"
+                          method="get"
+                          action="{% url 'bao_cao_doanh_thu' %}"
+                          data-revenue-filter-form>
+
+                        <div class="revenue-report__fields">
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label"
+                                       for="revenue-from">
+                                    Từ ngày
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="revenue-from"
+                                       name="tu_ngay"
+                                       type="date"
+                                       value="{{ tu_ngay }}">
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label"
+                                       for="revenue-to">
+                                    Đến ngày
+                                </label>
+
+                                <input class="ndt-f5-control"
+                                       id="revenue-to"
+                                       name="den_ngay"
+                                       type="date"
+                                       value="{{ den_ngay }}">
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label"
+                                       for="revenue-facility">
+                                    Cơ sở
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="revenue-facility"
+                                        name="co_so">
+
+                                    <option value="">
+                                        Tất cả cơ sở
+                                    </option>
+
+                                    {% for item in co_so_list %}
+
+                                    <option value="{{ item.id }}"
+                                        {% if co_so == item.id|stringformat:'s' %}selected{% endif %}>
+
+                                        {{ item.ten_co_so }}
+
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <div class="ndt-f5-field">
+
+                                <label class="ndt-f5-label"
+                                       for="revenue-mode">
+                                    Nhóm dữ liệu
+                                </label>
+
+                                <select class="ndt-f5-control"
+                                        id="revenue-mode"
+                                        name="che_do">
+
+                                    <option value="ngay"
+                                        {% if che_do == 'ngay' %}selected{% endif %}>
+                                        Theo ngày
+                                    </option>
+
+                                    <option value="thang"
+                                        {% if che_do == 'thang' %}selected{% endif %}>
+                                        Theo tháng
+                                    </option>
+
+                                    <option value="nam"
+                                        {% if che_do == 'nam' %}selected{% endif %}>
+                                        Theo năm
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="revenue-report__actions">
+
+                            <a class="rv-button"
+                               href="{% url 'bao_cao_doanh_thu' %}">
+
+                                Đặt lại
+
+                            </a>
+
+                            <button class="ndt-f5-button rv-button rv-button--primary"
+                                    type="submit">
+
+                                Cập nhật báo cáo
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+            </details>
+
+            <!-- EXPORT CSV -->
+
+            <a class="rv-button rv-button--primary rv-export"
+               href="{% url 'xuat_bao_cao_doanh_thu' %}{% if export_query %}?{{ export_query }}{% endif %}">
+
+                <svg class="rv-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+
+                </svg>
+
+                Xuất CSV
+
+            </a>
+
+        </div>
+
+        <!-- =====================================
+             FINANCIAL INDICATORS
+             ===================================== -->
+
+        <section class="rv-stats"
+                 aria-label="Chỉ số tổng quan doanh thu">
+
+            <!-- TOTAL RECEIVED -->
+
+            <article class="rv-stat rv-stat--primary"
+                     aria-labelledby="revenue-overview-title">
+
+                <div class="rv-stat-head">
+
+                    <p class="rv-stat-label"
+                       id="revenue-overview-title"
+                       title="Phiếu thu hợp lệ trong khoảng thời gian đã chọn">
+
+                        Tổng đã thu
+
+                    </p>
+
+                    <span class="rv-stat-icon">
+
+                        <svg class="rv-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M4 4v16h16M8 15l4-4 3 3 5-7"/>
+                            <path d="M16 7h4v4"/>
+
+                        </svg>
+
+                    </span>
+
+                </div>
+
+                <strong class="rv-stat-value">
+
+                    {{ tong_da_thu|nghin_dong }}
+
+                    <small>nghìn đồng</small>
+
+                </strong>
+
+            </article>
+
+            <!-- OUTSTANDING -->
+
+            <article class="rv-stat rv-stat--debt">
+
+                <div class="rv-stat-head">
+
+                    <p class="rv-stat-label">
+                        Tổng chưa thu
+                    </p>
+
+                    <span class="rv-stat-icon">
+
+                        <svg class="rv-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="3" y="5"
+                                  width="18" height="14" rx="3"/>
+                            <path d="M3 10h18M7 15h4"/>
+
+                        </svg>
+
+                    </span>
+
+                </div>
+
+                <strong class="rv-stat-value">
+
+                    {{ tong_chua_thu|nghin_dong }}
+
+                    <small>nghìn đồng</small>
+
+                </strong>
+
+            </article>
+
+            <!-- COLLECTION RATE -->
+
+            <article class="rv-stat">
+
+                <div class="rv-stat-head">
+
+                    <p class="rv-stat-label">
+                        Tỷ lệ thu tiền
+                    </p>
+
+                    <span class="rv-stat-icon">
+
+                        <svg class="rv-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m5 19 14-14"/>
+                            <circle cx="7" cy="7" r="3"/>
+                            <circle cx="17" cy="17" r="3"/>
+
+                        </svg>
+
+                    </span>
+
+                </div>
+
+                <strong class="rv-stat-value">
+
+                    {% if co_ty_le_thu %}
+
+                        {{ ty_le_thu|floatformat:1 }}%
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+            </article>
+
+            <!-- INVOICES WITH RECEIPTS -->
+
+            <article class="rv-stat rv-stat--invoice">
+
+                <div class="rv-stat-head">
+
+                    <p class="rv-stat-label">
+                        Hóa đơn có phát sinh thu
+                    </p>
+
+                    <span class="rv-stat-icon">
+
+                        <svg class="rv-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="5" y="3"
+                                  width="14" height="18" rx="2"/>
+                            <path d="M9 8h6M9 12h6m-6 4 2 2 4-4"/>
+
+                        </svg>
+
+                    </span>
+
+                </div>
+
+                <strong class="rv-stat-value">
+
+                    {{ so_hoa_don_da_thanh_toan }}
+
+                    <small>hóa đơn</small>
+
+                </strong>
+
+            </article>
+
+        </section>
+
+        <!-- =====================================
+             REVENUE CHART
+             ===================================== -->
+
+        <section class="revenue-report__primary"
+                 aria-label="Biểu đồ doanh thu">
+
+            <article class="ndt-f5-card revenue-report__chart-card rv-panel">
+
+                <div class="revenue-report__card-heading">
+
+                    <h2>
+                        Doanh thu đã thu theo {{ che_do }}
+                    </h2>
+
+                    <span class="rv-unit">
+                        Đơn vị: nghìn đồng
+                    </span>
+
+                </div>
+
+                {% if co_du_lieu_bieu_do %}
+
+                    {{ chart_data|json_script:"revenue-chart-data" }}
+
+                    <div class="revenue-chart__frame">
+
+                        <div class="revenue-chart__axis"
+                             aria-hidden="true"
+                             data-revenue-axis></div>
+
+                        <div class="revenue-chart"
+                             data-revenue-chart
+                             role="img"
+                             aria-label="Biểu đồ doanh thu đã thu, đơn vị nghìn đồng"></div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="revenue-report__empty"
+                         role="status">
+
+                        <h3>
+                            Chưa có khoản thu thực tế
+                        </h3>
+
+                        <p>
+                            Thay đổi thời gian hoặc cơ sở để xem dữ liệu.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        </section>
+
+        <!-- =====================================
+             SUMMARY TABLES
+             ===================================== -->
+
+        <div class="rv-tables">
+
+            <!-- FACILITY SUMMARY -->
+
+            <section class="ndt-f5-card revenue-report__table-card rv-panel"
+                     aria-labelledby="facility-table-title">
+
+                <div class="revenue-report__card-heading">
+
+                    <h2 id="facility-table-title">
+
+                        Tổng hợp theo cơ sở
+
+                    </h2>
+
+                    <span class="rv-unit">
+                        Nghìn đồng
+                    </span>
+
+                </div>
+
+                <div class="ndt-f5-table-wrap rv-table-scroll"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Doanh thu và công nợ theo cơ sở">
+
+                    <table class="ndt-f5-table revenue-report__table revenue-report__facility-table">
+
+                        <colgroup>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                        </colgroup>
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">
+                                    Cơ sở
+                                </th>
+
+                                <th scope="col"
+                                    class="revenue-report__numeric">
+                                    Đã thu
+                                </th>
+
+                                <th scope="col"
+                                    class="revenue-report__numeric">
+                                    Chưa thu
+                                </th>
+
+                                <th scope="col"
+                                    class="revenue-report__numeric"
+                                    title="Tỷ lệ thu tiền">
+
+                                    Tỷ lệ thu
+
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in facility_rows %}
+
+                            <tr>
+
+                                <td data-label="Cơ sở">
+
+                                    <strong>
+                                        {{ row.ten_co_so }}
+                                    </strong>
+
+                                </td>
+
+                                <td data-label="Đã thu"
+                                    class="revenue-report__money">
+
+                                    <span class="rv-collected">
+
+                                        {{ row.da_thu|nghin_dong }}
+
+                                    </span>
+
+                                </td>
+
+                                <td data-label="Chưa thu"
+                                    class="revenue-report__money">
+
+                                    {{ row.chua_thu|nghin_dong }}
+
+                                </td>
+
+                                <td data-label="Tỷ lệ thu tiền"
+                                    class="revenue-report__numeric">
+
+                                    {% if row.ty_le_thu is not None %}
+
+                                        {{ row.ty_le_thu|floatformat:1 }}%
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="4"
+                                    class="rv-empty-cell">
+
+                                    Chưa có cơ sở phù hợp.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th scope="row">
+                                    Tổng cộng
+                                </th>
+
+                                <th class="revenue-report__numeric">
+
+                                    {{ tong_da_thu|nghin_dong }}
+
+                                </th>
+
+                                <th class="revenue-report__numeric">
+
+                                    {{ tong_chua_thu|nghin_dong }}
+
+                                </th>
+
+                                <th class="revenue-report__numeric">
+
+                                    {% if co_ty_le_thu %}
+
+                                        {{ ty_le_thu|floatformat:1 }}%
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- PERIOD SUMMARY -->
+
+            <section class="ndt-f5-card revenue-report__period-card rv-panel"
+                     aria-labelledby="period-table-title">
+
+                <div class="revenue-report__card-heading">
+
+                    <h2 id="period-table-title">
+
+                        Tổng hợp theo {{ che_do }}
+
+                    </h2>
+
+                    <span class="rv-unit">
+                        Nghìn đồng
+                    </span>
+
+                </div>
+
+                <div class="ndt-f5-table-wrap rv-table-scroll"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Bảng doanh thu theo kỳ">
+
+                    <table class="ndt-f5-table revenue-report__table revenue-report__period-table">
+
+                        <colgroup>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                        </colgroup>
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">
+                                    Kỳ
+                                </th>
+
+                                <th scope="col"
+                                    class="revenue-report__numeric">
+                                    Đã thu
+                                </th>
+
+                                <th scope="col"
+                                    class="revenue-report__numeric">
+                                    Chưa thu
+                                </th>
+
+                                <th scope="col"
+                                    class="revenue-report__numeric"
+                                    title="Hóa đơn có phát sinh thu hoặc được phát hành trong phạm vi">
+
+                                    Hóa đơn
+
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in period_rows %}
+
+                            <tr>
+
+                                <td data-label="Kỳ">
+
+                                    <strong>
+                                        {{ row.ky }}
+                                    </strong>
+
+                                </td>
+
+                                <td data-label="Đã thu"
+                                    class="revenue-report__money">
+
+                                    <span class="rv-collected">
+
+                                        {{ row.da_thu|nghin_dong }}
+
+                                    </span>
+
+                                </td>
+
+                                <td data-label="Chưa thu"
+                                    class="revenue-report__money">
+
+                                    {{ row.chua_thu|nghin_dong }}
+
+                                </td>
+
+                                <td data-label="Hóa đơn được tính"
+                                    class="revenue-report__numeric">
+
+                                    {{ row.so_hoa_don }}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="4"
+                                    class="rv-empty-cell">
+
+                                    Chưa có dữ liệu trong phạm vi này.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- =====================================
+             CALCULATION EXPLANATION
+             ===================================== -->
+
+        <details class="rv-calculation">
+
+            <summary>
+
+                <svg class="rv-icon"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5M12 7h.01"/>
+
+                </svg>
+
+                Cách tính số liệu
+
+                <svg class="rv-icon rv-chevron"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+
+                    <path d="m6 9 6 6 6-6"/>
+
+                </svg>
+
+            </summary>
+
+            <p>
+                Doanh thu ghi nhận từ các khoản thanh toán hợp lệ.
+                Công nợ là số tiền còn phải thu trên hóa đơn đã phát hành.
+                Không bao gồm tiền cọc và thanh toán mô phỏng.
+            </p>
+
+            <p>
+                Hóa đơn được tính theo kỳ là hóa đơn có phát sinh thu
+                hoặc được phát hành trong phạm vi báo cáo.
+            </p>
+
+        </details>
+
+    </div>
+
+</main>
+
+<script src="{% static 'js/bao_cao_doanh_thu.js' %}"></script>
+
+{% endblock %}

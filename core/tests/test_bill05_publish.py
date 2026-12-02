@@ -1,8 +1,15 @@
-from datetime import timedelta
+from datetime import date, timedelta
+from decimal import Decimal
+from unittest.mock import patch
 
-from core.dich_vu.hoa_don import create_invoice_draft, publish_invoice_draft
+from core.dich_vu.hoa_don import (
+    create_invoice_draft,
+    due_date_for_period,
+    publish_invoice_draft,
+)
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
-from core.models import NhatKyThaoTac, ThongBao
+from core.models import HoaDon, NhatKyThaoTac, ThongBao
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 
@@ -15,6 +22,100 @@ class InvoiceDraftPublishTests(BusinessFixture):
             year=self.today.year,
             month=self.today.month,
         )
+
+    def create_october_partial_draft(self, *, rent):
+        contract = self.contract(
+            start=date(2026, 10, 28),
+            end=date(2026, 11, 27),
+        )
+        invoice = HoaDon.objects.create(
+            hop_dong=contract,
+            thang=10,
+            nam=2026,
+            nguoi_chiu_trach_nhiem=contract.dat_phong.nguoi_thue,
+            tien_phong=rent,
+            tien_dien=Decimal("0"),
+            tien_nuoc=Decimal("0"),
+            tien_dich_vu=Decimal("0"),
+            phi_khac=Decimal("0"),
+            han_thanh_toan=due_date_for_period(contract, date(2026, 10, 1)),
+            trang_thai="draft",
+            nguoi_lap=self.admin,
+        )
+        return contract, invoice
+
+    def test_partial_period_full_month_rent_is_rejected_without_mutation(self):
+        contract, invoice = self.create_october_partial_draft(
+            rent=Decimal("2500000"),
+        )
+        accounting_before = {
+            field: getattr(invoice, field)
+            for field in (
+                "tien_phong", "tien_dien", "tien_nuoc",
+                "tien_dich_vu", "phi_khac", "trang_thai",
+                "ngay_phat_hanh",
+            )
+        }
+
+        with patch(
+            "core.dich_vu.hoa_don.lay_hop_dong_luu_tru_hien_tai",
+            return_value=contract,
+        ):
+            with self.assertRaisesMessage(
+                ValidationError,
+                "Tiền phòng draft không khớp kỳ thuê của hợp đồng.",
+            ):
+                publish_invoice_draft(actor=self.admin, invoice_id=invoice.pk)
+
+        invoice.refresh_from_db()
+        self.assertEqual(
+            {
+                field: getattr(invoice, field)
+                for field in accounting_before
+            },
+            accounting_before,
+        )
+        self.assertFalse(
+            NhatKyThaoTac.objects.filter(
+                doi_tuong_id=invoice.pk,
+                tieu_de__startswith="Phat hanh",
+            ).exists()
+        )
+        self.assertFalse(
+            ThongBao.objects.filter(
+                ma_tham_chieu=f"INVOICE:{invoice.pk}:PUBLISHED",
+            ).exists()
+        )
+
+    def test_partial_period_prorated_rent_is_publishable(self):
+        contract, invoice = self.create_october_partial_draft(
+            rent=Decimal("322581"),
+        )
+
+        with patch(
+            "core.dich_vu.hoa_don.lay_hop_dong_luu_tru_hien_tai",
+            return_value=contract,
+        ):
+            invoice, published = publish_invoice_draft(
+                actor=self.admin,
+                invoice_id=invoice.pk,
+            )
+
+        self.assertTrue(published)
+        self.assertEqual(invoice.trang_thai, "chua_thanh_toan")
+        self.assertEqual(invoice.tien_phong, Decimal("322581"))
+
+    def test_full_month_rent_remains_publishable(self):
+        invoice = self.create_publishable_draft()
+
+        invoice, published = publish_invoice_draft(
+            actor=self.admin,
+            invoice_id=invoice.pk,
+        )
+
+        self.assertTrue(published)
+        self.assertEqual(invoice.trang_thai, "chua_thanh_toan")
+        self.assertEqual(invoice.tien_phong, Decimal("2500000"))
 
     def test_publish_once_creates_one_audit_and_notification(self):
         invoice = self.create_publishable_draft()
@@ -54,6 +155,24 @@ class InvoiceDraftPublishTests(BusinessFixture):
         self.assertContains(published_detail, "Tenant đã có thể xem hóa đơn")
         self.assertNotContains(published_detail, publish_url)
         self.assertNotContains(published_detail, "data-bill05-publish-form")
+
+    def test_draft_review_entry_reuses_status_filter_and_row_actions(self):
+        draft = self.create_publishable_draft()
+        self.client.force_login(self.admin)
+
+        listing = self.client.get(reverse("quan_ly_hoa_don"))
+        self.assertContains(listing, "Bản nháp cần phát hành")
+        self.assertContains(listing, f'{reverse("quan_ly_hoa_don")}?trang_thai=draft')
+        self.assertContains(listing, "Rà soát phát hành")
+
+        draft_listing = self.client.get(reverse("quan_ly_hoa_don"), {"trang_thai": "draft"})
+        self.assertEqual(draft_listing.context["trang_thai"], "draft")
+        self.assertContains(draft_listing, f"HĐ-{draft.pk}")
+        self.assertContains(draft_listing, "Rà soát phát hành")
+
+        publish_invoice_draft(actor=self.admin, invoice_id=draft.pk)
+        published_listing = self.client.get(reverse("quan_ly_hoa_don"))
+        self.assertContains(published_listing, "Xem chi tiết")
 
     def test_blocked_draft_explains_reason_without_active_publish_action(self):
         invoice = self.create_publishable_draft()

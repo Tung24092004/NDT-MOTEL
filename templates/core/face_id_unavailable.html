@@ -2,6 +2,16 @@
 {% load static %}
 {% block title %}Face ID chưa khả dụng - NDT MOTEL{% endblock %}
 {% block page_title %}Face ID{% endblock %}
-{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}
+{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}"><link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">{% endblock %}
 {% block tenant_content %}
-<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="face-unavailable"><div class="ndt-f5-container ndt-f5-container--readable"><div class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">ID</div><h1 class="ndt-f5-empty__title">Chưa thể đăng ký Face ID</h1><p class="ndt-f5-empty__description">Xin chào {{ nguoi_thue.ho_ten }}. {{ ly_do_khong_du_dieu_kien|default:'Tài khoản hiện chưa có một hợp đồng lưu trú hợp lệ, duy nhất để liên kết hồ sơ nhận diện.' }}</p><div class="ndt-f5-alert ndt-f5-alert--info">Face ID chỉ được kích hoạt khi hợp đồng đang hiệu lực, người thuê đang lưu trú và đã tự consent hợp lệ.</div><div class="ndt-f5-empty__action ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng của tôi</a><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'tai_khoan' %}">Quay lại tài khoản</a></div></div></div></main>{% endblock %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management tenant-face-unavailable" data-smart-screen="face-unavailable">
+    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+        <header class="ndt-f5-page-header"><div><h1 class="ndt-f5-page-header__title">Face ID</h1><p>Trạng thái nhận diện khuôn mặt của bạn.</p></div></header>
+        <section class="ndt-f5-panel tenant-face-unavailable__card" aria-labelledby="face-unavailable-title">
+            <div class="tenant-face-unavailable__head"><span class="tenant-face-unavailable__icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 18v-4a11 11 0 0 1 22 0v4M10 22h28v16H10z"/><path d="m20 29 8 0M24 25v8"/></svg></span><div><h2 id="face-unavailable-title">Chưa thể thiết lập Face ID</h2><p>{{ ly_do_khong_du_dieu_kien|default:'Hiện chưa đủ điều kiện thiết lập Face ID.' }}</p></div><span class="ndt-f5-badge ndt-f5-badge--pending">Chưa khả dụng</span></div>
+            <div class="tenant-face-unavailable__facts"><h3>Trạng thái hiện tại</h3><dl><div><dt>Điều kiện thiết lập</dt><dd>{{ ly_do_khong_du_dieu_kien|default:'Hiện chưa đủ điều kiện thiết lập Face ID.' }}</dd></div><div><dt>Face ID</dt><dd>Chưa thể đăng ký</dd></div></dl></div>
+            <div class="tenant-face-unavailable__footer"><p>Face ID sẽ khả dụng khi các điều kiện đăng ký hiện hành được đáp ứng.</p><div class="ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng</a><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'tenant_smart_room_permissions' %}">Xem quyền ra vào</a></div></div>
+        </section>
+    </div>
+</main>
+{% endblock %}

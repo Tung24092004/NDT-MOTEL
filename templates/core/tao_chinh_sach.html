@@ -1,45 +1,341 @@
 {% extends "core/base.html" %}
 {% load static %}
-{% block title %}Tạo chính sách hỗ trợ - NDT Motel{% endblock %}
-{% block page_title %}Tạo chính sách hỗ trợ{% endblock %}
+
+{% block title %}Tạo ưu đãi - NDT Motel{% endblock %}
+{% block page_title %}Tạo ưu đãi{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/admin_policies_post_p6.css' %}">
 {% endblock %}
+
 {% block content %}
 <main class="ndt-f5 ndt-f5-page ndt-admin-policies" data-policy-screen="create">
     <div class="ndt-f5-container ndt-f5-container--form ndt-f5-stack">
-        <header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Quản trị / Chính sách / Tạo mới</p><h1 class="ndt-f5-page-header__title">Tạo chính sách hỗ trợ</h1><p class="ndt-f5-page-header__description">Khai báo đối tượng, hình thức, thời gian và giới hạn áp dụng. Các trường có dấu * là bắt buộc.</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_chinh_sach' %}">Hủy và quay lại</a></div></header>
-        <form class="policy-form ndt-f5-stack" method="post" action="{% url 'tao_chinh_sach' %}" data-policy-create-form>
+
+        <header class="ndt-f5-page-header">
+            <div class="ndt-f5-page-header__content">
+                <p class="ndt-f5-breadcrumb">
+                    Quản trị / Ưu đãi / Tạo mới
+                </p>
+
+                <h1 class="ndt-f5-page-header__title">
+                    Tạo ưu đãi
+                </h1>
+
+                <p class="ndt-f5-page-header__description">
+                    Thiết lập ưu đãi áp dụng cho người thuê phòng.
+                    Chỉ cần khai báo đối tượng, mức giảm, thời gian và điều kiện áp dụng.
+                    Các trường có dấu * là bắt buộc.
+                </p>
+            </div>
+
+            <div class="ndt-f5-page-header__actions">
+                <a
+                    class="ndt-f5-button ndt-f5-button--secondary"
+                    href="{% url 'quan_ly_chinh_sach' %}"
+                >
+                    Hủy và quay lại
+                </a>
+            </div>
+        </header>
+
+        <form
+            class="policy-form ndt-f5-stack"
+            method="post"
+            action="{% url 'tao_chinh_sach' %}"
+            data-policy-create-form
+        >
             {% csrf_token %}
-            <section class="ndt-f5-form-section" aria-labelledby="policy-create-primary-title">
-                <h2 class="ndt-f5-form-section__title" id="policy-create-primary-title">Thông tin nhận diện</h2>
+
+            <section
+                class="ndt-f5-form-section"
+                aria-labelledby="policy-create-primary-title"
+            >
+                <h2
+                    class="ndt-f5-form-section__title"
+                    id="policy-create-primary-title"
+                >
+                    Thông tin ưu đãi
+                </h2>
+
                 <div class="ndt-f5-form-grid">
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="ten_chinh_sach">Tên chính sách <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="ten_chinh_sach" name="ten_chinh_sach" maxlength="200" value="{{ request.POST.ten_chinh_sach }}" required placeholder="Ví dụ: Ưu đãi sinh viên thuê phòng"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="doi_tuong">Đối tượng áp dụng <span class="ndt-f5-required">*</span></label><select class="ndt-f5-control" id="doi_tuong" name="doi_tuong" required><option value="sinh_vien"{% if request.POST.doi_tuong == "sinh_vien" or not request.POST.doi_tuong %} selected{% endif %}>Sinh viên</option><option value="nguoi_lao_dong"{% if request.POST.doi_tuong == "nguoi_lao_dong" %} selected{% endif %}>Người lao động</option><option value="ho_gia_dinh"{% if request.POST.doi_tuong == "ho_gia_dinh" %} selected{% endif %}>Hộ gia đình</option><option value="nguoi_cao_tuoi"{% if request.POST.doi_tuong == "nguoi_cao_tuoi" %} selected{% endif %}>Người cao tuổi</option><option value="khach_thue_moi"{% if request.POST.doi_tuong == "khach_thue_moi" %} selected{% endif %}>Khách thuê mới</option><option value="khach_thue_lau_dai"{% if request.POST.doi_tuong == "khach_thue_lau_dai" %} selected{% endif %}>Khách thuê lâu dài</option><option value="khac"{% if request.POST.doi_tuong == "khac" %} selected{% endif %}>Khác</option></select></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="doi_tuong_khac">Đối tượng khác</label><input class="ndt-f5-control" id="doi_tuong_khac" name="doi_tuong_khac" maxlength="200" value="{{ request.POST.doi_tuong_khac }}" placeholder="Chỉ nhập khi chọn Khác"></div>
+
+                    <div class="ndt-f5-field ndt-f5-field--full">
+                        <label
+                            class="ndt-f5-label"
+                            for="ten_chinh_sach"
+                        >
+                            Tên ưu đãi
+                            <span class="ndt-f5-required">*</span>
+                        </label>
+
+                        <input
+                            class="ndt-f5-control"
+                            id="ten_chinh_sach"
+                            name="ten_chinh_sach"
+                            maxlength="200"
+                            value="{{ request.POST.ten_chinh_sach }}"
+                            required
+                            placeholder="Ví dụ: Ưu đãi sinh viên"
+                        >
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label
+                            class="ndt-f5-label"
+                            for="doi_tuong"
+                        >
+                            Đối tượng áp dụng
+                            <span class="ndt-f5-required">*</span>
+                        </label>
+
+                        <select
+                            class="ndt-f5-control"
+                            id="doi_tuong"
+                            name="doi_tuong"
+                            required
+                        >
+                            <option
+                                value="sinh_vien"
+                                {% if request.POST.doi_tuong == "sinh_vien" or not request.POST.doi_tuong %}selected{% endif %}
+                            >
+                                Sinh viên
+                            </option>
+
+                            <option
+                                value="khach_thue_moi"
+                                {% if request.POST.doi_tuong == "khach_thue_moi" %}selected{% endif %}
+                            >
+                                Khách thuê mới
+                            </option>
+
+                            <option
+                                value="khach_thue_lau_dai"
+                                {% if request.POST.doi_tuong == "khach_thue_lau_dai" %}selected{% endif %}
+                            >
+                                Khách thuê lâu dài
+                            </option>
+                        </select>
+
+                        <p class="ndt-f5-help">
+                            Chọn nhóm người thuê được hưởng ưu đãi này.
+                        </p>
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label
+                            class="ndt-f5-label"
+                            for="loai_ho_tro"
+                        >
+                            Hình thức giảm
+                            <span class="ndt-f5-required">*</span>
+                        </label>
+
+                        <select
+                            class="ndt-f5-control"
+                            id="loai_ho_tro"
+                            name="loai_ho_tro"
+                            required
+                        >
+                            <option
+                                value="phan_tram"
+                                {% if request.POST.loai_ho_tro == "phan_tram" or not request.POST.loai_ho_tro %}selected{% endif %}
+                            >
+                                Giảm theo phần trăm
+                            </option>
+
+                            <option
+                                value="so_tien"
+                                {% if request.POST.loai_ho_tro == "so_tien" %}selected{% endif %}
+                            >
+                                Giảm số tiền cố định
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="ndt-f5-field ndt-f5-field--full">
+                        <label
+                            class="ndt-f5-label"
+                            for="gia_tri_ho_tro"
+                        >
+                            Giá trị ưu đãi
+                            <span class="ndt-f5-required">*</span>
+                        </label>
+
+                        <input
+                            class="ndt-f5-control"
+                            id="gia_tri_ho_tro"
+                            name="gia_tri_ho_tro"
+                            type="number"
+                            min="1"
+                            step="1"
+                            value="{{ request.POST.gia_tri_ho_tro }}"
+                            required
+                            placeholder="Ví dụ: 5 hoặc 100000"
+                            aria-describedby="policy-value-help"
+                        >
+
+                        <p
+                            class="ndt-f5-help"
+                            id="policy-value-help"
+                        >
+                            Nếu giảm theo phần trăm, nhập từ 1 đến 100.
+                            Nếu giảm số tiền cố định, nhập số tiền VNĐ.
+                        </p>
+                    </div>
+
                 </div>
             </section>
-            <section class="ndt-f5-form-section" aria-labelledby="policy-create-benefit-title">
-                <h2 class="ndt-f5-form-section__title" id="policy-create-benefit-title">Mức hỗ trợ và giới hạn</h2>
+
+            <section
+                class="ndt-f5-form-section"
+                aria-labelledby="policy-create-period-title"
+            >
+                <h2
+                    class="ndt-f5-form-section__title"
+                    id="policy-create-period-title"
+                >
+                    Thời gian áp dụng
+                </h2>
+
                 <div class="ndt-f5-form-grid">
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="loai_ho_tro">Loại hỗ trợ <span class="ndt-f5-required">*</span></label><select class="ndt-f5-control" id="loai_ho_tro" name="loai_ho_tro" required><option value="phan_tram"{% if request.POST.loai_ho_tro == "phan_tram" or not request.POST.loai_ho_tro %} selected{% endif %}>Theo phần trăm</option><option value="so_tien"{% if request.POST.loai_ho_tro == "so_tien" %} selected{% endif %}>Theo số tiền</option><option value="mien_phi"{% if request.POST.loai_ho_tro == "mien_phi" %} selected{% endif %}>Miễn phí</option></select></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="gia_tri_ho_tro">Giá trị hỗ trợ</label><input class="ndt-f5-control" id="gia_tri_ho_tro" name="gia_tri_ho_tro" type="number" min="0" step="1" value="{{ request.POST.gia_tri_ho_tro|default:'0' }}" aria-describedby="policy-value-help"><p class="ndt-f5-help" id="policy-value-help">Nhập số phần trăm hoặc số tiền VNĐ theo hình thức đã chọn.</p></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="ngan_sach">Ngân sách hỗ trợ (VNĐ)</label><input class="ndt-f5-control" id="ngan_sach" name="ngan_sach" type="number" min="0" step="1" value="{{ request.POST.ngan_sach|default:'0' }}"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_luong_nguoi_duoc_ap_dung">Số người được áp dụng</label><input class="ndt-f5-control" id="so_luong_nguoi_duoc_ap_dung" name="so_luong_nguoi_duoc_ap_dung" type="number" min="0" step="1" value="{{ request.POST.so_luong_nguoi_duoc_ap_dung|default:'0' }}" aria-describedby="policy-quota-help"><p class="ndt-f5-help" id="policy-quota-help">Nhập 0 nếu không giới hạn.</p></div>
+
+                    <div class="ndt-f5-field">
+                        <label
+                            class="ndt-f5-label"
+                            for="ngay_bat_dau"
+                        >
+                            Ngày bắt đầu
+                            <span class="ndt-f5-required">*</span>
+                        </label>
+
+                        <input
+                            class="ndt-f5-control"
+                            id="ngay_bat_dau"
+                            name="ngay_bat_dau"
+                            type="date"
+                            value="{{ request.POST.ngay_bat_dau }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="ndt-f5-field">
+                        <label
+                            class="ndt-f5-label"
+                            for="ngay_ket_thuc"
+                        >
+                            Ngày kết thúc
+                            <span class="ndt-f5-required">*</span>
+                        </label>
+
+                        <input
+                            class="ndt-f5-control"
+                            id="ngay_ket_thuc"
+                            name="ngay_ket_thuc"
+                            type="date"
+                            value="{{ request.POST.ngay_ket_thuc }}"
+                            required
+                        >
+                    </div>
+
                 </div>
             </section>
-            <section class="ndt-f5-form-section" aria-labelledby="policy-create-period-title">
-                <h2 class="ndt-f5-form-section__title" id="policy-create-period-title">Thời gian và nội dung</h2>
+
+            <section
+                class="ndt-f5-form-section"
+                aria-labelledby="policy-create-condition-title"
+            >
+                <h2
+                    class="ndt-f5-form-section__title"
+                    id="policy-create-condition-title"
+                >
+                    Điều kiện và nội dung
+                </h2>
+
                 <div class="ndt-f5-form-grid">
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="ngay_bat_dau">Ngày bắt đầu <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="ngay_bat_dau" name="ngay_bat_dau" type="date" value="{{ request.POST.ngay_bat_dau }}" required></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="ngay_ket_thuc">Ngày kết thúc <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="ngay_ket_thuc" name="ngay_ket_thuc" type="date" value="{{ request.POST.ngay_ket_thuc }}" required></div>
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="dieu_kien">Điều kiện áp dụng</label><textarea class="ndt-f5-control" id="dieu_kien" name="dieu_kien" rows="4" placeholder="Điều kiện để người thuê được hưởng chính sách">{{ request.POST.dieu_kien }}</textarea></div>
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="mo_ta">Mô tả chính sách</label><textarea class="ndt-f5-control" id="mo_ta" name="mo_ta" rows="4" placeholder="Mô tả chi tiết về chính sách hỗ trợ">{{ request.POST.mo_ta }}</textarea></div>
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="policy-toggle" for="trang_thai"><input id="trang_thai" type="checkbox" name="trang_thai"{% if request.method != "POST" or request.POST.trang_thai %} checked{% endif %}><span><strong>Kích hoạt chính sách ngay sau khi tạo</strong><small>Trạng thái có thể thay đổi tại màn chi tiết.</small></span></label></div>
+
+                    <div class="ndt-f5-field ndt-f5-field--full">
+                        <label
+                            class="ndt-f5-label"
+                            for="dieu_kien"
+                        >
+                            Điều kiện áp dụng
+                        </label>
+
+                        <textarea
+                            class="ndt-f5-control"
+                            id="dieu_kien"
+                            name="dieu_kien"
+                            rows="4"
+                            placeholder="Ví dụ: Áp dụng cho tháng đầu tiên và cần xác nhận sinh viên."
+                        >{{ request.POST.dieu_kien }}</textarea>
+
+                        <p class="ndt-f5-help">
+                            Ghi rõ phạm vi áp dụng để người thuê hiểu khi nào ưu đãi được sử dụng.
+                        </p>
+                    </div>
+
+                    <div class="ndt-f5-field ndt-f5-field--full">
+                        <label
+                            class="ndt-f5-label"
+                            for="mo_ta"
+                        >
+                            Mô tả
+                        </label>
+
+                        <textarea
+                            class="ndt-f5-control"
+                            id="mo_ta"
+                            name="mo_ta"
+                            rows="4"
+                            placeholder="Mô tả ngắn gọn lợi ích của ưu đãi."
+                        >{{ request.POST.mo_ta }}</textarea>
+                    </div>
+
+                    <div class="ndt-f5-field ndt-f5-field--full">
+                        <label
+                            class="policy-toggle"
+                            for="trang_thai"
+                        >
+                            <input
+                                id="trang_thai"
+                                type="checkbox"
+                                name="trang_thai"
+                                {% if request.method != "POST" or request.POST.trang_thai %}checked{% endif %}
+                            >
+
+                            <span>
+                                <strong>
+                                    Kích hoạt ưu đãi ngay sau khi tạo
+                                </strong>
+
+                                <small>
+                                    Chỉ ưu đãi đang hoạt động và còn trong thời gian áp dụng mới hiển thị cho người thuê.
+                                </small>
+                            </span>
+                        </label>
+                    </div>
+
                 </div>
             </section>
-            <div class="policy-form-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_chinh_sach' %}">Hủy</a><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Tạo chính sách</button></div>
+
+            <div class="policy-form-actions">
+                <a
+                    class="ndt-f5-button ndt-f5-button--secondary"
+                    href="{% url 'quan_ly_chinh_sach' %}"
+                >
+                    Hủy
+                </a>
+
+                <button
+                    class="ndt-f5-button ndt-f5-button--primary"
+                    type="submit"
+                >
+                    Tạo ưu đãi
+                </button>
+            </div>
+
         </form>
     </div>
 </main>

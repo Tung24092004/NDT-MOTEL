@@ -406,6 +406,18 @@
     line-height: 1.55;
 }
 
+.tenant-ui .invoice-financial-overview {
+    display: block;
+    margin-top: 24px;
+    padding: 16px 22px;
+}
+
+.tenant-ui .invoice-financial-overview p {
+    margin: 0;
+    color: #35545b;
+    line-height: 1.65;
+}
+
 @media (max-width: 1050px) {
     .tenant-ui .invoice-header {
         grid-template-columns: minmax(0, 1fr) 330px;
@@ -545,4 +557,22 @@
     .tenant-ui .payment-history p {
         grid-column: 1;
     }
+}
+
+/* Confirmed receipts and submitted evidence. */
+.tenant-ui .invoice-page .history-intro { margin: 5px 0 0; color: #71858a; font-size: 13px; line-height: 1.5; }
+.tenant-ui .invoice-page .payment-history article.history-item { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px 20px; padding: 16px 0; }
+.tenant-ui .history-item time, .tenant-ui .history-meta { color: #71858a; font-size: 13px; }
+.tenant-ui .history-amount { color: #087c8d; font-size: 19px; line-height: 1.3; }
+.tenant-ui .history-detail { display: flex; flex-wrap: wrap; gap: 4px 12px; min-width: 0; color: #36545b; overflow-wrap: anywhere; }
+.tenant-ui .attempt-item .history-detail { flex-direction: column; gap: 3px; }
+.tenant-ui .attempt-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #173941; }
+.tenant-ui .evidence-link { justify-self: start; display: inline-flex; align-items: center; min-height: 38px; padding: 8px 12px; border: 1px solid #b9d9dd; border-radius: 8px; background: #f7fbfb; color: #087c8d; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.tenant-ui .evidence-link:hover { border-color: #16879a; background: #edf8f9; }
+.tenant-ui .evidence-link:focus-visible { outline: 3px solid rgba(22, 135, 154, .25); outline-offset: 3px; }
+.tenant-ui .payment-history .attempt-note { grid-column: 1 / -1; font-size: 13px; overflow-wrap: anywhere; }
+.tenant-ui .invoice-page .empty-history { padding: 18px 26px; text-align: left; }
+@media (max-width: 680px) {
+    .tenant-ui .invoice-page .payment-history article.history-item { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    .tenant-ui .payment-history .attempt-note { grid-column: 1; }
 }

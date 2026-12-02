@@ -1,0 +1,406 @@
+/* Tenant repair detail only. */
+.ndt-f5.ndt-repair-management.repair-detail[data-repair-screen="tenant-detail"] {
+    --repair-teal-900: #07595c;
+    --repair-teal-800: #087f77;
+    --repair-teal-100: #e5f3f1;
+    --repair-ink: #12353e;
+    --repair-muted: #66858c;
+    --repair-line: #d5e6e3;
+    background: #f0f7f6;
+    color: var(--repair-ink);
+    padding-top: 14px;
+}
+
+.repair-detail .repair-detail__container {
+    display: grid;
+    gap: 14px;
+    max-width: 1380px;
+    padding-bottom: 28px;
+}
+
+.repair-detail .repair-detail__header {
+    align-items: end;
+    margin: 0;
+    min-height: 0;
+    padding: 0 2px 2px;
+}
+
+.repair-detail .repair-detail__header .ndt-f5-eyebrow {
+    color: var(--repair-teal-800);
+    font-size: .7rem;
+    letter-spacing: .1em;
+    margin: 0 0 4px;
+}
+
+.repair-detail .repair-detail__header .ndt-f5-page-header__title {
+    color: var(--repair-ink);
+    font-size: clamp(1.65rem, 2.2vw, 2.1rem);
+    line-height: 1.12;
+    margin: 0;
+}
+
+.repair-detail .repair-detail__header .ndt-f5-page-header__description {
+    color: var(--repair-muted);
+    font-size: .85rem;
+    margin: 4px 0 0;
+}
+
+.repair-detail .repair-detail__header .ndt-f5-button { min-height: 40px; }
+.repair-detail .repair-detail__header .ndt-f5-button--secondary {
+    background: transparent;
+    border-color: #b8d4d0;
+    color: var(--repair-teal-900);
+}
+
+.repair-detail .repair-detail__banner {
+    align-items: center;
+    background: #07595c;
+    border-radius: 16px;
+    color: #fff;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 18px 22px;
+}
+
+.repair-detail .repair-detail__banner-content { min-width: 0; }
+.repair-detail .repair-detail__banner-label {
+    color: #bfe1de;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    margin: 0 0 6px;
+}
+
+.repair-detail .repair-detail__banner-meta {
+    align-items: center;
+    color: #c8e5e2;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: .75rem;
+    font-weight: 650;
+    gap: 7px;
+    margin: 7px 0 0;
+}
+
+.repair-detail .repair-detail__banner h2 {
+    color: #fff;
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    line-height: 1.3;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail .repair-detail__banner-state {
+    border-left: 1px solid rgb(255 255 255 / 22%);
+    display: grid;
+    flex: 0 0 auto;
+    gap: 5px;
+    min-width: 170px;
+    padding-left: 22px;
+}
+
+.repair-detail .repair-detail__banner-state > span {
+    color: #b8ddda;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+}
+
+.repair-detail .repair-detail-status {
+    align-items: center;
+    background: #eef3f2;
+    border-radius: 999px;
+    color: #4e6260;
+    display: inline-flex;
+    font-size: .72rem;
+    font-weight: 800;
+    justify-content: center;
+    min-height: 28px;
+    padding: 5px 11px;
+    white-space: nowrap;
+    width: fit-content;
+}
+
+.repair-detail .repair-detail-status--new { background: #fff1c9; color: #81560a; }
+.repair-detail .repair-detail-status--processing { background: #dff1f6; color: #15617a; }
+.repair-detail .repair-detail-status--waiting { background: #fff0d5; color: #81560a; }
+.repair-detail .repair-detail-status--done { background: #d9f2e5; color: #176547; }
+.repair-detail .repair-detail-status--rejected { background: #fee5e2; color: #9a332d; }
+
+.repair-detail .repair-detail__progress {
+    border: 1px solid var(--repair-line);
+    border-radius: 14px;
+    padding: 17px 20px 14px;
+}
+
+.repair-detail .repair-detail__section-heading {
+    align-items: end;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.repair-detail .repair-detail__section-heading p {
+    color: var(--repair-teal-800);
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    margin: 0 0 3px;
+}
+
+.repair-detail .repair-detail__section-heading h2,
+.repair-detail .repair-detail__panel > h2 {
+    color: var(--repair-ink);
+    font-size: 1rem;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.repair-detail .repair-detail__section-heading > span {
+    color: var(--repair-muted);
+    font-size: .73rem;
+    font-weight: 650;
+}
+
+.repair-detail .repair-detail__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.repair-detail .repair-detail__steps li {
+    align-items: center;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    min-width: 0;
+    padding: 8px 24px 8px 0;
+    position: relative;
+}
+
+.repair-detail .repair-detail__steps li::before {
+    background: #dce7e5;
+    border-radius: 999px;
+    bottom: 0;
+    content: "";
+    height: 3px;
+    left: 0;
+    position: absolute;
+    right: 24px;
+}
+
+.repair-detail .repair-detail__steps li.is-complete::before,
+.repair-detail .repair-detail__steps li.is-active::before { background: var(--repair-teal-800); }
+
+.repair-detail .repair-detail__steps li:not(:last-child)::after {
+    background: #d7e3e1;
+    content: "";
+    height: 2px;
+    position: absolute;
+    right: 7px;
+    top: 23px;
+    width: 28px;
+}
+
+.repair-detail .repair-detail__step-marker {
+    align-items: center;
+    background: #eef3f2;
+    border: 1px solid #d8e2e0;
+    border-radius: 50%;
+    color: #7b8b89;
+    display: inline-flex;
+    font-size: .72rem;
+    font-weight: 800;
+    height: 32px;
+    justify-content: center;
+    width: 32px;
+}
+
+.repair-detail .repair-detail__steps .is-complete .repair-detail__step-marker {
+    background: #dff2e8;
+    border-color: #c5e6d5;
+    color: #176547;
+}
+
+.repair-detail .repair-detail__steps .is-active .repair-detail__step-marker {
+    background: #dff1f6;
+    border-color: #bddfe8;
+    color: #15617a;
+    box-shadow: 0 0 0 4px rgb(21 97 122 / 8%);
+}
+
+.repair-detail .repair-detail__steps strong {
+    color: var(--repair-ink);
+    display: block;
+    font-size: .8rem;
+}
+
+.repair-detail .repair-detail__steps small {
+    color: var(--repair-muted);
+    display: block;
+    font-size: .68rem;
+    margin-top: 2px;
+}
+
+.repair-detail .repair-detail__steps .is-pending :is(strong, small) { color: #899794; }
+.repair-detail .repair-detail__next-step {
+    background: #e8f4f2;
+    border-radius: 9px;
+    color: var(--repair-muted);
+    font-size: .73rem;
+    line-height: 1.45;
+    margin: 12px 0 0;
+    padding: 9px 11px;
+}
+
+.repair-detail .repair-detail__next-step > span {
+    color: var(--repair-teal-800);
+    font-weight: 800;
+    margin-right: 5px;
+}
+
+.repair-detail .repair-detail__panel {
+    border: 1px solid var(--repair-line);
+    border-radius: 14px;
+    min-width: 0;
+    padding: 20px;
+}
+
+.repair-detail .repair-detail__panel > h2 { margin-bottom: 14px; }
+.repair-detail .repair-detail__panel-heading {
+    align-items: center;
+    border-bottom: 1px solid #e5efed;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+}
+
+.repair-detail .repair-detail__panel-heading > span {
+    align-items: center;
+    background: var(--repair-teal-100);
+    border-radius: 8px;
+    color: var(--repair-teal-800);
+    display: inline-flex;
+    flex: 0 0 30px;
+    height: 30px;
+    justify-content: center;
+}
+
+.repair-detail .repair-detail__panel-heading svg {
+    fill: none;
+    height: 17px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    width: 17px;
+}
+
+.repair-detail .repair-detail__panel-heading h2 {
+    color: var(--repair-ink);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.repair-detail .repair-detail__prose {
+    color: #415754;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.repair-detail .repair-detail__prose p { margin: 0 0 10px; }
+.repair-detail .repair-detail__prose p:last-child { margin-bottom: 0; }
+.repair-detail .repair-detail__image {
+    background: #f2f6f5;
+    border: 1px solid var(--repair-line);
+    border-radius: 12px;
+    margin: 16px 0 0;
+    overflow: hidden;
+    text-align: center;
+}
+
+.repair-detail .repair-detail__image img {
+    display: block;
+    height: auto;
+    margin: auto;
+    max-height: 360px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.repair-detail .repair-detail__response-body {
+    align-items: flex-start;
+    background: #f2f7f6;
+    border-left: 3px solid var(--repair-teal-800);
+    border-radius: 9px;
+    display: flex;
+    gap: 10px;
+    padding: 13px 15px;
+}
+
+.repair-detail .repair-detail__response-body.is-done { background: #eff8f3; border-color: #20825d; }
+.repair-detail .repair-detail__response-body > span {
+    align-items: center;
+    background: var(--repair-teal-100);
+    border-radius: 50%;
+    color: var(--repair-teal-800);
+    display: inline-flex;
+    flex: 0 0 25px;
+    font-size: .72rem;
+    font-weight: 800;
+    height: 25px;
+    justify-content: center;
+}
+
+.repair-detail .repair-detail__response-body p {
+    color: #415754;
+    font-size: .82rem;
+    line-height: 1.6;
+    margin: 1px 0 0;
+}
+
+.repair-detail .repair-detail__timeline { display: grid; }
+.repair-detail .repair-detail__timeline-item {
+    align-items: baseline;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    min-width: 0;
+    padding: 8px 0;
+}
+
+.repair-detail .repair-detail__timeline-item > span {
+    background: var(--repair-teal-800);
+    border-radius: 50%;
+    height: 8px;
+    width: 8px;
+}
+
+.repair-detail .repair-detail__timeline-item strong { font-size: .78rem; }
+.repair-detail .repair-detail__timeline-item time { color: var(--repair-muted); font-size: .7rem; white-space: nowrap; }
+
+@media (max-width: 700px) {
+    .ndt-f5.ndt-repair-management.repair-detail[data-repair-screen="tenant-detail"] { padding: 12px; }
+    .repair-detail .repair-detail__container { gap: 12px; }
+    .repair-detail .repair-detail__header { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .repair-detail .repair-detail__header .ndt-f5-page-header__actions,
+    .repair-detail .repair-detail__header .ndt-f5-button { width: 100%; }
+    .repair-detail .repair-detail__banner { align-items: flex-start; flex-direction: column; padding: 17px; }
+    .repair-detail .repair-detail__banner-state { border-left: 0; border-top: 1px solid rgb(255 255 255 / 22%); min-width: 0; padding: 11px 0 0; width: 100%; }
+    .repair-detail .repair-detail__section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+    .repair-detail .repair-detail__steps { gap: 10px; grid-template-columns: 1fr; }
+    .repair-detail .repair-detail__steps li { padding: 3px 0 7px; }
+    .repair-detail .repair-detail__steps li::before { right: 0; }
+    .repair-detail .repair-detail__steps li:not(:last-child)::after { bottom: -7px; height: 14px; left: 15px; right: auto; top: auto; width: 2px; }
+    .repair-detail .repair-detail__panel, .repair-detail .repair-detail__progress { padding: 17px; }
+    .repair-detail .repair-detail__timeline-item { grid-template-columns: 12px minmax(0, 1fr); }
+    .repair-detail .repair-detail__timeline-item time { grid-column: 2; }
+}

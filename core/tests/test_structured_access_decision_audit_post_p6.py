@@ -23,7 +23,6 @@ class StructuredAccessDecisionContractTests(SimpleTestCase):
     def test_current_readers_do_not_infer_result_from_note_text(self):
         root = Path(settings.BASE_DIR)
         paths = (
-            "templates/core/smart_room_dashboard.html",
             "templates/core/quan_ly_lich_su_ra_vao.html",
             "templates/core/chi_tiet_lich_su_ra_vao.html",
             "templates/core/quyen_va_lich_su_ra_vao_cua_toi.html",
@@ -77,8 +76,7 @@ class StructuredAccessDecisionIntegrationTests(BusinessFixture):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("smart_room_dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["face_id_cho_phep_gan_day"], 1)
-        self.assertEqual(response.context["face_id_tu_choi_gan_day"], 1)
+        self.assertEqual(response.context["tu_choi_24_gio"], 1)
 
     def test_data_migration_backfills_only_known_legacy_signatures(self):
         allowed = self.make_history(result="khong_xac_dinh", note="[CHO PHÉP] Face ID - hợp lệ.")

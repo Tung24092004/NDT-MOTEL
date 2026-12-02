@@ -59,6 +59,7 @@ from core.views_hoa_don import (
     quan_ly_hoa_don,
     chi_tiet_hoa_don,
     tao_hoa_don,
+    bao_cao_doanh_thu,
 )
 from core.views_thanh_toan import (
     thanh_toan_hoa_don_cua_toi,

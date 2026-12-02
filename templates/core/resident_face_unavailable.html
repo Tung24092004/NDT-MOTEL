@@ -1,0 +1,4 @@
+{% extends "core/tenant_base.html" %}
+{% block title %}Face ID - NDT MOTEL{% endblock %}
+{% block page_title %}Face ID{% endblock %}
+{% block tenant_content %}<main class="ndt-f5 ndt-f5-page"><div class="ndt-f5-container"><section class="ndt-f5-panel"><h1>Face ID chưa khả dụng</h1><p>{{ ly_do_khong_du_dieu_kien }}</p><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'luu_tru_cua_toi' %}">Lưu trú của tôi</a></section></div></main>{% endblock %}

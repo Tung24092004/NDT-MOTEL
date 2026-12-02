@@ -58,20 +58,37 @@ class IdentityBiometricConsentTests(BusinessFixture):
         self.assertFalse(SuKienDongYSinhTracHoc.objects.exists())
 
     def test_identity_profile_requires_consent_but_never_grants_access(self):
+        def rights_snapshot():
+            return list(QuyenRaVao.objects.order_by("pk").values())
+
+        # Residency admission may already grant access independently of Face ID.
+        before = rights_snapshot()
+        self.assertTrue(before)
+
         profile = self._profile()
         self.assertFalse(du_dieu_kien_dang_ky_face_id(profile).du_dieu_kien)
-        self.assertFalse(QuyenRaVao.objects.exists())
+        self.assertEqual(rights_snapshot(), before)
+
         record_consent(identity_id=self.resident.identity_id, actor=self.admin)
         self.assertTrue(du_dieu_kien_dang_ky_face_id(profile).du_dieu_kien)
-        self.assertFalse(QuyenRaVao.objects.exists())
+        self.assertEqual(rights_snapshot(), before)
+
         right, _ = grant_access(
-            contract_id=self.contract_obj.pk, resident_id=self.resident.pk,
-            source="thu_cong", actor=self.admin,
+            contract_id=self.contract_obj.pk,
+            resident_id=self.resident.pk,
+            source="thu_cong",
+            actor=self.admin,
         )
+        self.assertEqual(right.trang_thai, "hoat_dong")
+        self.assertEqual(QuyenRaVao.objects.count(), len(before))
+
+        before_withdrawal = rights_snapshot()
         withdraw_consent(identity_id=self.resident.identity_id, actor=self.admin)
         right.refresh_from_db()
+
+        self.assertFalse(has_effective_consent(self.resident.identity))
         self.assertEqual(right.trang_thai, "hoat_dong")
-        self.assertEqual(QuyenRaVao.objects.count(), 1)
+        self.assertEqual(rights_snapshot(), before_withdrawal)
 
     def test_identity_profile_survives_leave_and_return_without_reassignment(self):
         profile = self._profile()
@@ -101,7 +118,7 @@ class IdentityBiometricConsentTests(BusinessFixture):
 
     def test_withdrawal_excludes_identity_profile_from_recognition_without_revoking_access(self):
         profile = self._profile()
-        profile.face_encoding = "stored"
+        profile.face_encoding = __import__("json").dumps([1.0] * 128)
         profile.save(update_fields=["face_encoding"])
         record_consent(identity_id=self.resident.identity_id, actor=self.admin)
         right, _ = grant_access(
@@ -114,10 +131,10 @@ class IdentityBiometricConsentTests(BusinessFixture):
             "loai_su_kien": "vao",
         })
         request.user = self.admin
-        with patch("core.views_smart_room._face_image_from_base64", return_value=np.full((480, 640, 3), 128, dtype=np.uint8)), patch(
+        with patch("core.views_smart_room._face_image_from_base64", return_value=np.repeat(((np.indices((480, 640)).sum(axis=0) % 2 * 100 + 80).astype(np.uint8))[:, :, None], 3, axis=2)), patch(
             "core.views_smart_room._face_load_models", return_value=(object(), object())
-        ), patch("core.views_smart_room._face_detect", return_value=object()), patch(
-            "core.views_smart_room._face_feature", return_value=object()
+        ), patch("core.views_smart_room._face_detect", return_value=np.array([100, 80, 250, 250, 160, 150, 285, 150, 225, 205, 175, 270, 275, 270, 0.95], dtype=np.float32)), patch(
+            "core.views_smart_room._face_feature", return_value=np.ones((1, 128), dtype=np.float32)
         ):
             response = face_id_xac_thuc(request)
         self.assertEqual(response.status_code, 403)

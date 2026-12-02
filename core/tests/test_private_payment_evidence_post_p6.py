@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 from types import SimpleNamespace
 from uuid import uuid4
+from unittest.mock import patch
 
 from PIL import Image
 from django.conf import settings
@@ -13,9 +14,12 @@ from django.db import IntegrityError, connection, transaction
 from django.http import Http404
 from django.test import Client, RequestFactory
 from django.urls import reverse
+from django.utils import timezone
 
-from core.dich_vu.hop_dong import confirm_deposit_and_create_contract, reject_deposit
-from core.dich_vu.chung_tu_thanh_toan import active_invoice_attempt
+from core.dich_vu.hop_dong import reject_deposit
+from core.dich_vu.tien_coc import confirm_deposit
+from core.dich_vu.chung_tu_thanh_toan import active_invoice_attempt, validate_image
+from core.dich_vu.ocr_chung_tu_thanh_toan import ReceiptFacts
 from core.du_lieu_test.du_lieu_test_dat_phong import Phase5BookingFixture
 from core.models import ChungTuThanhToan, HoaDon, LichSuThanhToan
 from core.private_storage import private_payment_evidence_storage
@@ -78,14 +82,22 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
         data.update(changes)
         return self.client.post(reverse("thanh_toan_hoa_don_cua_toi", args=[invoice.pk]), data)
 
-    def test_tenant_uploads_own_deposit_without_auto_confirmation(self):
+    @patch("core.dich_vu.xac_minh_chung_tu_ocr.read_receipt")
+    def test_tenant_uploads_own_deposit_with_ocr_confirmation(self, read_receipt):
         booking, payment = self.new_booking()
+        read_receipt.return_value = ReceiptFacts(
+            int(payment.so_tien), payment.noi_dung_chuyen_khoan, "OCR-DEPOSIT-PRIVATE-01", True,
+        )
         response = self.upload_deposit(booking)
-        self.assertRedirects(response, reverse("chi_tiet_dat_phong_cua_toi", args=[booking.pk]))
+        self.assertRedirects(response, reverse("thanh_toan_coc_cua_toi", args=[booking.pk]))
         payment.refresh_from_db()
         evidence = ChungTuThanhToan.objects.get(giao_dich_coc=payment)
         self.assertEqual(payment.trang_thai, "cho_xac_nhan")
+        self.assertEqual(payment.nguon_xac_nhan, "")
+        self.assertIsNone(payment.so_tien_thuc_nhan)
+        self.assertIsNone(payment.thoi_diem_thuc_nhan)
         self.assertEqual(evidence.trang_thai, "cho_doi_soat")
+        self.assertEqual(evidence.nguon_chap_nhan, "")
         self.assertEqual(evidence.nguoi_tai_len, self.user)
         self.assertEqual(evidence.ma_doi_chieu, payment.ma_tham_chieu)
         self.assertRegex(Path(evidence.anh.name).name, r"^[0-9a-f]{32}\.png$")
@@ -93,14 +105,14 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
     def test_tenant_uploads_own_invoice_without_auto_settlement(self):
         invoice = self.invoice()
         response = self.upload_invoice(invoice)
-        self.assertRedirects(response, reverse("chi_tiet_hoa_don_cua_toi", args=[invoice.pk]))
+        self.assertRedirects(response, reverse("thanh_toan_hoa_don_cua_toi", args=[invoice.pk]))
         invoice.refresh_from_db()
         evidence = ChungTuThanhToan.objects.get(hoa_don=invoice)
-        self.assertEqual(invoice.trang_thai, "cho_xac_nhan")
+        self.assertEqual(invoice.trang_thai, "chua_thanh_toan")
         self.assertIsNone(invoice.ngay_thanh_toan)
         self.assertIsNone(invoice.nguoi_xac_nhan)
         self.assertFalse(LichSuThanhToan.objects.filter(hoa_don=invoice).exists())
-        self.assertEqual(evidence.ma_doi_chieu, f"NDTMOTEL HD{invoice.pk}")
+        self.assertEqual(evidence.ma_doi_chieu, f"NDTMOTEL-HD{invoice.pk}-1026")
         self.assertEqual(evidence.so_lan, 1)
 
     def test_guest_and_other_tenant_cannot_upload(self):
@@ -149,6 +161,46 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
         admin_response.file_to_stream.close()
         owner_response.file_to_stream.close()
 
+    def test_private_invoice_image_owner_and_admin_still_allowed(self):
+        booking, payment = self.new_booking()
+        invoice = self.invoice()
+        deposit_evidence = ChungTuThanhToan.objects.create(
+            giao_dich_coc=payment,
+            nguoi_tai_len=self.user,
+            anh="payment_evidence/deposit-existing.png",
+            mime_type="image/png",
+            ma_doi_chieu=payment.ma_tham_chieu,
+        )
+        invoice_evidence = ChungTuThanhToan.objects.create(
+            hoa_don=invoice,
+            so_lan=1,
+            nguoi_tai_len=self.user,
+            anh="payment_evidence/invoice-existing.png",
+            mime_type="image/png",
+            ma_doi_chieu=f"NDTMOTEL HD{invoice.pk}",
+        )
+        factory = RequestFactory()
+
+        with patch.object(
+            private_payment_evidence_storage,
+            "open",
+            side_effect=lambda *args, **kwargs: BytesIO(b"private-existing-evidence"),
+        ):
+            for evidence in (deposit_evidence, invoice_evidence):
+                url = reverse("anh_chung_tu_thanh_toan", args=[evidence.pk])
+                for user in (self.user, self.admin):
+                    request = factory.get(url)
+                    request.user = user
+                    response = xem_anh_chung_tu_thanh_toan(request, evidence.pk)
+                    self.assertEqual(response.status_code, 200)
+                    b"".join(response.streaming_content)
+                    response.file_to_stream.close()
+
+                denied_request = factory.get(url)
+                denied_request.user = self.other_user
+                with self.assertRaises(Http404):
+                    xem_anh_chung_tu_thanh_toan(denied_request, evidence.pk)
+
     def test_fake_and_oversize_files_are_rejected(self):
         booking, payment = self.new_booking()
         fake = SimpleUploadedFile("receipt.png", b"<html>not an image</html>", content_type="image/png")
@@ -164,13 +216,32 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
         self.assertContains(response, "5 MB")
         self.assertFalse(ChungTuThanhToan.objects.exists())
 
-    def test_pending_and_confirmed_deposit_cannot_submit_again(self):
+    def test_jpeg_png_and_webp_evidence_formats_are_accepted(self):
+        for image_format, mime_type in (
+            ("JPEG", "image/jpeg"), ("PNG", "image/png"), ("WEBP", "image/webp"),
+        ):
+            with self.subTest(image_format=image_format):
+                self.assertEqual(validate_image(image_upload(image_format=image_format)), mime_type)
+
+    @patch("core.dich_vu.xac_minh_chung_tu_ocr.read_receipt")
+    def test_pending_and_confirmed_deposit_cannot_submit_again(self, read_receipt):
         booking, payment = self.new_booking()
+        read_receipt.return_value = ReceiptFacts(
+            int(payment.so_tien), payment.noi_dung_chuyen_khoan, "OCR-DEPOSIT-PRIVATE-02", True,
+        )
         self.upload_deposit(booking)
         self.upload_deposit(booking, anh_chung_tu=image_upload("second.png"))
         self.assertEqual(ChungTuThanhToan.objects.filter(giao_dich_coc=payment).count(), 1)
-        contract = confirm_deposit_and_create_contract(actor=self.admin, booking_id=booking.pk)
-        self.assertIsNotNone(contract.pk)
+        payment.refresh_from_db()
+        self.assertEqual(payment.trang_thai, "cho_xac_nhan")
+        self.assertEqual(payment.chung_tu.trang_thai, "cho_doi_soat")
+        confirm_deposit(
+            actor=self.admin,
+            payment_id=payment.pk,
+            actual_amount=payment.so_tien,
+            actual_received_at=timezone.now(),
+            confirmed_bank_reference="ADMIN-DEPOSIT-PRIVATE-02",
+        )
         self.upload_deposit(booking, anh_chung_tu=image_upload("third.png"))
         self.assertEqual(ChungTuThanhToan.objects.filter(giao_dich_coc=payment).count(), 1)
         payment.refresh_from_db()
@@ -180,7 +251,6 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
     def test_rejected_deposit_uses_new_payment_attempt(self):
         booking, first = self.new_booking()
         self.upload_deposit(booking)
-        reject_deposit(actor=self.admin, booking_id=booking.pk, reason="Ảnh không khớp")
         first.refresh_from_db()
         self.assertEqual(first.chung_tu.trang_thai, "tu_choi")
         self.client.post(reverse("thanh_toan_coc_cua_toi", args=[booking.pk]), {"action": "retry"})
@@ -189,21 +259,63 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
         self.upload_deposit(booking, anh_chung_tu=image_upload("replacement.png"))
         self.assertEqual(ChungTuThanhToan.objects.filter(giao_dich_coc__dat_phong=booking).count(), 2)
 
-    def test_invoice_pending_and_paid_cannot_submit_again(self):
+    def test_deposit_report_failure_cleans_only_new_evidence_file(self):
+        booking, payment = self.new_booking()
+        with patch("core.views_dat_phong.tien_coc.report_paid", side_effect=ValidationError("forced failure")):
+            response = self.upload_deposit(booking)
+        self.assertEqual(response.status_code, 200)
+        payment.refresh_from_db()
+        self.assertEqual(payment.trang_thai, "chua_thanh_toan")
+        self.assertFalse(ChungTuThanhToan.objects.filter(giao_dich_coc=payment).exists())
+        self.assertFalse([path for path in Path(self.private_directory.name).rglob("*") if path.is_file()])
+
+    def test_deposit_evidence_identity_is_immutable(self):
+        booking, payment = self.new_booking()
+        self.upload_deposit(booking)
+        evidence = ChungTuThanhToan.objects.get(giao_dich_coc=payment)
+        evidence.ma_doi_chieu = "FORGED"
+        with self.assertRaises(ValidationError):
+            evidence.save()
+
+    def test_committed_deposit_evidence_is_retained_after_review(self):
+        booking, payment = self.new_booking()
+        self.upload_deposit(booking)
+        evidence = ChungTuThanhToan.objects.get(giao_dich_coc=payment)
+        committed_path = evidence.anh.name
+        evidence.refresh_from_db()
+        self.assertEqual(evidence.trang_thai, "tu_choi")
+        self.assertTrue(private_payment_evidence_storage.exists(committed_path))
+
+    @patch("core.dich_vu.xac_minh_chung_tu_ocr.read_receipt")
+    def test_invoice_pending_and_paid_cannot_submit_again(self, read_receipt):
         invoice = self.invoice()
+        read_receipt.return_value = ReceiptFacts(
+            int(invoice.tong_tien), f"NDTMOTEL-HD{invoice.pk}-1026", "OCR-INVOICE-PRIVATE-01", True,
+        )
         self.upload_invoice(invoice)
         self.upload_invoice(invoice, anh_chung_tu=image_upload("second.png"))
         self.assertEqual(ChungTuThanhToan.objects.filter(hoa_don=invoice).count(), 1)
-        self.client.force_login(self.admin)
-        self.client.post(
-            reverse("xu_ly_hoa_don", args=[invoice.pk]),
-            {"hanh_dong": "xac_nhan_thanh_toan", "phuong_thuc": "chuyen_khoan"},
-        )
         invoice.refresh_from_db()
+        evidence = ChungTuThanhToan.objects.get(hoa_don=invoice)
+        self.assertEqual(invoice.trang_thai, "cho_xac_nhan")
+        self.assertEqual(evidence.trang_thai, "cho_doi_soat")
+        self.assertFalse(LichSuThanhToan.objects.filter(hoa_don=invoice).exists())
+        self.client.force_login(self.admin)
+        self.client.post(reverse("xu_ly_hoa_don", args=[invoice.pk]), {
+            "hanh_dong": "xac_nhan_thanh_toan",
+            "attempt_id": str(evidence.pk),
+            "so_tien_thuc_nhan": str(invoice.tong_tien),
+            "ma_giao_dich_thuc_nhan": "ADMIN-INVOICE-PRIVATE-01",
+        })
+        invoice.refresh_from_db()
+        evidence.refresh_from_db()
         self.assertEqual(invoice.trang_thai, "da_thanh_toan")
+        self.assertEqual(evidence.trang_thai, "da_chap_nhan")
+        self.assertEqual(LichSuThanhToan.objects.filter(hoa_don=invoice).count(), 1)
         self.client.force_login(self.user)
         self.upload_invoice(invoice, anh_chung_tu=image_upload("third.png"))
         self.assertEqual(ChungTuThanhToan.objects.filter(hoa_don=invoice).count(), 1)
+        self.assertEqual(LichSuThanhToan.objects.filter(hoa_don=invoice).count(), 1)
 
     def test_rejected_invoice_evidence_is_retained_and_retry_is_new_attempt(self):
         invoice = self.invoice()
@@ -221,9 +333,9 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
 
         self.client.force_login(self.user)
         response = self.upload_invoice(invoice, anh_chung_tu=image_upload("second.png"))
-        self.assertRedirects(response, reverse("chi_tiet_hoa_don_cua_toi", args=[invoice.pk]))
+        self.assertRedirects(response, reverse("thanh_toan_hoa_don_cua_toi", args=[invoice.pk]))
         attempts = list(ChungTuThanhToan.objects.filter(hoa_don=invoice).order_by("so_lan"))
-        self.assertEqual([(attempt.so_lan, attempt.trang_thai) for attempt in attempts], [(1, "tu_choi"), (2, "cho_doi_soat")])
+        self.assertEqual([(attempt.so_lan, attempt.trang_thai) for attempt in attempts], [(1, "tu_choi"), (2, "tu_choi")])
         self.assertEqual(attempts[0].anh.name, first_path)
         self.assertNotEqual(attempts[1].anh.name, first_path)
 
@@ -249,7 +361,11 @@ class PrivatePaymentEvidenceTests(Phase5BookingFixture):
 
     def test_multiple_pending_invoice_attempts_fail_closed(self):
         invoice = self.invoice()
-        self.upload_invoice(invoice)
+        ChungTuThanhToan.objects.create(
+            hoa_don=invoice, so_lan=1, nguoi_tai_len=self.user,
+            anh=image_upload("first-pending.png"), mime_type="image/png",
+            ma_doi_chieu=f"NDTMOTEL HD{invoice.pk}",
+        )
         ChungTuThanhToan.objects.create(
             hoa_don=invoice, so_lan=2, nguoi_tai_len=self.user,
             anh=image_upload("corrupt-second.png"), mime_type="image/png",

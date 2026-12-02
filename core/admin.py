@@ -400,7 +400,10 @@ class NguoiOCungPhongAdmin(ApplicationWorkflowAdmin):
 @admin.register(FaceProfile)
 class FaceProfileAdmin(ApplicationWorkflowAdmin):
     readonly_fields = ("nguoi_thue", "danh_tinh_nguoi_o_cung", "loai_chu_the",
-                       "anh_dai_dien", "face_encoding", "trang_thai")
+                       "trang_thai")
+    # Raw biometric images and embeddings are available only through the
+    # permission-checked Face ID workflow, never through generic Admin fields.
+    exclude = ("anh_dai_dien", "face_encoding")
     list_display = (
         "__str__",
         "loai_chu_the",
@@ -521,10 +524,8 @@ class ThanhToanCocDatPhongAdmin(ReadOnlyAuditAdmin):
 
     @admin.display(description='Quyet toan')
     def settlement_status(self, obj):
-        try:
-            return obj.quyet_toan.get_ket_qua_display()
-        except QuyetToanCocDatPhong.DoesNotExist:
-            return 'Chua quyet toan'
+        settlements = list(obj.quyet_toan_coc.all())
+        return ', '.join(f'{item.get_pham_vi_display()}: {item.get_ket_qua_display()}' for item in settlements) or 'Chua quyet toan'
 
     def get_urls(self):
         return [
@@ -537,29 +538,22 @@ class ThanhToanCocDatPhongAdmin(ReadOnlyAuditAdmin):
         if payment:
             extra_context['settlement_url'] = reverse('admin:core_thanhtoancocdatphong_settle', args=[payment.pk])
             extra_context['settlement_status'] = self.settlement_status(payment)
-            contract = getattr(payment.dat_phong, 'hop_dong', None)
-            extra_context['can_settle'] = (
-                payment.trang_thai == 'da_xac_nhan'
-                and bool(payment.so_tien_thuc_nhan and payment.so_tien_thuc_nhan > 0)
-                and not hasattr(payment, 'quyet_toan')
-                and ((contract and contract.trang_thai in ('da_huy', 'da_het_han'))
-                     or (not contract and payment.dat_phong.trang_thai == 'da_huy'))
-            )
+            extra_context['can_settle'] = payment.trang_thai in ('da_xac_nhan', 'da_doi_soat_thieu', 'da_doi_soat_mat_quyen')
         return super().change_view(request, object_id, form_url, extra_context)
 
     def settle_view(self, request, payment_id):
         payment = get_object_or_404(ThanhToanCocDatPhong.objects.select_related('dat_phong'), pk=payment_id)
 
         class SettlementForm(forms.Form):
-            outcome = forms.ChoiceField(choices=QuyetToanCocDatPhong.KET_QUA)
-            amount = forms.DecimalField(min_value=1, decimal_places=0, max_digits=12)
+            scope = forms.ChoiceField(choices=QuyetToanCocDatPhong.PHAM_VI)
+            refund_reference = forms.CharField(max_length=100)
             reason = forms.CharField(widget=forms.Textarea, max_length=4000)
 
-        form = SettlementForm(request.POST or None, initial={'amount': payment.so_tien_thuc_nhan})
+        form = SettlementForm(request.POST or None)
         if request.method == 'POST' and form.is_valid():
-            from core.dich_vu.tien_coc import settle_confirmed_deposit
+            from core.dich_vu.tien_coc import record_deposit_refund
             try:
-                settle_confirmed_deposit(actor=request.user, payment_id=payment.pk, **form.cleaned_data)
+                record_deposit_refund(actor=request.user, payment_id=payment.pk, **form.cleaned_data)
             except ValidationError as exc:
                 form.add_error(None, exc)
             else:
@@ -573,6 +567,6 @@ class ThanhToanCocDatPhongAdmin(ReadOnlyAuditAdmin):
 
 @admin.register(QuyetToanCocDatPhong)
 class QuyetToanCocDatPhongAdmin(ReadOnlyAuditAdmin):
-    list_display = ('giao_dich_coc', 'ket_qua', 'so_tien', 'nguoi_quyet_toan', 'thoi_diem')
+    list_display = ('giao_dich_coc', 'pham_vi', 'ket_qua', 'so_tien', 'nguoi_quyet_toan', 'thoi_diem')
     search_fields = ('giao_dich_coc__ma_tham_chieu',)
     list_filter = ('ket_qua', 'thoi_diem')

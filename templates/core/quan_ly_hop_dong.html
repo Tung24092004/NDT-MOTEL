@@ -1,87 +1,951 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
+
 {% block title %}Quản lý hợp đồng - NDT MOTEL{% endblock %}
 {% block page_title %}Quản lý hợp đồng{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/contract_management.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_contract_list.css' %}">
+
+<style>
+/* NDT MOTEL - Quản lý hợp đồng */
+.ndt-contract-management.cl-compact {
+    --cl-primary: #087975;
+    --cl-text: #103642;
+    --cl-muted: #607986;
+    --cl-border: #d5e3e5;
+    --cl-soft: #eaf3f4;
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--cl-text);
+}
+.cl-compact * { box-sizing: border-box; }
+
+.cl-compact .cl-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+.cl-compact .cl-header h1 {
+    margin: 0 0 5px;
+    color: var(--cl-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+.cl-compact .cl-header p {
+    margin: 0;
+    color: var(--cl-muted);
+    font-size: 13px;
+}
+.cl-compact .cl-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Thống kê hợp đồng */
+.cl-compact .cl-stats {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 11px;
+}
+.cl-compact .cl-stat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    min-height: 100px;
+    padding: 14px 15px;
+    border: 1px solid var(--cl-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(15,63,58,.025);
+}
+.cl-compact .cl-stat:first-child {
+    border-color: var(--cl-primary);
+    background: linear-gradient(115deg,#08545e,#087975);
+}
+.cl-compact .cl-stat-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--cl-muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+.cl-compact .cl-stat strong {
+    display: block;
+    color: var(--cl-text);
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.cl-compact .cl-stat-note {
+    display: block;
+    margin-top: 5px;
+    color: var(--cl-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.cl-compact .cl-stat:first-child strong {
+    color: #fff;
+}
+.cl-compact .cl-stat:first-child .cl-stat-label {
+    color: #d1e9e8;
+}
+.cl-compact .cl-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    background: #eaf5f2;
+    color: var(--cl-primary);
+}
+.cl-compact .cl-stat:first-child .cl-stat-icon {
+    background: rgba(255,255,255,.13);
+    color: #fff;
+}
+.cl-compact .cl-success { color: #087454 !important; }
+.cl-compact .cl-warning { color: #a66b0a !important; }
+.cl-compact .cl-danger { color: #b42332 !important; }
+.cl-compact .cl-info { color: #37788e !important; }
+
+.cl-compact .cl-stat--warning .cl-stat-icon {
+    color: #a66b0a;
+    background: #fff4df;
+}
+.cl-compact .cl-stat--info .cl-stat-icon {
+    color: #37788e;
+    background: #eaf2f7;
+}
+.cl-compact .cl-stat--ended .cl-stat-icon {
+    color: #607986;
+    background: #edf2f4;
+}
+
+/* Bộ lọc đóng mở */
+.cl-compact .cl-filter {
+    margin: 0;
+    background: #fff;
+    border: 1px solid var(--cl-border);
+    border-radius: 9px;
+}
+.cl-compact .cl-filter > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    color: var(--cl-primary);
+    font-size: 13px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+.cl-compact .cl-filter > summary::-webkit-details-marker {
+    display: none;
+}
+.cl-compact .cl-filter > summary::marker {
+    content: "";
+}
+.cl-compact .cl-filter > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.cl-compact .cl-filter[open] > summary::after {
+    transform: rotate(225deg);
+}
+.cl-compact .cl-filter-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cl-compact .cl-filter-label .cl-icon {
+    width: 16px;
+    height: 16px;
+}
+.cl-compact .contract-filter {
+    display: grid;
+    grid-template-columns: minmax(0,1.7fr) minmax(0,1fr) auto;
+    align-items: end;
+    gap: 11px;
+    margin: 0;
+    padding: 13px 15px;
+    border: 0;
+    border-top: 1px solid var(--cl-border);
+    border-radius: 0 0 9px 9px;
+    background: #fff;
+    box-shadow: none;
+}
+.cl-compact .ndt-f5-field {
+    min-width: 0;
+    margin: 0;
+    gap: 5px;
+}
+.cl-compact .ndt-f5-label {
+    color: var(--cl-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.cl-compact .ndt-f5-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--cl-text);
+    font-size: 13px;
+}
+.cl-compact .ndt-f5-filter__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+.cl-compact .ndt-f5-button {
+    min-height: 38px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.cl-compact .ndt-f5-button--primary {
+    background: var(--cl-primary) !important;
+    border-color: var(--cl-primary);
+    color: #fff !important;
+}
+
+/* Khung danh sách */
+.cl-compact .cl-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--cl-border);
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.cl-compact .cl-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.cl-compact .cl-panel-head h2 {
+    margin: 0;
+    color: var(--cl-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.cl-compact .cl-result {
+    color: var(--cl-muted);
+    font-size: 12px;
+}
+
+/* Bảng hợp đồng */
+.cl-compact .contract-table-wrap {
+    width: 100%;
+    max-height: clamp(240px,calc(100dvh - 350px),590px);
+    overflow: auto;
+    border: 1px solid var(--cl-border);
+    border-radius: 8px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+.cl-compact .contract-table {
+    display: table;
+    width: 100%;
+    min-width: 880px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+}
+.cl-compact .contract-table thead {
+    display: table-header-group;
+}
+.cl-compact .contract-table tbody {
+    display: table-row-group;
+}
+.cl-compact .contract-table tr {
+    display: table-row;
+}
+.cl-compact .contract-table th,
+.cl-compact .contract-table td {
+    display: table-cell;
+    padding: 10px 11px;
+    border-bottom: 1px solid #dce7e9;
+    color: var(--cl-text);
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+    vertical-align: middle;
+}
+.cl-compact .contract-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--cl-soft) !important;
+    color: #224e59 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.cl-compact .contract-table td::before {
+    display: none;
+    content: none;
+}
+.cl-compact .contract-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.cl-compact .contract-table tbody tr:hover td {
+    background: #f4f9f8;
+}
+.cl-compact .contract-table strong {
+    color: var(--cl-text);
+    font-size: 13px;
+    font-weight: 750;
+}
+.cl-compact .contract-code {
+    color: var(--cl-primary);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.cl-compact .contract-code:hover {
+    text-decoration: underline;
+}
+.cl-compact .contract-subline {
+    display: block;
+    margin-top: 4px;
+    color: var(--cl-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.cl-compact .contract-period {
+    display: block;
+    color: var(--cl-text);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+/* Tiền thuê và tiền cọc */
+.cl-compact .cl-money {
+    display: block;
+    color: var(--cl-primary);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.cl-compact .cl-money small {
+    color: var(--cl-muted);
+    font-size: 10px;
+    font-weight: 500;
+}
+
+/* Trạng thái */
+.cl-compact .contract-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--cl-muted);
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+.cl-compact .contract-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Thao tác */
+.cl-compact .cl-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.cl-compact .cl-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid #c3ddda;
+    border-radius: 6px;
+    background: #edf7f4;
+    color: var(--cl-primary);
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.cl-compact .cl-action:hover {
+    background: #dcefeb;
+}
+.cl-compact .cl-action--pdf {
+    background: #fff;
+    border-color: var(--cl-border);
+    color: var(--cl-muted);
+}
+.cl-compact .cl-action--pdf:hover {
+    background: var(--cl-soft);
+    color: var(--cl-primary);
+}
+.cl-compact .cl-action .cl-icon {
+    width: 14px;
+    height: 14px;
+}
+.cl-compact .ndt-f5-empty {
+    padding: 28px 15px;
+    text-align: center;
+}
+.cl-compact :focus-visible {
+    outline: 2px solid var(--cl-primary);
+    outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .cl-compact .cl-stat {
+        padding: 12px;
+    }
+    .cl-compact .cl-stat-icon {
+        width: 29px;
+        height: 29px;
+        flex-basis: 29px;
+    }
+}
+@media (max-width: 950px) {
+    .cl-compact .cl-stats {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+    .cl-compact .contract-filter {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+@media (max-width: 600px) {
+    .ndt-contract-management.cl-compact {
+        padding: 10px;
+    }
+    .cl-compact .cl-header h1 {
+        font-size: 23px;
+    }
+    .cl-compact .cl-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .cl-compact .cl-stat {
+        min-height: 90px;
+    }
+    .cl-compact .cl-stat strong {
+        font-size: 25px;
+    }
+    .cl-compact .cl-panel {
+        padding: 12px;
+    }
+    .cl-compact .contract-filter {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+</style>
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-contract-management ndt-f5-page" data-contract-screen="admin-list">
-<div class="ndt-f5-container ndt-f5-container--full contract-stack">
-  <header class="ndt-f5-page-header">
-    <div class="ndt-f5-page-header__content">
-      <h1 class="ndt-f5-page-header__title">Quản lý hợp đồng</h1>
-      <p class="ndt-f5-page-header__description">Theo dõi thời hạn, trạng thái, phòng thuê và xử lý hợp đồng trong một danh sách thống nhất.</p>
-    </div>
-    <div class="ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'dashboard_admin' %}">Về dashboard</a></div>
-  </header>
+<main class="ndt-f5 ndt-contract-management ndt-f5-page cl-compact"
+      data-contract-screen="admin-list">
 
-  <section class="contract-stats" aria-label="Thống kê hợp đồng">
-    <article class="ndt-f5-panel contract-stat"><span>Tổng hợp đồng</span><strong>{{ tong_hop_dong }}</strong></article>
-    <article class="ndt-f5-panel contract-stat"><span>Chờ người thuê xác nhận</span><strong>{{ cho_nguoi_thue_xac_nhan }}</strong></article>
-    <article class="ndt-f5-panel contract-stat"><span>Đang hiệu lực</span><strong>{{ dang_hieu_luc }}</strong></article>
-    <article class="ndt-f5-panel contract-stat"><span>Sắp hết hạn</span><strong>{{ sap_het_han }}</strong></article>
-    <article class="ndt-f5-panel contract-stat"><span>Đã hủy / hết hạn</span><strong>{{ da_huy|add:da_het_han }}</strong></article>
-  </section>
+<div class="ndt-f5-container ndt-f5-container--full cl-container">
 
-  <form class="ndt-f5-filter" method="get" action="{% url 'quan_ly_hop_dong' %}" aria-label="Tìm kiếm và lọc hợp đồng">
-    <div class="ndt-f5-field">
-      <label class="ndt-f5-label" for="contract-query">Từ khóa</label>
-      <input class="ndt-f5-control" id="contract-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Số hợp đồng, người thuê, CCCD, phòng hoặc cơ sở">
-    </div>
-    <div class="ndt-f5-field">
-      <label class="ndt-f5-label" for="contract-status">Trạng thái</label>
-      <select class="ndt-f5-control" id="contract-status" name="trang_thai">
-        <option value="">Tất cả</option>
-        <option value="cho_nguoi_thue_xac_nhan" {% if trang_thai == 'cho_nguoi_thue_xac_nhan' %}selected{% endif %}>Chờ người thuê xác nhận</option>
-        <option value="cho_hieu_luc" {% if trang_thai == 'cho_hieu_luc' %}selected{% endif %}>Chờ hiệu lực</option>
-        <option value="dang_hieu_luc" {% if trang_thai == 'dang_hieu_luc' %}selected{% endif %}>Đang hiệu lực</option>
-        <option value="sap_het_han" {% if trang_thai == 'sap_het_han' %}selected{% endif %}>Sắp hết hạn</option>
-        <option value="da_het_han" {% if trang_thai == 'da_het_han' %}selected{% endif %}>Đã hết hạn</option>
-        <option value="da_huy" {% if trang_thai == 'da_huy' %}selected{% endif %}>Đã hủy</option>
-      </select>
-    </div>
-    <div class="ndt-f5-filter__actions">
-      <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Áp dụng</button>
-      {% if tu_khoa or trang_thai %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_hop_dong' %}">Đặt lại</a>{% endif %}
-    </div>
-  </form>
+    <!-- Tiêu đề -->
+    <header class="cl-header">
+        <h1>Quản lý hợp đồng</h1>
+        <p>Theo dõi thời hạn thuê, hiệu lực và tình trạng xác nhận hợp đồng.</p>
+    </header>
 
-  {% if don_chua_co_hop_dong %}
-  <section class="ndt-f5-panel contract-manual" aria-labelledby="manual-title">
-    <div><h2 class="contract-section-title" id="manual-title">Đơn đã duyệt chưa có hợp đồng</h2><p class="contract-muted">Route tạo thủ công được giữ cho dữ liệu legacy; backend vẫn khóa và kiểm tra lại booking trước khi tạo.</p></div>
-    <div class="contract-manual-list">
-      {% for don in don_chua_co_hop_dong|slice:":4" %}
-      <div class="contract-manual-item"><div><strong>{{ don.ma_yeu_cau|default:don.id }}</strong><span class="contract-subline">{{ don.nguoi_thue.ho_ten }} · Phòng {{ don.phong.so_phong }}</span></div><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'tao_hop_dong' don.id %}">Tạo thủ công</a></div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+    <!-- Thống kê -->
+    <section class="cl-stats" aria-label="Thống kê hợp đồng">
 
-  <div class="contract-result"><div><h2 class="contract-section-title">Danh sách hợp đồng</h2><p>{{ hop_dongs|length }} bản ghi theo bộ lọc hiện tại</p></div></div>
-  {% if hop_dongs %}
-  <div class="ndt-f5-table-wrap">
-    <table class="ndt-f5-table contract-table">
-      <thead><tr><th>Hợp đồng</th><th>Người thuê</th><th>Phòng</th><th>Thời hạn</th><th>Tài chính</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-      <tbody>
-      {% for hd in hop_dongs %}
-      <tr>
-        <td data-label="Hợp đồng"><a class="contract-code" href="{% url 'chi_tiet_hop_dong' hd.id %}">{{ hd.so_hop_dong }}</a><span class="contract-subline">Tạo {{ hd.ngay_tao|date:'d/m/Y' }}</span>{% if hd.trang_thai == 'cho_nguoi_thue_xac_nhan' %}<span class="contract-subline">{% if hd.phien_ban_hien_tai and hd.phien_ban_hien_tai.thoi_diem_gui %}Gửi review {{ hd.phien_ban_hien_tai.thoi_diem_gui|date:'d/m/Y H:i' }}{% else %}Chưa có thời điểm gửi review{% endif %}</span>{% endif %}</td>
-        <td data-label="Người thuê"><strong>{{ hd.dat_phong.nguoi_thue.ho_ten }}</strong><span class="contract-subline">{{ hd.dat_phong.nguoi_thue.so_dien_thoai|default:'Chưa có số điện thoại' }}</span></td>
-        <td data-label="Phòng"><strong>Phòng {{ hd.dat_phong.phong.so_phong }}</strong><span class="contract-subline">{{ hd.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</span></td>
-        <td data-label="Thời hạn">{{ hd.ngay_bat_dau|date:'d/m/Y' }}<span class="contract-subline">đến {{ hd.ngay_ket_thuc|date:'d/m/Y' }}</span></td>
-        <td data-label="Tài chính"><strong>{{ hd.tien_thue_thang|vnd }} VNĐ</strong><span class="contract-subline">Cọc {{ hd.tien_coc|vnd }} VNĐ</span></td>
-        <td data-label="Trạng thái">{% include 'core/partials/contract_status_badge.html' with contract=hd %}</td>
-        <td data-label="Thao tác"><div class="ndt-f5-table__actions"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_hop_dong' hd.id %}">Chi tiết</a><a class="ndt-f5-button ndt-f5-button--neutral ndt-f5-button--small" href="{% url 'xuat_hop_dong_pdf' hd.id %}">PDF</a></div></td>
-      </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <section class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">HD</div><h2 class="ndt-f5-empty__title">{% if tu_khoa or trang_thai %}Không có hợp đồng phù hợp{% else %}Chưa có hợp đồng{% endif %}</h2><p class="ndt-f5-empty__description">{% if tu_khoa or trang_thai %}Hãy điều chỉnh bộ lọc để xem các hợp đồng khác.{% else %}Hợp đồng sẽ xuất hiện sau khi được tạo từ booking hợp lệ.{% endif %}</p>{% if tu_khoa or trang_thai %}<div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'quan_ly_hop_dong' %}">Xóa bộ lọc</a></div>{% endif %}</section>
-  {% endif %}
+        <article class="cl-stat">
+
+            <div>
+                <span class="cl-stat-label">Tổng hợp đồng</span>
+                <strong>{{ tong_hop_dong }}</strong>
+            </div>
+
+            <span class="cl-stat-icon" aria-hidden="true">
+                <svg class="cl-icon" viewBox="0 0 24 24">
+                    <rect x="5" y="3" width="14" height="18" rx="2"/>
+                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                </svg>
+            </span>
+
+        </article>
+
+        <article class="cl-stat">
+
+            <div>
+                <span class="cl-stat-label">Đang hiệu lực</span>
+                <strong class="cl-success">{{ dang_hieu_luc }}</strong>
+            </div>
+
+            <span class="cl-stat-icon" aria-hidden="true">
+                <svg class="cl-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+            </span>
+
+        </article>
+
+        <article class="cl-stat cl-stat--warning">
+
+            <div>
+                <span class="cl-stat-label">Sắp hết hạn</span>
+                <strong class="{% if sap_het_han %}cl-warning{% endif %}">
+                    {{ sap_het_han }}
+                </strong>
+            </div>
+
+            <span class="cl-stat-icon" aria-hidden="true">
+                <svg class="cl-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </span>
+
+        </article>
+
+        <article class="cl-stat cl-stat--info">
+
+            <div>
+                <span class="cl-stat-label">Chờ người thuê xác nhận</span>
+                <strong class="cl-info">{{ cho_nguoi_thue_xac_nhan }}</strong>
+            </div>
+
+            <span class="cl-stat-icon" aria-hidden="true">
+                <svg class="cl-icon" viewBox="0 0 24 24">
+                    <path d="M4 4h16v12H9l-5 4z"/>
+                    <path d="M8 8h8M8 12h5"/>
+                </svg>
+            </span>
+
+        </article>
+
+        <article class="cl-stat cl-stat--ended">
+
+            <div>
+                <span class="cl-stat-label">Đã kết thúc</span>
+                <strong>{{ da_huy|add:da_het_han }}</strong>
+                <span class="cl-stat-note">
+                    {{ da_het_han }} hết hạn · {{ da_huy }} đã hủy
+                </span>
+            </div>
+
+            <span class="cl-stat-icon" aria-hidden="true">
+                <svg class="cl-icon" viewBox="0 0 24 24">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/>
+                    <path d="M8 12h8"/>
+                </svg>
+            </span>
+
+        </article>
+
+    </section>
+
+    <!-- Bộ lọc -->
+    <details class="cl-filter"
+             {% if tu_khoa or trang_thai %}open{% endif %}>
+
+        <summary>
+
+            <span class="cl-filter-label">
+
+                <svg class="cl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M7 12h10m-7 5h4"/>
+                </svg>
+
+                Tìm kiếm và bộ lọc
+
+                {% if tu_khoa or trang_thai %}
+                    · Đang áp dụng
+                {% endif %}
+
+            </span>
+
+        </summary>
+
+        <form class="ndt-f5-filter contract-filter"
+              method="get"
+              action="{% url 'quan_ly_hop_dong' %}"
+              aria-label="Tìm kiếm và lọc hợp đồng">
+
+            <div class="ndt-f5-field">
+
+                <label class="ndt-f5-label" for="contract-query">
+                    Từ khóa
+                </label>
+
+                <input class="ndt-f5-control"
+                       id="contract-query"
+                       type="search"
+                       name="q"
+                       value="{{ tu_khoa }}"
+                       placeholder="Số hợp đồng, người thuê, CCCD, phòng hoặc cơ sở...">
+
+            </div>
+
+            <div class="ndt-f5-field">
+
+                <label class="ndt-f5-label" for="contract-status">
+                    Trạng thái
+                </label>
+
+                <select class="ndt-f5-control"
+                        id="contract-status"
+                        name="trang_thai">
+
+                    <option value="">Tất cả trạng thái</option>
+
+                    <option value="cho_nguoi_thue_xac_nhan"
+                        {% if trang_thai == 'cho_nguoi_thue_xac_nhan' %}selected{% endif %}>
+                        Chờ người thuê xác nhận
+                    </option>
+
+                    <option value="cho_hieu_luc"
+                        {% if trang_thai == 'cho_hieu_luc' %}selected{% endif %}>
+                        Chờ hiệu lực
+                    </option>
+
+                    <option value="dang_hieu_luc"
+                        {% if trang_thai == 'dang_hieu_luc' %}selected{% endif %}>
+                        Đang hiệu lực
+                    </option>
+
+                    <option value="sap_het_han"
+                        {% if trang_thai == 'sap_het_han' %}selected{% endif %}>
+                        Sắp hết hạn
+                    </option>
+
+                    <option value="da_het_han"
+                        {% if trang_thai == 'da_het_han' %}selected{% endif %}>
+                        Đã hết hạn
+                    </option>
+
+                    <option value="da_huy"
+                        {% if trang_thai == 'da_huy' %}selected{% endif %}>
+                        Đã hủy
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="ndt-f5-filter__actions">
+
+                <button class="ndt-f5-button ndt-f5-button--primary"
+                        type="submit">
+                    Áp dụng
+                </button>
+
+                {% if tu_khoa or trang_thai %}
+
+                    <a class="ndt-f5-button ndt-f5-button--neutral"
+                       href="{% url 'quan_ly_hop_dong' %}">
+                        Đặt lại
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    </details>
+
+    <!-- Danh sách hợp đồng -->
+    <section class="cl-panel" aria-labelledby="contract-list-title">
+
+        <div class="cl-panel-head">
+
+            <h2 id="contract-list-title">Danh sách hợp đồng</h2>
+
+            <span class="cl-result">
+                {{ hop_dongs|length }} kết quả
+            </span>
+
+        </div>
+
+        {% if hop_dongs %}
+
+            <div class="ndt-f5-table-wrap contract-table-wrap"
+                 role="region"
+                 tabindex="0"
+                 aria-label="Danh sách hợp đồng">
+
+                <table class="ndt-f5-table contract-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Hợp đồng</th>
+                            <th scope="col">Người thuê</th>
+                            <th scope="col">Phòng / Cơ sở</th>
+                            <th scope="col">Thời hạn</th>
+                            <th scope="col">Tiền thuê và cọc</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for hd in hop_dongs %}
+
+                            <tr>
+
+                                <td data-label="Hợp đồng">
+
+                                    <a class="contract-code"
+                                       href="{% url 'chi_tiet_hop_dong' hd.id %}">
+                                        {{ hd.so_hop_dong }}
+                                    </a>
+
+                                    <span class="contract-subline">
+                                        Tạo {{ hd.ngay_tao|date:'d/m/Y' }}
+                                    </span>
+
+                                    {% if hd.trang_thai == 'cho_nguoi_thue_xac_nhan' %}
+
+                                        <span class="contract-subline">
+
+                                            {% if hd.phien_ban_hien_tai and hd.phien_ban_hien_tai.thoi_diem_gui %}
+
+                                                Gửi xác nhận
+                                                {{ hd.phien_ban_hien_tai.thoi_diem_gui|date:'d/m/Y H:i' }}
+
+                                            {% else %}
+
+                                                Chưa có thời điểm gửi xác nhận
+
+                                            {% endif %}
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td data-label="Người thuê">
+
+                                    <strong>
+                                        {{ hd.dat_phong.nguoi_thue.ho_ten }}
+                                    </strong>
+
+                                </td>
+
+                                <td data-label="Phòng / Cơ sở">
+
+                                    <strong>
+                                        Phòng {{ hd.dat_phong.phong.so_phong }}
+                                    </strong>
+
+                                    <span class="contract-subline">
+                                        {{ hd.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}
+                                    </span>
+
+                                </td>
+
+                                <td data-label="Thời hạn">
+
+                                    <span class="contract-period">
+                                        {{ hd.ngay_bat_dau|date:'d/m/Y' }}
+                                    </span>
+
+                                    <span class="contract-subline">
+                                        Đến {{ hd.ngay_ket_thuc|date:'d/m/Y' }}
+                                    </span>
+
+                                </td>
+
+                                <td data-label="Tiền thuê và cọc">
+
+                                    <span class="cl-money">
+
+                                        {{ hd.tien_thue_thang|vnd }}
+
+                                        <small>VNĐ/tháng</small>
+
+                                    </span>
+
+                                    <span class="contract-subline">
+                                        Cọc: {{ hd.tien_coc|vnd }} VNĐ
+                                    </span>
+
+                                </td>
+
+                                <td data-label="Trạng thái">
+
+                                    {% if hd.trang_thai == 'cho_nguoi_thue_xac_nhan' %}
+
+                                        <span class="contract-status cl-warning">
+                                            Chờ người thuê xác nhận
+                                        </span>
+
+                                    {% elif hd.trang_thai == 'dang_hieu_luc' %}
+
+                                        <span class="contract-status cl-success">
+                                            Đang hiệu lực
+                                        </span>
+
+                                    {% elif hd.trang_thai == 'sap_het_han' %}
+
+                                        <span class="contract-status cl-warning">
+                                            Sắp hết hạn
+                                        </span>
+
+                                    {% elif hd.trang_thai == 'da_huy' or hd.trang_thai == 'da_het_han' %}
+
+                                        <span class="contract-status cl-danger">
+                                            {{ hd.get_trang_thai_display }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="contract-status cl-info">
+                                            {{ hd.get_trang_thai_display }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td data-label="Thao tác">
+
+                                    <div class="cl-actions">
+
+                                        <a class="cl-action"
+                                           href="{% url 'chi_tiet_hop_dong' hd.id %}">
+                                            Chi tiết →
+                                        </a>
+
+                                        <a class="cl-action cl-action--pdf"
+                                           href="{% url 'xuat_hop_dong_pdf' hd.id %}"
+                                           aria-label="Xuất PDF hợp đồng {{ hd.so_hop_dong }}"
+                                           title="Xuất PDF hợp đồng">
+
+                                            <svg class="cl-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+                                                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+                                            </svg>
+
+                                            PDF
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="ndt-f5-empty" role="status">
+
+                <h3 class="ndt-f5-empty__title">
+
+                    {% if tu_khoa or trang_thai %}
+                        Không có hợp đồng phù hợp
+                    {% else %}
+                        Chưa có hợp đồng
+                    {% endif %}
+
+                </h3>
+
+                <p class="ndt-f5-empty__description">
+
+                    {% if tu_khoa or trang_thai %}
+                        Hãy điều chỉnh bộ lọc để xem các hợp đồng khác.
+                    {% else %}
+                        Hợp đồng sẽ xuất hiện tại đây sau khi được tạo.
+                    {% endif %}
+
+                </p>
+
+                {% if tu_khoa or trang_thai %}
+
+                    <div class="ndt-f5-empty__action">
+
+                        <a class="ndt-f5-button ndt-f5-button--neutral"
+                           href="{% url 'quan_ly_hop_dong' %}">
+                            Xóa bộ lọc
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
 </div>
 </main>
+
 {% endblock %}

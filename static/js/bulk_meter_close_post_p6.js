@@ -1,66 +1,88 @@
-(function () {
-    "use strict";
+(() => {
+  "use strict";
 
-    const form = document.querySelector("[data-bulk-meter-form]");
-    if (!form) return;
+  const form = document.querySelector("[data-bulk-monthly-form]");
+  if (!form) return;
 
-    const rows = Array.from(form.querySelectorAll("[data-meter-row]"));
-    const selectAll = form.querySelector("[data-select-all]");
-    const selectedCount = form.querySelector("[data-selected-count]");
-    const submit = form.querySelector("[data-submit-bulk]");
-    const formatMoney = (value) => new Intl.NumberFormat("vi-VN").format(value) + " VNĐ";
-    const readInteger = (input) => {
-        const raw = input && input.value ? String(input.value).trim() : "";
-        return /^\d+$/.test(raw) ? BigInt(raw) : null;
-    };
+  const all = form.querySelector("[data-select-all]");
+  const boxes = [...form.querySelectorAll("[data-row-check]")];
+  const rows = [...form.querySelectorAll("[data-contract-row]")];
+  const count = form.querySelector("[data-selected-count]");
+  const total = form.querySelector("[data-selected-total]");
+  const submit = form.querySelector("[data-submit-bulk]");
+  const pagination = form.querySelector(".bulk-meter-pagination");
+  const previousPage = form.querySelector("[data-page-prev]");
+  const nextPage = form.querySelector("[data-page-next]");
+  const pageLabel = form.querySelector("[data-page-label]");
+  const pageSize = 12;
+  let page = 0;
 
-    const syncRow = (row) => {
-        const checkbox = row.querySelector("[data-row-check]");
-        const oldReading = row.querySelector("[data-old-reading]");
-        const newReading = row.querySelector("[data-new-reading]");
-        const enabled = Boolean(checkbox && checkbox.checked);
-        if (oldReading) oldReading.disabled = !enabled;
-        if (newReading) newReading.disabled = !enabled;
+  const formatVnd = (value) => new Intl.NumberFormat("vi-VN", {
+    maximumFractionDigits: 3,
+  }).format(value);
 
-        const oldValue = readInteger(oldReading);
-        const newValue = readInteger(newReading);
-        const price = BigInt(row.dataset.unitPrice || "0");
-        const fixed = BigInt(row.dataset.fixedTotal || "0");
-        const electricity = oldValue !== null && newValue !== null && newValue >= oldValue
-            ? (newValue - oldValue) * price
-            : 0n;
-        row.querySelector("[data-electricity-total]").textContent = "Điện: " + formatMoney(electricity);
-        row.querySelector("[data-row-total]").textContent = formatMoney(fixed + electricity);
-    };
-
-    const syncForm = () => {
-        rows.forEach(syncRow);
-        const checkboxes = rows.map((row) => row.querySelector("[data-row-check]")).filter(Boolean);
-        const checked = checkboxes.filter((checkbox) => checkbox.checked);
-        selectedCount.textContent = String(checked.length);
-        submit.disabled = checked.length === 0;
-        if (selectAll) {
-            selectAll.checked = checkboxes.length > 0 && checked.length === checkboxes.length;
-            selectAll.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
-        }
-    };
-
-    form.addEventListener("input", function (event) {
-        if (event.target !== selectAll) syncForm();
-    });
-    form.addEventListener("change", syncForm);
-    if (selectAll) {
-        selectAll.addEventListener("change", function () {
-            rows.forEach((row) => {
-                const checkbox = row.querySelector("[data-row-check]");
-                if (checkbox) checkbox.checked = selectAll.checked;
-            });
-            syncForm();
-        });
+  const sync = () => {
+    const selected = boxes.filter((box) => box.checked);
+    count.textContent = selected.length;
+    const selectedTotal = selected.reduce((sum, box) => (
+      sum + Number(box.closest("[data-contract-row]").dataset.estimatedTotal || 0)
+    ), 0);
+    total.textContent = formatVnd(selectedTotal / 1000);
+    submit.disabled = !selected.length;
+    submit.textContent = selected.length ? `Tạo ${selected.length} bản nháp` : "Tạo bản nháp";
+    if (all) {
+      all.checked = selected.length === boxes.length && boxes.length > 0;
+      all.indeterminate = selected.length > 0 && selected.length < boxes.length;
     }
-    form.addEventListener("submit", function () {
-        submit.disabled = true;
-        submit.setAttribute("aria-disabled", "true");
+  };
+
+  const renderPage = () => {
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    page = Math.min(page, pageCount - 1);
+    rows.forEach((row, index) => {
+      const visible = Math.floor(index / pageSize) === page;
+      row.hidden = !visible;
+      const detail = form.querySelector(`[data-contract-detail="${row.querySelector("[data-detail-toggle]").dataset.detailToggle}"]`);
+      if (!visible && detail) {
+        detail.hidden = true;
+        const trigger = row.querySelector("[data-detail-toggle]");
+        trigger.textContent = "Xem chi tiết";
+        trigger.setAttribute("aria-expanded", "false");
+      }
     });
-    syncForm();
+    if (pagination) {
+      pagination.hidden = rows.length <= pageSize;
+      pageLabel.textContent = `Trang ${page + 1}/${pageCount}`;
+      previousPage.disabled = page === 0;
+      nextPage.disabled = page === pageCount - 1;
+    }
+  };
+
+  form.addEventListener("change", (event) => {
+    if (event.target === all) boxes.forEach((box) => { box.checked = all.checked; });
+    sync();
+  });
+
+  form.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-detail-toggle]");
+    if (!trigger) return;
+    const detail = form.querySelector(`[data-contract-detail="${trigger.dataset.detailToggle}"]`);
+    const willOpen = detail.hidden;
+    form.querySelectorAll("[data-contract-detail]").forEach((item) => { item.hidden = true; });
+    form.querySelectorAll("[data-detail-toggle]").forEach((item) => {
+      item.textContent = "Xem chi tiết";
+      item.setAttribute("aria-expanded", "false");
+    });
+    detail.hidden = !willOpen;
+    if (willOpen) {
+      trigger.textContent = "Thu gọn";
+      trigger.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  previousPage?.addEventListener("click", () => { page -= 1; renderPage(); });
+  nextPage?.addEventListener("click", () => { page += 1; renderPage(); });
+  form.addEventListener("submit", () => { submit.disabled = true; });
+  sync();
+  renderPage();
 })();

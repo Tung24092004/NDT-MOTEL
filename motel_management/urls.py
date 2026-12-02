@@ -1,13 +1,17 @@
 ﻿from django.contrib import admin
 from django.urls import path
 from django.views.generic import RedirectView
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_safe
 from core.views_chinh_sach import chinh_sach_ho_tro
 from core.views_huong_dan import huong_dan_thue_phong, trung_tam_tro_giup
 from core.views_dat_phong import dat_phong_cua_toi, chi_tiet_dat_phong_cua_toi, thanh_toan_coc_cua_toi
+from core import views_payos
 from core.views_quan_tri_dat_phong import (
     quan_ly_dat_phong as admin_quan_ly_dat_phong,
     chi_tiet_dat_phong as admin_chi_tiet_dat_phong,
     tu_choi_yeu_cau_dat_phong,
+    xu_ly_yeu_cau_huy_dat_phong, hoan_tien_coc_huy_dat_phong,
 )
 from core.views_xac_nhan_coc import xac_nhan_dat_phong_va_tao_hop_dong, tu_choi_thanh_toan_coc
 from core.views_yeu_cau_nguoi_o_cung import (
@@ -16,6 +20,24 @@ from core.views_yeu_cau_nguoi_o_cung import (
     tu_choi_yeu_cau_nguoi_o_cung,
 )
 from core.views_chung_tu_danh_tinh_nguoi_o_cung import xem_chung_tu_danh_tinh_nguoi_o_cung
+from core.views_nguoi_o_cung_tenant import nguoi_o_cung_cua_toi
+from core.views_cap_tai_khoan_nguoi_o_cung import cap_tai_khoan_nguoi_o_cung
+from core.views_yeu_cau_o_chung import (
+    gui_yeu_cau_o_chung, legacy_roommate_entry, xu_ly_yeu_cau_o_chung,
+    yeu_cau_o_chung_cua_toi, yeu_cau_o_chung_nhan,
+)
+from core.views_luu_tru_cua_toi import (
+    huy_yeu_cau_roi_luu_tru_cua_toi, luu_tru_cua_toi,
+    tao_yeu_cau_roi_luu_tru_cua_toi,
+)
+from core.views_yeu_cau_roi_luu_tru import (
+    quan_ly_yeu_cau_roi_luu_tru, xu_ly_yeu_cau_roi_luu_tru,
+)
+from core.views_xac_minh_danh_tinh import tao_ma_xac_minh_danh_tinh, yeu_cau_xac_minh_danh_tinh
+from core.views_xet_duyet_xac_minh_danh_tinh import (
+    danh_sach_xac_minh_danh_tinh, chi_tiet_xac_minh_danh_tinh,
+    xu_ly_xac_minh_danh_tinh,
+)
 from core.views_thong_bao import (
     thong_bao_admin,
     chi_tiet_thong_bao_admin,
@@ -23,6 +45,10 @@ from core.views_thong_bao import (
     doc_tat_ca_thong_bao_admin,
     kiem_tra_thong_bao_admin_moi,
     kiem_tra_thong_bao_cua_toi_moi,
+    resident_thong_bao_cua_toi,
+    resident_chi_tiet_thong_bao_cua_toi,
+    resident_kiem_tra_thong_bao_moi,
+    mo_thong_bao,
 )
 from django.conf import settings
 from django.conf.urls.static import static
@@ -72,6 +98,11 @@ from core.views_tai_khoan import (
     cap_nhat_thong_tin,
     tai_khoan,
 )
+from core.views_ho_so_cccd import (
+    tai_anh_cccd,
+    xem_anh_cccd,
+    admin_xem_anh_cccd,
+)
 
 # Nghiep vu: dang nhap
 from core.views_dang_ky import dang_ky
@@ -98,6 +129,11 @@ from core.views_hop_dong import (
     sua_hop_dong,
     hop_dong_cua_toi,
     chi_tiet_hop_dong_cua_toi,
+    gui_yeu_cau_tra_phong_cua_toi,
+    huy_yeu_cau_tra_phong_cua_toi,
+    quan_ly_yeu_cau_tra_phong,
+    chi_tiet_yeu_cau_tra_phong,
+    xu_ly_yeu_cau_tra_phong,
     tao_yeu_cau_nguoi_o_cung_cua_toi,
     tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi,
     huy_yeu_cau_nguoi_o_cung_cua_toi,
@@ -119,6 +155,8 @@ from core.views_hoa_don import (
     chi_tiet_hoa_don_cua_toi,
     quan_ly_hoa_don,
     bao_cao_cong_no,
+    bao_cao_doanh_thu,
+    xuat_bao_cao_doanh_thu,
     chot_chi_so_dien_hang_loat,
     chi_tiet_hoa_don,
     tao_hoa_don,
@@ -128,10 +166,11 @@ from core.views_hoa_don import (
 from core.views_thanh_toan import (
     thanh_toan_hoa_don_cua_toi,
     xu_ly_hoa_don,
+    xu_ly_du_thua_thanh_toan,
 )
-from core.views_chung_tu_thanh_toan import xem_anh_chung_tu_thanh_toan
+from core.views_chung_tu_thanh_toan import xem_anh_chung_tu_thanh_toan, xem_anh_chung_tu_thanh_toan_demo
 from core.views_doi_soat_thanh_toan import doi_soat_ngoai_le_thanh_toan
-from core.views_phat_hanh_hoa_don import phat_hanh_hoa_don
+from core.views_phat_hanh_hoa_don import phat_hanh_hoa_don, phat_hanh_hoa_don_hang_loat
 
 # Nghiep vu: nguoi thue
 from core.views_nguoi_thue import (
@@ -186,6 +225,13 @@ from core.views_smart_room import (
     face_id_dang_ky,
     trang_xac_thuc_face_id,
     face_id_xac_thuc,
+    tenant_smart_room_overview,
+    tenant_smart_room_permissions,
+    tenant_smart_room_face_id,
+    resident_smart_room_face_id,
+    resident_smart_room_permissions,
+    resident_smart_room_history,
+    tenant_smart_room_history,
     quyen_va_lich_su_ra_vao_cua_toi,
     quan_ly_quyen_ra_vao,
     tao_quyen_ra_vao,
@@ -198,11 +244,35 @@ from core.views_smart_room import (
 )
 
 
+from core.views_lich_su_giao_dich import transaction_detail, transaction_history
+
 urlpatterns = [
+    path("webhooks/payos/", views_payos.webhook, name="payos_webhook"),
+    path("thanh-toan/payos/<str:kind>/<int:pk>/tao/", views_payos.start, name="payos_start"),
+    path("thanh-toan/payos/<int:order_code>/", views_payos.payment, name="payos_payment"),
+    path("thanh-toan/payos/<int:order_code>/trang-thai/", views_payos.payment_status, name="payos_status"),
+    path("thanh-toan/payos/<int:order_code>/qr/", views_payos.payment_qr, name="payos_qr"),
+    path("quan-tri/ngan-hang/", views_payos.bank_admin, name="payos_bank_channel"),
+    path("quan-tri/ngan-hang/giao-dich/", transaction_history, {"admin_only": True}, name="payos_bank_history"),
+    path("giao-dich-cua-toi/", transaction_history, name="giao_dich_cua_toi"),
+    path("giao-dich/<str:source>/<int:pk>/", transaction_detail, name="giao_dich_detail"),
+    path("quan-tri/ngan-hang/doi-soat/", views_payos.bank_admin, {"screen": "review"}, name="payos_bank_reconciliation"),
+    path("quan-tri/ngan-hang/giao-dich/<int:pk>/", views_payos.bank_event, name="payos_bank_event"),
+    path("quan-tri/ngan-hang/giao-dich/<int:pk>/xu-ly/", views_payos.bank_review, name="payos_bank_review"),
+    path("quan-tri/ngan-hang/yeu-cau/<int:pk>/kiem-tra/", views_payos.bank_refresh, name="payos_bank_refresh"),
     path('thanh-toan/chung-tu/<int:id>/anh/', xem_anh_chung_tu_thanh_toan, name='anh_chung_tu_thanh_toan'),
+    path('thanh-toan/demo-chung-tu/<int:id>/anh/', xem_anh_chung_tu_thanh_toan_demo, name='anh_chung_tu_thanh_toan_demo'),
     path('dat-phong-cua-toi/', dat_phong_cua_toi, name='dat_phong_cua_toi'),
     path('dat-phong-cua-toi/<int:id>/', chi_tiet_dat_phong_cua_toi, name='chi_tiet_dat_phong_cua_toi'),
     path('dat-phong-cua-toi/<int:id>/thanh-toan-coc/', thanh_toan_coc_cua_toi, name='thanh_toan_coc_cua_toi'),
+    path(
+        'dat-phong/<int:id>/thanh-toan-coc/',
+        csrf_exempt(require_safe(RedirectView.as_view(
+            pattern_name='thanh_toan_coc_cua_toi',
+            permanent=False,
+        ))),
+        name='thanh_toan_coc_legacy',
+    ),
     path('dat-phong-cua-toi/<int:id>/huy/', huy_dat_phong_cua_toi, name='huy_dat_phong_cua_toi'),
     path('chinh-sach-ho-tro/', chinh_sach_ho_tro, name='chinh_sach_ho_tro'),
 
@@ -265,7 +335,7 @@ urlpatterns = [
 
     path(
         "phong/<int:id>/dang-ky-ghep/",
-        dang_ky_ghep_phong,
+        legacy_roommate_entry,
         name="dang_ky_ghep_phong"
     ),
 
@@ -299,6 +369,11 @@ urlpatterns = [
         name="xu_ly_yeu_cau_ghep"
     ),
 
+    path("yeu-cau-o-chung/", yeu_cau_o_chung_cua_toi, name="yeu_cau_o_chung_cua_toi"),
+    path("yeu-cau-o-chung/gui/<int:contract_id>/", gui_yeu_cau_o_chung, name="gui_yeu_cau_o_chung"),
+    path("yeu-cau-o-chung/nhan/", yeu_cau_o_chung_nhan, name="yeu_cau_o_chung_nhan"),
+    path("yeu-cau-o-chung/<int:request_id>/xu-ly/", xu_ly_yeu_cau_o_chung, name="xu_ly_yeu_cau_o_chung"),
+
     # =====================================================
     # TÀI KHOẢN
     # =====================================================
@@ -328,9 +403,60 @@ urlpatterns = [
     ),
 
     path(
+        "tai-khoan/cccd/<str:side>/tai-len/",
+        tai_anh_cccd,
+        name="tai_anh_cccd",
+    ),
+
+    path(
+        "tai-khoan/cccd/<str:side>/anh/",
+        xem_anh_cccd,
+        name="xem_anh_cccd",
+    ),
+
+    path(
         "tai-khoan/nhan-dien-su-dung-phong/",
         nhan_dien_su_dung_phong,
         name="nhan_dien_su_dung_phong"
+    ),
+
+    path(
+        "tai-khoan/smart-room/",
+        tenant_smart_room_overview,
+        name="tenant_smart_room_overview"
+    ),
+
+    path(
+        "tai-khoan/smart-room/quyen-ra-vao/",
+        tenant_smart_room_permissions,
+        name="tenant_smart_room_permissions"
+    ),
+
+    path(
+        "tai-khoan/smart-room/face-id/",
+        tenant_smart_room_face_id,
+        name="tenant_smart_room_face_id"
+    ),
+    path(
+        "tai-khoan/luu-tru-cua-toi/face-id/",
+        resident_smart_room_face_id,
+        name="resident_smart_room_face_id"
+    ),
+    path(
+        "tai-khoan/luu-tru-cua-toi/quyen-ra-vao/",
+        resident_smart_room_permissions,
+        name="resident_smart_room_permissions"
+    ),
+    path(
+        "tai-khoan/luu-tru-cua-toi/lich-su-ra-vao/",
+        resident_smart_room_history,
+        name="resident_smart_room_history"
+    ),
+
+    path(
+        "tai-khoan/smart-room/lich-su-ra-vao/",
+        tenant_smart_room_history,
+        name="tenant_smart_room_history"
     ),
 
     path(
@@ -384,7 +510,24 @@ urlpatterns = [
         chi_tiet_hop_dong_cua_toi,
         name="chi_tiet_hop_dong_cua_toi"
     ),
+    path("hop-dong-cua-toi/<int:id>/tra-phong/", gui_yeu_cau_tra_phong_cua_toi, name="gui_yeu_cau_tra_phong_cua_toi"),
+    path("hop-dong-cua-toi/<int:id>/tra-phong/<int:request_id>/huy/", huy_yeu_cau_tra_phong_cua_toi, name="huy_yeu_cau_tra_phong_cua_toi"),
+    path("quan-tri/tra-phong/", quan_ly_yeu_cau_tra_phong, name="quan_ly_yeu_cau_tra_phong"),
+    path("quan-tri/tra-phong/<int:request_id>/", chi_tiet_yeu_cau_tra_phong, name="chi_tiet_yeu_cau_tra_phong"),
+    path("quan-tri/tra-phong/<int:request_id>/xu-ly/", xu_ly_yeu_cau_tra_phong, name="xu_ly_yeu_cau_tra_phong"),
+    path("tai-khoan/nguoi-o-cung/", nguoi_o_cung_cua_toi, name="nguoi_o_cung_cua_toi"),
+    path("tai-khoan/luu-tru-cua-toi/", luu_tru_cua_toi, name="luu_tru_cua_toi"),
+    path("tai-khoan/nguoi-o-cung/<int:residency_id>/ma-xac-minh/", tao_ma_xac_minh_danh_tinh, name="tao_ma_xac_minh_danh_tinh"),
+    path("tai-khoan/xac-minh-danh-tinh/", yeu_cau_xac_minh_danh_tinh, name="yeu_cau_xac_minh_danh_tinh"),
+    path("quan-tri/xac-minh-danh-tinh/", danh_sach_xac_minh_danh_tinh, name="danh_sach_xac_minh_danh_tinh"),
+    path("quan-tri/xac-minh-danh-tinh/<int:claim_id>/", chi_tiet_xac_minh_danh_tinh, name="chi_tiet_xac_minh_danh_tinh"),
+    path("quan-tri/xac-minh-danh-tinh/<int:claim_id>/<str:action>/", xu_ly_xac_minh_danh_tinh, name="xu_ly_xac_minh_danh_tinh"),
     path("hop-dong-cua-toi/<int:id>/nguoi-o-cung/", tao_yeu_cau_nguoi_o_cung_cua_toi, name="tao_yeu_cau_nguoi_o_cung_cua_toi"),
+    path(
+        "hop-dong-cua-toi/<int:contract_id>/nguoi-o-cung/<int:residency_id>/cap-tai-khoan/",
+        cap_tai_khoan_nguoi_o_cung,
+        name="cap_tai_khoan_nguoi_o_cung",
+    ),
     path("yeu-cau-nguoi-o-cung/<int:request_id>/chung-tu/", tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi, name="tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi"),
     path("chung-tu-danh-tinh-nguoi-o-cung/<int:evidence_id>/", xem_chung_tu_danh_tinh_nguoi_o_cung, name="xem_chung_tu_danh_tinh_nguoi_o_cung"),
     path("yeu-cau-nguoi-o-cung/<int:request_id>/huy/", huy_yeu_cau_nguoi_o_cung_cua_toi, name="huy_yeu_cau_nguoi_o_cung_cua_toi"),
@@ -465,6 +608,17 @@ urlpatterns = [
         kiem_tra_thong_bao_cua_toi_moi,
         name="kiem_tra_thong_bao_cua_toi_moi"
     ),
+    path("tai-khoan/luu-tru-cua-toi/thong-bao/", resident_thong_bao_cua_toi,
+         name="resident_thong_bao_cua_toi"),
+    path("tai-khoan/luu-tru-cua-toi/thong-bao/kiem-tra-moi/", resident_kiem_tra_thong_bao_moi,
+         name="resident_kiem_tra_thong_bao_moi"),
+    path("thong-bao/<int:id>/mo/", mo_thong_bao, name="mo_thong_bao"),
+    path("tai-khoan/luu-tru-cua-toi/thong-bao/<int:id>/", resident_chi_tiet_thong_bao_cua_toi,
+         name="resident_chi_tiet_thong_bao_cua_toi"),
+    path("tai-khoan/luu-tru-cua-toi/yeu-cau-roi-luu-tru/", tao_yeu_cau_roi_luu_tru_cua_toi,
+         name="tao_yeu_cau_roi_luu_tru_cua_toi"),
+    path("tai-khoan/luu-tru-cua-toi/yeu-cau-roi-luu-tru/<int:id>/huy/", huy_yeu_cau_roi_luu_tru_cua_toi,
+         name="huy_yeu_cau_roi_luu_tru_cua_toi"),
 
     path(
         "thong-bao-cua-toi/<int:id>/",
@@ -589,6 +743,8 @@ urlpatterns = [
         tu_choi_yeu_cau_dat_phong,
         name="tu_choi_yeu_cau_dat_phong"
     ),
+    path("quan-ly-dat-phong/<int:id>/xu-ly-yeu-cau-huy/", xu_ly_yeu_cau_huy_dat_phong, name="xu_ly_yeu_cau_huy_dat_phong"),
+    path("quan-ly-dat-phong/<int:id>/hoan-coc-huy/", hoan_tien_coc_huy_dat_phong, name="hoan_tien_coc_huy_dat_phong"),
 
     path(
         "quan-ly-dat-phong/<int:id>/xu-ly/",
@@ -649,16 +805,23 @@ urlpatterns = [
     # QUẢN LÝ HÓA ĐƠN - ADMIN
     # =====================================================
 
+
     path(
         "quan-ly-nguoi-thue/",
         quan_ly_nguoi_thue,
-        name="quan_ly_nguoi_thue"
+        name="quan_ly_nguoi_thue",
     ),
-
     path(
         "quan-ly-nguoi-thue/<int:id>/",
         chi_tiet_nguoi_thue,
-        name="chi_tiet_nguoi_thue"
+        name="chi_tiet_nguoi_thue",
+    ),
+
+
+    path(
+        "quan-ly-nguoi-thue/<int:id>/cccd/<str:side>/anh/",
+        admin_xem_anh_cccd,
+        name="admin_xem_anh_cccd",
     ),
 
     path(
@@ -680,6 +843,17 @@ urlpatterns = [
     ),
 
     path(
+        "quan-ly-hoa-don/thong-ke-doanh-thu/",
+        bao_cao_doanh_thu,
+        name="bao_cao_doanh_thu",
+    ),
+    path(
+        "quan-ly-hoa-don/thong-ke-doanh-thu/xuat/",
+        xuat_bao_cao_doanh_thu,
+        name="xuat_bao_cao_doanh_thu",
+    ),
+
+    path(
         "quan-ly-thanh-toan/doi-soat-ngoai-le/",
         doi_soat_ngoai_le_thanh_toan,
         name="doi_soat_ngoai_le_thanh_toan",
@@ -697,11 +871,17 @@ urlpatterns = [
         name="chi_tiet_hoa_don"
     ),
     path("quan-ly-hoa-don/<int:id>/phat-hanh/", phat_hanh_hoa_don, name="phat_hanh_hoa_don"),
+    path("quan-ly-hoa-don/phat-hanh-hang-loat/", phat_hanh_hoa_don_hang_loat, name="phat_hanh_hoa_don_hang_loat"),
 
     path(
         "quan-ly-hoa-don/<int:id>/xu-ly/",
         xu_ly_hoa_don,
         name="xu_ly_hoa_don"
+    ),
+    path(
+        "quan-ly-thanh-toan/du-thua/<int:id>/xu-ly/",
+        xu_ly_du_thua_thanh_toan,
+        name="xu_ly_du_thua_thanh_toan",
     ),
 
     # =====================================================
@@ -863,6 +1043,10 @@ urlpatterns = [
         quan_ly_nguoi_o_cung,
         name="quan_ly_nguoi_o_cung"
     ),
+    path("smart-room/nguoi-o-cung/yeu-cau-roi-luu-tru/", quan_ly_yeu_cau_roi_luu_tru,
+         name="quan_ly_yeu_cau_roi_luu_tru"),
+    path("smart-room/nguoi-o-cung/yeu-cau-roi-luu-tru/<int:id>/xu-ly/", xu_ly_yeu_cau_roi_luu_tru,
+         name="xu_ly_yeu_cau_roi_luu_tru"),
 
     path(
         "smart-room/nguoi-o-cung/tao/",

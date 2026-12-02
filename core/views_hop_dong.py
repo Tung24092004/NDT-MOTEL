@@ -1,10 +1,11 @@
 """Nghiep vu hop dong."""
 from decimal import Decimal, InvalidOperation
-from datetime import date
+from datetime import date, timedelta
 import logging
 from uuid import uuid4
 from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.http import HttpResponse, JsonResponse
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.contrib.auth.decorators import login_required
@@ -28,6 +29,18 @@ from reportlab.platypus import (
     TableStyle,
 )
 logger = logging.getLogger(__name__)
+
+DEPOSIT_STATUS_LABELS = {
+    "chua_thanh_toan": "Chưa thanh toán",
+    "cho_xac_nhan": "Chờ xác nhận",
+    "da_xac_nhan": "Đã xác nhận",
+    "tu_choi": "Đã từ chối",
+    "da_huy": "Đã hủy",
+    "da_hoan_tien": "Đã hoàn tiền",
+    "da_doi_soat_thieu": "Đã đối soát, còn thiếu",
+    "da_doi_soat_mat_quyen": "Đã đối soát, không còn quyền giữ phòng",
+}
+
 from core.tien_ich import ghi_nhat_ky
 from core.templatetags.bo_loc import STATUS_LABELS
 from core.models import (
@@ -55,13 +68,18 @@ from core.models import (
     FaceProfile,
     QuyenRaVao,
     LichSuRaVao,
+    LienKetDanhTinhDaXacMinh,
 
     # Nhật ký thao tác
     NhatKyThaoTac,
     YeuCauNguoiOCung,
     ChungTuDanhTinhNguoiOCung,
+    ThanhToanCocDatPhong,
+    YeuCauTraPhong,
+    QuyetToanCocTraPhong,
 )
 from core.dich_vu.phan_quyen import la_admin
+from core.dich_vu.trang_thai_quan_tri_tra_phong import kiem_tra_nhieu_yeu_cau, kiem_tra_mot_yeu_cau
 from core.dich_vu.ngay_thue import tinh_ngay_ket_thuc_theo_thang
 from core.dich_vu.vong_doi_hop_dong import (
     dong_bo_vong_doi_hop_dong,
@@ -84,6 +102,21 @@ from core.dich_vu.yeu_cau_nguoi_o_cung import (
     resubmit_request,
 )
 from core.dich_vu.chung_tu_danh_tinh_nguoi_o_cung import upload_identity_evidence
+from core.dich_vu.thong_bao import create_notification
+from core.dich_vu.phan_giai_danh_tinh_cu_dan import resolve_current_cotenant_residency
+from core.dich_vu.hoa_don import lap_ke_hoach_hoa_don_cuoi
+from core.dich_vu.dieu_chinh_hoa_don import tong_cong_no_hieu_luc
+from core.dich_vu.tra_phong import (
+    danh_gia_kha_nang_xac_nhan_quyet_toan,
+    huy_yeu_cau_tra_phong,
+    kiem_tra_dieu_kien_gui,
+    lay_thong_tin_nhan_hoan_tien,
+    tao_yeu_cau_tra_phong,
+    tinh_quyet_toan_coc_tra_phong,
+    tu_choi_yeu_cau_tra_phong,
+    xac_nhan_ban_giao_va_tra_phong,
+    xac_nhan_da_hoan_tien_coc_tra_phong,
+)
 
 
 def _status_label(value):
@@ -565,7 +598,9 @@ def chi_tiet_hop_dong(request, id):
         id=id,
     )
 
-    # Cập nhật trạng thái mới nhất của hợp đồng.
+    from core.dich_vu.vong_doi_hop_dong import contract_admin_actions
+    admin_actions = contract_admin_actions(hop_dong)
+    # GET chỉ tính trạng thái hiển thị; đồng bộ bằng action riêng.
     gan_trang_thai_hien_thi_hop_dong(hop_dong)
 
     # Đồng bộ trạng thái phòng theo hợp đồng.
@@ -587,7 +622,7 @@ def chi_tiet_hop_dong(request, id):
         .first()
     )
 
-    lich_su_gia_han = (
+    lich_su_gia_han = list(
         YeuCauGiaHanHopDong.objects
         .filter(hop_dong=hop_dong)
         .select_related(
@@ -647,6 +682,7 @@ def chi_tiet_hop_dong(request, id):
         "core/chi_tiet_hop_dong.html",
         {
             "hop_dong": hop_dong,
+            "admin_actions": admin_actions,
             "nguoi_di_cung_khai_bao": nguoi_di_cung_khai_bao,
             "yeu_cau_gia_han_dang_cho":
                 yeu_cau_gia_han_dang_cho,
@@ -1032,18 +1068,19 @@ def _legacy_tao_hop_dong(request, dat_phong_id):
                 },
             )
 
-            thong_bao_moi = ThongBao.objects.create(
-                nguoi_thue=dat_phong.nguoi_thue,
-                tieu_de="Hợp đồng thuê phòng đã được tạo",
-                noi_dung=(
+            thong_bao_moi, _ = create_notification(
+                recipient=dat_phong.nguoi_thue,
+                title="Hợp đồng thuê phòng đã được tạo",
+                text=(
                     f"Hợp đồng {hop_dong.so_hop_dong} cho phòng "
                     f"{dat_phong.phong.so_phong} đã được tạo. "
                     f"Thời hạn thuê {dat_phong.so_thang_thue} tháng, "
                     f"từ {hop_dong.ngay_bat_dau.strftime('%d/%m/%Y')} "
                     f"đến {hop_dong.ngay_ket_thuc.strftime('%d/%m/%Y')}."
                 ),
-                loai="hop_dong",
-                muc_do="quan_trong",
+                notice_type="hop_dong",
+                priority="quan_trong",
+                url=f"/hop-dong-cua-toi/{hop_dong.id}/",
             )
 
             ghi_nhat_ky(
@@ -1578,356 +1615,74 @@ def xu_ly_hop_dong(request, id):
         # KÍCH HOẠT HỢP ĐỒNG
         # =====================================================
 
+        from core.dich_vu.vong_doi_hop_dong import contract_admin_actions
+        actions = contract_admin_actions(hop_dong)
         if hanh_dong == "kich_hoat":
-
-            if hop_dong.trang_thai == "cho_kich_hoat":
-                messages.error(
-                    request,
-                    "Hop dong da duoc nguoi thue chap thuan phai kich hoat qua luong xac minh rieng.",
-                )
-                return redirect("chi_tiet_hop_dong", id=id)
-
-            if hop_dong.trang_thai == "nhap":
-                messages.error(
-                    request,
-                    "Hop dong nhap chua the kich hoat trong buoc nay.",
-                )
-                return redirect("chi_tiet_hop_dong", id=id)
-
-            if hop_dong.trang_thai == "da_huy":
-                messages.error(
-                    request,
-                    "Hợp đồng đã bị hủy, không thể kích hoạt lại.",
-                )
-                return redirect(
-                    "chi_tiet_hop_dong",
-                    id=id,
-                )
-
-            hom_nay = timezone.localdate()
-
-            if hom_nay > hop_dong.ngay_ket_thuc:
-                cap_nhat_trang_thai_hop_dong(hop_dong)
-
-                messages.error(
-                    request,
-                    "Hợp đồng đã quá ngày kết thúc, không thể kích hoạt.",
-                )
-                return redirect(
-                    "chi_tiet_hop_dong",
-                    id=id,
-                )
-
-            if hom_nay < hop_dong.ngay_bat_dau:
-                cap_nhat_trang_thai_hop_dong(hop_dong)
-
-                messages.warning(
-                    request,
-                    "Hợp đồng chưa đến ngày bắt đầu nên vẫn ở trạng thái "
-                    "chờ hiệu lực. Hệ thống không thay đổi thời hạn hợp đồng.",
-                )
-                return redirect(
-                    "chi_tiet_hop_dong",
-                    id=id,
-                )
-
-            # Không cho một phòng có nhiều hợp đồng cùng hiệu lực.
-            phong_dang_thue_khac = (
-                HopDong.objects
-                .filter(
-                    dat_phong__phong=phong,
-                    trang_thai__in=[
-                        "dang_hieu_luc",
-                        "sap_het_han",
-                    ],
-                )
-                .exclude(id=hop_dong.id)
-                .exists()
-            )
-
-            if phong_dang_thue_khac:
-                messages.error(
-                    request,
-                    f"Phòng {phong.so_phong} đang có hợp đồng khác "
-                    f"có hiệu lực.",
-                )
-                return redirect(
-                    "chi_tiet_hop_dong",
-                    id=id,
-                )
-
-            if hop_dong.trang_thai in ["dang_hieu_luc", "sap_het_han"] and hop_dong.ngay_ky:
-                cap_nhat_trang_thai_hop_dong(hop_dong)
-                messages.info(request, "Hợp đồng đã được kích hoạt.")
-                return redirect("chi_tiet_hop_dong", id=id)
-
-            trang_thai_cu = hop_dong.trang_thai
-
-            # Không tự đổi ngày bắt đầu / ngày kết thúc.
-            # Hai ngày này phải giữ đúng thời hạn đã tạo từ đơn đặt phòng.
-            hop_dong.nguoi_cap_nhat = request.user
-
-            update_fields = [
-                "nguoi_cap_nhat",
-                "ngay_cap_nhat",
-            ]
-
-            if not hop_dong.ngay_ky:
-                hop_dong.ngay_ky = timezone.now()
-                update_fields.append("ngay_ky")
-
-            hop_dong.save(
-                update_fields=update_fields,
-            )
-
-            # Tính trạng thái đúng theo ngày hiện tại và đồng bộ phòng.
-            cap_nhat_trang_thai_hop_dong(hop_dong)
-
-            hop_dong.refresh_from_db()
-
-            if hop_dong.trang_thai not in [
-                "dang_hieu_luc",
-                "sap_het_han",
-            ]:
-                messages.warning(
-                    request,
-                    "Hợp đồng chưa thể chuyển sang trạng thái có hiệu lực.",
-                )
-                return redirect(
-                    "chi_tiet_hop_dong",
-                    id=id,
-                )
-
-            if dat_phong.trang_thai != "da_duyet":
-                dat_phong.trang_thai = "da_duyet"
-                dat_phong.nguoi_xu_ly = request.user
-                dat_phong.save(
-                    update_fields=[
-                        "trang_thai",
-                        "nguoi_xu_ly",
-                        "ngay_cap_nhat",
-                    ]
-                )
-
-            thong_bao_moi = ThongBao.objects.create(
-                nguoi_thue=nguoi_thue,
-                tieu_de="Hợp đồng đã có hiệu lực",
-                noi_dung=(
-                    f"Hợp đồng {hop_dong.so_hop_dong} cho phòng "
-                    f"{phong.so_phong} đang có hiệu lực. "
-                    f"Thời hạn từ "
-                    f"{hop_dong.ngay_bat_dau.strftime('%d/%m/%Y')} "
-                    f"đến "
-                    f"{hop_dong.ngay_ket_thuc.strftime('%d/%m/%Y')}."
-                ),
-                loai="hop_dong",
-                muc_do="binh_thuong",
-            )
-
-            ghi_nhat_ky(
-                request=request,
-                hanh_dong="Kích hoạt",
-                module="Hợp đồng",
-                doi_tuong="HopDong",
-                doi_tuong_id=hop_dong.id,
-                tieu_de=(
-                    f"Kích hoạt hợp đồng {hop_dong.so_hop_dong}"
-                ),
-                noi_dung=(
-                    f"Admin {request.user.username} xác nhận hợp đồng "
-                    f"{hop_dong.so_hop_dong} của phòng "
-                    f"{phong.so_phong} có hiệu lực."
-                ),
-                du_lieu_cu={
-                    "trang_thai": trang_thai_cu,
-                    "ngay_bat_dau": str(hop_dong.ngay_bat_dau),
-                    "ngay_ket_thuc": str(hop_dong.ngay_ket_thuc),
-                },
-                du_lieu_moi={
-                    "trang_thai": hop_dong.trang_thai,
-                    "so_hop_dong": hop_dong.so_hop_dong,
-                    "phong": phong.so_phong,
-                    "nguoi_thue": nguoi_thue.ho_ten,
-                    "thong_bao_id": thong_bao_moi.id,
-                },
-            )
-
-            messages.success(
-                request,
-                f"Hợp đồng {hop_dong.so_hop_dong} đang có hiệu lực.",
-            )
-
-        # =====================================================
-        # HỦY HỢP ĐỒNG
-        # =====================================================
+            messages.error(request, "Vui lòng kích hoạt qua thao tác xác minh chấp thuận trên trang hợp đồng. Hợp đồng cũ chưa có xác nhận hợp lệ cần được kiểm tra trước.")
+            return redirect("chi_tiet_hop_dong", id=id)
 
         elif hanh_dong == "huy":
-
-            if hop_dong.trang_thai in {"nhap", "cho_nguoi_thue_xac_nhan", "yeu_cau_chinh_sua"}:
-                from core.dich_vu.hop_dong import close_pre_activation_contract
-                try:
-                    _closed_contract, closed = close_pre_activation_contract(
-                        actor=request.user,
-                        contract_id=hop_dong.pk,
-                        reason=request.POST.get("ly_do_huy", ""),
-                        ip_address=request.META.get("REMOTE_ADDR"),
-                    )
-                except ValidationError as error:
-                    messages.error(request, " ".join(error.messages))
-                else:
-                    messages.success(
-                        request,
-                        "Da dong hop dong truoc kich hoat va giai phong booking."
-                        if closed else "Hop dong da duoc dong truoc kich hoat.",
-                    )
+            if not actions["cancel"]:
+                messages.warning(request, "Trạng thái hợp đồng không cho phép hủy trước kích hoạt.")
                 return redirect("chi_tiet_hop_dong", id=id)
+            from core.dich_vu.hop_dong import close_pre_activation_contract
+            try:
+                _, closed = close_pre_activation_contract(
+                    actor=request.user, contract_id=hop_dong.pk,
+                    reason=request.POST.get("ly_do_huy", ""),
+                    ip_address=request.META.get("REMOTE_ADDR"),
+                )
+            except ValidationError as error:
+                messages.error(request, " ".join(error.messages))
+            else:
+                messages.success(request, "Đã hủy hợp đồng trước kích hoạt." if closed else "Hợp đồng đã được hủy trước đó.")
+            return redirect("chi_tiet_hop_dong", id=id)
 
-            if hop_dong.trang_thai == "cho_kich_hoat":
-                messages.error(request, "Hop dong da duoc nguoi thue chap thuan khong duoc dong theo luong truoc kich hoat.")
-                return redirect("chi_tiet_hop_dong", id=id)
-
+        elif hanh_dong == "cham_dut":
             if hop_dong.trang_thai == "da_huy":
-                messages.warning(
-                    request,
-                    "Hợp đồng này đã được hủy trước đó.",
-                )
-                return redirect(
-                    "chi_tiet_hop_dong",
-                    id=id,
-                )
-
-            trang_thai_cu = hop_dong.trang_thai
-
-            ly_do_huy = request.POST.get(
-                "ly_do_huy",
-                "",
-            ).strip()
-
-            if not ly_do_huy:
-                ly_do_huy = "Hủy bởi quản trị viên."
-
-            thoi_diem_huy = timezone.now()
-            ngay_hom_nay = timezone.localdate()
-
-            # Cập nhật đầy đủ thông tin hủy.
+                messages.info(request, "Hợp đồng đã kết thúc trước đó.")
+                return redirect("chi_tiet_hop_dong", id=id)
+            if not actions["terminate"]:
+                messages.error(request, "Chỉ có thể chấm dứt hợp đồng đang có hiệu lực.")
+                return redirect("chi_tiet_hop_dong", id=id)
+            reason = request.POST.get("ly_do_huy", "").strip()
+            if not reason:
+                messages.error(request, "Vui lòng nhập lý do chấm dứt hợp đồng.")
+                return redirect("chi_tiet_hop_dong", id=id)
+            old_status = hop_dong.trang_thai
+            ended_at = timezone.now()
             hop_dong.trang_thai = "da_huy"
-            hop_dong.ngay_huy = thoi_diem_huy
-            hop_dong.ly_do_huy = ly_do_huy
+            hop_dong.ngay_huy = ended_at
+            hop_dong.ly_do_huy = reason
             hop_dong.nguoi_cap_nhat = request.user
-
-            hop_dong.save(
-                update_fields=[
-                    "trang_thai",
-                    "ngay_huy",
-                    "ly_do_huy",
-                    "nguoi_cap_nhat",
-                    "ngay_cap_nhat",
-                ]
-            )
-
-            # -------------------------------------------------
-            # THU HỒI QUYỀN RA VÀO SMART ROOM
-            #
-            # Không xóa FaceProfile để giữ hồ sơ/lịch sử.
-            # Chỉ thu hồi quyền vào đúng phòng của hợp đồng.
-            # -------------------------------------------------
-
-            quyen_chu_phong_thu_hoi = (
-                hop_dong.quyen_ra_vao_theo_hop_dong.exclude(nguon_cap="legacy_unknown")
-                .filter(nguoi_thue=nguoi_thue)
-                .exclude(trang_thai="bi_thu_hoi")
-                .update(
-                    trang_thai="bi_thu_hoi",
-                    ngay_ket_thuc=ngay_hom_nay,
-                )
-            )
-
-            quyen_nguoi_o_cung_thu_hoi = (
-                hop_dong.quyen_ra_vao_theo_hop_dong.exclude(nguon_cap="legacy_unknown")
-                .filter(nguoi_o_cung__hop_dong=hop_dong)
-                .exclude(trang_thai="bi_thu_hoi")
-                .update(
-                    trang_thai="bi_thu_hoi",
-                    ngay_ket_thuc=ngay_hom_nay,
-                )
-            )
-
-            tong_quyen_thu_hoi = (
-                quyen_chu_phong_thu_hoi
-                + quyen_nguoi_o_cung_thu_hoi
-            )
-
-            # Không xóa đơn đặt phòng cũ và không đổi da_duyet thành da_huy.
-            # Đơn là lịch sử của giao dịch đã được duyệt; hợp đồng da_huy
-            # sẽ không còn giữ phòng theo logic trạng thái nghiệp vụ.
-
-            # Co-tenant closure is performed by dong_bo_vong_doi_hop_dong
-            # through the canonical identity/access-aware primitive below.
+            hop_dong.save(update_fields=["trang_thai", "ngay_huy", "ly_do_huy", "nguoi_cap_nhat", "ngay_cap_nhat"])
             cap_nhat_trang_thai_hop_dong(hop_dong)
-
-            # Đồng bộ lại phòng từ nguồn sự thật nghiệp vụ.
-            cap_nhat_trang_thai_phong_theo_hop_dong(
-                hop_dong
+            LichSuHopDong.objects.create(
+                hop_dong=hop_dong, hanh_dong="cap_nhat", trang_thai_cu=old_status,
+                trang_thai_moi="da_huy", noi_dung=f"Chấm dứt hợp đồng có hiệu lực ngay. Lý do: {reason}",
+                nguoi_thuc_hien=request.user, dia_chi_ip=request.META.get("REMOTE_ADDR"),
             )
-
-            phong.refresh_from_db()
-
-            thong_bao_moi = ThongBao.objects.create(
-                nguoi_thue=nguoi_thue,
-                tieu_de="Hợp đồng đã bị hủy",
-                noi_dung=(
-                    f"Hợp đồng {hop_dong.so_hop_dong} của phòng "
-                    f"{phong.so_phong} đã được quản trị viên hủy. "
-                    f"Lý do: {ly_do_huy} "
-                    f"Quyền ra vào phòng theo hợp đồng đã được thu hồi."
-                ),
-                loai="hop_dong",
-                muc_do="canh_bao",
+            NhatKyThaoTac.objects.create(
+                nguoi_thuc_hien=request.user, hanh_dong="cap_nhat", module="Hợp đồng", doi_tuong="HopDong",
+                doi_tuong_id=hop_dong.id, tieu_de=f"Chấm dứt hợp đồng {hop_dong.so_hop_dong}",
+                noi_dung=f"Chấm dứt có hiệu lực ngay. Lý do: {reason}",
+                du_lieu_cu={"trang_thai": old_status},
+                du_lieu_moi={"trang_thai": "da_huy", "ngay_huy": ended_at.isoformat(), "ly_do_huy": reason},
             )
-
-            ghi_nhat_ky(
-                request=request,
-                hanh_dong="Hủy",
-                module="Hợp đồng",
-                doi_tuong="HopDong",
-                doi_tuong_id=hop_dong.id,
-                tieu_de=f"Hủy hợp đồng {hop_dong.so_hop_dong}",
-                noi_dung=(
-                    f"Admin {request.user.username} đã hủy hợp đồng "
-                    f"{hop_dong.so_hop_dong} của phòng "
-                    f"{phong.so_phong}. "
-                    f"Lý do: {ly_do_huy}. "
-                    f"Đã thu hồi {tong_quyen_thu_hoi} quyền ra vào."
-                ),
-                du_lieu_cu={
-                    "trang_thai": trang_thai_cu,
-                    "so_hop_dong": hop_dong.so_hop_dong,
-                    "phong": phong.so_phong,
-                },
-                du_lieu_moi={
-                    "trang_thai": hop_dong.trang_thai,
-                    "ngay_huy": thoi_diem_huy.isoformat(),
-                    "ly_do_huy": ly_do_huy,
-                    "so_hop_dong": hop_dong.so_hop_dong,
-                    "phong": phong.so_phong,
-                    "nguoi_thue": nguoi_thue.ho_ten,
-                    "trang_thai_phong": phong.trang_thai,
-                    "so_quyen_ra_vao_thu_hoi": tong_quyen_thu_hoi,
-                    "thong_bao_id": thong_bao_moi.id,
-                },
+            create_notification(
+                recipient=nguoi_thue, title="Hợp đồng đã chấm dứt",
+                text=f"Hợp đồng {hop_dong.so_hop_dong} đã chấm dứt có hiệu lực ngay. Lý do: {reason}",
+                notice_type="hop_dong", priority="khancap",
+                url=f"/hop-dong-cua-toi/{hop_dong.id}/",
             )
-
-            messages.success(
-                request,
-                f"Đã hủy hợp đồng {hop_dong.so_hop_dong}, "
-                f"đồng bộ lại phòng và thu hồi quyền ra vào.",
-            )
-
-        # =====================================================
-        # CẬP NHẬT TRẠNG THÁI
-        # =====================================================
+            messages.success(request, "Đã chấm dứt hợp đồng và đồng bộ cư trú, phòng và quyền ra vào.")
+            return redirect("chi_tiet_hop_dong", id=id)
 
         elif hanh_dong == "cap_nhat_trang_thai":
+
+            if not actions["sync_expiry"]:
+                messages.info(request, "Không có hợp đồng hết hạn cần đồng bộ.")
+                return redirect("chi_tiet_hop_dong", id=id)
 
             if hop_dong.trang_thai == "da_huy":
                 messages.warning(
@@ -2039,6 +1794,11 @@ def hop_dong_cua_toi(request):
 
     if request.user.is_staff or request.user.is_superuser:
         return redirect("dashboard_admin")
+
+    # Tài khoản ứng viên ở ghép vẫn có hồ sơ NguoiThue lịch sử. Khi đã được
+    # duyệt vào phòng, hợp đồng hiện tại của họ nằm trên NguoiOCungPhong.
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("luu_tru_cua_toi")
 
     # -----------------------------------------------------
     # LẤY THÔNG TIN NGƯỜI THUÊ
@@ -2175,6 +1935,51 @@ def _cotenant_candidate_from_post(request):
     }
 
 
+def tenant_cotenant_workspace_context(hop_dong, nguoi_thue):
+    """Read-only presentation data shared by contract summary and workspace."""
+    residents = list(
+        NguoiOCungPhong.objects.filter(hop_dong=hop_dong)
+        .prefetch_related("quyen_ra_vao")
+        .order_by("ho_ten", "id")
+    )
+    for resident in residents:
+        resident.trang_thai_xac_minh_hien_thi = trang_thai_xac_minh_nguoi_o_cung(resident)
+        resident.dang_luu_tru_hien_tai = nguoi_o_cung_du_dieu_kien(resident)
+        resident.ly_do_chua_du_dieu_kien = ly_do_nguoi_o_cung_chua_du_dieu_kien(resident)
+        resident.face_profile_hien_thi = FaceProfile.objects.filter(nguoi_o_cung=resident).first()
+        resident.quyen_ra_vao_hien_thi = resident.quyen_ra_vao.order_by("-id").first()
+        resident.quyen_con_hieu_luc = bool(
+            resident.quyen_ra_vao_hien_thi
+            and quyen_ra_vao_con_hieu_luc(resident.quyen_ra_vao_hien_thi)
+        )
+        resident.tai_khoan_da_lien_ket = LienKetDanhTinhDaXacMinh.objects.filter(
+            danh_tinh_id=resident.identity_id, revoked_at__isnull=True,
+        ).exists()
+
+    requests = list(
+        YeuCauNguoiOCung.objects.filter(hop_dong=hop_dong, nguoi_yeu_cau=nguoi_thue)
+        .select_related("residency")
+        .prefetch_related("chung_tu_danh_tinh_gui_len")
+        .order_by("-ngay_tao", "-id")
+    )
+    for cotenant_request in requests:
+        cotenant_request.evidence_idempotency_key = uuid4().hex
+
+    pending = [item for item in requests if item.trang_thai in {"cho_xac_minh", "cho_bo_sung"}]
+    return {
+        "nguoi_o_cung": residents,
+        "nguoi_o_cung_hien_tai": [item for item in residents if item.dang_luu_tru_hien_tai],
+        "nguoi_o_cung_da_roi": [item for item in residents if item.trang_thai == "da_roi"],
+        "yeu_cau_nguoi_o_cung": requests,
+        "yeu_cau_nguoi_o_cung_dang_xu_ly": pending,
+        "yeu_cau_nguoi_o_cung_lich_su": [item for item in requests if item.trang_thai not in {"cho_xac_minh", "cho_bo_sung"}],
+        "co_yeu_cau_nguoi_o_cung_dang_xu_ly": bool(pending),
+        "so_nguoi_o_cung_dang_o": len([item for item in residents if item.dang_luu_tru_hien_tai]),
+        "so_yeu_cau_nguoi_o_cung_dang_xu_ly": len(pending),
+        "cotenant_idempotency_key": uuid4().hex,
+    }
+
+
 def tao_yeu_cau_nguoi_o_cung_cua_toi(request, id):
     tenant, redirect_response = _tenant_for_cotenant_request(request)
     if redirect_response:
@@ -2190,13 +1995,20 @@ def tao_yeu_cau_nguoi_o_cung_cua_toi(request, id):
             idempotency_key=idempotency_key, **candidate,
         )
     except ValidationError as exc:
+        request.session["cotenant_add_draft"] = {
+            field: request.POST.get(field, "")
+            for field in ("ho_ten", "cccd", "ngay_vao", "quan_he", "so_dien_thoai")
+        }
         messages.error(request, str(exc))
     except Exception:
         logger.exception("Tenant co-tenant request creation failed")
         messages.error(request, "Không thể gửi yêu cầu lúc này. Vui lòng kiểm tra dữ liệu và thử lại.")
     else:
+        request.session.pop("cotenant_add_draft", None)
         messages.success(request, "Đã gửi yêu cầu người ở cùng." if created else "Yêu cầu này đã được ghi nhận trước đó.")
-    return redirect("chi_tiet_hop_dong_cua_toi", id=contract.pk)
+    if request.session.get("cotenant_add_draft"):
+        return redirect(f"{reverse('nguoi_o_cung_cua_toi')}?add=1")
+    return redirect("nguoi_o_cung_cua_toi")
 
 
 def huy_yeu_cau_nguoi_o_cung_cua_toi(request, request_id):
@@ -2221,7 +2033,7 @@ def huy_yeu_cau_nguoi_o_cung_cua_toi(request, request_id):
             messages.success(request, "Đã hủy yêu cầu người ở cùng.")
         else:
             messages.warning(request, "Yêu cầu đã thay đổi hoặc không còn có thể hủy; không có dữ liệu nào được cập nhật.")
-    return redirect("chi_tiet_hop_dong_cua_toi", id=request_obj.hop_dong_id)
+    return redirect("nguoi_o_cung_cua_toi")
 
 
 def gui_lai_yeu_cau_nguoi_o_cung_cua_toi(request, request_id):
@@ -2247,7 +2059,7 @@ def gui_lai_yeu_cau_nguoi_o_cung_cua_toi(request, request_id):
             messages.success(request, "Đã bổ sung và gửi lại yêu cầu.")
         else:
             messages.warning(request, "Yêu cầu đã thay đổi hoặc không còn có thể gửi lại; không có dữ liệu nào được cập nhật.")
-    return redirect("chi_tiet_hop_dong_cua_toi", id=request_obj.hop_dong_id)
+    return redirect("nguoi_o_cung_cua_toi")
 
 
 def tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi(request, request_id):
@@ -2277,7 +2089,7 @@ def tai_chung_tu_danh_tinh_nguoi_o_cung_cua_toi(request, request_id):
             request,
             "Da tai chung tu danh tinh." if created else "Chung tu nay da duoc ghi nhan truoc do.",
         )
-    return redirect("chi_tiet_hop_dong_cua_toi", id=request_obj.hop_dong_id)
+    return redirect("nguoi_o_cung_cua_toi")
 
 
 def chi_tiet_hop_dong_cua_toi(request, id):
@@ -2287,6 +2099,9 @@ def chi_tiet_hop_dong_cua_toi(request, id):
 
     if request.user.is_staff or request.user.is_superuser:
         return redirect("dashboard_admin")
+
+    if resolve_current_cotenant_residency(request.user).thanh_cong:
+        return redirect("luu_tru_cua_toi")
 
     try:
         nguoi_thue = NguoiThue.objects.get(
@@ -2343,7 +2158,7 @@ def chi_tiet_hop_dong_cua_toi(request, id):
         .first()
     )
 
-    lich_su_gia_han = (
+    lich_su_gia_han = list(
         YeuCauGiaHanHopDong.objects
         .filter(
             hop_dong=hop_dong,
@@ -2352,46 +2167,75 @@ def chi_tiet_hop_dong_cua_toi(request, id):
         .order_by("-ngay_tao")
     )
 
+    renewal_latest_result = next(
+        (renewal for renewal in lich_su_gia_han if renewal.trang_thai != "cho_duyet"),
+        None,
+    )
+    renewal_latest_approved_appendix = None
+    if renewal_latest_result and renewal_latest_result.trang_thai == "da_duyet":
+        renewal_latest_approved_appendix = PhuLucHopDong.objects.filter(
+            yeu_cau_gia_han=renewal_latest_result
+        ).first()
+
+    renewal_earliest_eligible_date = None
+    if hop_dong.trang_thai == "dang_hieu_luc" and hom_nay < hop_dong.ngay_ket_thuc:
+        renewal_earliest_eligible_date = max(
+            hop_dong.ngay_bat_dau,
+            hop_dong.ngay_ket_thuc - timedelta(days=30),
+        )
+
     co_the_gia_han = (
         hop_dong.trang_thai == "sap_het_han"
         and hom_nay <= hop_dong.ngay_ket_thuc
         and yeu_cau_gia_han_dang_cho is None
     )
 
-    nguoi_o_cung = list(
-        NguoiOCungPhong.objects
-        .filter(hop_dong=hop_dong)
-        .prefetch_related("quyen_ra_vao")
-        .order_by("ho_ten", "id")
+    cotenant_context = tenant_cotenant_workspace_context(hop_dong, nguoi_thue)
+    checkout_form_error = request.session.pop("checkout_form_error", "")
+    checkout_form_draft = request.session.pop("checkout_form_draft", {})
+    yeu_cau_tra_phong_dang_cho = (
+        YeuCauTraPhong.objects.filter(hop_dong=hop_dong, trang_thai="cho_xac_nhan")
+        .order_by("-ngay_tao")
+        .first()
     )
-    for resident in nguoi_o_cung:
-        resident.trang_thai_xac_minh_hien_thi = (
-            trang_thai_xac_minh_nguoi_o_cung(resident)
-        )
-        resident.dang_luu_tru_hien_tai = nguoi_o_cung_du_dieu_kien(resident)
-        resident.ly_do_chua_du_dieu_kien = (
-            ly_do_nguoi_o_cung_chua_du_dieu_kien(resident)
-        )
-        resident.face_profile_hien_thi = FaceProfile.objects.filter(
-            nguoi_o_cung=resident
+    yeu_cau_tra_phong_gan_nhat = (
+        YeuCauTraPhong.objects.filter(hop_dong=hop_dong)
+        .order_by("-ngay_tao")
+        .first()
+    )
+    checkout_refund_destination = lay_thong_tin_nhan_hoan_tien(
+        yeu_cau_tra_phong_dang_cho or yeu_cau_tra_phong_gan_nhat,
+        che_so_tai_khoan=True,
+    ) if (yeu_cau_tra_phong_dang_cho or yeu_cau_tra_phong_gan_nhat) else None
+    checkout_settlement = (
+        QuyetToanCocTraPhong.objects.filter(
+            yeu_cau_tra_phong=yeu_cau_tra_phong_gan_nhat,
         ).first()
-        resident.quyen_ra_vao_hien_thi = (
-            resident.quyen_ra_vao.order_by("-id").first()
-        )
-        resident.quyen_con_hieu_luc = bool(
-            resident.quyen_ra_vao_hien_thi
-            and quyen_ra_vao_con_hieu_luc(resident.quyen_ra_vao_hien_thi)
-        )
-
-    yeu_cau_nguoi_o_cung = list(
-        YeuCauNguoiOCung.objects
-        .filter(hop_dong=hop_dong, nguoi_yeu_cau=nguoi_thue)
-        .select_related("residency")
-        .prefetch_related("chung_tu_danh_tinh_gui_len")
-        .order_by("-ngay_tao", "-id")
+        if yeu_cau_tra_phong_gan_nhat else None
     )
-    for cotenant_request in yeu_cau_nguoi_o_cung:
-        cotenant_request.evidence_idempotency_key = uuid4().hex
+    checkout_effective_debt = tong_cong_no_hieu_luc(
+        contract=hop_dong,
+        tenant=nguoi_thue,
+    )
+    checkout_final_invoice = None
+    if yeu_cau_tra_phong_gan_nhat:
+        final_invoice_id = (
+            yeu_cau_tra_phong_gan_nhat.kiem_tra_he_thong or {}
+        ).get("hoa_don_cuoi_id")
+        if final_invoice_id:
+            checkout_final_invoice = HoaDon.objects.filter(
+                pk=final_invoice_id,
+                hop_dong=hop_dong,
+                nguoi_chiu_trach_nhiem=nguoi_thue,
+            ).first()
+    snapshot_tra_phong = kiem_tra_dieu_kien_gui(
+        actor=request.user, contract_id=hop_dong.id, today=hom_nay
+    )
+    giao_dich_coc = (
+        ThanhToanCocDatPhong.objects.filter(dat_phong=hop_dong.dat_phong)
+        .order_by("-so_lan", "-pk")
+        .first()
+    )
 
     context = {
         "hop_dong": hop_dong,
@@ -2406,9 +2250,9 @@ def chi_tiet_hop_dong_cua_toi(request, id):
             yeu_cau_gia_han_dang_cho,
 
         "lich_su_gia_han": lich_su_gia_han,
-        "nguoi_o_cung": nguoi_o_cung,
-        "yeu_cau_nguoi_o_cung": yeu_cau_nguoi_o_cung,
-        "cotenant_idempotency_key": uuid4().hex,
+        "renewal_latest_result": renewal_latest_result,
+        "renewal_latest_approved_appendix": renewal_latest_approved_appendix,
+        "renewal_earliest_eligible_date": renewal_earliest_eligible_date,
         "phu_luc_hop_dong": hop_dong.phu_luc.select_related("nguoi_duyet").all(),
         "nguoi_o_cung_tai_luc_ky": hop_dong.ban_chup_nguoi_o_cung.filter(
             loai_su_kien="co_mat_khi_ky"
@@ -2417,13 +2261,259 @@ def chi_tiet_hop_dong_cua_toi(request, id):
             loai_su_kien="co_mat_khi_ky"
         ).select_related("phu_luc").order_by("ngay_hieu_luc", "id"),
         "phan_hoi_hop_dong": phan_hoi_hop_dong,
+        "yeu_cau_tra_phong_dang_cho": yeu_cau_tra_phong_dang_cho,
+        "yeu_cau_tra_phong_gan_nhat": yeu_cau_tra_phong_gan_nhat,
+        "thong_tin_nhan_hoan_tien": checkout_refund_destination,
+        "quyet_toan_tra_phong": checkout_settlement,
+        "cong_no_hieu_luc_tra_phong": checkout_effective_debt,
+        "hoa_don_cuoi_tra_phong": checkout_final_invoice,
+        "co_the_gui_yeu_cau_tra_phong": (
+            snapshot_tra_phong.du_dieu_kien
+            and yeu_cau_tra_phong_dang_cho is None
+            and not (
+                yeu_cau_tra_phong_gan_nhat
+                and yeu_cau_tra_phong_gan_nhat.trang_thai == "da_hoan_tat"
+            )
+        ),
+        "ly_do_khong_the_tra_phong": snapshot_tra_phong.ly_do,
+        "cong_no_tra_phong": snapshot_tra_phong.tong_con_no,
+        "trang_thai_coc_tra_phong": (
+            DEPOSIT_STATUS_LABELS.get(
+                giao_dich_coc.trang_thai,
+                "Chưa cập nhật",
+            )
+            if giao_dich_coc else "Chưa ghi nhận"
+        ),
+        "checkout_idempotency_key": uuid4().hex,
+        "checkout_form_error": checkout_form_error,
+        "checkout_form_draft": checkout_form_draft,
     }
+    context.update(cotenant_context)
 
     return render(
         request,
         "core/chi_tiet_hop_dong_cua_toi.html",
         context
     )
+
+
+@login_required(login_url="dang_nhap")
+def gui_yeu_cau_tra_phong_cua_toi(request, id):
+    if request.method != "POST":
+        return redirect("chi_tiet_hop_dong_cua_toi", id=id)
+    tenant = get_object_or_404(NguoiThue, tai_khoan=request.user)
+    contract = get_object_or_404(HopDong, id=id, dat_phong__nguoi_thue=tenant)
+    try:
+        ngay_tra_raw = request.POST.get("ngay_tra_du_kien", "").strip()
+        if not ngay_tra_raw:
+            raise ValidationError("Vui lòng chọn ngày dự kiến trả phòng.")
+        ngay_tra_du_kien = parse_date(ngay_tra_raw)
+        if ngay_tra_du_kien is None:
+            raise ValidationError(
+                "Ngày dự kiến trả phòng không đúng định dạng. Vui lòng chọn lại."
+            )
+        checkout, created = tao_yeu_cau_tra_phong(
+            actor=request.user,
+            contract_id=contract.id,
+            ngay_tra_du_kien=ngay_tra_du_kien,
+            idempotency_key=request.POST.get("idempotency_key", "").strip(),
+            ghi_chu=request.POST.get("ghi_chu", ""),
+            ngan_hang_nhan=request.POST.get("ngan_hang_nhan", ""),
+            so_tai_khoan_nhan=request.POST.get("so_tai_khoan_nhan", ""),
+            chu_tai_khoan_nhan=request.POST.get("chu_tai_khoan_nhan", ""),
+        )
+    except ValidationError as exc:
+        error_message = " ".join(exc.messages)
+        request.session["checkout_form_error"] = error_message
+        request.session["checkout_form_draft"] = {
+            "ngay_tra_du_kien": request.POST.get("ngay_tra_du_kien", ""),
+            "ghi_chu": request.POST.get("ghi_chu", ""),
+            "ngan_hang_nhan": request.POST.get("ngan_hang_nhan", ""),
+            "so_tai_khoan_nhan": "",
+            "chu_tai_khoan_nhan": request.POST.get("chu_tai_khoan_nhan", ""),
+        }
+        messages.error(request, error_message)
+    else:
+        messages.success(
+            request,
+            "Đã gửi yêu cầu trả phòng. Hợp đồng và quyền ra vào vẫn giữ nguyên cho đến khi bàn giao được xác nhận."
+            if created else "Yêu cầu trả phòng này đang được chờ xác nhận.",
+        )
+    return redirect("chi_tiet_hop_dong_cua_toi", id=contract.id)
+
+
+@login_required(login_url="dang_nhap")
+def huy_yeu_cau_tra_phong_cua_toi(request, id, request_id):
+    if request.method != "POST":
+        return redirect("chi_tiet_hop_dong_cua_toi", id=id)
+    tenant = get_object_or_404(NguoiThue, tai_khoan=request.user)
+    contract = get_object_or_404(HopDong, id=id, dat_phong__nguoi_thue=tenant)
+    checkout = get_object_or_404(YeuCauTraPhong, id=request_id, hop_dong=contract, nguoi_thue=tenant)
+    try:
+        _, changed = huy_yeu_cau_tra_phong(request_id=checkout.id, actor=request.user)
+    except ValidationError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, "Đã hủy yêu cầu trả phòng." if changed else "Yêu cầu trả phòng đã được hủy trước đó.")
+    return redirect("chi_tiet_hop_dong_cua_toi", id=contract.id)
+
+
+@login_required(login_url="dang_nhap")
+def quan_ly_yeu_cau_tra_phong(request):
+    if not la_admin(request):
+        raise PermissionDenied
+    trang_thai = request.GET.get("trang_thai", "cho_xac_nhan")
+    nhom_kiem_toan = request.GET.get("kiem_toan", "")
+    nhom_hop_le = {"", "READY", "BLOCKED", "REVIEW", "AWAITING_REFUND", "OUTSTANDING", "SETTLED", "CLOSED"}
+    if nhom_kiem_toan not in nhom_hop_le:
+        nhom_kiem_toan = ""
+    # Audit all requests first; state and badges don't depend on the selected filter.
+    requests = list(YeuCauTraPhong.objects.select_related(
+        "hop_dong__dat_phong__phong__co_so", "nguoi_thue"
+    ).order_by("-ngay_tao"))
+    results, counts = kiem_tra_nhieu_yeu_cau(requests)
+    filtered = [r for r in requests if (not trang_thai or r.trang_thai == trang_thai)
+                and (not nhom_kiem_toan or results[r.pk]["nhom"] == nhom_kiem_toan)]
+    # Presentation-only attachment; no mutations to ORM/database.
+    for item in filtered:
+        item.kiem_toan_ui = results[item.pk]
+    return render(request, "core/quan_ly_yeu_cau_tra_phong.html", {
+        "yeu_cau_tra_phong": filtered, "trang_thai": trang_thai,
+        "nhom_kiem_toan": nhom_kiem_toan, "so_luong_kiem_toan": counts,
+        "tong_yeu_cau_tra_phong": len(requests),
+    })
+
+
+@login_required(login_url="dang_nhap")
+def chi_tiet_yeu_cau_tra_phong(request, request_id):
+    if not la_admin(request):
+        raise PermissionDenied
+    checkout = get_object_or_404(YeuCauTraPhong.objects.select_related(
+        "hop_dong__dat_phong__phong__co_so", "nguoi_thue", "nguoi_xu_ly"
+    ), pk=request_id)
+    contract = checkout.hop_dong
+    refund_destination = lay_thong_tin_nhan_hoan_tien(checkout)
+    settlement = QuyetToanCocTraPhong.objects.filter(
+        yeu_cau_tra_phong=checkout,
+    ).first()
+    confirmation_readiness = danh_gia_kha_nang_xac_nhan_quyet_toan(
+        request=checkout,
+        cho_phep_nhap_chi_so_cong_to=True,
+    )
+    deposit = ThanhToanCocDatPhong.objects.filter(dat_phong=contract.dat_phong).order_by("-so_lan", "-pk").first()
+    cotenants = NguoiOCungPhong.objects.filter(hop_dong=contract, trang_thai="dang_o").count()
+    accesses = QuyenRaVao.objects.filter(hop_dong=contract, trang_thai="hoat_dong").count()
+    final_invoice_plan = None
+    final_invoice_blocked_reason = ""
+    if checkout.trang_thai == "cho_xac_nhan":
+        try:
+            final_invoice_plan = lap_ke_hoach_hoa_don_cuoi(
+                contract=contract,
+                handover_date=timezone.localdate(),
+            )
+        except ValidationError as exc:
+            final_invoice_blocked_reason = " ".join(exc.messages)
+    current_settlement_preview = tinh_quyet_toan_coc_tra_phong(request=checkout)
+    effective_debt = tong_cong_no_hieu_luc(
+        contract=contract,
+        tenant=checkout.nguoi_thue,
+    )
+    if settlement is not None:
+        settlement_preview = current_settlement_preview
+    elif final_invoice_plan is not None and confirmation_readiness.coc_da_xac_dinh:
+        settlement_preview = tinh_quyet_toan_coc_tra_phong(
+            request=checkout,
+            cong_no_bo_sung=final_invoice_plan.tong_tien,
+        )
+    else:
+        settlement_preview = None
+    room = contract.dat_phong.phong
+    previous_meter_reading = (
+        HoaDon.objects.filter(
+            hop_dong=contract,
+            chi_so_dien_moi__isnull=False,
+        )
+        .order_by("-nam", "-thang", "-pk")
+        .values_list("chi_so_dien_moi", flat=True)
+        .first()
+        if room.che_do_dien == "cong_to_that"
+        else None
+    )
+    final_invoice = None
+    final_invoice_id = (checkout.kiem_tra_he_thong or {}).get("hoa_don_cuoi_id")
+    if final_invoice_id:
+        final_invoice = HoaDon.objects.filter(
+            pk=final_invoice_id,
+            hop_dong=contract,
+        ).first()
+    # The existing financial confirmation service is the authority; audit is display-only.
+    ket_qua_kiem_toan = kiem_tra_mot_yeu_cau(checkout, settlement=settlement)
+    return render(request, "core/chi_tiet_yeu_cau_tra_phong.html", {
+        "ket_qua_kiem_toan": ket_qua_kiem_toan,
+        "checkout": checkout,
+        "cong_no": current_settlement_preview.cong_no,
+        "cong_no_cu": current_settlement_preview.cong_no,
+        "giao_dich_coc": deposit,
+        "quyet_toan": settlement,
+        "du_kien_quyet_toan": settlement_preview,
+        "cong_no_hieu_luc": effective_debt,
+        "quyet_toan_da_chot": settlement is not None,
+        "coc_da_xac_dinh": confirmation_readiness.coc_da_xac_dinh,
+        "tien_coc_thoa_thuan": contract.tien_coc,
+        "co_the_xac_nhan_quyet_toan": confirmation_readiness.du_dieu_kien,
+        "ly_do_chan_xac_nhan": confirmation_readiness.ly_do_chan,
+        "so_nguoi_o_cung": cotenants,
+        "so_quyen_ra_vao": accesses,
+        "du_kien_hoa_don_cuoi": final_invoice_plan,
+        "ly_do_chan_hoa_don_cuoi": final_invoice_blocked_reason,
+        "can_nhap_chi_so_dien": room.che_do_dien == "cong_to_that",
+        "chi_so_dien_cu_goi_y": previous_meter_reading,
+        "thong_tin_nhan_hoan_tien": refund_destination,
+        "hoa_don_cuoi": final_invoice,
+    })
+
+
+@login_required(login_url="dang_nhap")
+def xu_ly_yeu_cau_tra_phong(request, request_id):
+    if not la_admin(request):
+        raise PermissionDenied
+    if request.method != "POST":
+        return redirect("chi_tiet_yeu_cau_tra_phong", request_id=request_id)
+    checkout = get_object_or_404(YeuCauTraPhong, pk=request_id)
+    action = request.POST.get("hanh_dong")
+    try:
+        if action == "xac_nhan":
+            _, changed = xac_nhan_ban_giao_va_tra_phong(
+                request_id=checkout.id,
+                actor=request.user,
+                tinh_trang_ban_giao=request.POST.get("tinh_trang_ban_giao"),
+                ghi_chu=request.POST.get("ghi_chu", ""),
+                khau_tru_bo_sung=request.POST.get("khau_tru_bo_sung", "0"),
+                ly_do_khau_tru=request.POST.get("ly_do_khau_tru", ""),
+                chi_so_dien_cu=request.POST.get("chi_so_dien_cu", ""),
+                chi_so_dien_moi=request.POST.get("chi_so_dien_moi", ""),
+            )
+            messages.success(request, "Đã xác nhận bàn giao và trả phòng." if changed else "Yêu cầu đã được hoàn tất trước đó.")
+        elif action == "xac_nhan_hoan_tien":
+            _, changed = xac_nhan_da_hoan_tien_coc_tra_phong(
+                request_id=checkout.id,
+                actor=request.user,
+                refund_reference=request.POST.get("ma_giao_dich_hoan_tien", ""),
+                uploaded_evidence=request.FILES.get("chung_tu_hoan_tien"),
+            )
+            messages.success(
+                request,
+                "Đã ghi nhận giao dịch hoàn tiền cọc."
+                if changed else "Giao dịch hoàn tiền đã được ghi nhận trước đó.",
+            )
+        elif action == "tu_choi":
+            _, changed = tu_choi_yeu_cau_tra_phong(request_id=checkout.id, actor=request.user, ly_do=request.POST.get("ly_do", ""))
+            messages.success(request, "Đã từ chối yêu cầu trả phòng." if changed else "Yêu cầu đã được từ chối trước đó.")
+        else:
+            raise ValidationError("Thao tác không hợp lệ.")
+    except ValidationError as exc:
+        messages.error(request, str(exc))
+    return redirect("chi_tiet_yeu_cau_tra_phong", request_id=request_id)
 
 
 @login_required(login_url="dang_nhap")
@@ -2472,20 +2562,29 @@ def xuat_phu_luc_hop_dong_pdf(request, id):
         ("Loại", appendix.get_loai_display()),
         ("Ngày hiệu lực", appendix.ngay_hieu_luc.strftime("%d/%m/%Y")),
         ("Trạng thái", appendix.get_trang_thai_display()),
-        (
-            "Người duyệt",
-            appendix.du_lieu_snapshot.get("nguoi_duyet") or "Dữ liệu legacy",
-        ),
     ]
     if appendix.loai == "gia_han":
         rows.extend([
             ("Ngày kết thúc cũ", appendix.ngay_ket_thuc_cu.strftime("%d/%m/%Y")),
             ("Ngày kết thúc mới", appendix.ngay_ket_thuc_moi.strftime("%d/%m/%Y")),
         ])
+    elif appendix.loai == "thay_doi_cu_tru":
+        snapshot = appendix.thay_doi_nguoi_o_cung.order_by("id").first()
+        data = appendix.du_lieu_snapshot or {}
+        person_name = snapshot.ho_ten if snapshot else data.get("ho_ten", "—")
+        relationship = snapshot.quan_he if snapshot else data.get("quan_he", "Người ở cùng")
+        room_number = data.get("phong") or contract.dat_phong.phong.so_phong
+        event = data.get("event")
+        change_text = "Bổ sung người lưu trú" if event == "them_sau_ky" else "Ghi nhận thay đổi lưu trú"
+        rows.extend([
+            ("Nội dung thay đổi", change_text),
+            ("Người lưu trú", person_name),
+            ("Vai trò", relationship or "Người ở cùng"),
+            ("Phòng", room_number),
+            ("Ghi nhận", "Phụ lục này bổ sung lịch sử cư trú; các nội dung khác của hợp đồng chính không thay đổi."),
+        ])
     else:
-        for person in appendix.thay_doi_nguoi_o_cung.all():
-            rows.append((person.get_loai_su_kien_display(), f"{person.ho_ten} · {person.cccd or 'Chưa có CCCD'}"))
-    rows.extend([("Nội dung", appendix.noi_dung or "—"), ("Lý do", appendix.ly_do or "—")])
+        rows.append(("Nội dung", appendix.noi_dung or "—"))
     table = Table(
         [[Paragraph(f"<b>{escape(str(label))}</b>", normal), Paragraph(escape(str(value)), normal)] for label, value in rows],
         colWidths=[48 * mm, 118 * mm], hAlign="LEFT",

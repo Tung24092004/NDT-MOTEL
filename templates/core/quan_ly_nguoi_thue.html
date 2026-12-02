@@ -1,14 +1,572 @@
-{% extends "core/base.html" %}{% load static %}
-{% block title %}Quản lý người thuê - NDT MOTEL{% endblock %}{% block page_title %}Quản lý người thuê{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Quản lý người thuê - NDT MOTEL{% endblock %}
+{% block page_title %}Quản lý người thuê{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/community_management_p6j.css' %}">
+
+<style>
+/* NDT MOTEL - Quản lý người thuê */
+.ndt-community-management.tl-compact {
+    --tl-primary: #087975;
+    --tl-text: #103642;
+    --tl-muted: #607986;
+    --tl-border: #d5e3e5;
+    --tl-soft: #eaf3f4;
+    padding: 12px 18px !important;
+    background: transparent !important;
+    min-height: 0;
+    color: var(--tl-text);
+}
+.tl-compact * { box-sizing: border-box; }
+.tl-compact .tl-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+/* Tiêu đề */
+.tl-compact .tl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.tl-compact .tl-header h1 {
+    margin: 0 0 5px;
+    color: var(--tl-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.tl-compact .tl-header p {
+    margin: 0;
+    color: var(--tl-muted);
+    font-size: 13px;
+}
+.tl-compact .tl-count {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 155px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: linear-gradient(115deg,#08545e,#087975);
+    color: white;
+}
+.tl-compact .tl-count strong {
+    display: block;
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+.tl-compact .tl-count span {
+    display: block;
+    margin-top: 3px;
+    color: #d2e9e8;
+    font-size: 11px;
+}
+.tl-compact .tl-icon {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.tl-compact .tl-count-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.12);
+}
+
+/* Khung danh sách */
+.tl-compact .tl-panel {
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--tl-border);
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 3px 14px rgba(15,63,58,.035);
+}
+.tl-compact .tl-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+.tl-compact .tl-toolbar h2 {
+    margin: 0;
+    color: var(--tl-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.tl-compact .tl-search {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: min(100%,560px);
+    margin: 0;
+}
+.tl-compact .tl-search-box {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+.tl-compact .tl-search-box .tl-icon {
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    width: 17px;
+    height: 17px;
+    color: var(--tl-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.tl-compact .tl-search input {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    min-height: 38px;
+    padding: 8px 10px 8px 35px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: white;
+    color: var(--tl-text);
+    font-size: 13px;
+}
+.tl-compact .tl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid var(--tl-border);
+    border-radius: 7px;
+    background: white;
+    color: var(--tl-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.tl-compact .tl-button:hover {
+    background: var(--tl-soft);
+}
+.tl-compact .tl-button--primary {
+    border-color: var(--tl-primary);
+    background: var(--tl-primary);
+    color: white !important;
+}
+.tl-compact .tl-button--primary:hover {
+    background: #056460;
+}
+
+/* Bảng người thuê */
+.tl-compact .tl-table-wrap {
+    width: 100%;
+    max-height: clamp(240px,calc(100dvh - 300px),650px);
+    overflow: auto;
+    border: 1px solid var(--tl-border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd4d9 #f4f8f8;
+}
+.tl-compact .tl-table {
+    display: table;
+    width: 100%;
+    min-width: 790px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+}
+.tl-compact .tl-table thead { display: table-header-group; }
+.tl-compact .tl-table tbody { display: table-row-group; }
+.tl-compact .tl-table tr { display: table-row; }
+.tl-compact .tl-table th,
+.tl-compact .tl-table td {
+    display: table-cell;
+    padding: 10px 12px;
+    border-bottom: 1px solid #dce7e9;
+    color: var(--tl-text);
+    font-size: 13px;
+    line-height: 1.45;
+    vertical-align: middle;
+    text-align: left;
+}
+.tl-compact .tl-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--tl-soft) !important;
+    color: #224e59 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.tl-compact .tl-table td::before {
+    display: none;
+    content: none;
+}
+.tl-compact .tl-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.tl-compact .tl-table tbody tr:hover td {
+    background: #f4f9f8;
+}
+.tl-compact .tl-table strong {
+    color: var(--tl-text);
+    font-weight: 750;
+}
+
+/* Hồ sơ */
+.tl-compact .tl-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tl-compact .tl-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 9px;
+    background: #e7f2f1;
+    color: var(--tl-primary);
+    font-size: 14px;
+    font-weight: 800;
+}
+.tl-compact .tl-note {
+    display: block;
+    margin-top: 3px;
+    color: var(--tl-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.tl-compact .tl-identity {
+    color: var(--tl-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Trạng thái */
+.tl-compact .tl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #087454;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+.tl-compact .tl-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.tl-compact .tl-status--inactive {
+    color: #b42332;
+}
+.tl-compact .tl-link {
+    color: var(--tl-primary) !important;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.tl-compact .tl-link:hover {
+    text-decoration: underline;
+}
+.tl-compact .tl-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 11px;
+    color: var(--tl-muted);
+    font-size: 11px;
+}
+.tl-compact :focus-visible {
+    outline: 2px solid var(--tl-primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1050px) {
+    .tl-compact .tl-search {
+        width: 100%;
+    }
+}
+@media (max-width: 600px) {
+    .ndt-community-management.tl-compact {
+        padding: 10px !important;
+    }
+    .tl-compact .tl-header h1 {
+        font-size: 23px;
+    }
+    .tl-compact .tl-panel {
+        padding: 12px;
+    }
+    .tl-compact .tl-count {
+        min-width: 125px;
+    }
+    .tl-compact .tl-search {
+        flex-wrap: wrap;
+    }
+    .tl-compact .tl-search-box {
+        flex-basis: 100%;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="ndt-f5 ndt-community-management"><div class="community" data-community-screen="tenant-list">
-{% url 'dashboard_admin' as dashboard_url %}{% include 'core/community/p6j_page_header.html' with breadcrumb='Quản trị / Người thuê' title='Quản lý người thuê' subtitle='Tra cứu hồ sơ người thuê, hợp đồng và thông tin liên hệ đang có trong hệ thống.' action_url=dashboard_url action_label='Về dashboard' %}
-<section class="community-stats" aria-label="Thống kê người thuê"><article class="ndt-f5-card community-stat"><span>Kết quả hiện tại</span><strong>{{ nguoi_thue|length }}</strong></article><article class="ndt-f5-card community-stat"><span>Bộ lọc đang dùng</span><strong>{% if tu_khoa %}1{% else %}0{% endif %}</strong></article></section>
-<section class="ndt-f5-filter community-filter" aria-labelledby="tenant-filter-title"><h2 class="ndt-f5-filter__title" id="tenant-filter-title">Tìm kiếm hồ sơ</h2><form class="ndt-f5-filter__form community-filter__form community-filter__form--compact" method="get" action="{% url 'quan_ly_nguoi_thue' %}"><div class="ndt-f5-field"><label class="ndt-f5-label" for="tenant-query">Từ khóa</label><input class="ndt-f5-control" id="tenant-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Họ tên, số điện thoại, CCCD hoặc email"></div><div class="community-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Tìm kiếm</button>{% if tu_khoa %}<a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quan_ly_nguoi_thue' %}">Đặt lại</a>{% endif %}</div></form></section>
-<div class="community-section-head"><div><h2>Danh sách người thuê</h2><p class="community-muted">{{ nguoi_thue|length }} hồ sơ theo bộ lọc hiện tại</p></div></div>
-{% if nguoi_thue %}<div class="ndt-f5-table-wrap"><table class="ndt-f5-table community-table"><thead><tr><th>Người thuê</th><th>Liên hệ</th><th>CCCD</th><th>Tài khoản</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{% for item in nguoi_thue %}<tr><td><div class="community-person"><span class="community-avatar" aria-hidden="true">{{ item.ho_ten|first|upper }}</span><div><strong>{{ item.ho_ten }}</strong><span class="community-note">Tạo {{ item.ngay_tao|date:'d/m/Y' }}</span></div></div></td><td><strong>{{ item.so_dien_thoai|default:'Chưa cập nhật' }}</strong><span class="community-note">{{ item.email|default:'Chưa có email' }}</span></td><td>{{ item.cccd }}</td><td>{% if item.tai_khoan %}<strong>{{ item.tai_khoan.username }}</strong>{% else %}<span class="community-note">Chưa liên kết</span>{% endif %}</td><td>{% include 'core/partials/community_status_badge.html' with tenant=item %}</td><td><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_nguoi_thue' item.id %}">Chi tiết</a></td></tr>{% endfor %}</tbody></table></div>
-{% else %}{% url 'quan_ly_nguoi_thue' as reset_url %}{% if tu_khoa %}{% include 'core/community/p6j_empty_state.html' with title='Không tìm thấy người thuê' description='Không có hồ sơ phù hợp với từ khóa hiện tại.' action_url=reset_url action_label='Xóa tìm kiếm' %}{% else %}{% include 'core/community/p6j_empty_state.html' with title='Chưa có người thuê' description='Hồ sơ người thuê sẽ xuất hiện tại đây khi được tạo trong workflow hiện có.' %}{% endif %}{% endif %}
-</div>
-</div>
+<main class="ndt-f5 ndt-community-management ndt-f5-page tl-compact">
+
+    <div class="community tl-container"
+         data-community-screen="tenant-list">
+
+        <!-- Tiêu đề -->
+        <header class="tl-header">
+
+            <div>
+                <h1>Quản lý người thuê</h1>
+                <p>Tra cứu hồ sơ cá nhân, thông tin liên hệ và tài khoản người thuê.</p>
+            </div>
+
+            <div class="tl-count">
+
+                <span class="tl-count-icon" aria-hidden="true">
+                    <svg class="tl-icon" viewBox="0 0 24 24">
+                        <circle cx="9" cy="8" r="3"/>
+                        <path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>
+                    </svg>
+                </span>
+
+                <div>
+                    <strong>{{ nguoi_thue|length }}</strong>
+                    <span>{% if tu_khoa %}Kết quả tìm kiếm{% else %}Hồ sơ người thuê{% endif %}</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- Danh sách và tìm kiếm -->
+        <section class="tl-panel" aria-labelledby="tenant-list-title">
+
+            <div class="tl-toolbar">
+
+                <h2 id="tenant-list-title">Danh sách người thuê</h2>
+
+                <form class="tl-search"
+                      method="get"
+                      action="{% url 'quan_ly_nguoi_thue' %}"
+                      role="search">
+
+                    <div class="tl-search-box">
+
+                        <svg class="tl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m16 16 4 4"/>
+                        </svg>
+
+                        <input class="ndt-f5-control"
+                               id="tenant-query"
+                               type="search"
+                               name="q"
+                               value="{{ tu_khoa }}"
+                               aria-label="Tìm kiếm hồ sơ người thuê"
+                               placeholder="Họ tên, số điện thoại, CCCD hoặc email">
+
+                    </div>
+
+                    <button class="tl-button tl-button--primary" type="submit">
+                        Tìm kiếm
+                    </button>
+
+                    {% if tu_khoa %}
+                        <a class="tl-button" href="{% url 'quan_ly_nguoi_thue' %}">
+                            Đặt lại
+                        </a>
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+            {% if nguoi_thue %}
+
+                <div class="tl-table-wrap"
+                     role="region"
+                     aria-label="Danh sách người thuê"
+                     tabindex="0">
+
+                    <table class="tl-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Người thuê</th>
+                                <th scope="col">Liên hệ</th>
+                                <th scope="col">CCCD</th>
+                                <th scope="col">Tài khoản</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in nguoi_thue %}
+
+                                <tr>
+
+                                    <td>
+                                        <div class="tl-person">
+
+                                            <span class="tl-avatar" aria-hidden="true">
+                                                {{ item.ho_ten|first|upper }}
+                                            </span>
+
+                                            <div>
+                                                <strong>{{ item.ho_ten }}</strong>
+                                                <span class="tl-note">
+                                                    Tạo {{ item.ngay_tao|date:'d/m/Y' }}
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            {{ item.so_dien_thoai|default:'Chưa cập nhật' }}
+                                        </strong>
+
+                                        <span class="tl-note">
+                                            {{ item.email|default:'Chưa có email' }}
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="tl-identity">
+                                            {% if item.cccd %}
+                                                {% if item.cccd|length > 4 %}
+                                                    ••••••••{{ item.cccd|slice:"-4:" }}
+                                                {% else %}
+                                                    ••••
+                                                {% endif %}
+                                            {% else %}
+                                                Chưa cập nhật
+                                            {% endif %}
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if item.tai_khoan %}
+
+                                            <strong>{{ item.tai_khoan.username }}</strong>
+
+                                        {% else %}
+
+                                            <span class="tl-note">Chưa liên kết</span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if item.trang_thai == 'ngung_hoat_dong' or item.trang_thai == 'khong_hoat_dong' %}
+
+                                            <span class="tl-status tl-status--inactive">
+                                                {{ item.get_trang_thai_display }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="tl-status">
+                                                {{ item.get_trang_thai_display|default:'Đang hoạt động' }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <a class="tl-link"
+                                           href="{% url 'chi_tiet_nguoi_thue' item.id %}">
+                                            Chi tiết →
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="tl-footer">
+                    <span>Hiển thị {{ nguoi_thue|length }} hồ sơ</span>
+                    <span>CCCD được ẩn một phần để bảo vệ thông tin cá nhân.</span>
+                </div>
+
+            {% else %}
+
+                {% url 'quan_ly_nguoi_thue' as reset_url %}
+
+                {% if tu_khoa %}
+
+                    {% include 'core/community/p6j_empty_state.html' with title='Không tìm thấy người thuê' description='Không có hồ sơ phù hợp với từ khóa hiện tại.' action_url=reset_url action_label='Xóa tìm kiếm' %}
+
+                {% else %}
+
+                    {% include 'core/community/p6j_empty_state.html' with title='Chưa có người thuê' description='Chưa có hồ sơ người thuê trong hệ thống.' %}
+
+                {% endif %}
+
+            {% endif %}
+
+        </section>
+
+    </div>
+</main>
 {% endblock %}

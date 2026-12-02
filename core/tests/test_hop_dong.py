@@ -10,31 +10,47 @@ from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.core.exceptions import ValidationError
 from django.db import connection, IntegrityError, transaction
 from django.test import Client, TestCase, RequestFactory
 from django.urls import reverse, resolve, NoReverseMatch
 from django.utils import timezone
 
 from core.du_lieu_test import tap_hop_views as views
+from core.dich_vu.bao_ve_luu_tru_nguoi_o_cung import chiem_bao_ve_luu_tru_nguoi_o_cung
+from core.dich_vu.chung_tu_thanh_toan import create_for_deposit
+from core.dich_vu.dong_y_sinh_trac_hoc import record_consent
+from core.du_lieu_test.du_lieu_test_dat_phong import Phase5BookingFixture
+from core.tests import test_contract_activation as activation_tests
+from core.tests.test_thanh_toan import evidence_upload
 from core.models import (
     CoSo, Phong, NguoiThue, DatPhong, HopDong, NguoiOCungPhong,
     YeuCauGhepNguoi, HoaDon, LichSuThanhToan, QuyenRaVao, FaceProfile,
+    BaoVeLuuTruHienTai, ClaimGiaoDichNganHang,
     LichSuRaVao, ThongBao, NhatKyThaoTac, LichSuHopDong, ChinhSachHoTro,
 )
 
 
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
 
-class ContractTests(BusinessFixture):
+class ContractActivationRegressionTests(Phase5BookingFixture):
     def test_activation_and_double_activation(self):
-        hd=self.contract('cho_hieu_luc')
-        self.post(views.xu_ly_hop_dong,hd,{'hanh_dong':'kich_hoat'},self.admin)
+        hd, _, _, _ = activation_tests.ContractActivationTests.accepted_contract(self)
+        url = reverse('kich_hoat_hop_dong', args=[hd.pk])
+        self.client.force_login(self.admin)
+        self.assertRedirects(self.client.post(url), reverse('chi_tiet_hop_dong', args=[hd.pk]), fetch_redirect_response=False)
         hd.refresh_from_db();self.room.refresh_from_db()
         self.assertEqual(hd.trang_thai,'dang_hieu_luc');self.assertEqual(self.room.trang_thai,'dang_thue')
-        effects=self.effects()
-        self.post(views.xu_ly_hop_dong,hd,{'hanh_dong':'kich_hoat'},self.admin)
-        self.assertEqual(self.effects(),effects)
+        self.assertIsNotNone(hd.ngay_ky)
+        self.assertEqual(LichSuHopDong.objects.filter(hop_dong=hd, hanh_dong='kich_hoat').count(), 1)
+        effects = BusinessFixture.effects(self)
+        self.assertRedirects(self.client.post(url), reverse('chi_tiet_hop_dong', args=[hd.pk]), fetch_redirect_response=False)
+        self.assertEqual(BusinessFixture.effects(self), effects)
+        self.assertEqual(LichSuHopDong.objects.filter(hop_dong=hd, hanh_dong='kich_hoat').count(), 1)
+        self.assertEqual(ThongBao.objects.filter(ma_tham_chieu=f'CONTRACT:{hd.pk}:ACTIVATED').count(), 1)
+        self.assertEqual(NhatKyThaoTac.objects.filter(doi_tuong_id=hd.pk, hanh_dong='kich_hoat').count(), 1)
 
+class ContractTests(BusinessFixture):
     def test_conflicting_activation_blocked(self):
         self.contract()
         second=self.contract('cho_hieu_luc',tenant=self.other)
@@ -44,19 +60,18 @@ class ContractTests(BusinessFixture):
     def test_cancel_syncs_residents_and_permission(self):
         hd=self.contract();resident=self.resident(hd);permission=self.permission()
         fp=FaceProfile.objects.create(nguoi_thue=self.tenant,loai_chu_the='nguoi_thue')
-        self.post(views.xu_ly_hop_dong,hd,{'hanh_dong':'huy'},self.admin)
+        self.post(views.xu_ly_hop_dong,hd,{'hanh_dong':'cham_dut','ly_do_huy':'Kết thúc lưu trú'},self.admin)
         self.room.refresh_from_db();resident.refresh_from_db();permission.refresh_from_db()
         self.assertEqual(self.room.trang_thai,'trong');self.assertEqual(self.room.so_nguoi_dang_o,0)
         self.assertEqual(resident.trang_thai,'da_roi');self.assertEqual(resident.ngay_ra,self.today)
         self.assertEqual(permission.trang_thai,'bi_thu_hoi');self.assertTrue(FaceProfile.objects.filter(pk=fp.pk).exists())
-        effects=self.effects();self.post(views.xu_ly_hop_dong,hd,{'hanh_dong':'huy'},self.admin)
+        effects=self.effects();self.post(views.xu_ly_hop_dong,hd,{'hanh_dong':'cham_dut','ly_do_huy':'Kết thúc lưu trú'},self.admin)
         self.assertEqual(self.effects(),effects)
 
     def test_date_boundaries(self):
-        hd=self.contract('cho_hieu_luc')
         for start,end,expected in [(1,60,'cho_hieu_luc'),(0,60,'dang_hieu_luc'),(-10,30,'sap_het_han'),(-10,0,'sap_het_han'),(-10,-1,'da_het_han')]:
             with self.subTest(start=start,end=end):
-                hd.ngay_bat_dau=self.today+timedelta(days=start);hd.ngay_ket_thuc=self.today+timedelta(days=end);hd.save()
+                hd = self.contract(start=self.today+timedelta(days=start), end=self.today+timedelta(days=end))
                 views.cap_nhat_trang_thai_hop_dong(hd);hd.refresh_from_db()
                 self.assertEqual(hd.trang_thai,expected)
                 self.assertEqual(bool(hd.da_het_han),end<0)
@@ -144,7 +159,9 @@ class LifecycleAuthorizationTests(baseline.BusinessFixture):
 
     def test_cancel_action_denies(self):
         self.permission()
-        self.post(views.xu_ly_hop_dong, self.hd, {'hanh_dong': 'huy'}, self.admin)
+        self.post(views.xu_ly_hop_dong, self.hd, {'hanh_dong': 'cham_dut', 'ly_do_huy': 'Kết thúc lưu trú'}, self.admin)
+        self.hd.refresh_from_db()
+        self.assertEqual(self.hd.trang_thai, 'da_huy')
         self.assertEqual(self.recognize()['access'], 'denied')
 
     def test_final_day_at_midnight_noon_and_end_then_next_day(self):
@@ -165,7 +182,10 @@ class LifecycleAuthorizationTests(baseline.BusinessFixture):
     def test_resident_membership_exact_contract_and_room(self):
         FaceProfile.objects.all().delete()
         resident = self.resident(self.hd)
-        FaceProfile.objects.create(nguoi_o_cung=resident, loai_chu_the='nguoi_o_cung',
+        resident.cccd = '000000000803'
+        resident.save()
+        record_consent(identity_id=resident.identity_id, actor=self.admin)
+        FaceProfile.objects.create(danh_tinh_nguoi_o_cung=resident.identity, loai_chu_the='nguoi_o_cung',
                                    trang_thai='da_xac_thuc', face_encoding='audit-vector',
                                    dong_y_du_lieu_khuon_mat=True)
         self.permission(nguoi_thue=None, nguoi_o_cung=resident, loai_quyen='nguoi_o_cung')
@@ -179,7 +199,12 @@ class LifecycleAuthorizationTests(baseline.BusinessFixture):
     def test_expiry_service_syncs_primary_resident_permissions_and_keeps_history(self):
         self.hd.ngay_ket_thuc = self.today - timedelta(days=1)
         self.hd.save(update_fields=['ngay_ket_thuc'])
+        legacy_resident = self.resident(self.hd)
+        self.assertIsNone(legacy_resident.identity.cccd)
         resident = self.resident(self.hd)
+        resident.cccd = '000000000804'
+        resident.save()
+        guard, _ = chiem_bao_ve_luu_tru_nguoi_o_cung(resident)
         owner_right = self.permission(ngay_ket_thuc=None)
         resident_right = self.permission(
             nguoi_thue=None,
@@ -202,20 +227,47 @@ class LifecycleAuthorizationTests(baseline.BusinessFixture):
         self.hd.refresh_from_db()
         self.tenant.refresh_from_db()
         resident.refresh_from_db()
+        legacy_resident.refresh_from_db()
+        guard.refresh_from_db()
         owner_right.refresh_from_db()
         resident_right.refresh_from_db()
 
         self.assertEqual(self.hd.trang_thai, 'da_het_han')
         self.assertEqual(self.tenant.trang_thai_luu_tru, 'da_tra_phong')
         self.assertEqual(resident.trang_thai, 'da_roi')
+        self.assertEqual(legacy_resident.trang_thai, 'da_roi')
+        self.assertIsNone(guard.residency_o_cung_hien_tai_id)
         self.assertEqual(owner_right.trang_thai, 'het_han')
         self.assertEqual(resident_right.trang_thai, 'het_han')
         self.assertTrue(FaceProfile.objects.filter(pk=profile_id).exists())
         self.assertEqual(LichSuRaVao.objects.filter(nguoi_thue=self.tenant).count(), 1)
 
+    def test_expiry_refuses_to_close_cccd_less_resident_with_guard(self):
+        self.hd.ngay_ket_thuc = self.today - timedelta(days=1)
+        self.hd.save(update_fields=['ngay_ket_thuc'])
+        legacy = self.resident(self.hd)
+        guard = BaoVeLuuTruHienTai.objects.create(
+            cccd_key='000000000805', residency_o_cung_hien_tai=legacy,
+        )
+        with self.assertRaisesMessage(ValidationError, "Danh tính thiếu CCCD vẫn có khóa bảo vệ lưu trú."):
+            dong_bo_vong_doi_hop_dong(self.hd)
+        legacy.refresh_from_db()
+        guard.refresh_from_db()
+        self.hd.refresh_from_db()
+        self.assertEqual(legacy.trang_thai, 'dang_o')
+        self.assertEqual(guard.residency_o_cung_hien_tai_id, legacy.pk)
+        self.assertEqual(self.hd.trang_thai, 'dang_hieu_luc')
+
         snapshot = list(QuyenRaVao.objects.order_by('pk').values())
-        dong_bo_vong_doi_hop_dong(self.hd)
+        with self.assertRaises(ValidationError):
+            dong_bo_vong_doi_hop_dong(self.hd)
         self.assertEqual(list(QuyenRaVao.objects.order_by('pk').values()), snapshot)
+        legacy.refresh_from_db()
+        guard.refresh_from_db()
+        self.hd.refresh_from_db()
+        self.assertEqual(legacy.trang_thai, 'dang_o')
+        self.assertEqual(guard.residency_o_cung_hien_tai_id, legacy.pk)
+        self.assertEqual(self.hd.trang_thai, 'dang_hieu_luc')
 
     def test_checkout_and_contract_sync_do_not_revoke_other_active_contract(self):
         old = self.hd
@@ -297,27 +349,31 @@ from core.dich_vu.tien_coc import report_paid
 class Phase6AdminBookingContractTests(Phase5BookingFixture):
     def pending_report(self):
         booking, payment = self.new_booking()
+        create_for_deposit(actor=self.user, payment=payment, uploaded=evidence_upload())
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction="BANK-001")
-        ChungTuThanhToan.objects.create(
-            giao_dich_coc=payment, nguoi_tai_len=self.user,
-            anh="payment_evidence/contract-test.png", mime_type="image/png",
-            ma_doi_chieu=payment.ma_tham_chieu,
-        )
         payment.refresh_from_db()
         self.assertEqual(payment.trang_thai, "cho_xac_nhan")
         return booking, payment
+
+    def receipt_data(self, payment):
+        return {
+            "payment_id": payment.pk,
+            "so_tien_thuc_nhan": payment.so_tien,
+            "thoi_diem_thuc_nhan": payment.thoi_diem_user_bao_da_thanh_toan.isoformat(),
+            "ma_giao_dich_ngan_hang_xac_nhan": "BANK-CONTRACT-RECEIPT",
+        }
 
     def test_user_and_anonymous_cannot_confirm_admin_endpoint(self):
         booking, payment = self.pending_report()
         url = reverse("xac_nhan_dat_phong_va_tao_hop_dong", args=[booking.pk])
 
         self.client.logout()
-        response = self.client.post(url)
+        response = self.client.post(url, self.receipt_data(payment))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(HopDong.objects.count(), 0)
 
         self.client.force_login(self.user)
-        response = self.client.post(url)
+        response = self.client.post(url, self.receipt_data(payment))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(HopDong.objects.count(), 0)
         payment.refresh_from_db()
@@ -331,7 +387,7 @@ class Phase6AdminBookingContractTests(Phase5BookingFixture):
 
         csrf_client = Client(enforce_csrf_checks=True)
         csrf_client.force_login(self.admin)
-        response = csrf_client.post(url, {"payment_id": payment.pk, "so_tien_thuc_nhan": payment.so_tien})
+        response = csrf_client.post(url, self.receipt_data(payment))
         self.assertEqual(response.status_code, 403)
         payment.refresh_from_db()
         self.assertEqual(payment.trang_thai, "cho_xac_nhan")
@@ -342,7 +398,8 @@ class Phase6AdminBookingContractTests(Phase5BookingFixture):
         self.client.force_login(self.admin)
         url = reverse("xac_nhan_dat_phong_va_tao_hop_dong", args=[booking.pk])
 
-        first = self.client.post(url, {"payment_id": payment.pk, "so_tien_thuc_nhan": payment.so_tien})
+        receipt = self.receipt_data(payment)
+        first = self.client.post(url, receipt)
         self.assertEqual(first.status_code, 302)
         self.assertEqual(HopDong.objects.count(), 0)
         payment.refresh_from_db()
@@ -350,15 +407,18 @@ class Phase6AdminBookingContractTests(Phase5BookingFixture):
         self.assertEqual(payment.so_tien_thuc_nhan, payment.so_tien)
         self.assertTrue(ThongBao.objects.filter(nguoi_thue=booking.nguoi_thue, ma_tham_chieu__contains="DEPOSIT_CONFIRMED").exists())
 
-        second = self.client.post(url, {"payment_id": payment.pk, "so_tien_thuc_nhan": payment.so_tien})
+        second = self.client.post(url, receipt)
         self.assertEqual(second.status_code, 302)
         self.assertEqual(HopDong.objects.count(), 0)
+        self.assertEqual(ClaimGiaoDichNganHang.objects.filter(ma_giao_dich_chuan="BANK-CONTRACT-RECEIPT").count(), 1)
 
     def test_confirm_does_not_create_resident_face_or_access_permission(self):
         booking, payment = self.pending_report()
         self.client.force_login(self.admin)
 
-        self.client.post(reverse("xac_nhan_dat_phong_va_tao_hop_dong", args=[booking.pk]), {"payment_id": payment.pk, "so_tien_thuc_nhan": payment.so_tien})
+        self.client.post(reverse("xac_nhan_dat_phong_va_tao_hop_dong", args=[booking.pk]), self.receipt_data(payment))
+        payment.refresh_from_db()
+        self.assertEqual(payment.trang_thai, "da_xac_nhan")
 
         self.assertEqual(HopDong.objects.count(), 0)
         self.assertEqual(NguoiOCungPhong.objects.count(), 0)
@@ -380,21 +440,34 @@ class Phase6AdminBookingContractTests(Phase5BookingFixture):
         self.assertEqual(HopDong.objects.count(), 0)
         self.assertTrue(ThongBao.objects.filter(nguoi_thue=booking.nguoi_thue, loai="dat_phong").exists())
 
-    def test_reject_booking_creates_scoped_admin_notification(self):
+    def test_reject_booking_blocks_pending_deposit_and_records_valid_rejection(self):
         booking, payment = self.pending_report()
         self.client.force_login(self.admin)
         url = reverse("tu_choi_yeu_cau_dat_phong", args=[booking.pk])
 
         self.client.post(url, {"ly_do": "Thong tin khong hop le"})
         booking.refresh_from_db()
+        payment.refresh_from_db()
+        self.assertEqual(booking.trang_thai, "cho_duyet")
+        self.assertEqual(payment.trang_thai, "cho_xac_nhan")
+        self.assertFalse(ThongBao.objects.filter(
+            ma_tham_chieu__startswith=f"BOOKING:{booking.pk}:BOOKING_REJECTED",
+        ).exists())
 
+        self.client.post(reverse("tu_choi_thanh_toan_coc", args=[booking.pk]), {
+            "payment_id": payment.pk, "ly_do": "Sai noi dung chuyen khoan",
+        })
+        payment.refresh_from_db()
+        self.assertEqual(payment.trang_thai, "tu_choi")
+        self.client.post(url, {"ly_do": "Thong tin khong hop le"})
+        booking.refresh_from_db()
         self.assertEqual(booking.trang_thai, "tu_choi")
         self.assertEqual(HopDong.objects.count(), 0)
-        admin_notice = ThongBao.objects.get(
-            nguoi_nhan_user=self.admin,
-            ma_tham_chieu=f"BOOKING:{booking.pk}:BOOKING_REJECTED:{self.admin.pk}",
+        audit = NhatKyThaoTac.objects.get(
+            nguoi_thuc_hien=self.admin, doi_tuong="DatPhong", doi_tuong_id=booking.pk,
+            hanh_dong="tu_choi",
         )
-        self.assertEqual(admin_notice.url_lien_ket, f"/quan-ly-dat-phong/{booking.pk}/")
+        self.assertEqual(audit.noi_dung, "Thong tin khong hop le")
 
     def test_admin_and_tenant_polling_are_scoped(self):
         tenant_notice = ThongBao.objects.create(
@@ -424,10 +497,10 @@ from unittest.mock import patch
 
 from django.urls import reverse
 
-from core.models import HopDong
+from core.models import ChungTuThanhToan, HopDong
 from core.du_lieu_test.du_lieu_test_dat_phong import Phase5BookingFixture
-from core.dich_vu.hop_dong import confirm_deposit_and_create_contract
-from core.dich_vu.tien_coc import report_paid
+from core.dich_vu.hop_dong import create_draft_contract
+from core.dich_vu.tien_coc import confirm_deposit, report_paid
 
 
 def _flatten_reportlab_text(items):
@@ -445,8 +518,19 @@ def _flatten_reportlab_text(items):
 class Phase6ContractPdfTests(Phase5BookingFixture):
     def _confirmed_contract(self, people=2):
         booking, payment = self.new_booking(people=people)
+        create_for_deposit(actor=self.user, payment=payment, uploaded=evidence_upload())
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction="BANK-PDF-001")
-        return confirm_deposit_and_create_contract(actor=self.admin, booking_id=booking.pk)
+        payment.refresh_from_db()
+        booking.nguoi_di_cung_khai_bao.filter(
+            trang_thai_xac_minh="cho_xac_minh"
+        ).update(trang_thai_xac_minh="da_xac_minh")
+        confirm_deposit(
+            actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=payment.thoi_diem_user_bao_da_thanh_toan,
+            confirmed_bank_reference="BANK-PDF-001",
+        )
+        contract, _ = create_draft_contract(actor=self.admin, booking_id=booking.pk)
+        return contract
 
     def test_contract_detail_shows_declared_companions(self):
         contract = self._confirmed_contract(people=2)

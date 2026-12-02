@@ -1,12 +1,104 @@
-{% extends "core/tenant_base.html" %}{% load static bo_loc %}
-{% block title %}Hợp đồng của tôi - NDT MOTEL{% endblock %}{% block page_title %}Hợp đồng của tôi{% endblock %}
-{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/contract_management.css' %}">{% endblock %}
+{% extends "core/tenant_base.html" %}
+{% load static bo_loc %}
+
+{% block title %}Hợp đồng của tôi - NDT MOTEL{% endblock %}
+{% block page_title %}Hợp đồng của tôi{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/contract_management.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/hop_dong_cua_toi.css' %}">
+{% endblock %}
+
 {% block tenant_content %}
-<main class="ndt-f5 ndt-contract-management ndt-f5-page" data-contract-screen="tenant-list"><div class="ndt-f5-container ndt-f5-container--full contract-stack">
-<header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><h1 class="ndt-f5-page-header__title">Hợp đồng của tôi</h1><p class="ndt-f5-page-header__description">Theo dõi phòng thuê, thời hạn, trạng thái và tải bản PDF hợp đồng.</p></div><div class="ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'tai_khoan' %}">Về tài khoản</a></div></header>
-<section class="contract-stats" aria-label="Tổng quan hợp đồng"><article class="ndt-f5-panel contract-stat"><span>Tổng hợp đồng</span><strong>{{ hop_dongs|length }}</strong></article><article class="ndt-f5-panel contract-stat"><span>Đang thuê</span><strong>{{ so_hop_dong_dang_thue }}</strong></article><article class="ndt-f5-panel contract-stat"><span>Sắp hết hạn</span><strong>{{ so_hop_dong_sap_het_han }}</strong></article><article class="ndt-f5-panel contract-stat contract-stat--name"><span>Hồ sơ</span><strong>{{ nguoi_thue.ho_ten }}</strong></article></section>
-{% if hop_dongs %}<div class="contract-card-list">
-{% for hd in hop_dongs %}<article class="ndt-f5-card {% if hd.trang_thai == 'dang_hieu_luc' or hd.trang_thai == 'sap_het_han' %}contract-card--current{% endif %}"><div class="ndt-f5-card__header"><div class="contract-summary"><div><h2 class="ndt-f5-card__title">{{ hd.so_hop_dong }}</h2><p class="contract-muted">Phòng {{ hd.dat_phong.phong.so_phong }} · {{ hd.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</p></div>{% include 'core/partials/contract_status_badge.html' with contract=hd %}</div></div><div class="ndt-f5-card__body"><dl class="contract-facts contract-facts--three"><div><dt>Thời hạn</dt><dd>{{ hd.ngay_bat_dau|date:'d/m/Y' }} – {{ hd.ngay_ket_thuc|date:'d/m/Y' }}</dd></div><div><dt>Tiền thuê</dt><dd>{{ hd.tien_thue_thang|vnd }} VNĐ/tháng</dd></div><div><dt>Tiền cọc</dt><dd>{{ hd.tien_coc|vnd }} VNĐ</dd></div></dl></div><div class="ndt-f5-card__footer"><div class="contract-card-actions"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'chi_tiet_hop_dong_cua_toi' hd.id %}">Xem chi tiết</a><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'xuat_hop_dong_pdf' hd.id %}">Tải PDF</a></div></div></article>{% endfor %}
-</div>{% else %}<section class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">HD</div><h2 class="ndt-f5-empty__title">Chưa có hợp đồng</h2><p class="ndt-f5-empty__description">Hợp đồng sẽ xuất hiện sau khi yêu cầu đặt phòng và khoản cọc được quản trị viên xác nhận.</p><div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'danh_sach_phong' %}">Xem phòng</a></div></section>{% endif %}
-</div></main>
+<main class="ndt-f5 ndt-contract-management tenant-contract-page" data-contract-screen="tenant-list">
+    <div class="ndt-f5-container ndt-f5-container--full tenant-contract-page__stack">
+        <header class="ndt-f5-page-header tenant-contract-header">
+            <div class="ndt-f5-page-header__content">
+                <p class="ndt-f5-eyebrow">NDT MOTEL · THUÊ PHÒNG</p>
+                <h1 class="ndt-f5-page-header__title">Hợp đồng của tôi</h1>
+                <p class="ndt-f5-page-header__description">Theo dõi trạng thái, thời hạn và thông tin tài chính của các hợp đồng thuê.</p>
+            </div>
+            <div class="ndt-f5-page-header__actions">
+                <a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'tai_khoan' %}">Quay lại</a>
+            </div>
+        </header>
+
+        <section class="tenant-contract-overview" aria-label="Tổng quan hợp đồng">
+            <div class="tenant-contract-overview__primary">
+                <div class="tenant-contract-overview__icon" aria-hidden="true">✓</div>
+                <div>
+                    <span>Đang hiệu lực</span>
+                    <strong>{{ so_hop_dong_dang_thue }}</strong>
+                    <p>hợp đồng đang được theo dõi</p>
+                </div>
+            </div>
+            <dl class="tenant-contract-overview__metrics">
+                <div><dt>Tổng hợp đồng</dt><dd>{{ hop_dongs|length }}</dd></div>
+                <div><dt>Sắp hết hạn</dt><dd>{{ so_hop_dong_sap_het_han }}</dd></div>
+            </dl>
+        </section>
+
+        {% if hop_dongs %}
+        <section class="tenant-contract-list" aria-labelledby="tenant-contract-list-title">
+            <div class="tenant-contract-list__heading">
+                <div>
+                    <p class="tenant-contract-list__eyebrow">Danh sách của bạn</p>
+                    <h2 id="tenant-contract-list-title">Danh sách hợp đồng</h2>
+                    <p>Xem nhanh trạng thái, thời hạn và các khoản tiền đã lưu của từng hợp đồng.</p>
+                </div>
+                <span class="tenant-contract-list__count">{{ hop_dongs|length }} hợp đồng</span>
+            </div>
+
+            <div class="contract-card-list">
+                {% for hd in hop_dongs %}
+                <article class="contract-card {% if hd.trang_thai == 'dang_hieu_luc' or hd.trang_thai == 'sap_het_han' %}contract-card--current{% endif %}">
+                    <header class="contract-card__header">
+                        <div class="contract-card__identity">
+                            <span class="contract-card__label">Mã hợp đồng</span>
+                            <h3>{{ hd.so_hop_dong }}</h3>
+                            <p>Phòng {{ hd.dat_phong.phong.so_phong }} · {{ hd.dat_phong.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</p>
+                        </div>
+                        {% include 'core/partials/contract_status_badge.html' with contract=hd %}
+                    </header>
+
+                    <dl class="contract-card__facts">
+                        <div>
+                            <dt>Thời hạn</dt>
+                            <dd>{{ hd.ngay_bat_dau|date:'d/m/Y' }} – {{ hd.ngay_ket_thuc|date:'d/m/Y' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Tiền thuê / tháng</dt>
+                            <dd>{{ hd.tien_thue_thang|vnd }} VNĐ</dd>
+                        </div>
+                        <div>
+                            <dt>Tiền cọc</dt>
+                            <dd>{{ hd.tien_coc|vnd }} VNĐ</dd>
+                        </div>
+                    </dl>
+
+                    <footer class="contract-card__footer">
+                        {% if hd.trang_thai == 'cho_nguoi_thue_xac_nhan' %}
+                        <span class="contract-review-hint">Hợp đồng đang chờ bạn kiểm tra và xác nhận</span>
+                        <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'chi_tiet_hop_dong_cua_toi' hd.id %}">Xem và xác nhận</a>
+                        {% else %}
+                        <a class="contract-detail-link" href="{% url 'chi_tiet_hop_dong_cua_toi' hd.id %}">Chi tiết <span aria-hidden="true">→</span></a>
+                            {% if hd.trang_thai == 'dang_hieu_luc' or hd.trang_thai == 'sap_het_han' or hd.trang_thai == 'da_het_han' %}
+                            <a class="contract-download-link" href="{% url 'xuat_hop_dong_pdf' hd.id %}" aria-label="Tải hợp đồng PDF"><span class="contract-download-link__icon" aria-hidden="true">↓</span><span>Tải PDF</span></a>
+                            {% endif %}
+                        {% endif %}
+                    </footer>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% else %}
+        <section class="ndt-f5-empty tenant-contract-empty">
+            <div class="ndt-f5-empty__icon" aria-hidden="true">HĐ</div>
+            <h2 class="ndt-f5-empty__title">Chưa có hợp đồng</h2>
+            <p class="ndt-f5-empty__description">Hiện chưa có hợp đồng để hiển thị.</p>
+        </section>
+        {% endif %}
+    </div>
+</main>
 {% endblock %}

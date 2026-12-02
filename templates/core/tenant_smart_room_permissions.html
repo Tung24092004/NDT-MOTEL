@@ -1,0 +1,27 @@
+{% extends "core/tenant_base.html" %}
+{% load static %}
+
+{% block title %}Quyền ra vào - NDT MOTEL{% endblock %}
+{% block page_title %}Quyền ra vào{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant_access_history_post_p6.css' %}">
+{% endblock %}
+
+{% block tenant_content %}
+<main class="ndt-foundation ndt-f5 ndt-f5-page ndt-tenant-access-read-model tenant-smart-permissions" data-tenant-smart-screen="permissions">
+    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
+        <header class="ndt-page-header ndt-f5-page-header tenant-smart-permissions__header">
+            <div class="ndt-page-header__content ndt-f5-page-header__content">
+                <p class="ndt-f5-eyebrow">NDT MOTEL · RA VÀO &amp; FACE ID</p>
+                <h1 class="ndt-page-header__title ndt-f5-page-header__title">Quyền ra vào</h1>
+                <p class="ndt-page-header__subtitle ndt-f5-page-header__description">Kiểm tra quyền truy cập phòng hiện tại của bạn.</p>
+            </div>
+        </header>
+        <section class="tenant-smart-overview" aria-label="Quyền ra vào">
+            {% include 'core/partials/tenant_permission_status.html' %}
+        </section>
+    </div>
+</main>
+{% endblock %}

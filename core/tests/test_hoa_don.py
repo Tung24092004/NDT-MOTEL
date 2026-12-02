@@ -7,6 +7,7 @@ from unittest.mock import patch
 from PIL import Image
 from django.contrib.auth.models import AnonymousUser, User
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.exceptions import ValidationError
 from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core.management import call_command
@@ -24,7 +25,10 @@ from core.models import (
 
 
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
-from core.private_storage import private_payment_evidence_storage
+from django.test import override_settings
+from core.dich_vu.hoa_don import create_invoice_draft, publish_invoice_drafts
+from core.dich_vu.ocr_chung_tu_thanh_toan import ReceiptFacts
+from core.models import ClaimGiaoDichNganHang
 
 
 def evidence_upload():
@@ -51,8 +55,8 @@ class InvoiceTests(BusinessFixture):
             HoaDon.objects.create(hop_dong=invoice.hop_dong,thang=9,nam=2026,han_thanh_toan=self.today)
 
     def test_payment_double_submit(self):
-        invoice=self.invoice();invoice.trang_thai='cho_xac_nhan';invoice.save(update_fields=['trang_thai'])
-        data={'hanh_dong':'xac_nhan_thanh_toan','phuong_thuc':'tien_mat'}
+        invoice = self.invoice()
+        data = self.cash_confirmation(invoice)
         self.post(views.xu_ly_hoa_don,invoice,data,self.admin)
         invoice.refresh_from_db();self.assertEqual(invoice.trang_thai,'da_thanh_toan')
         self.assertIsNotNone(invoice.ngay_thanh_toan);self.assertTrue(invoice.ma_giao_dich)
@@ -60,29 +64,52 @@ class InvoiceTests(BusinessFixture):
         effects=self.effects();self.post(views.xu_ly_hoa_don,invoice,data,self.admin)
         self.assertEqual(self.effects(),effects)
 
+    def cash_confirmation(self, invoice):
+        invoice.trang_thai = 'cho_xac_nhan'
+        invoice.phuong_thuc = 'tien_mat'
+        invoice.save(update_fields=['trang_thai', 'phuong_thuc'])
+        return {
+            'hanh_dong': 'xac_nhan_thanh_toan',
+            'so_tien_thuc_nhan': str(int(invoice.con_no)),
+            'ma_giao_dich_thuc_nhan': 'AUDIT-CASH-RECEIPT',
+        }
+
+    @override_settings(DEBUG=False)
     def test_tenant_payment_double_submit(self):
         invoice=self.invoice()
+        reference = f"NDTMOTEL-HD{invoice.pk}-0926"
+        bank_reference = "AUDIT-INVOICE-BANK-01"
         data={'buoc':'xac_thuc','phuong_thuc':'chuyen_khoan','xac_nhan':'dong_y',
               'anh_chung_tu': evidence_upload()}
-        with patch.object(private_payment_evidence_storage, 'save', side_effect=lambda name, content, max_length=None: name):
+        facts = ReceiptFacts(int(invoice.con_no), reference, bank_reference, True)
+        with patch("core.dich_vu.xac_minh_chung_tu_ocr.read_receipt", return_value=facts):
             self.post(views.thanh_toan_hoa_don_cua_toi,invoice,data)
         invoice.refresh_from_db();self.assertEqual(invoice.trang_thai,'cho_xac_nhan')
         self.assertIsNone(invoice.ngay_thanh_toan)
         self.assertIsNone(invoice.nguoi_xac_nhan)
         self.assertEqual(invoice.ma_giao_dich, '')
         self.assertFalse(LichSuThanhToan.objects.exists())
-        self.assertTrue(ThongBao.objects.exists())
-        self.assertTrue(NhatKyThaoTac.objects.exists())
-        effects=self.effects();self.post(views.thanh_toan_hoa_don_cua_toi,invoice,data)
+        self.assertFalse(ClaimGiaoDichNganHang.objects.exists())
+        attempt = invoice.chung_tu_thanh_toan.get()
+        self.assertEqual(attempt.trang_thai, 'cho_doi_soat')
+        self.assertTrue(ThongBao.objects.filter(
+            nguoi_nhan_user=self.admin,
+            ma_tham_chieu=f"INVOICE:{invoice.pk}:OCR_REVIEW:{attempt.pk}:{self.admin.pk}",
+        ).exists())
+        effects = self.effects()
+        self.post(views.thanh_toan_hoa_don_cua_toi, invoice, {**data, 'anh_chung_tu': evidence_upload()})
         self.assertEqual(self.effects(),effects)
+        self.assertEqual(invoice.chung_tu_thanh_toan.count(), 1)
         # Only the guarded admin action records settlement.
-        self.post(views.xu_ly_hoa_don, invoice,
-                  {'hanh_dong': 'xac_nhan_thanh_toan'}, self.user)
+        confirmation = {
+            'hanh_dong': 'xac_nhan_thanh_toan', 'attempt_id': str(attempt.pk),
+            'so_tien_thuc_nhan': str(int(invoice.con_no)), 'ma_giao_dich_thuc_nhan': bank_reference,
+        }
+        self.post(views.xu_ly_hoa_don, invoice, confirmation, self.user)
         invoice.refresh_from_db()
         self.assertEqual(invoice.trang_thai, 'cho_xac_nhan')
         self.assertEqual(self.effects(), effects)
-        self.post(views.xu_ly_hoa_don, invoice,
-                  {'hanh_dong': 'xac_nhan_thanh_toan'}, self.admin)
+        self.post(views.xu_ly_hoa_don, invoice, confirmation, self.admin)
         invoice.refresh_from_db()
         self.assertEqual(invoice.trang_thai, 'da_thanh_toan')
         self.assertIsNotNone(invoice.ngay_thanh_toan)
@@ -90,11 +117,13 @@ class InvoiceTests(BusinessFixture):
         self.assertTrue(invoice.ma_giao_dich)
         self.assertEqual(LichSuThanhToan.objects.get().so_tien, invoice.tong_tien)
         self.assertGreater(ThongBao.objects.count(), effects[0])
-        self.assertGreater(NhatKyThaoTac.objects.count(), effects[1])
+        self.assertEqual(ClaimGiaoDichNganHang.objects.filter(ma_giao_dich_chuan=bank_reference).count(), 1)
+        attempt.refresh_from_db()
+        self.assertEqual(attempt.trang_thai, 'da_chap_nhan')
         effects = self.effects()
-        self.post(views.xu_ly_hoa_don, invoice,
-                  {'hanh_dong': 'xac_nhan_thanh_toan'}, self.admin)
+        self.post(views.xu_ly_hoa_don, invoice, confirmation, self.admin)
         self.assertEqual(self.effects(), effects)
+        self.assertEqual(ClaimGiaoDichNganHang.objects.filter(ma_giao_dich_chuan=bank_reference).count(), 1)
 
     def test_other_tenant_cannot_pay_invoice(self):
         invoice=self.invoice();effects=self.effects()
@@ -108,22 +137,37 @@ class InvoiceTests(BusinessFixture):
         self.assertEqual(self.effects(),effects)
 
     def test_create_invoice_double_submit(self):
-        hd=self.contract()
-        data={'hop_dong':str(hd.pk),'thang':'9','nam':'2026','han_thanh_toan':str(self.today),
-            'tien_phong':'2500000','chi_so_dien_cu':'100','chi_so_dien_moi':'120',
-            'don_gia_dien':'3500','tien_dien':'100000','tien_nuoc':'0','tien_dich_vu':'0','phi_khac':'0'}
-        views.tao_hoa_don(self.request(self.admin,data))
-        self.assertEqual(HoaDon.objects.count(),1)
-        effects=self.effects();views.tao_hoa_don(self.request(self.admin,data))
-        self.assertEqual(HoaDon.objects.count(),1);self.assertEqual(self.effects(),effects)
+        month = self.today.replace(day=1)
+        contract = self.contract(start=month, end=self.today + timedelta(days=95))
+        draft_args = dict(actor=self.admin, contract_id=contract.pk, year=month.year, month=month.month)
+        draft = create_invoice_draft(**draft_args)
+        self.assertEqual(draft.trang_thai, 'draft')
+        with self.assertRaises(ValidationError):
+            create_invoice_draft(**draft_args)
+        self.assertEqual(HoaDon.objects.filter(hop_dong=contract).count(), 1)
+        publish_args = dict(actor=self.admin, invoice_ids=[draft.pk])
+        self.assertEqual([invoice.pk for invoice in publish_invoice_drafts(**publish_args)], [draft.pk])
+        draft.refresh_from_db()
+        self.assertEqual(draft.trang_thai, 'chua_thanh_toan')
+        self.assertIsNotNone(draft.ngay_phat_hanh)
+        effects = self.effects()
+        with self.assertRaises(ValidationError):
+            publish_invoice_drafts(**publish_args)
+        self.assertEqual(self.effects(), effects)
+        self.assertEqual(ThongBao.objects.filter(ma_tham_chieu=f'INVOICE:{draft.pk}:PUBLISHED').count(), 1)
 
     def test_payment_reversal_double_submit(self):
         invoice=self.invoice()
-        invoice.trang_thai='cho_xac_nhan';invoice.save(update_fields=['trang_thai'])
-        self.post(views.xu_ly_hoa_don,invoice,{'hanh_dong':'xac_nhan_thanh_toan','phuong_thuc':'tien_mat'},self.admin)
+        self.post(views.xu_ly_hoa_don,invoice,self.cash_confirmation(invoice),self.admin)
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.trang_thai, 'da_thanh_toan')
+        receipt = LichSuThanhToan.objects.get(hoa_don=invoice, da_vo_hieu=False)
         self.post(views.xu_ly_hoa_don,invoice,{'hanh_dong':'huy_thanh_toan'},self.admin)
         invoice.refresh_from_db();self.assertEqual(invoice.trang_thai,'chua_thanh_toan')
         self.assertIsNone(invoice.ngay_thanh_toan);self.assertEqual(invoice.ma_giao_dich,'')
+        receipt.refresh_from_db()
+        self.assertTrue(receipt.da_vo_hieu)
+        self.assertEqual(invoice.con_no, invoice.tong_tien)
         effects=self.effects();self.post(views.xu_ly_hoa_don,invoice,{'hanh_dong':'huy_thanh_toan'},self.admin)
         self.assertEqual(self.effects(),effects)
 

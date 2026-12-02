@@ -1,0 +1,17 @@
+.ndt-f5.access-readiness .access-readiness__form, .ndt-f5.access-readiness .access-readiness__result { padding: 2rem; }
+.ndt-f5.access-readiness h2 { margin: 0 0 1rem; font-size: 1.375rem; }
+.ndt-f5.access-readiness .access-readiness__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.ndt-f5.access-readiness .access-readiness__person { grid-column: 1 / -1; }
+.ndt-f5.access-readiness .access-readiness__actions { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+.ndt-f5.access-readiness .access-readiness__error { color: var(--ndt-f5-danger); }
+.ndt-f5.access-readiness .access-readiness__identity { color: var(--ndt-f5-text-muted); font-size: .875rem; font-weight: 600; }
+.ndt-f5.access-readiness .access-readiness__result > p { max-width: 80ch; color: var(--ndt-f5-text-muted); }
+.ndt-f5.access-readiness .access-readiness__conditions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.ndt-f5.access-readiness .access-readiness__condition { padding: 1.25rem; border: 1px solid var(--ndt-f5-line); border-top: 3px solid var(--ndt-f5-success); border-radius: .5rem; background: #f8fafc; }
+.ndt-f5.access-readiness .access-readiness__condition.is-blocked { border-top-color: var(--ndt-f5-danger); }
+.ndt-f5.access-readiness .access-readiness__condition h3 { margin: 0 0 .75rem; font-size: 1rem; }
+.ndt-f5.access-readiness .access-readiness__condition p { color: var(--ndt-f5-text-muted); font-size: .875rem; }
+.ndt-f5.access-readiness .access-readiness__status { font-size: .8125rem; font-weight: 700; color: var(--ndt-f5-success); }
+.ndt-f5.access-readiness .is-blocked .access-readiness__status { color: var(--ndt-f5-danger); }
+@media (max-width: 1100px) { .ndt-f5.access-readiness .access-readiness__conditions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .ndt-f5.access-readiness .access-readiness__fields, .ndt-f5.access-readiness .access-readiness__conditions { grid-template-columns: 1fr; } .ndt-f5.access-readiness .access-readiness__person { grid-column: auto; } .ndt-f5.access-readiness .access-readiness__form, .ndt-f5.access-readiness .access-readiness__result { padding: 1.5rem; } }

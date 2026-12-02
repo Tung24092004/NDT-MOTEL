@@ -1,0 +1,1495 @@
+
+{% extends "core/base.html" %}
+{% load static bo_loc %}
+
+{% block title %}Lịch sử giao dịch · NDT MOTEL{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}?v=ui01-transaction-drawer-20261128">
+
+<style>
+    .ndt-f5.tx-page {
+        --tx-primary: #066b80;
+        --tx-dark: #103642;
+        --tx-muted: #607986;
+        --tx-border: #d4e3e7;
+        --tx-light: #eaf3f4;
+
+        background: transparent;
+        color: var(--tx-dark);
+        padding: 16px 20px;
+        min-height: 0;
+    }
+
+    .tx-page *,
+    .tx-page *::before,
+    .tx-page *::after {
+        box-sizing: border-box;
+    }
+
+    .tx-page .tx-container {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* ==============================
+       TIÊU ĐỀ TRANG
+       ============================== */
+
+    .tx-page .tx-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .tx-page .tx-eyebrow {
+        margin: 0 0 5px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--tx-primary);
+    }
+
+    .tx-page .tx-title {
+        margin: 0 0 5px;
+        font-size: 28px;
+        line-height: 1.3;
+        font-weight: 800;
+        color: var(--tx-dark);
+    }
+
+    .tx-page .tx-description {
+        margin: 0;
+        color: var(--tx-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .tx-page .tx-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* ==============================
+       ĐIỀU HƯỚNG
+       ============================== */
+
+    .tx-page .tx-navigation {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tx-page .tx-nav-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 9px 13px;
+        border: 1px solid var(--tx-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--tx-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background .15s, border-color .15s;
+    }
+
+    .tx-page .tx-nav-link:hover {
+        background: var(--tx-light);
+        border-color: #90b9c4;
+    }
+
+    /* ==============================
+       KHUNG DANH SÁCH
+       ============================== */
+
+    .tx-page .tx-card {
+        padding: 20px;
+        border: 1px solid var(--tx-border);
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 10px 28px rgba(15, 63, 58, .05);
+        min-width: 0;
+    }
+
+    .tx-page .tx-card-title {
+        display: block;
+        margin: 0 0 4px;
+        color: var(--tx-dark);
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .tx-page .tx-card-description {
+        display: block;
+        color: var(--tx-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    /* ==============================
+       BỘ LỌC ĐÓNG / MỞ
+       ============================== */
+
+    .tx-page .tx-filter-details {
+        margin: 0 0 16px;
+    }
+
+    .tx-page .tx-filter-details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .tx-page .tx-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .tx-page .tx-filter-details > summary::marker {
+        content: "";
+    }
+
+    .tx-page .tx-summary-left {
+        min-width: 0;
+    }
+
+    .tx-page .tx-summary-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .tx-page .tx-count {
+        color: var(--tx-muted);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .tx-page .tx-filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 9px 14px;
+        border: 1px solid var(--tx-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--tx-primary);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .tx-page summary:hover .tx-filter-toggle,
+    .tx-page .tx-filter-details[open] .tx-filter-toggle {
+        background: var(--tx-light);
+        border-color: #b7d0d7;
+    }
+
+    .tx-page .tx-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .18s ease;
+    }
+
+    .tx-page .tx-filter-details[open] .tx-chevron {
+        transform: rotate(180deg);
+    }
+
+    .tx-page .tx-filter-active {
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: #dceff2;
+        color: var(--tx-primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .tx-page .tx-filter-box {
+        margin-top: 15px;
+        padding: 15px;
+        border: 1px solid var(--tx-border);
+        border-radius: 10px;
+        background: #f5f9fa;
+    }
+
+    .tx-page .tx-filter-form {
+        display: grid;
+        grid-template-columns:
+            minmax(180px, 1.5fr)
+            minmax(125px, 1fr)
+            minmax(125px, 1fr)
+            minmax(110px, .85fr)
+            minmax(130px, 1fr);
+        align-items: end;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .tx-page .tx-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+        color: var(--tx-dark);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .tx-page .tx-control {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #cbdde3;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--tx-dark);
+        font-size: 13px;
+        font-weight: 400;
+        outline: none;
+    }
+
+    .tx-page .tx-control:focus {
+        border-color: var(--tx-primary);
+        box-shadow: 0 0 0 3px rgba(6, 107, 128, .09);
+    }
+
+    .tx-page .tx-filter-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tx-page .tx-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 8px 15px;
+        border: 1px solid var(--tx-border);
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--tx-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .tx-page .tx-button:hover {
+        background: var(--tx-light);
+    }
+
+    .tx-page .tx-button--primary {
+        background: var(--tx-primary);
+        border-color: var(--tx-primary);
+        color: #ffffff;
+    }
+
+    .tx-page .tx-button--primary:hover {
+        background: #04566a;
+        border-color: #04566a;
+    }
+
+    /* ==============================
+       KẾT QUẢ TRA CỨU
+       ============================== */
+
+    .tx-page .tx-totals {
+        margin-bottom: 16px;
+    }
+
+    .tx-page .tx-totals-title {
+        margin: 0 0 10px;
+        font-size: 15px;
+        font-weight: 750;
+        color: var(--tx-dark);
+    }
+
+    .tx-page .tx-totals-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 11px;
+        margin: 0;
+    }
+
+    .tx-page .tx-total-item {
+        min-width: 0;
+        padding: 13px 15px;
+        border: 1px solid var(--tx-border);
+        border-radius: 9px;
+        background: #f7fafb;
+    }
+
+    .tx-page .tx-total-item:first-child {
+        background: #edf7f8;
+        border-color: #c6e0e5;
+    }
+
+    .tx-page .tx-total-item dt {
+        margin: 0 0 7px;
+        color: var(--tx-muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .tx-page .tx-total-item dd {
+        margin: 0;
+        color: var(--tx-dark);
+        font-size: 20px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==============================
+       BẢNG GIAO DỊCH - DASHBOARD STYLE
+       ============================== */
+
+    .tx-page .tx-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        max-height: min(480px, 55vh);
+        overflow: auto;
+        margin: 0;
+        border: 1px solid var(--tx-border);
+        border-radius: 12px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #c6d9df #f5f9fa;
+    }
+
+    .tx-page .tx-table {
+        width: 100%;
+        min-width: 990px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #ffffff;
+        table-layout: fixed;
+    }
+
+    .tx-page .tx-table thead {
+        display: table-header-group;
+    }
+
+    .tx-page .tx-table tbody {
+        display: table-row-group;
+    }
+
+    .tx-page .tx-table tr {
+        display: table-row;
+    }
+
+    .tx-page .tx-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 15px 12px;
+        border-bottom: 1px solid #cddfe3;
+        background: #eaf3f4;
+        color: #224e59;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .65px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .tx-page .tx-table tbody td {
+        display: table-cell;
+        padding: 15px 12px;
+        border-bottom: 1px solid #dce7ea;
+        background: transparent;
+        color: var(--tx-dark);
+        font-size: 14px;
+        line-height: 1.5;
+        vertical-align: middle;
+    }
+
+    .tx-page .tx-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .tx-page .tx-table tbody tr {
+        background: #ffffff;
+        transition: background .15s;
+    }
+
+    .tx-page .tx-table tbody tr[data-ndt-f5-detail-row] {
+        cursor: pointer;
+    }
+
+    .tx-page .tx-table tbody tr:hover,
+    .tx-page .tx-table tbody tr:focus-within {
+        background: #f1f8fa;
+    }
+
+    .tx-page .tx-table td::before {
+        display: none;
+        content: none;
+    }
+
+    .tx-page .tx-col-reference { width: 24%; }
+    .tx-page .tx-col-date      { width: 15%; }
+    .tx-page .tx-col-type      { width: 9%; }
+    .tx-page .tx-col-subject   { width: 12%; }
+    .tx-page .tx-col-amount    { width: 12%; }
+    .tx-page .tx-col-state     { width: 18%; }
+    .tx-page .tx-col-action    { width: 10%; }
+
+    /* ==============================
+       NỘI DUNG TỪNG CỘT
+       ============================== */
+
+    .tx-page .tx-reference {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #103642;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .tx-page .tx-reference:hover {
+        color: var(--tx-primary);
+        text-decoration: underline;
+    }
+
+    .tx-page .tx-date {
+        display: block;
+        color: #526f7c;
+        font-size: 13px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .tx-page .tx-type {
+        color: #284b58;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .tx-page .tx-subject {
+        display: block;
+        color: #526f7c;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .tx-page .tx-amount {
+        color: #103642;
+        font-size: 15px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .tx-page .tx-amount--positive {
+        color: #117b66;
+    }
+
+    .tx-page .tx-amount--negative {
+        color: #b65342;
+    }
+
+    /* ==============================
+       TRẠNG THÁI
+       ============================== */
+
+    .tx-page .tx-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #607986;
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+    }
+
+    .tx-page .tx-status::before {
+        display: block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: currentColor;
+        content: "";
+    }
+
+    .tx-page .tx-status--success {
+        color: #137e6d;
+    }
+
+    .tx-page .tx-status--warning {
+        color: #a86e1c;
+    }
+
+    .tx-page .tx-status--danger {
+        color: #b83d3d;
+    }
+
+    .tx-page .tx-status--refund {
+        color: #326da5;
+    }
+
+    /* ==============================
+       THAO TÁC
+       ============================== */
+
+    .tx-page .tx-action-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #087985;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .tx-page .tx-action-link:hover {
+        text-decoration: underline;
+    }
+
+    .tx-page .tx-action-link .tx-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* ==============================
+       KHÔNG CÓ DỮ LIỆU
+       ============================== */
+
+    .tx-page .tx-empty {
+        padding: 35px 18px !important;
+        text-align: center;
+        color: var(--tx-muted) !important;
+        cursor: default;
+    }
+
+    .tx-page .tx-empty-title {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 15px;
+        font-weight: 750;
+        color: var(--tx-dark);
+    }
+
+    /* ==============================
+       PHÂN TRANG
+       ============================== */
+
+    .tx-page .tx-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 15px;
+    }
+
+    .tx-page .tx-footer-note {
+        color: var(--tx-muted);
+        font-size: 13px;
+    }
+
+    .tx-page .tx-pagination {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0;
+    }
+
+    .tx-page .tx-pagination a,
+    .tx-page .tx-pagination-disabled {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--tx-border);
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--tx-primary);
+        text-decoration: none;
+    }
+
+    .tx-page .tx-pagination a:hover {
+        background: var(--tx-light);
+    }
+
+    .tx-page .tx-pagination-disabled {
+        color: #afc0c7;
+        background: #f6f9fa;
+    }
+
+    .tx-page .tx-page-number {
+        padding: 0 7px;
+        color: var(--tx-muted);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .tx-page a:focus-visible,
+    .tx-page button:focus-visible,
+    .tx-page summary:focus-visible,
+    .tx-page .tx-table-wrap:focus-visible {
+        outline: 2px solid var(--tx-primary);
+        outline-offset: 3px;
+    }
+
+    /* ==============================
+       DRAWER CHI TIẾT GIAO DỊCH
+       ============================== */
+
+    .ndt-f5-window .tx-detail-content {
+        --detail-primary: #066b80;
+        --detail-dark: #103642;
+        --detail-muted: #607986;
+        color: var(--detail-dark);
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ndt-f5-window .tx-detail-hero {
+        padding: 0 0 18px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #dce7ea;
+    }
+
+    .ndt-f5-window .tx-detail-amount-label {
+        margin: 0 0 6px;
+        color: #607986;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .ndt-f5-window .tx-detail-amount {
+        margin: 0 0 12px;
+        color: #103642;
+        font-size: 36px;
+        line-height: 1.2;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    .ndt-f5-window .tx-detail-reference {
+        margin: 0 0 14px;
+        color: #607986;
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .ndt-f5-window .tx-detail-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #edf3f5;
+        color: #526f7c;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .ndt-f5-window .tx-detail-status::before {
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .ndt-f5-window .tx-detail-status--success {
+        background: #e2f4eb;
+        color: #167653;
+    }
+
+    .ndt-f5-window .tx-detail-status--warning {
+        background: #fff3df;
+        color: #a66b17;
+    }
+
+    .ndt-f5-window .tx-detail-status--danger {
+        background: #fcecec;
+        color: #b83d3d;
+    }
+
+    .ndt-f5-window .tx-detail-status--refund {
+        background: #eaf2fa;
+        color: #326da5;
+    }
+
+    .ndt-f5-window .tx-detail-fields {
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+
+    .ndt-f5-window .tx-detail-row {
+        display: grid;
+        grid-template-columns: minmax(100px, .9fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #e0e9ec;
+    }
+
+    .ndt-f5-window .tx-detail-row dt {
+        margin: 0;
+        color: #607986;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .ndt-f5-window .tx-detail-row dd {
+        margin: 0;
+        color: #103642;
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.5;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .ndt-f5-window .tx-detail-row a {
+        color: #066b80;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .ndt-f5-window .tx-detail-row a:hover {
+        text-decoration: underline;
+    }
+
+    .ndt-f5-window .tx-detail-confirmation {
+        display: block;
+        margin-top: 4px;
+        color: #607986;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .ndt-f5-window .tx-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .ndt-f5-window .tx-detail-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 9px 13px;
+        border: 1px solid #cbdde3;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #066b80;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .ndt-f5-window .tx-detail-action:hover {
+        background: #edf5f7;
+    }
+
+    /* Chỉ áp dụng drawer của trang giao dịch */
+
+    body:has(.tx-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #dce7ea;
+        background: #ffffff;
+    }
+
+    body:has(.tx-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__title {
+        color: #103642;
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    body:has(.tx-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__body {
+        padding: 20px;
+        background: #ffffff;
+    }
+
+    body:has(.tx-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__footer {
+        padding: 15px 20px;
+        border-top: 1px solid #dce7ea;
+        background: #ffffff;
+    }
+
+    body:has(.tx-page) .ndt-f5-window--drawer
+    [data-ndt-f5-window-link]:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid #066b80;
+        border-radius: 9px;
+        background: #066b80;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    body:has(.tx-page) .ndt-f5-window--drawer
+    [data-ndt-f5-window-link]:not([hidden]):hover {
+        background: #04566a;
+    }
+
+    /* ==============================
+       RESPONSIVE
+       ============================== */
+
+    @media (max-width: 1250px) {
+        .tx-page .tx-filter-form {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .ndt-f5.tx-page {
+            padding: 14px 12px;
+        }
+
+        .tx-page .tx-card {
+            padding: 15px;
+        }
+
+        .tx-page .tx-filter-form,
+        .tx-page .tx-totals-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .tx-page .tx-table-wrap {
+            max-height: 55vh;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .tx-page .tx-title {
+            font-size: 24px;
+        }
+
+        .tx-page .tx-card-title {
+            font-size: 18px;
+        }
+
+        .tx-page .tx-card {
+            padding: 12px;
+        }
+
+        .tx-page .tx-filter-form {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .tx-page .tx-filter-actions {
+            justify-content: flex-start;
+        }
+
+        .tx-page .tx-nav-link {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        .tx-page .tx-summary-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="ndt-f5 ndt-f5-page tx-page">
+    <div class="tx-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="tx-header">
+            <div>
+                <p class="tx-eyebrow">
+                    {% if request.user.is_staff %}
+                        Tài chính
+                    {% else %}
+                        Thanh toán
+                    {% endif %}
+                </p>
+
+                <h1 class="tx-title">Lịch sử giao dịch</h1>
+
+                <p class="tx-description">
+                    {% if request.user.is_staff %}
+                        Theo dõi giao dịch thanh toán và đối soát.
+                    {% else %}
+                        Theo dõi các khoản thanh toán và hoàn tiền của bạn.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if request.user.is_staff %}
+
+            <nav class="tx-navigation" aria-label="Ngân hàng">
+
+                <a class="tx-nav-link"
+                   href="{% url 'payos_bank_channel' %}">
+
+                    <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m3 9 9-5 9 5M4 10h16M6 10v7M12 10v7M18 10v7M3 20h18M4 17h16"/>
+                    </svg>
+
+                    Liên kết ngân hàng
+                </a>
+
+                <a class="tx-nav-link"
+                   href="{% url 'payos_bank_reconciliation' %}">
+
+                    <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>
+                    </svg>
+
+                    Đối soát payOS
+                </a>
+
+                <a class="tx-nav-link"
+                   href="{% url 'doi_soat_ngoai_le_thanh_toan' %}">
+
+                    <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 10H4V5M4 10a8 8 0 1 1 1 8M12 8v5l3 2"/>
+                    </svg>
+
+                    Ngoại lệ và hoàn tiền
+                </a>
+
+            </nav>
+
+            {% else %}
+
+            <nav class="tx-navigation" aria-label="Thanh toán">
+
+                <a class="tx-nav-link"
+                   href="{% url 'hoa_don_cua_toi' %}">
+
+                    <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="3" width="14" height="18" rx="2"/>
+                        <path d="M9 8h6M9 12h6M9 16h4"/>
+                    </svg>
+
+                    Hóa đơn của tôi
+                </a>
+
+                <a class="tx-nav-link"
+                   href="{% url 'dat_phong_cua_toi' %}">
+
+                    <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/>
+                    </svg>
+
+                    Đặt phòng của tôi
+                </a>
+
+            </nav>
+
+            {% endif %}
+
+        </header>
+
+        <!-- DANH SÁCH GIAO DỊCH -->
+
+        <section class="tx-card" aria-label="Danh sách giao dịch">
+
+            <!-- BỘ LỌC THU GỌN -->
+
+            <details class="tx-filter-details"
+                {% if filters.q or filters.from or filters.to or filters.kind or filters.state or request.GET.lookup %}open{% endif %}>
+
+                <summary>
+
+                    <span class="tx-summary-left">
+                        <span class="tx-card-title">
+                            Danh sách giao dịch
+                        </span>
+
+                        <span class="tx-card-description">
+                            Chọn giao dịch để xem chi tiết.
+                        </span>
+                    </span>
+
+                    <span class="tx-summary-right">
+
+                        <span class="tx-count">
+                            {{ page.paginator.count }} giao dịch
+                        </span>
+
+                        <span class="tx-filter-toggle">
+
+                            <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M4 12h16M4 17h16"/>
+                                <circle cx="8" cy="7" r="2" fill="white"/>
+                                <circle cx="16" cy="12" r="2" fill="white"/>
+                                <circle cx="10" cy="17" r="2" fill="white"/>
+                            </svg>
+
+                            Bộ lọc
+
+                            {% if filters.q or filters.from or filters.to or filters.kind or filters.state %}
+                            <span class="tx-filter-active">
+                                Đang lọc
+                            </span>
+                            {% endif %}
+
+                            <svg class="tx-icon tx-chevron"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+                <div class="tx-filter-box">
+
+                    <form method="get"
+                          class="tx-filter-form"
+                          aria-label="Lọc giao dịch">
+
+                        <label class="tx-field">
+                            Mã hoặc nội dung
+
+                            <input class="ndt-f5-control tx-control"
+                                   type="search"
+                                   name="q"
+                                   maxlength="100"
+                                   value="{{ filters.q }}"
+                                   placeholder="Nhập mã giao dịch...">
+                        </label>
+
+                        <label class="tx-field">
+                            Từ ngày
+
+                            <input class="ndt-f5-control tx-control"
+                                   type="date"
+                                   name="from"
+                                   value="{{ filters.from }}">
+                        </label>
+
+                        <label class="tx-field">
+                            Đến ngày
+
+                            <input class="ndt-f5-control tx-control"
+                                   type="date"
+                                   name="to"
+                                   value="{{ filters.to }}">
+                        </label>
+
+                        <label class="tx-field">
+                            Loại giao dịch
+
+                            <select class="ndt-f5-control tx-control"
+                                    name="kind">
+
+                                <option value="">Tất cả</option>
+
+                                {% for value, label in types.items %}
+                                <option value="{{ value }}"
+                                    {% if value == filters.kind %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+
+                            </select>
+                        </label>
+
+                        <label class="tx-field">
+                            Trạng thái
+
+                            <select class="ndt-f5-control tx-control"
+                                    name="state">
+
+                                <option value="">Tất cả</option>
+
+                                {% for value, label in states.items %}
+                                <option value="{{ value }}"
+                                    {% if value == filters.state %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+
+                            </select>
+                        </label>
+
+                        <div class="tx-filter-actions">
+
+                            <a class="tx-button"
+                               href="{{ request.path }}">
+                                Đặt lại
+                            </a>
+
+                            <button class="tx-button"
+                                    type="submit">
+                                Lọc giao dịch
+                            </button>
+
+                            <button class="tx-button tx-button--primary"
+                                    type="submit"
+                                    name="lookup"
+                                    value="1"
+                                    data-keep-enabled="true">
+
+                                <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="10.5" cy="10.5" r="6.5"/>
+                                    <path d="m16 16 4 4"/>
+                                </svg>
+
+                                Tra cứu
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- KẾT QUẢ TRA CỨU -->
+
+            {% if totals %}
+
+            <section class="tx-totals" aria-labelledby="transaction-totals">
+
+                <h3 class="tx-totals-title" id="transaction-totals">
+                    Kết quả tra cứu
+                </h3>
+
+                <dl class="tx-totals-grid">
+
+                    <div class="tx-total-item">
+                        <dt>Tổng tiền đã thanh toán</dt>
+                        <dd>{{ totals.paid|vnd }} đ</dd>
+                    </div>
+
+                    <div class="tx-total-item">
+                        <dt>Tiền cọc</dt>
+                        <dd>{{ totals.deposit|vnd }} đ</dd>
+                    </div>
+
+                    <div class="tx-total-item">
+                        <dt>Tiền hóa đơn</dt>
+                        <dd>{{ totals.invoice|vnd }} đ</dd>
+                    </div>
+
+                    <div class="tx-total-item">
+                        <dt>Tổng tiền hoàn lại</dt>
+                        <dd>{{ totals.refund|vnd }} đ</dd>
+                    </div>
+
+                </dl>
+
+            </section>
+
+            {% endif %}
+
+            <!-- BẢNG GIAO DỊCH -->
+
+            <div class="ndt-f5-table-wrap tx-table-wrap"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Bảng lịch sử giao dịch">
+
+                <table class="ndt-f5-table tx-table">
+
+                    <colgroup>
+                        <col class="tx-col-reference">
+                        <col class="tx-col-date">
+                        <col class="tx-col-type">
+                        <col class="tx-col-subject">
+                        <col class="tx-col-amount">
+                        <col class="tx-col-state">
+                        <col class="tx-col-action">
+                    </colgroup>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã giao dịch</th>
+                            <th scope="col">Thời gian</th>
+                            <th scope="col">Loại</th>
+                            <th scope="col">Nội dung</th>
+                            <th scope="col">Số tiền</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in page %}
+
+                        <tr class="ndt-f5-transaction-row"
+                            data-ndt-f5-detail-row>
+
+                            <td data-label="Mã giao dịch">
+
+                                <a class="tx-reference"
+                                   title="{{ item.txn_reference|default:item.txn_subject|default:'Giao dịch' }}"
+                                   data-ndt-f5-detail-link
+                                   href="{% url 'giao_dich_detail' item.txn_source item.pk %}">
+
+                                    {{ item.txn_reference|default:item.txn_subject|default:"Giao dịch" }}
+
+                                </a>
+
+                            </td>
+
+                            <td data-label="Thời gian">
+                                <span class="tx-date">
+                                    {{ item.txn_when|date:"d/m/Y · H:i"|default:"—" }}
+                                </span>
+                            </td>
+
+                            <td data-label="Loại">
+                                <span class="tx-type">
+                                    {{ item.type_label }}
+                                </span>
+                            </td>
+
+                            <td data-label="Nội dung">
+                                <span class="tx-subject">
+                                    {{ item.txn_subject|default:"—" }}
+                                </span>
+                            </td>
+
+                            <td data-label="Số tiền">
+
+                                <span class="tx-amount{% if item.txn_amount is not None %}{% if item.txn_state == 'received' %}{% if request.user.is_staff %} tx-amount--positive{% else %} tx-amount--negative{% endif %}{% elif item.txn_state == 'refunded' %}{% if request.user.is_staff %} tx-amount--negative{% else %} tx-amount--positive{% endif %}{% endif %}{% endif %}">
+
+                                    {% if item.txn_amount is not None %}
+                                        {% if item.txn_state == "refunded" %}{% if request.user.is_staff %}−{% else %}+{% endif %}{% elif item.txn_state == "received" %}{% if request.user.is_staff %}+{% else %}−{% endif %}{% endif %}{{ item.txn_amount|vnd }} đ
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Trạng thái">
+
+                                <span class="tx-status{% if item.txn_state == 'pending' %} tx-status--warning{% elif item.txn_state == 'rejected' %} tx-status--danger{% elif item.txn_state == 'received' %} tx-status--success{% elif item.txn_state == 'refunded' %} tx-status--refund{% endif %}">
+
+                                    {{ item.state_label }}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Thao tác">
+
+                                <a class="tx-action-link"
+                                   data-ndt-f5-detail-link
+                                   href="{% url 'giao_dich_detail' item.txn_source item.pk %}"
+                                   aria-label="Xem chi tiết giao dịch {{ item.txn_reference|default:item.pk }}">
+
+                                    Chi tiết
+
+                                    <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="tx-empty"
+                                data-label="Kết quả">
+
+                                <span class="tx-empty-title">
+                                    Chưa có giao dịch phù hợp
+                                </span>
+
+                                Thử thay đổi điều kiện tìm kiếm hoặc bộ lọc.
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PHÂN TRANG -->
+
+            <footer class="tx-footer">
+
+                <span class="tx-footer-note">
+
+                    {% if page.paginator.count %}
+                        Hiển thị {{ page.start_index }}–{{ page.end_index }}
+                        / {{ page.paginator.count }} giao dịch
+                    {% else %}
+                        0 giao dịch
+                    {% endif %}
+
+                </span>
+
+                {% if page.has_other_pages %}
+
+                <nav class="tx-pagination"
+                     aria-label="Phân trang giao dịch">
+
+                    {% if page.has_previous %}
+
+                    <a href="{% querystring page=page.previous_page_number %}"
+                       aria-label="Trang trước"
+                       title="Trang trước">
+
+                        <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m15 6-6 6 6 6"/>
+                        </svg>
+
+                    </a>
+
+                    {% else %}
+
+                    <span class="tx-pagination-disabled" aria-hidden="true">
+
+                        <svg class="tx-icon" viewBox="0 0 24 24">
+                            <path d="m15 6-6 6 6 6"/>
+                        </svg>
+
+                    </span>
+
+                    {% endif %}
+
+                    <span class="tx-page-number" aria-current="page">
+                        Trang {{ page.number }} / {{ page.paginator.num_pages }}
+                    </span>
+
+                    {% if page.has_next %}
+
+                    <a href="{% querystring page=page.next_page_number %}"
+                       aria-label="Trang sau"
+                       title="Trang sau">
+
+                        <svg class="tx-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m9 6 6 6-6 6"/>
+                        </svg>
+
+                    </a>
+
+                    {% else %}
+
+                    <span class="tx-pagination-disabled" aria-hidden="true">
+
+                        <svg class="tx-icon" viewBox="0 0 24 24">
+                            <path d="m9 6 6 6-6 6"/>
+                        </svg>
+
+                    </span>
+
+                    {% endif %}
+
+                </nav>
+
+                {% endif %}
+
+            </footer>
+
+        </section>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block foundation_windows %}
+
+{% if request.user.is_staff %}
+    {% include "core/foundation/p5_dialog_root.html" with window_mode=window_mode window_close_icon=True window_backdrop_close=True only %}
+{% else %}
+    {% include "core/foundation/p5_dialog_root.html" with window_mode=window_mode only %}
+{% endif %}
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}?v=ui01-transaction-drawer-20261128" defer></script>
+
+{% endblock %}

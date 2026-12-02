@@ -1,0 +1,254 @@
+/* Tenant account overview, profile and security only. */
+.ndt-f5.ndt-account-auth.account-p5-suite {
+    --account-teal: #07595c;
+    --account-accent: #087f77;
+    --account-bg: #f0f7f6;
+    --account-line: #d6e5e3;
+    --account-ink: #12353e;
+    --account-muted: #647d82;
+    background: var(--account-bg);
+    color: var(--account-ink);
+    padding-top: 14px;
+}
+
+.account-p5-suite :is(.tenant-account-overview, .tenant-profile-page, .tenant-security-page) {
+    box-sizing: border-box;
+    margin: 0 auto;
+    max-width: 1280px;
+    padding: 0 0 32px;
+    width: 100%;
+}
+
+.account-p5-suite .tenant-profile-page,
+.account-p5-suite .tenant-security-page { max-width: 1120px; }
+.account-p5-suite .ndt-f5-page-header {
+    align-items: end;
+    margin: 0 0 12px;
+    min-height: 0;
+    padding: 0 2px 2px;
+}
+
+.account-p5-suite .ndt-f5-page-header .ndt-f5-eyebrow {
+    color: var(--account-accent);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    margin: 0 0 4px;
+}
+
+.account-p5-suite .ndt-f5-page-header .ndt-f5-page-header__title {
+    color: var(--account-ink);
+    font-size: clamp(1.65rem, 2.2vw, 2rem);
+    line-height: 1.12;
+    margin: 0;
+}
+
+.account-p5-suite .ndt-f5-page-header .ndt-f5-page-header__description {
+    color: var(--account-muted);
+    font-size: .85rem;
+    line-height: 1.5;
+    margin: 4px 0 0;
+    max-width: 48rem;
+}
+
+.ndt-f5.ndt-account-auth.account-p5-suite .account-local-nav {
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--account-line);
+    border-radius: 12px;
+    display: flex;
+    gap: 4px;
+    margin: 0 0 14px;
+    padding: 5px;
+    width: fit-content;
+}
+
+.ndt-f5.ndt-account-auth.account-p5-suite .account-local-nav a {
+    border-radius: 8px;
+    color: var(--account-muted);
+    font-size: .78rem;
+    font-weight: 750;
+    min-width: 92px;
+    padding: 8px 13px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.ndt-f5.ndt-account-auth.account-p5-suite .account-local-nav a:hover { background: #edf6f4; color: var(--account-teal); }
+.ndt-f5.ndt-account-auth.account-p5-suite .account-local-nav a[aria-current="page"] {
+    background: var(--account-teal);
+    color: #fff;
+}
+
+/* Overview */
+.account-p5-overview .account-identity-panel {
+    background: var(--account-teal);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    color: #fff;
+    margin-top: 0;
+    padding: 21px 24px;
+}
+
+.account-p5-overview .account-identity-panel__mark {
+    background: rgb(255 255 255 / 14%);
+    border: 1px solid rgb(255 255 255 / 24%);
+    box-shadow: none;
+    color: #fff;
+}
+
+.account-p5-overview .account-identity-panel :is(.account-identity-panel__eyebrow, .account-identity-panel__username, .account-residency-meta) { color: #c9e5e2; }
+.account-p5-overview .account-identity-panel :is(.account-identity-panel__name, .account-identity-panel__username strong, .account-residency-meta strong) { color: #fff; }
+.account-p5-overview .account-residency-status { background: #d9f2e5; color: #176547; }
+.account-p5-overview .account-dashboard-grid {
+    align-items: stretch;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr);
+    margin-top: 14px;
+}
+
+.account-p5-overview .account-dashboard-card,
+.account-p5-overview .account-security-panel {
+    border-color: var(--account-line);
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.account-p5-overview .account-dashboard-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.account-p5-overview .account-dashboard-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.account-p5-overview .account-card-action { margin-top: auto; }
+
+.account-p5-overview .account-dashboard-card__header { padding: 18px 20px 14px; }
+.account-p5-overview .account-dashboard-card__body { padding: 18px 20px 20px; }
+.account-p5-overview .account-dashboard-card__eyebrow,
+.account-p5-overview .account-security-panel__eyebrow { color: var(--account-accent); font-size: .68rem; }
+.account-p5-overview .account-dashboard-card__title,
+.account-p5-overview .account-security-panel__title { color: var(--account-ink); }
+.account-p5-overview .account-dashboard-card__description,
+.account-p5-overview .account-security-panel__description { color: var(--account-muted); }
+.account-p5-overview .account-residency-summary { gap: 9px; }
+.account-p5-overview .account-residency-summary__item { background: #f5f9f8; border-color: #e0ebe9; padding: 12px 13px; }
+.account-p5-overview .account-residency-summary__label { color: var(--account-muted); font-size: .72rem; }
+.account-p5-overview .account-residency-summary__value { color: var(--account-ink); font-size: .85rem; }
+.account-p5-overview .account-profile-list__row { padding: 10px 0; }
+.account-p5-overview .account-security-panel { margin-top: 14px; padding: 18px 20px; }
+.account-p5-overview .account-action-button--primary,
+.account-p5-overview .account-action-button--secondary { border-color: var(--account-accent); }
+.account-p5-overview .account-action-button--primary { background: var(--account-accent); }
+.account-p5-overview .account-action-button--secondary { color: var(--account-teal); }
+
+/* Profile */
+.account-p5-profile .account-profile-banner {
+    align-items: center;
+    background: var(--account-teal);
+    border-radius: 14px;
+    color: #fff;
+    display: flex;
+    gap: 13px;
+    margin-bottom: 14px;
+    padding: 16px 19px;
+}
+
+.account-p5-profile .account-profile-banner__mark {
+    align-items: center;
+    background: rgb(255 255 255 / 14%);
+    border: 1px solid rgb(255 255 255 / 24%);
+    border-radius: 12px;
+    display: inline-flex;
+    flex: 0 0 48px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    height: 48px;
+    justify-content: center;
+}
+
+.account-p5-profile .account-profile-banner p { color: rgb(255 255 255 / 78%); font-size: .65rem; font-weight: 800; letter-spacing: .09em; margin: 0 0 2px; }
+.account-p5-suite.account-p5-profile .account-profile-banner h2 { color: #FFFFFF; font-size: 1.05rem; font-weight: 700; margin: 0; }
+.account-p5-profile .account-profile-banner span { color: rgb(255 255 255 / 84%); display: block; font-size: .75rem; margin-top: 3px; }
+.account-p5-profile .profile-form-card {
+    border-color: var(--account-line);
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.account-p5-profile .profile-form-card__header { background: #fff; padding: 18px 22px 15px; }
+.account-p5-profile .profile-form-card__body { padding: 20px 22px; }
+.account-p5-profile .profile-form-card__eyebrow { color: var(--account-accent); }
+.account-p5-profile .profile-form-card__title,
+.account-p5-profile .profile-section__title { color: var(--account-ink); }
+.account-p5-profile .profile-form-card__description,
+.account-p5-profile .profile-section__description { color: var(--account-muted); }
+.account-p5-profile .profile-section { padding-bottom: 20px; }
+.account-p5-profile .profile-section + .profile-section { border-top: 1px solid #e4eeec; padding-top: 20px; }
+.account-p5-profile .profile-fields { gap: 15px; }
+.account-p5-profile .profile-control {
+    border-color: var(--account-line);
+    min-height: 44px;
+}
+
+.account-p5-profile .profile-control:focus { border-color: var(--account-accent); box-shadow: 0 0 0 3px rgb(8 127 119 / 12%); }
+.account-p5-profile .profile-identity-note { background: #eef7f5; border-color: #d2e8e4; }
+.account-p5-profile .profile-form-actions { background: #f8fbfa; border-top-color: var(--account-line); }
+.account-p5-profile .profile-action-button--primary { background: var(--account-accent); border-color: var(--account-accent); }
+.account-p5-profile .profile-action-button--secondary { border-color: #b9d2cf; color: var(--account-teal); }
+
+/* Security */
+.account-p5-security .security-card {
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid var(--account-line);
+    border-radius: 14px;
+    box-shadow: none;
+    grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
+    overflow: hidden;
+}
+
+.account-p5-security .security-intro {
+    background: #eaf5f3;
+    border-right: 1px solid var(--account-line);
+    padding: 26px;
+}
+
+.account-p5-security .security-intro__mark { background: var(--account-teal); color: #fff; }
+.account-p5-security .security-intro__eyebrow { color: var(--account-accent); }
+.account-p5-security .security-intro__title,
+.account-p5-security .security-form-panel__title { color: var(--account-ink); }
+.account-p5-security .security-intro__description,
+.account-p5-security .security-form-panel__description,
+.account-p5-security .security-help { color: var(--account-muted); }
+.account-p5-security .security-form-panel { padding: 26px; }
+.account-p5-suite.account-p5-security .security-card { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
+.account-p5-security .security-control { border-color: var(--account-line); min-height: 44px; }
+.account-p5-security .security-control:focus { border-color: var(--account-accent); box-shadow: 0 0 0 3px rgb(8 127 119 / 12%); }
+.account-p5-security .security-password-toggle { color: var(--account-accent); }
+.account-p5-security .security-action-button--primary { background: var(--account-accent); border-color: var(--account-accent); }
+.account-p5-security .security-action-button--secondary { border-color: #b9d2cf; color: var(--account-teal); }
+
+@media (max-width: 900px) {
+    .account-p5-overview .account-dashboard-grid,
+    .account-p5-security .security-card { grid-template-columns: 1fr; }
+    .account-p5-security .security-intro { border-bottom: 1px solid var(--account-line); border-right: 0; }
+}
+
+@media (max-width: 700px) {
+    .ndt-f5.ndt-account-auth.account-p5-suite { padding: 12px; }
+    .account-p5-suite .ndt-f5-page-header { align-items: flex-start; }
+    .ndt-f5.ndt-account-auth.account-p5-suite .account-local-nav { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+    .ndt-f5.ndt-account-auth.account-p5-suite .account-local-nav a { min-width: 0; padding-inline: 7px; }
+    .account-p5-overview .account-identity-panel { align-items: flex-start; gap: 15px; padding: 18px; }
+    .account-p5-profile .account-profile-banner { align-items: flex-start; padding: 15px; }
+    .account-p5-profile .profile-form-card__header,
+    .account-p5-profile .profile-form-card__body,
+    .account-p5-security .security-intro,
+    .account-p5-security .security-form-panel { padding: 18px; }
+}

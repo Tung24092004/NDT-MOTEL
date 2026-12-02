@@ -420,6 +420,27 @@ body.ndt-role-admin .ndt-side-label {
     border-radius: 999px;
 }
 
+/* The account link and logout button occupy the same action tier. */
+.ndt-member-actions :is(.ndt-sidebar-account, .ndt-sidebar-logout) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: inherit;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.ndt-member-actions .ndt-sidebar-logout {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
 .ndt-guest-account-icon,
 .ndt-sidebar-mobile-close {
     display: none;
@@ -814,7 +835,7 @@ body.ndt-sidebar-collapsed .ndt-sidebar-collapse svg {
 
     body.ndt-premium-ui,
     body.ndt-premium-ui.ndt-sidebar-collapsed {
-        padding-left: 0;
+        padding-left: 0 !important;
         padding-top: var(--ndt-topbar);
     }
 
@@ -824,6 +845,9 @@ body.ndt-sidebar-collapsed .ndt-sidebar-collapse svg {
 
     .ndt-sidebar,
     body.ndt-sidebar-collapsed .ndt-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 13020;
         width: var(--ndt-sidebar);
         min-width: var(--ndt-sidebar);
         transform: translateX(-105%);
@@ -981,21 +1005,22 @@ body.ndt-sidebar-collapsed .ndt-sidebar-collapse svg {
     body.ndt-sidebar-collapsed .ndt-flyout,
     body.ndt-role-public .ndt-public-discovery-flyout,
     body.ndt-role-public.ndt-sidebar-collapsed .ndt-public-discovery-flyout {
-        position: static;
-        inset: auto !important;
-        width: calc(100% - 16px);
+        display: none;
+        position: fixed;
+        inset: 8px 8px auto !important;
+        z-index: 13030;
+        width: calc(100vw - 16px);
         max-width: none;
         max-height: 0;
-        margin: 0 8px;
+        margin: 0;
         padding: 0;
         overflow: hidden;
         border-width: 0 !important;
         border-radius: 18px !important;
         box-shadow: none;
         opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-        transform: none;
+        visibility: hidden;
+        pointer-events: none;
         transition: max-height .18s ease, padding .18s ease, margin .18s ease;
     }
 
@@ -1003,11 +1028,14 @@ body.ndt-sidebar-collapsed .ndt-sidebar-collapse svg {
     body.ndt-sidebar-collapsed .ndt-flyout.is-open,
     body.ndt-role-public .ndt-public-discovery-flyout.is-open,
     body.ndt-role-public.ndt-sidebar-collapsed .ndt-public-discovery-flyout.is-open {
+        display: block;
         max-height: none;
-        margin: 6px 8px 10px;
+        margin: 0;
         padding: 10px;
         overflow: visible;
         border-width: 1px !important;
+        visibility: visible;
+        pointer-events: auto;
     }
 
     .ndt-flyout-head {

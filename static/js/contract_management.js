@@ -29,6 +29,18 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[data-cotenant-form-toggle]").forEach(function (toggle) {
+            toggle.addEventListener("click", function () {
+                var form = document.getElementById(toggle.getAttribute("aria-controls"));
+                if (!form) return;
+                var willShow = form.hidden;
+                form.hidden = !willShow;
+                document.querySelectorAll('[data-cotenant-form-toggle][aria-controls="' + form.id + '"]').forEach(function (control) {
+                    control.setAttribute("aria-expanded", willShow ? "true" : "false");
+                });
+                if (willShow) form.querySelector("input, select, textarea").focus();
+            });
+        });
         if (!window.NDTFoundationDialog) return;
         document.querySelectorAll("[data-contract-confirm]").forEach(attachConfirmation);
     });

@@ -1,5 +1,8 @@
 """Nghiep vu thanh toan."""
 import uuid
+from decimal import Decimal, InvalidOperation
+from core.views_payos import render_checkout
+from django.http import Http404
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.db import transaction
@@ -7,6 +10,7 @@ from django.utils import timezone
 from django.core.exceptions import ValidationError
 from core.tien_ich import ghi_nhat_ky
 from core.dich_vu.thong_bao_quan_tri import notify_admin_event
+from core.dich_vu.thong_bao import create_notification
 from core.models import (
     CoSo,
     Phong,
@@ -23,6 +27,7 @@ from core.models import (
     YeuCauGhepNguoi,
     LichSuThanhToan,
     ChungTuThanhToan,
+    DuThuaThanhToanHoaDon,
 
     # Smart Room — Phase 1
     NguoiOCungPhong,
@@ -35,6 +40,18 @@ from core.models import (
 )
 from core.dich_vu.phan_quyen import la_admin
 from core.dich_vu import chung_tu_thanh_toan
+from core.dich_vu.thanh_toan_hoa_don import settle_verified_invoice_payment
+from core.dich_vu.toan_ven_tai_chinh_hoa_don import (
+    record_invoice_excess_refund,
+    void_latest_invoice_receipt,
+)
+from core.dich_vu.xac_minh_chung_tu_ocr import (
+    FAILURE_MESSAGES, REASSESSABLE_INVOICE_OCR_FAILURES,
+    assess_and_settle, payment_reference,
+    reassess_rejected_invoice_evidence, thousand_mode_enabled,
+)
+
+
 
 
 def thanh_toan_hoa_don_cua_toi(request, id):
@@ -71,8 +88,11 @@ def thanh_toan_hoa_don_cua_toi(request, id):
             "hop_dong__dat_phong__phong__co_so",
         ),
         id=id,
-        hop_dong__dat_phong__nguoi_thue=nguoi_thue,
+        nguoi_chiu_trach_nhiem=nguoi_thue,
     )
+
+    if request.method == "GET" and hoa_don.trang_thai in ("cho_xac_nhan", "huy"):
+        return render_checkout(request, invoice=hoa_don)
 
     if hoa_don.trang_thai == "da_thanh_toan":
         messages.info(
@@ -118,81 +138,88 @@ def thanh_toan_hoa_don_cua_toi(request, id):
             id=hoa_don.id
         )
 
-    hop_dong = hoa_don.hop_dong
-    phong = hop_dong.dat_phong.phong
+    if hoa_don.con_no <= 0:
+        messages.info(
+            request,
+            "Hóa đơn không còn số dư phải trả. Không cần thanh toán thêm."
+        )
+        return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don.id)
 
-    tong_tien = hoa_don.tong_tien
-
-    tong_tien_hien_thi = (
-        f"{tong_tien:,.0f}".replace(",", ".")
+    # Legacy OCR test mode must leave the actual VND balance unchanged.
+    che_do_nghin = thousand_mode_enabled()
+    if che_do_nghin and ChungTuThanhToan.objects.filter(
+        hoa_don=hoa_don, trang_thai="da_chap_nhan", nguon_chap_nhan="ocr_thousand_test",
+    ).exists():
+        messages.info(request, "Hóa đơn này đã hoàn tất kiểm thử OCR theo đơn vị nghìn; số dư VNĐ không thay đổi.")
+        return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don.id)
+    context_chung = {}
+    reassessable_evidence = (
+        ChungTuThanhToan.objects.filter(
+            hoa_don=hoa_don,
+            nguoi_tai_len=request.user,
+            trang_thai="tu_choi",
+            ly_do_ocr__in=REASSESSABLE_INVOICE_OCR_FAILURES,
+        )
+        .order_by("-so_lan", "-pk")
+        .first()
     )
-
-    # =====================================================
-    # THÔNG TIN VIETQR
-    # =====================================================
-
-    ngan_hang = "Techcombank"
-    ma_ngan_hang = "TCB"
-    so_tai_khoan = "19075135295011"
-    chu_tai_khoan = "NGHIEM DINH TUNG"
-
-    noi_dung_chuyen_khoan = (
-        f"NDTMOTEL HD{hoa_don.id}"
-    )
-
-    from urllib.parse import urlencode
-
-    tham_so_qr = urlencode(
-        {
-            "amount": int(tong_tien),
-            "addInfo": noi_dung_chuyen_khoan,
-            "accountName": chu_tai_khoan,
-        }
-    )
-
-    qr_url = (
-        f"https://img.vietqr.io/image/"
-        f"{ma_ngan_hang}-"
-        f"{so_tai_khoan}-compact2.png?"
-        f"{tham_so_qr}"
-    )
-
-    context_chung = {
-        "hoa_don": hoa_don,
-        "nguoi_thue": nguoi_thue,
-        "hop_dong": hop_dong,
-        "phong": phong,
-
-        "tong_tien": tong_tien_hien_thi,
-        "tong_tien_goc": tong_tien,
-
-        "ngan_hang": ngan_hang,
-        "so_tai_khoan": so_tai_khoan,
-        "chu_tai_khoan": chu_tai_khoan,
-        "noi_dung_chuyen_khoan":
-            noi_dung_chuyen_khoan,
-        "qr_url": qr_url,
-    }
+    if ChungTuThanhToan.objects.filter(
+        hoa_don=hoa_don, trang_thai="cho_doi_soat",
+    ).exists():
+        reassessable_evidence = None
+    context_chung["reassessable_evidence"] = reassessable_evidence
 
     # =====================================================
     # GET — CHỌN PHƯƠNG THỨC
     # =====================================================
 
     if request.method == "GET":
-
-        context_chung["buoc_thanh_toan"] = "chon"
-
-        return render(
-            request,
-            "core/thanh_toan_hoa_don_cua_toi.html",
-            context_chung
-        )
+        return render_checkout(request, invoice=hoa_don, support=context_chung)
 
     if request.method != "POST":
         return redirect(
             "thanh_toan_hoa_don_cua_toi",
             id=hoa_don.id
         )
+
+    if request.POST.get("action") == "reassess_ocr":
+        if not reassessable_evidence:
+            messages.error(
+                request,
+                "Chứng từ này không đủ điều kiện kiểm tra lại.",
+            )
+            return redirect("thanh_toan_hoa_don_cua_toi", id=hoa_don.id)
+        try:
+            result = reassess_rejected_invoice_evidence(
+                actor=request.user,
+                invoice_id=hoa_don.id,
+                evidence_id=reassessable_evidence.id,
+                thousand_mode=che_do_nghin,
+            )
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("thanh_toan_hoa_don_cua_toi", id=hoa_don.id)
+        if isinstance(result, str):
+            if result == "reference_review_pending":
+                messages.info(request, "Chứng từ đã chuyển sang chờ đối soát thực nhận. Không chuyển khoản lại.")
+                return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don.id)
+            if result == "thousand_test_complete":
+                messages.success(
+                    request,
+                    "Đã hoàn tất kiểm thử OCR theo đơn vị nghìn.",
+                )
+            else:
+                messages.error(
+                    request,
+                    "Xác minh chứng từ thất bại: "
+                    + FAILURE_MESSAGES[result],
+                )
+            return redirect("thanh_toan_hoa_don_cua_toi", id=hoa_don.id)
+        messages.success(
+            request,
+            "Chứng từ đã được kiểm tra lại và đang chờ đối soát tiền thực nhận.",
+        )
+        return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don.id)
 
     buoc = request.POST.get(
         "buoc",
@@ -230,11 +257,7 @@ def thanh_toan_hoa_don_cua_toi(request, id):
             }
         )
 
-        return render(
-            request,
-            "core/thanh_toan_hoa_don_cua_toi.html",
-            context_chung
-        )
+        return render_checkout(request, invoice=hoa_don, support=context_chung)
 
     # =====================================================
     # BƯỚC 2 → GỬI YÊU CẦU ADMIN
@@ -268,11 +291,7 @@ def thanh_toan_hoa_don_cua_toi(request, id):
             }
         )
 
-        return render(
-            request,
-            "core/thanh_toan_hoa_don_cua_toi.html",
-            context_chung
-        )
+        return render_checkout(request, invoice=hoa_don, support=context_chung)
 
     # =====================================================
     # LOCK HÓA ĐƠN — CHỐNG GỬI TRÙNG
@@ -291,7 +310,7 @@ def thanh_toan_hoa_don_cua_toi(request, id):
                 "hop_dong__dat_phong__phong",
             ),
             id=id,
-            hop_dong__dat_phong__nguoi_thue=nguoi_thue,
+            nguoi_chiu_trach_nhiem=nguoi_thue,
         )
 
         if hoa_don_khoa.trang_thai == "cho_xac_nhan":
@@ -338,22 +357,48 @@ def thanh_toan_hoa_don_cua_toi(request, id):
                 id=hoa_don_khoa.id
             )
 
+        if hoa_don_khoa.con_no <= 0:
+            messages.info(
+                request,
+                "Hóa đơn không còn số dư phải trả. Không tạo yêu cầu thanh toán."
+            )
+            return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don_khoa.id)
+
         trang_thai_cu = hoa_don_khoa.trang_thai
         phuong_thuc_cu = hoa_don_khoa.phuong_thuc
 
         if phuong_thuc == "chuyen_khoan":
             try:
+                if che_do_nghin and ChungTuThanhToan.objects.filter(
+                    hoa_don=hoa_don_khoa, trang_thai="da_chap_nhan", nguon_chap_nhan="ocr_thousand_test",
+                ).exists():
+                    messages.info(request, "Hóa đơn này đã hoàn tất kiểm thử OCR theo đơn vị nghìn; số dư VNĐ không thay đổi.")
+                    return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don_khoa.id)
                 evidence = chung_tu_thanh_toan.create_for_invoice(
                     actor=request.user,
                     invoice=hoa_don_khoa,
                     uploaded=request.FILES.get("anh_chung_tu"),
+                    payment_reference=payment_reference(hoa_don_khoa, thousand_mode=che_do_nghin),
                 )
                 if evidence._created_payment_attempt:
                     created_attempts.append(evidence)
+                result = assess_and_settle(
+                    invoice=hoa_don_khoa,
+                    evidence=evidence,
+                    uploaded=request.FILES.get("anh_chung_tu"), thousand_mode=che_do_nghin,
+                )
+                if result == "reference_review_pending":
+                    messages.info(request, "Chứng từ đã chuyển sang chờ đối soát thực nhận. Không chuyển khoản lại.")
+                    return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don_khoa.id)
+                if result == "thousand_test_complete":
+                    messages.success(request, "Đã hoàn tất kiểm thử OCR theo đơn vị nghìn. Hóa đơn và sổ thu không thay đổi.")
+                    return redirect("chi_tiet_hoa_don_cua_toi", id=hoa_don_khoa.id)
+                messages.error(request, "Xác minh chứng từ thất bại: " + FAILURE_MESSAGES[result])
+                return redirect("thanh_toan_hoa_don_cua_toi", id=hoa_don_khoa.id)
             except ValidationError as exc:
                 messages.error(request, " ".join(exc.messages))
                 context_chung.update({"phuong_thuc": phuong_thuc, "buoc_thanh_toan": "xac_thuc"})
-                return render(request, "core/thanh_toan_hoa_don_cua_toi.html", context_chung)
+                return render_checkout(request, invoice=hoa_don, support=context_chung)
 
         # QUAN TRỌNG:
         # Khách chỉ gửi yêu cầu.
@@ -379,11 +424,11 @@ def thanh_toan_hoa_don_cua_toi(request, id):
             ]
         )
 
-        thong_bao_moi = ThongBao.objects.create(
-            nguoi_thue=nguoi_thue,
-            ma_tham_chieu=f"INVOICE:{hoa_don_khoa.pk}:PAYMENT_REPORTED:USER",
-            tieu_de="Đã gửi yêu cầu xác nhận thanh toán",
-            noi_dung=(
+        thong_bao_moi, _ = create_notification(
+            recipient=hoa_don_khoa.nguoi_chiu_trach_nhiem,
+            reference=f"INVOICE:{hoa_don_khoa.pk}:PAYMENT_REPORTED:USER",
+            title="Đã gửi yêu cầu xác nhận thanh toán",
+            text=(
                 f"Yêu cầu xác nhận thanh toán hóa đơn "
                 f"{hoa_don_khoa.thang}/{hoa_don_khoa.nam} "
                 f"phòng {hoa_don_khoa.hop_dong.dat_phong.phong.so_phong} "
@@ -392,9 +437,9 @@ def thanh_toan_hoa_don_cua_toi(request, id):
                 f"Quản trị viên sẽ kiểm tra trước khi "
                 f"ghi nhận hóa đơn đã thanh toán."
             ),
-            loai="thanh_toan",
-            muc_do="binh_thuong",
-            url_lien_ket=f"/hoa-don-cua-toi/{hoa_don_khoa.pk}/",
+            notice_type="thanh_toan",
+            priority="binh_thuong",
+            url=f"/hoa-don-cua-toi/{hoa_don_khoa.pk}/",
         )
 
         notify_admin_event(
@@ -506,6 +551,28 @@ def xu_ly_hoa_don(request, id):
             id=id
         )
 
+    if hanh_dong == "xac_nhan_thanh_toan":
+        try:
+            if request.POST.get("ocr_review_token"):
+                from core.dich_vu.doi_soat_hoa_don_ocr import confirm_review
+                settlement = confirm_review(invoice_id=id, actor=request.user,
+                    token=request.POST["ocr_review_token"])
+            else:
+                settlement = settle_verified_invoice_payment(
+                    invoice_id=id,
+                    amount=request.POST.get("so_tien_thuc_nhan", "").replace(".", "").replace(",", "").strip(),
+                    transaction_reference=request.POST.get("ma_giao_dich_thuc_nhan", ""),
+                    actor=request.user,
+                    expected_attempt_id=request.POST.get("attempt_id", "").strip(),
+                )
+        except HoaDon.DoesNotExist:
+            raise Http404
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("chi_tiet_hoa_don", id=id)
+        messages.success(request, "Đã xác nhận thanh toán hóa đơn thành công.")
+        return redirect("chi_tiet_hoa_don", id=settlement.invoice.pk)
+
     # =====================================================
     # TRANSACTION
     # =====================================================
@@ -581,10 +648,10 @@ def xu_ly_hoa_don(request, id):
             # PHƯƠNG THỨC THANH TOÁN
             # ---------------------------------------------
 
-            phuong_thuc = request.POST.get(
-                "phuong_thuc",
-                hoa_don.phuong_thuc or ""
-            ).strip()
+            # The method is the tenant's submitted payment method.  Admin
+            # confirmation records receipt facts and must not rewrite it from
+            # a client-editable POST field.
+            phuong_thuc = hoa_don.phuong_thuc
 
             if phuong_thuc not in [
                 "tien_mat",
@@ -623,34 +690,47 @@ def xu_ly_hoa_don(request, id):
             # TỰ SINH MÃ GIAO DỊCH
             # ---------------------------------------------
 
-            ma_giao_dich = (
-                "TT-"
-                + timezone.localdate().strftime(
-                    "%Y%m%d"
+            try:
+                so_tien_thuc_nhan = Decimal(
+                    request.POST.get("so_tien_thuc_nhan", "").replace(".", "").replace(",", "").strip()
                 )
-                + "-"
-                + uuid.uuid4().hex[:8].upper()
+            except (InvalidOperation, AttributeError):
+                messages.error(request, "Số tiền thực nhận không hợp lệ.")
+                return redirect("chi_tiet_hoa_don", id=hoa_don.id)
+            if so_tien_thuc_nhan <= 0:
+                messages.error(request, "Số tiền thực nhận phải lớn hơn 0.")
+                return redirect("chi_tiet_hoa_don", id=hoa_don.id)
+            ma_giao_dich = request.POST.get("ma_giao_dich_thuc_nhan", "").strip()
+            if phuong_thuc == "chuyen_khoan" and not ma_giao_dich:
+                messages.error(request, "Cần mã giao dịch/ngân hàng thực nhận cho chuyển khoản.")
+                return redirect("chi_tiet_hoa_don", id=hoa_don.id)
+            thoi_diem_thuc_nhan = timezone.now()
+            con_no_truoc = hoa_don.con_no
+            lich_su = LichSuThanhToan.objects.create(
+                hoa_don=hoa_don, so_tien=so_tien_thuc_nhan,
+                phuong_thuc=phuong_thuc, ma_giao_dich=ma_giao_dich,
+                noi_dung=f"Admin xác nhận thực nhận hóa đơn {hoa_don.thang}/{hoa_don.nam}.",
+                nguoi_thuc_hien=request.user, chung_tu=evidence,
+                thoi_diem_thuc_nhan=thoi_diem_thuc_nhan,
             )
+            if so_tien_thuc_nhan > con_no_truoc:
+                DuThuaThanhToanHoaDon.objects.create(
+                    lich_su_thanh_toan=lich_su,
+                    so_tien=so_tien_thuc_nhan - con_no_truoc,
+                )
+            da_tat_toan = hoa_don.con_no == 0
 
             # ---------------------------------------------
             # CẬP NHẬT HÓA ĐƠN
             # ---------------------------------------------
 
-            hoa_don.trang_thai = (
-                "da_thanh_toan"
+            hoa_don.trang_thai = "da_thanh_toan" if da_tat_toan else (
+                "qua_han" if hoa_don.han_thanh_toan < timezone.localdate() else "chua_thanh_toan"
             )
-            hoa_don.ngay_thanh_toan = (
-                timezone.now()
-            )
-            hoa_don.phuong_thuc = (
-                phuong_thuc
-            )
-            hoa_don.ma_giao_dich = (
-                ma_giao_dich
-            )
-            hoa_don.nguoi_xac_nhan = (
-                request.user
-            )
+            hoa_don.ngay_thanh_toan = thoi_diem_thuc_nhan if da_tat_toan else None
+            hoa_don.phuong_thuc = phuong_thuc
+            hoa_don.ma_giao_dich = ma_giao_dich if da_tat_toan else ""
+            hoa_don.nguoi_xac_nhan = request.user
 
             hoa_don.save(
                 update_fields=[
@@ -666,10 +746,26 @@ def xu_ly_hoa_don(request, id):
             if evidence:
                 chung_tu_thanh_toan.mark_reviewed(evidence, accepted=True, reviewer=request.user)
 
+            create_notification(
+                recipient=hoa_don.nguoi_chiu_trach_nhiem,
+                reference=f"INVOICE:{hoa_don.pk}:PAYMENT_CONFIRMED:{lich_su.pk}",
+                notice_type="thanh_toan",
+                title=("Thanh toán hóa đơn đã được xác nhận" if da_tat_toan
+                       else "Đã ghi nhận một phần thanh toán hóa đơn"),
+                text=(f"Đã ghi nhận {so_tien_thuc_nhan:,} đồng cho hóa đơn "
+                      f"{hoa_don.thang}/{hoa_don.nam}."
+                      if da_tat_toan else
+                      f"Đã ghi nhận {so_tien_thuc_nhan:,} đồng cho hóa đơn "
+                      f"{hoa_don.thang}/{hoa_don.nam}; còn nợ {hoa_don.con_no:,} đồng."),
+                url=f"/hoa-don-cua-toi/{hoa_don.pk}/",
+            )
+
             # ---------------------------------------------
             # LỊCH SỬ THANH TOÁN
             # ---------------------------------------------
 
+            """Legacy full-total writer disabled; authoritative receipt is created above."""
+            """
             lich_su = (
                 LichSuThanhToan.objects.create(
                     hoa_don=hoa_don,
@@ -700,6 +796,7 @@ def xu_ly_hoa_don(request, id):
             # THÔNG BÁO USER
             # ---------------------------------------------
 
+            """
             thong_bao_moi = (
                 ThongBao.objects.create(
                     nguoi_thue=nguoi_thue,
@@ -717,8 +814,17 @@ def xu_ly_hoa_don(request, id):
                     ),
                     loai="thanh_toan",
                     muc_do="binh_thuong",
+                    url_lien_ket=f"/hoa-don-cua-toi/{hoa_don.pk}/",
                 )
             )
+
+            if not da_tat_toan:
+                thong_bao_moi.tieu_de = "Đã ghi nhận một phần thanh toán"
+                thong_bao_moi.noi_dung = (
+                    f"Admin đã xác nhận nhận {so_tien_thuc_nhan:,.0f} đồng cho hóa đơn "
+                    f"{hoa_don.thang}/{hoa_don.nam}. Còn phải thanh toán: {hoa_don.con_no:,.0f} đồng."
+                )
+                thong_bao_moi.save(update_fields=["tieu_de", "noi_dung", "ngay_cap_nhat"])
 
             # ---------------------------------------------
             # AUDIT HÓA ĐƠN
@@ -838,20 +944,18 @@ def xu_ly_hoa_don(request, id):
                 f"INVOICE:{hoa_don.pk}:PAYMENT_REJECTED:"
                 f"{submission_revision.strftime('%Y%m%d%H%M%S%f')}"
             )
-            tenant_notice, _created = ThongBao.objects.get_or_create(
-                nguoi_thue=nguoi_thue,
-                ma_tham_chieu=rejection_marker,
-                defaults={
-                    "tieu_de": "Chứng từ thanh toán hóa đơn cần gửi lại",
-                    "noi_dung": (
+            tenant_notice, _created = create_notification(
+                recipient=hoa_don.nguoi_chiu_trach_nhiem,
+                reference=rejection_marker,
+                title="Chứng từ thanh toán hóa đơn cần gửi lại",
+                text=(
                         f"Chứng từ thanh toán hóa đơn {hoa_don.thang}/{hoa_don.nam} "
                         f"phòng {phong.so_phong} chưa được chấp nhận. Lý do: {reason}. "
                         "Vui lòng kiểm tra và gửi lại chứng từ hợp lệ."
-                    ),
-                    "loai": "thanh_toan",
-                    "muc_do": "quan_trong",
-                    "url_lien_ket": f"/hoa-don-cua-toi/{hoa_don.pk}/",
-                },
+                ),
+                notice_type="thanh_toan",
+                priority="quan_trong",
+                url=f"/hoa-don-cua-toi/{hoa_don.pk}/",
             )
             ghi_nhat_ky(
                 request=request,
@@ -911,52 +1015,26 @@ def xu_ly_hoa_don(request, id):
                 hoa_don.ma_giao_dich
             )
 
-            # ---------------------------------------------
-            # TÍNH LẠI TRẠNG THÁI ĐÚNG THEO HẠN
-            # ---------------------------------------------
-
-            if (
-                hoa_don.han_thanh_toan
-                and
-                hoa_don.han_thanh_toan
-                < timezone.localdate()
-            ):
-                trang_thai_moi = "qua_han"
-            else:
-                trang_thai_moi = (
-                    "chua_thanh_toan"
+            try:
+                void_result = void_latest_invoice_receipt(
+                    invoice_id=hoa_don.pk,
+                    actor=request.user,
                 )
-
-            hoa_don.trang_thai = (
-                trang_thai_moi
-            )
-            hoa_don.ngay_thanh_toan = None
-            hoa_don.phuong_thuc = ""
-            hoa_don.ma_giao_dich = ""
-            hoa_don.nguoi_xac_nhan = None
-
-            hoa_don.save(
-                update_fields=[
-                    "trang_thai",
-                    "ngay_thanh_toan",
-                    "phuong_thuc",
-                    "ma_giao_dich",
-                    "nguoi_xac_nhan",
-                    "ngay_cap_nhat",
-                ]
-            )
+            except ValidationError as exc:
+                messages.error(request, " ".join(exc.messages))
+                return redirect("chi_tiet_hoa_don", id=hoa_don.pk)
+            hoa_don = void_result.invoice
 
             # ---------------------------------------------
             # THÔNG BÁO USER
             # ---------------------------------------------
 
-            thong_bao_moi = (
-                ThongBao.objects.create(
-                    nguoi_thue=nguoi_thue,
-                    tieu_de=(
+            thong_bao_moi, _ = create_notification(
+                    recipient=hoa_don.nguoi_chiu_trach_nhiem,
+                    title=(
                         "Điều chỉnh trạng thái thanh toán"
                     ),
-                    noi_dung=(
+                    text=(
                         f"Xác nhận thanh toán hóa đơn "
                         f"{hoa_don.thang}/{hoa_don.nam} "
                         f"của phòng {phong.so_phong} "
@@ -964,9 +1042,9 @@ def xu_ly_hoa_don(request, id):
                         f"Hóa đơn hiện ở trạng thái "
                         f"{hoa_don.get_trang_thai_display()}."
                     ),
-                    loai="thanh_toan",
-                    muc_do="canh_bao",
-                )
+                    notice_type="thanh_toan",
+                    priority="quan_trong",
+                    url=f"/hoa-don-cua-toi/{hoa_don.pk}/",
             )
 
             # ---------------------------------------------
@@ -1012,6 +1090,8 @@ def xu_ly_hoa_don(request, id):
                         "",
                     "ma_giao_dich":
                         "",
+                    "du_thua_vo_hieu_id":
+                        void_result.invalidated_excess_id,
                     "thong_bao_id":
                         thong_bao_moi.id,
                 },
@@ -1057,3 +1137,90 @@ def xu_ly_hoa_don(request, id):
         "chi_tiet_hoa_don",
         id=id
     )
+
+
+def xu_ly_du_thua_thanh_toan(request, id):
+    """Resolve a confirmed excess explicitly; never silently net invoices."""
+    if not request.user.is_authenticated or not la_admin(request):
+        return redirect("tai_khoan")
+    if request.method != "POST":
+        return redirect("chi_tiet_hoa_don", id=id)
+    action = request.POST.get("hanh_dong", "").strip()
+    if action == "hoan_tien_du":
+        source_invoice_id = DuThuaThanhToanHoaDon.objects.filter(pk=id).values_list(
+            "lich_su_thanh_toan__hoa_don_id", flat=True,
+        ).first()
+        if source_invoice_id is None:
+            raise Http404
+        try:
+            excess, _ = record_invoice_excess_refund(
+                excess_id=id,
+                actor=request.user,
+                refund_reference=request.POST.get("ma_giao_dich_hoan", ""),
+                uploaded_evidence=request.FILES.get("chung_tu_hoan_tien"),
+            )
+        except DuThuaThanhToanHoaDon.DoesNotExist:
+            raise Http404
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("chi_tiet_hoa_don", id=source_invoice_id)
+        source_invoice = excess.lich_su_thanh_toan.hoa_don
+        create_notification(
+            recipient=source_invoice.nguoi_chiu_trach_nhiem,
+            reference=f"INVOICE_EXCESS:{excess.pk}:da_hoan_tien",
+            title="Khoản thanh toán dư đã được hoàn",
+            text=f"Khoản dư {excess.so_tien:,.0f} đồng của hóa đơn {source_invoice.thang}/{source_invoice.nam} đã được hoàn và đối soát chứng từ.",
+            notice_type="thanh_toan",
+            priority="binh_thuong",
+            url=f"/hoa-don-cua-toi/{source_invoice.pk}/",
+        )
+        messages.success(request, "Đã ghi nhận hoàn khoản thanh toán dư kèm chứng từ.")
+        return redirect("chi_tiet_hoa_don", id=source_invoice.pk)
+    with transaction.atomic():
+        excess = get_object_or_404(
+            DuThuaThanhToanHoaDon.objects.select_for_update().select_related(
+                "lich_su_thanh_toan__hoa_don__hop_dong__dat_phong__nguoi_thue"
+            ), id=id,
+        )
+        source_invoice = excess.lich_su_thanh_toan.hoa_don
+        if excess.trang_thai != "cho_xu_ly":
+            messages.info(request, "Khoản dư này đã được xử lý trước đó.")
+            return redirect("chi_tiet_hoa_don", id=source_invoice.pk)
+        if action == "chuyen_du_sang_hoa_don":
+            try:
+                target_id = int(request.POST.get("hoa_don_nhan_id", ""))
+            except (TypeError, ValueError):
+                messages.error(request, "Cần chọn mã hóa đơn nhận khoản dư.")
+                return redirect("chi_tiet_hoa_don", id=source_invoice.pk)
+            target = get_object_or_404(HoaDon.objects.select_for_update().select_related(
+                "hop_dong__dat_phong__nguoi_thue"
+            ), pk=target_id)
+            if (target.pk == source_invoice.pk
+                    or target.nguoi_chiu_trach_nhiem_id != source_invoice.nguoi_chiu_trach_nhiem_id
+                    or target.trang_thai not in ("chua_thanh_toan", "qua_han")
+                    or target.con_no < excess.so_tien):
+                messages.error(request, "Hóa đơn nhận phải cùng người thuê, còn nợ và đủ lớn cho toàn bộ khoản dư.")
+                return redirect("chi_tiet_hoa_don", id=source_invoice.pk)
+            excess.trang_thai = "da_chuyen_ky_sau"
+            excess.hoa_don_nhan = target
+            if target.con_no == excess.so_tien:
+                target.trang_thai = "da_thanh_toan"
+                target.ngay_thanh_toan = timezone.now()
+                target.nguoi_xac_nhan = request.user
+                target.save(update_fields=["trang_thai", "ngay_thanh_toan", "nguoi_xac_nhan", "ngay_cap_nhat"])
+        else:
+            messages.error(request, "Cách xử lý khoản dư không hợp lệ.")
+            return redirect("chi_tiet_hoa_don", id=source_invoice.pk)
+        excess.nguoi_xu_ly = request.user
+        excess.thoi_diem_xu_ly = timezone.now()
+        excess.save(update_fields=["trang_thai", "hoa_don_nhan", "ma_giao_dich_hoan", "nguoi_xu_ly", "thoi_diem_xu_ly"])
+        create_notification(
+            recipient=source_invoice.nguoi_chiu_trach_nhiem,
+            reference=f"INVOICE_EXCESS:{excess.pk}:{excess.trang_thai}",
+            title="Khoản thanh toán dư đã được xử lý",
+            text=f"Khoản dư {excess.so_tien:,.0f} đồng của hóa đơn {source_invoice.thang}/{source_invoice.nam} đã được xử lý.",
+            notice_type="thanh_toan", priority="binh_thuong",
+            url=f"/hoa-don-cua-toi/{source_invoice.pk}/",
+        )
+    messages.success(request, "Đã ghi nhận cách xử lý khoản thanh toán dư.")
+    return redirect("chi_tiet_hoa_don", id=source_invoice.pk)

@@ -65,13 +65,25 @@
         return false;
     }
 
+    function notificationUrl(value) {
+        if (typeof value !== "string" || !value) return "";
+        try {
+            const url = new URL(value, window.location.origin);
+            return url.origin === window.location.origin ? url.href : "";
+        } catch (_) {
+            return "";
+        }
+    }
+
     function updateBadge(count) {
         document.querySelectorAll("[data-notification-badge]").forEach(function (badge) {
             if (count > 0) {
                 badge.textContent = count > 99 ? "99+" : String(count);
                 badge.hidden = false;
+                badge.setAttribute("aria-label", count + " thong bao chua doc");
             } else {
                 badge.hidden = true;
+                badge.removeAttribute("aria-label");
             }
         });
     }
@@ -89,8 +101,14 @@
                 updateStatus("", false);
                 updateBadge(data.so_chua_doc || 0);
                 (data.items || []).forEach(function (item) {
+                    if (item.da_doc) return;
                     if (alreadyShown(item.id)) return;
-                    showToast({ kind: item.muc_do === "quan_trong" ? "warning" : "info", title: item.tieu_de, body: item.noi_dung, url: item.detail_url });
+                    showToast({
+                        kind: item.muc_do === "khancap" ? "error" : (item.muc_do === "quan_trong" ? "warning" : "info"),
+                        title: item.tieu_de,
+                        body: item.noi_dung,
+                        url: notificationUrl(item.detail_url),
+                    });
                 });
             })
             .catch(function () { updateStatus("Không thể cập nhật thông báo. Hệ thống sẽ thử lại; bạn có thể tải lại trang.", true); });

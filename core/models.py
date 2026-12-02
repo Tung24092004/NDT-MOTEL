@@ -3,20 +3,38 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
 from django.utils import timezone
+from .payos_models import PayOSBankEvent, PayOSPaymentRequest
 from .booking_identifiers import (
     booking_reference,
+    booking_business_reference,
     deposit_reference,
     normalize_cccd,
     normalize_companion_cccd,
 )
+
 from .private_storage import (
-    private_cotenant_identity_evidence_storage, private_payment_evidence_storage,
+    private_booking_discount_evidence_storage,
+    private_cccd_storage,
+    private_cotenant_identity_evidence_storage,
+    private_payment_evidence_storage,
+    private_payment_demo_evidence_storage,
 )
+
 import uuid
 from pathlib import Path
+from datetime import date
 
 
 def payment_evidence_upload_to(instance, filename):
+    suffix = Path(filename).suffix.lower()
+    if suffix == ".jpeg":
+        suffix = ".jpg"
+    if suffix not in (".jpg", ".png", ".webp"):
+        suffix = ".bin"
+    return f"{timezone.localdate():%Y/%m}/{uuid.uuid4().hex}{suffix}"
+
+
+def payment_demo_evidence_upload_to(instance, filename):
     suffix = Path(filename).suffix.lower()
     if suffix == ".jpeg":
         suffix = ".jpg"
@@ -33,6 +51,24 @@ def cotenant_identity_evidence_upload_to(instance, filename):
     if suffix not in (".jpg", ".png", ".webp"):
         suffix = ".bin"
     return f"{timezone.localdate():%Y/%m}/{uuid.uuid4().hex}{suffix}"
+
+
+def booking_discount_evidence_upload_to(instance, filename):
+    """Không giữ tên/path file người dùng; chỉ giữ phần mở rộng an toàn."""
+    suffix = Path(filename).suffix.lower()
+
+    if suffix == ".jpeg":
+        suffix = ".jpg"
+
+    if suffix not in (".jpg", ".png", ".pdf"):
+        suffix = ".bin"
+
+    return f"{timezone.localdate():%Y/%m}/{uuid.uuid4().hex}{suffix}"
+
+
+def cccd_ciphertext_upload_to(instance, filename):
+    """Never retain a client filename; CCCD storage contains ciphertext only."""
+    return f"{timezone.localdate():%Y/%m}/{uuid.uuid4().hex}.bin"
 
 
 # =========================================================
@@ -106,6 +142,13 @@ class CoSo(models.Model):
 
 class Phong(models.Model):
 
+    CHE_DO_DIEN = [
+        ("chua_phan_loai", "Chưa phân loại (dữ liệu lịch sử)"),
+        ("phi_co_dinh", "Phí điện cố định"),
+        ("cong_to_that", "Công tơ thực tế"),
+        ("mo_phong_demo", "Mô phỏng demo"),
+    ]
+
     TRANG_THAI = [
         ("trong", "Phòng trống"),
         ("da_dat", "Đã đặt"),
@@ -175,6 +218,23 @@ class Phong(models.Model):
         validators=[
             MinValueValidator(0)
         ]
+    )
+
+    # A monthly room charge is distinct from the historical per-kWh tariff.
+    # NULL intentionally means "not configured"; zero is an explicit policy.
+    phi_dien_co_dinh = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+
+    che_do_dien = models.CharField(
+        max_length=20,
+        choices=CHE_DO_DIEN,
+        default="chua_phan_loai",
+        help_text="Phòng lịch sử phải được phân loại có chủ đích trước khi lập hóa đơn mới.",
     )
 
     tien_nuoc_moi_khoi = models.DecimalField(
@@ -719,29 +779,136 @@ class NguoiThue(models.Model):
         return self.ho_ten
 
 
+class HoSoCCCD(models.Model):
+    nguoi_thue = models.OneToOneField(
+        NguoiThue,
+        on_delete=models.CASCADE,
+        related_name="ho_so_cccd",
+    )
+    mat_truoc = models.FileField(
+        storage=private_cccd_storage,
+        upload_to=cccd_ciphertext_upload_to,
+        blank=True,
+    )
+    mat_truoc_mime = models.CharField(max_length=30, blank=True)
+    mat_truoc_kich_thuoc = models.PositiveIntegerField(null=True, blank=True)
+    mat_truoc_key_id = models.CharField(max_length=64, blank=True)
+    mat_truoc_cap_nhat = models.DateTimeField(null=True, blank=True)
+    mat_sau = models.FileField(
+        storage=private_cccd_storage,
+        upload_to=cccd_ciphertext_upload_to,
+        blank=True,
+    )
+    mat_sau_mime = models.CharField(max_length=30, blank=True)
+    mat_sau_kich_thuoc = models.PositiveIntegerField(null=True, blank=True)
+    mat_sau_key_id = models.CharField(max_length=64, blank=True)
+    mat_sau_cap_nhat = models.DateTimeField(null=True, blank=True)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Ho so CCCD"
+        verbose_name_plural = "Ho so CCCD"
+        default_permissions = ()
+        permissions = [
+            ("xem_ho_so_cccd", "Co quyen xem ho so CCCD"),
+        ]
+
+    def __str__(self):
+        return f"Ho so CCCD nguoi thue #{self.nguoi_thue_id}"
+
+
 # =========================================================
 # 4. ĐẶT PHÒNG
 # =========================================================
 
 class DatPhong(models.Model):
 
-    so_nguoi_o = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    so_nguoi_o = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+    )
+
     dong_y_nhan_yeu_cau_ghep = models.BooleanField(default=False)
+
     gia_thue_thang_tai_thoi_diem_dat = models.DecimalField(
-        max_digits=12, decimal_places=0, null=True, blank=True,
+        max_digits=12,
+        decimal_places=0,
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0)],
     )
+
     snapshot_gia_la_backfill = models.BooleanField(default=False)
+
+    uu_dai_da_chon = models.CharField(
+        max_length=30,
+        blank=True,
+        choices=[
+            ("sinh_vien", "Sinh viên"),
+            ("khach_thue_moi", "Khách thuê mới"),
+            ("khach_thue_lau_dai", "Khách thuê lâu dài"),
+        ],
+    )
+
+    ten_uu_dai_snapshot = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+
+    so_tien_giam_moi_thang_snapshot = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+
+    so_thang_duoc_giam_snapshot = models.PositiveSmallIntegerField(
+        default=0,
+    )
+
+    minh_chung_uu_dai = models.FileField(
+        upload_to=booking_discount_evidence_upload_to,
+        storage=private_booking_discount_evidence_storage,
+        null=True,
+        blank=True,
+    )
+
     da_dong_y_dieu_khoan = models.BooleanField(default=False)
-    thoi_diem_dong_y_dieu_khoan = models.DateTimeField(null=True, blank=True)
+
+    thoi_diem_dong_y_dieu_khoan = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     noi_dung_dieu_khoan_snapshot = models.TextField(blank=True)
+
     ty_le_hoan_coc_snapshot = models.DecimalField(
-        max_digits=5, decimal_places=2, null=True, blank=True,
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
-    han_thanh_toan_coc = models.DateTimeField(null=True, blank=True, db_index=True)
-    ma_yeu_cau = models.CharField(max_length=34, unique=True, default=booking_reference, editable=False)
 
+    han_thanh_toan_coc = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+    )
+
+    ma_yeu_cau = models.CharField(
+        max_length=34,
+        unique=True,
+        default=booking_reference,
+        editable=False,
+    )
+
+    ma_hien_thi = models.CharField(
+        max_length=11,
+        unique=True,
+        editable=False,
+    )
     def clean(self):
         super().clean()
         if self.so_nguoi_o < 1 or self.so_nguoi_o > self.phong.so_nguoi_toi_da:
@@ -754,6 +921,7 @@ class DatPhong(models.Model):
             or self.ty_le_hoan_coc_snapshot is None
         ):
             raise ValidationError('Dong y dieu khoan can noi dung, thoi diem va ty le hoan coc.')
+
 
     TRANG_THAI = [
         ("cho_duyet", "Chờ duyệt"),
@@ -848,15 +1016,55 @@ class DatPhong(models.Model):
     class Meta:
         verbose_name = "Đặt phòng"
         verbose_name_plural = "Đặt phòng"
+
         constraints = [
-            models.CheckConstraint(check=models.Q(so_nguoi_o__gte=1), name='booking_people_positive'),
-            models.CheckConstraint(check=models.Q(gia_thue_thang_tai_thoi_diem_dat__gte=0) | models.Q(gia_thue_thang_tai_thoi_diem_dat__isnull=True), name='booking_rent_nonnegative'),
-            models.CheckConstraint(check=models.Q(tien_coc_du_kien__gte=0), name='booking_deposit_nonnegative'),
-            models.CheckConstraint(check=models.Q(ty_le_hoan_coc_snapshot__range=(0, 100)) | models.Q(ty_le_hoan_coc_snapshot__isnull=True), name='booking_refund_percentage'),
-            models.CheckConstraint(check=models.Q(da_dong_y_dieu_khoan=False) | (models.Q(thoi_diem_dong_y_dieu_khoan__isnull=False, ty_le_hoan_coc_snapshot__isnull=False) & ~models.Q(noi_dung_dieu_khoan_snapshot='')), name='booking_terms_evidence'),
+            models.CheckConstraint(
+                check=models.Q(so_nguoi_o__gte=1),
+                name="booking_people_positive",
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(gia_thue_thang_tai_thoi_diem_dat__gte=0)
+                    | models.Q(gia_thue_thang_tai_thoi_diem_dat__isnull=True)
+                ),
+                name="booking_rent_nonnegative",
+            ),
+            models.CheckConstraint(
+                check=models.Q(tien_coc_du_kien__gte=0),
+                name="booking_deposit_nonnegative",
+            ),
+            models.CheckConstraint(
+                check=models.Q(so_tien_giam_moi_thang_snapshot__gte=0),
+                name="booking_discount_amount_nonnegative",
+            ),
+            models.CheckConstraint(
+                check=models.Q(so_thang_duoc_giam_snapshot__gte=0),
+                name="booking_discount_months_nonnegative",
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(ty_le_hoan_coc_snapshot__range=(0, 100))
+                    | models.Q(ty_le_hoan_coc_snapshot__isnull=True)
+                ),
+                name="booking_refund_percentage",
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(da_dong_y_dieu_khoan=False)
+                    | (
+                        models.Q(
+                            thoi_diem_dong_y_dieu_khoan__isnull=False,
+                            ty_le_hoan_coc_snapshot__isnull=False,
+                        )
+                        & ~models.Q(noi_dung_dieu_khoan_snapshot="")
+                    )
+                ),
+                name="booking_terms_evidence",
+            ),
         ]
+
         ordering = [
-            "-ngay_dat"
+            "-ngay_dat",
         ]
 
     # =====================================================
@@ -974,6 +1182,11 @@ class DatPhong(models.Model):
         # LƯU DATPHONG
         # -------------------------------------------------
 
+        if not self.ma_hien_thi:
+            self.ma_hien_thi = booking_business_reference()
+            if kwargs.get('update_fields') is not None:
+                kwargs['update_fields'] = set(kwargs['update_fields']) | {'ma_hien_thi'}
+
         super().save(
             *args,
             **kwargs
@@ -1045,20 +1258,38 @@ class KhaiBaoNguoiOCungDatPhong(models.Model):
 
 
 class ThanhToanCocDatPhong(models.Model):
+    NGUON_XAC_NHAN = (
+        ("admin_manual", "Admin đối soát thủ công"),
+        ("ocr_policy", "Chính sách OCR"),
+        ("payos", "Giao dịch payOS đã xác minh"),
+    )
     ACTIVE_STATES = ('chua_thanh_toan', 'cho_xac_nhan', 'da_xac_nhan')
-    TRANG_THAI = [(value, value) for value in (*ACTIVE_STATES, 'tu_choi', 'da_huy', 'da_hoan_tien')]
+    TERMINAL_RECONCILIATION_STATES = ('tu_choi', 'da_huy', 'da_hoan_tien', 'da_doi_soat_thieu', 'da_doi_soat_mat_quyen')
+    TRANG_THAI = [(value, value) for value in (*ACTIVE_STATES, *TERMINAL_RECONCILIATION_STATES)]
     dat_phong = models.ForeignKey(DatPhong, on_delete=models.PROTECT, related_name='giao_dich_coc')
     so_tien = models.DecimalField(max_digits=12, decimal_places=0, validators=[MinValueValidator(0)])
     so_tien_thuc_nhan = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True)
     phuong_thuc = models.CharField(max_length=20, choices=[('chuyen_khoan', 'Chuyen khoan'), ('tien_mat', 'Tien mat')], default='chuyen_khoan')
     ma_tham_chieu = models.CharField(max_length=35, unique=True, default=deposit_reference, editable=False)
+    so_lan = models.PositiveSmallIntegerField(editable=False)
     noi_dung_chuyen_khoan = models.CharField(max_length=80, unique=True, editable=False)
     ma_giao_dich = models.CharField(max_length=100, blank=True)
-    trang_thai = models.CharField(max_length=20, choices=TRANG_THAI, default='chua_thanh_toan')
+    trang_thai = models.CharField(max_length=30, choices=TRANG_THAI, default='chua_thanh_toan')
     # NULL permits historical attempts; slot 1 is reserved for the active attempt.
     active_slot = models.PositiveSmallIntegerField(null=True, blank=True, default=1, editable=False)
     thoi_diem_user_bao_da_thanh_toan = models.DateTimeField(null=True, blank=True)
+    # This is the neutral acceptance timestamp.  Keep the existing admin/bank
+    # fields below exclusively for receiver-side manual reconciliation.
+    nguon_xac_nhan = models.CharField(max_length=20, choices=NGUON_XAC_NHAN, blank=True)
+    thoi_diem_xac_nhan = models.DateTimeField(null=True, blank=True)
     thoi_diem_admin_xac_nhan = models.DateTimeField(null=True, blank=True)
+    thoi_diem_thuc_nhan = models.DateTimeField(null=True, blank=True)
+    ma_giao_dich_ngan_hang_xac_nhan = models.CharField(max_length=100, blank=True)
+    # The canonical key for the receiver-side bank reference.  NULL preserves
+    # incomplete historical facts; all populated values are unique in the DB.
+    ma_giao_dich_ngan_hang_xac_nhan_chuan = models.CharField(
+        max_length=100, null=True, blank=True, unique=True, editable=False,
+    )
     nguoi_xac_nhan = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='giao_dich_coc_da_xac_nhan')
     ly_do_tu_choi = models.TextField(blank=True)
     ghi_chu = models.TextField(blank=True)
@@ -1073,29 +1304,229 @@ class ThanhToanCocDatPhong(models.Model):
             raise ValidationError({'so_tien': 'Tien coc phai lay tu snapshot dat phong.'})
         if self.trang_thai == 'cho_xac_nhan' and not self.thoi_diem_user_bao_da_thanh_toan:
             raise ValidationError('Can thoi diem User bao thanh toan.')
-        if self.trang_thai == 'da_xac_nhan' and not self.thoi_diem_admin_xac_nhan:
-            raise ValidationError('Can thoi diem Admin xac nhan.')
+        if self.trang_thai in ('da_xac_nhan', 'da_hoan_tien') and (
+            self.nguon_xac_nhan or self.thoi_diem_xac_nhan
+        ):
+            if self.nguon_xac_nhan not in dict(self.NGUON_XAC_NHAN):
+                raise ValidationError('Can nguon xac nhan hop le.')
+            if not self.thoi_diem_xac_nhan:
+                raise ValidationError('Can thoi diem xac nhan.')
+            if self.nguon_xac_nhan == 'admin_manual' and not self.thoi_diem_admin_xac_nhan:
+                raise ValidationError('Can thoi diem Admin xac nhan.')
+        elif self.trang_thai == 'da_xac_nhan':
+            raise ValidationError('Can nguon va thoi diem xac nhan.')
+        elif self.trang_thai != 'da_hoan_tien' and (self.nguon_xac_nhan or self.thoi_diem_xac_nhan):
+            raise ValidationError('Chi giao dich da xac nhan moi co nguon va thoi diem xac nhan.')
+        if self.so_lan < 1:
+            raise ValidationError({'so_lan': 'So lan giao dich phai lon hon 0.'})
 
     def save(self, *args, **kwargs):
         self.active_slot = 1 if self.trang_thai in self.ACTIVE_STATES else None
+        if not self.so_lan and self.dat_phong_id:
+            last_attempt = type(self).objects.filter(dat_phong_id=self.dat_phong_id).aggregate(models.Max('so_lan'))['so_lan__max'] or 0
+            self.so_lan = last_attempt + 1
         if not self.noi_dung_chuyen_khoan:
-            self.noi_dung_chuyen_khoan = f'NDTMOTEL COC {self.dat_phong.ma_yeu_cau} {self.ma_tham_chieu[-8:]}'
+            booking_code = self.dat_phong.ma_hien_thi.removeprefix('DP-')
+            room_code = ''.join(
+                character for character in self.dat_phong.phong.so_phong.upper()
+                if character.isascii() and character.isalnum()
+            )
+            if room_code and room_code[0].isdigit():
+                room_code = f'P{room_code}'
+            room_part = f' {room_code}' if room_code else ''
+            self.noi_dung_chuyen_khoan = f'COC{room_part} {booking_code}{self.so_lan:02d}'
         self.full_clean()
         return super().save(*args, **kwargs)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=('dat_phong', 'active_slot'), name='booking_one_active_deposit'),
+            models.UniqueConstraint(fields=('dat_phong', 'so_lan'), name='booking_deposit_attempt_number'),
             models.CheckConstraint(check=models.Q(so_tien__gte=0), name='deposit_amount_nonnegative'),
             models.CheckConstraint(check=~models.Q(ma_tham_chieu=''), name='deposit_reference_present'),
-            models.CheckConstraint(check=(models.Q(trang_thai__in=('chua_thanh_toan', 'cho_xac_nhan', 'da_xac_nhan'), active_slot=1) & models.Q(active_slot__isnull=False)) | models.Q(trang_thai__in=('tu_choi', 'da_huy', 'da_hoan_tien'), active_slot__isnull=True), name='deposit_active_slot_consistent'),
+            models.CheckConstraint(check=(models.Q(trang_thai__in=('chua_thanh_toan', 'cho_xac_nhan', 'da_xac_nhan'), active_slot=1) & models.Q(active_slot__isnull=False)) | models.Q(trang_thai__in=('tu_choi', 'da_huy', 'da_hoan_tien', 'da_doi_soat_thieu', 'da_doi_soat_mat_quyen'), active_slot__isnull=True), name='deposit_active_slot_consistent'),
             models.CheckConstraint(check=~models.Q(trang_thai='cho_xac_nhan') | models.Q(thoi_diem_user_bao_da_thanh_toan__isnull=False), name='deposit_report_time_required'),
-            models.CheckConstraint(check=~models.Q(trang_thai='da_xac_nhan') | models.Q(thoi_diem_admin_xac_nhan__isnull=False), name='deposit_confirmation_time'),
+            models.CheckConstraint(
+                check=(
+                    models.Q(
+                        trang_thai__in=('da_xac_nhan', 'da_hoan_tien'),
+                        thoi_diem_xac_nhan__isnull=False,
+                        nguon_xac_nhan='admin_manual',
+                        thoi_diem_admin_xac_nhan__isnull=False,
+                    )
+                    | models.Q(
+                        trang_thai__in=('da_xac_nhan', 'da_hoan_tien'),
+                        thoi_diem_xac_nhan__isnull=False,
+                        nguon_xac_nhan__in=('ocr_policy', 'payos'),
+                    )
+                    | (
+                        ~models.Q(trang_thai='da_xac_nhan')
+                        & models.Q(nguon_xac_nhan='', thoi_diem_xac_nhan__isnull=True)
+                    )
+                ),
+                name='deposit_confirmation_source_and_time',
+            ),
+            models.CheckConstraint(check=~models.Q(trang_thai='da_xac_nhan', so_tien_thuc_nhan__isnull=False, so_tien_thuc_nhan__lt=models.F('so_tien')), name='deposit_confirmed_not_underpaid'),
+            models.CheckConstraint(check=~models.Q(trang_thai='da_doi_soat_thieu') | (models.Q(so_tien_thuc_nhan__isnull=False, thoi_diem_thuc_nhan__isnull=False, ma_giao_dich_ngan_hang_xac_nhan_chuan__isnull=False, nguoi_xac_nhan__isnull=False, thoi_diem_admin_xac_nhan__isnull=False, so_tien_thuc_nhan__lt=models.F('so_tien')) & ~models.Q(ma_giao_dich_ngan_hang_xac_nhan_chuan='')), name='deposit_shortfall_facts'),
+            models.CheckConstraint(check=~models.Q(trang_thai='da_doi_soat_mat_quyen') | (models.Q(so_tien_thuc_nhan__isnull=False, thoi_diem_thuc_nhan__isnull=False, ma_giao_dich_ngan_hang_xac_nhan_chuan__isnull=False, nguoi_xac_nhan__isnull=False, thoi_diem_admin_xac_nhan__isnull=False) & ~models.Q(ma_giao_dich_ngan_hang_xac_nhan_chuan='')), name='deposit_lost_entitlement_facts'),
         ]
         indexes = [models.Index(fields=('dat_phong', 'trang_thai'), name='booking_deposit_status')]
 
     def __str__(self):
         return self.ma_tham_chieu
+
+    @property
+    def ma_hien_thi(self):
+        return f'COC-{self.dat_phong.ma_hien_thi.removeprefix("DP-")}-{self.so_lan:02d}'
+
+
+class YeuCauHuyDatPhong(models.Model):
+    """Immutable-history request for an Admin-resolved booking cancellation."""
+
+    TRANG_THAI = [
+        ('yeu_cau', 'Yeu cau'),
+        ('da_duyet', 'Da duyet'),
+        ('tu_choi', 'Tu choi'),
+    ]
+
+    dat_phong = models.ForeignKey(
+        DatPhong, on_delete=models.PROTECT, related_name='yeu_cau_huy',
+    )
+    nguoi_yeu_cau = models.ForeignKey(
+        NguoiThue, on_delete=models.PROTECT, related_name='yeu_cau_huy_dat_phong',
+    )
+    ly_do = models.TextField()
+    trang_thai = models.CharField(max_length=12, choices=TRANG_THAI, default='yeu_cau')
+    active_slot = models.PositiveSmallIntegerField(
+        null=True, blank=True, default=1, editable=False,
+    )
+    nguoi_xu_ly = models.ForeignKey(
+        User, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='yeu_cau_huy_dat_phong_da_xu_ly',
+    )
+    ly_do_quyet_dinh = models.TextField(blank=True, default='')
+    thoi_diem_tao = models.DateTimeField(auto_now_add=True)
+    thoi_diem_xu_ly = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('dat_phong', 'active_slot'),
+                name='booking_one_active_cancellation_request',
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(trang_thai='yeu_cau', active_slot=1, active_slot__isnull=False)
+                    | models.Q(trang_thai__in=('da_duyet', 'tu_choi'), active_slot__isnull=True)
+                ),
+                name='cancel_request_active_slot_consistent',
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(
+                        trang_thai='yeu_cau', nguoi_xu_ly__isnull=True,
+                        ly_do_quyet_dinh='', thoi_diem_xu_ly__isnull=True,
+                    )
+                    | (
+                        models.Q(
+                            trang_thai__in=('da_duyet', 'tu_choi'),
+                            nguoi_xu_ly__isnull=False, thoi_diem_xu_ly__isnull=False,
+                        )
+                        & ~models.Q(ly_do_quyet_dinh='')
+                    )
+                ),
+                name='cancel_request_resolution_complete',
+            ),
+            models.CheckConstraint(
+                check=~models.Q(ly_do=''),
+                name='cancel_request_reason_present',
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=('dat_phong', 'trang_thai'),
+                name='booking_cancel_request_status',
+            ),
+        ]
+        ordering = ['-thoi_diem_tao']
+
+
+class QuyetDinhTaiChinhHuyDatPhong(models.Model):
+    """Immutable financial disposition for a valid confirmed-deposit cancellation."""
+
+    CHINH_SACH = [
+        ('hoan_100', 'Hoan 100%'),
+        ('hoan_theo_dieu_khoan', 'Hoan theo dieu khoan'),
+        ('khong_hoan', 'Khong hoan'),
+    ]
+
+    yeu_cau_huy = models.OneToOneField(
+        YeuCauHuyDatPhong, on_delete=models.PROTECT, related_name='quyet_dinh_tai_chinh',
+    )
+    giao_dich_coc = models.ForeignKey(
+        ThanhToanCocDatPhong, on_delete=models.PROTECT, related_name='quyet_dinh_huy',
+    )
+    so_tien_co_so = models.DecimalField(max_digits=12, decimal_places=0)
+    so_tien_hoan = models.DecimalField(max_digits=12, decimal_places=0)
+    so_tien_giu_lai = models.DecimalField(max_digits=12, decimal_places=0)
+    chinh_sach = models.CharField(max_length=20, choices=CHINH_SACH)
+    ty_le_ap_dung = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    ma_giao_dich_hoan_tien = models.CharField(max_length=100, null=True, blank=True)
+    nguoi_quyet_dinh = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name='quyet_dinh_huy_coc',
+    )
+    thoi_diem = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('giao_dich_coc',),
+                name='cancellation_disposition_one_payment',
+            ),
+            models.CheckConstraint(
+                check=models.Q(so_tien_co_so__gt=0),
+                name='cancellation_disposition_base_positive',
+            ),
+            models.CheckConstraint(
+                check=models.Q(so_tien_hoan__gte=0),
+                name='cancellation_disposition_refund_nonnegative',
+            ),
+            models.CheckConstraint(
+                check=models.Q(so_tien_giu_lai__gte=0),
+                name='cancellation_disposition_retained_nonnegative',
+            ),
+            models.CheckConstraint(
+                check=models.Q(
+                    so_tien_hoan=models.F('so_tien_co_so') - models.F('so_tien_giu_lai'),
+                ),
+                name='cancellation_disposition_amounts_balance',
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(
+                        chinh_sach='hoan_100', so_tien_hoan=models.F('so_tien_co_so'),
+                        so_tien_giu_lai=0, ty_le_ap_dung__isnull=True,
+                    )
+                    | models.Q(chinh_sach='hoan_theo_dieu_khoan', ty_le_ap_dung__isnull=False)
+                    | models.Q(
+                        chinh_sach='khong_hoan', so_tien_hoan=0,
+                        so_tien_giu_lai=models.F('so_tien_co_so'), ty_le_ap_dung__isnull=True,
+                    )
+                ),
+                name='cancellation_disposition_policy_shape',
+            ),
+            models.CheckConstraint(
+                check=(
+                    models.Q(so_tien_hoan=0, ma_giao_dich_hoan_tien__isnull=True)
+                    | (
+                        models.Q(so_tien_hoan__gt=0, ma_giao_dich_hoan_tien__isnull=False)
+                        & ~models.Q(ma_giao_dich_hoan_tien='')
+                    )
+                ),
+                name='cancellation_disposition_refund_reference_required',
+            ),
+        ]
+        ordering = ['-thoi_diem']
 
 
 class QuyetToanCocDatPhong(models.Model):
@@ -1105,11 +1536,20 @@ class QuyetToanCocDatPhong(models.Model):
         ('hoan_tien', 'REFUNDED'),
         ('giu_lai', 'RETAINED'),
     ]
-    giao_dich_coc = models.OneToOneField(
+    PHAM_VI = [
+        ('phan_du', 'EXCESS'),
+        ('toan_bo', 'FULL'),
+    ]
+    giao_dich_coc = models.ForeignKey(
         ThanhToanCocDatPhong,
         on_delete=models.PROTECT,
-        related_name='quyet_toan',
+        related_name='quyet_toan_coc',
     )
+    yeu_cau_huy = models.OneToOneField(
+        YeuCauHuyDatPhong, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='quyet_toan_coc_4b',
+    )
+    pham_vi = models.CharField(max_length=10, choices=PHAM_VI)
     ket_qua = models.CharField(max_length=20, choices=KET_QUA)
     so_tien = models.DecimalField(
         max_digits=12,
@@ -1123,11 +1563,12 @@ class QuyetToanCocDatPhong(models.Model):
     )
     thoi_diem = models.DateTimeField(auto_now_add=True)
     ly_do = models.TextField()
+    ma_giao_dich_hoan_tien = models.CharField(max_length=100, null=True, blank=True)
 
     def save(self, *args, **kwargs):
         if self.pk and not self._state.adding:
             previous = type(self).objects.get(pk=self.pk)
-            immutable_fields = ('giao_dich_coc_id', 'ket_qua', 'so_tien', 'nguoi_quyet_toan_id', 'thoi_diem', 'ly_do')
+            immutable_fields = ('giao_dich_coc_id', 'pham_vi', 'ket_qua', 'so_tien', 'nguoi_quyet_toan_id', 'thoi_diem', 'ly_do', 'ma_giao_dich_hoan_tien')
             if any(getattr(previous, field) != getattr(self, field) for field in immutable_fields):
                 raise ValidationError('Quyet toan coc da ghi nhan la bat bien.')
         self.full_clean()
@@ -1136,6 +1577,7 @@ class QuyetToanCocDatPhong(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(check=models.Q(so_tien__gt=0), name='deposit_settlement_amount_positive'),
+            models.UniqueConstraint(fields=('giao_dich_coc', 'pham_vi'), name='deposit_settlement_scope_unique'),
         ]
         ordering = ['-thoi_diem']
 
@@ -1385,6 +1827,346 @@ class LichSuHopDong(models.Model):
 # =========================================================
 # 5B. YÊU CẦU GHÉP NGƯỜI
 # =========================================================
+
+# =========================================================
+# 5B. YÊU CẦU TRẢ PHÒNG
+# =========================================================
+
+class YeuCauTraPhong(models.Model):
+    """Immutable-history handover request for a primary tenant checkout."""
+
+    TRANG_THAI = [
+        ("cho_xac_nhan", "Chờ xác nhận"),
+        ("da_hoan_tat", "Đã hoàn tất"),
+        ("tu_choi", "Từ chối"),
+        ("da_huy", "Đã hủy"),
+    ]
+
+    TINH_TRANG_BAN_GIAO = [
+        ("san_sang_cho_thue", "Sẵn sàng cho thuê"),
+        ("can_bao_tri", "Cần bảo trì"),
+    ]
+
+    hop_dong = models.ForeignKey(
+        HopDong,
+        on_delete=models.PROTECT,
+        related_name="yeu_cau_tra_phong",
+    )
+    nguoi_thue = models.ForeignKey(
+        NguoiThue,
+        on_delete=models.PROTECT,
+        related_name="yeu_cau_tra_phong",
+    )
+    phong = models.ForeignKey(
+        Phong,
+        on_delete=models.PROTECT,
+        related_name="yeu_cau_tra_phong",
+    )
+    ngay_tra_du_kien = models.DateField()
+    trang_thai = models.CharField(
+        max_length=20,
+        choices=TRANG_THAI,
+        default="cho_xac_nhan",
+    )
+    ghi_chu_nguoi_thue = models.TextField(blank=True)
+    ghi_chu_xu_ly = models.TextField(blank=True)
+    tinh_trang_ban_giao = models.CharField(
+        max_length=30,
+        choices=TINH_TRANG_BAN_GIAO,
+        blank=True,
+    )
+    nguoi_xu_ly = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="yeu_cau_tra_phong_da_xu_ly",
+    )
+    ngay_xu_ly = models.DateTimeField(null=True, blank=True)
+    nguon_ket_thuc = models.CharField(
+        max_length=30,
+        blank=True,
+        editable=False,
+    )
+    kiem_tra_he_thong = models.JSONField(default=dict, blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    ma_idempotency = models.CharField(max_length=64, unique=True)
+    pending_contract_key = models.BigIntegerField(
+        null=True,
+        blank=True,
+        unique=True,
+        editable=False,
+    )
+    completed_contract_key = models.BigIntegerField(
+        null=True,
+        blank=True,
+        unique=True,
+        editable=False,
+    )
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-ngay_tao"]
+        verbose_name = "Yêu cầu trả phòng"
+        verbose_name_plural = "Yêu cầu trả phòng"
+
+    def clean(self):
+        super().clean()
+        if self.trang_thai == "cho_xac_nhan":
+            if self.nguoi_xu_ly_id or self.ngay_xu_ly:
+                raise ValidationError(
+                    "Yêu cầu chờ xác nhận chưa có người xử lý."
+                )
+            return
+        if not self.nguoi_xu_ly_id or not self.ngay_xu_ly:
+            raise ValidationError(
+                "Yêu cầu đã xử lý phải có người và thời điểm xử lý."
+            )
+        if self.trang_thai == "da_hoan_tat":
+            if not self.tinh_trang_ban_giao:
+                raise ValidationError(
+                    "Yêu cầu hoàn tất phải có tình trạng bàn giao phòng."
+                )
+            if self.nguon_ket_thuc != "tra_phong_ban_giao":
+                raise ValidationError(
+                    "Yêu cầu hoàn tất phải ghi nhận nguồn kết thúc."
+                )
+
+    def save(self, *args, **kwargs):
+        self.pending_contract_key = (
+            self.hop_dong_id
+            if self.trang_thai == "cho_xac_nhan"
+            else None
+        )
+        self.completed_contract_key = (
+            self.hop_dong_id
+            if self.trang_thai == "da_hoan_tat"
+            else None
+        )
+        if self.pk:
+            previous = type(self).objects.filter(pk=self.pk).values(
+                "trang_thai",
+                "revision",
+            ).first()
+            if previous:
+                if previous["trang_thai"] != "cho_xac_nhan":
+                    raise ValidationError(
+                        "Yêu cầu trả phòng đã kết thúc là bất biến."
+                    )
+                if self.trang_thai not in dict(self.TRANG_THAI):
+                    raise ValidationError(
+                        "Chuyển trạng thái yêu cầu trả phòng không hợp lệ."
+                    )
+                if self.revision != previous["revision"] + 1:
+                    raise ValidationError(
+                        "Mỗi lần xử lý yêu cầu phải tăng revision một lần."
+                    )
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class ChuyenGiaoNguoiThueChinh(models.Model):
+    """Immutable, queryable handover of one contract's primary-tenant role."""
+
+    hop_dong = models.ForeignKey(
+        HopDong, on_delete=models.PROTECT,
+        related_name="chuyen_giao_nguoi_thue_chinh",
+    )
+    yeu_cau_tra_phong = models.OneToOneField(
+        YeuCauTraPhong, on_delete=models.PROTECT,
+        related_name="chuyen_giao_nguoi_thue_chinh",
+    )
+    nguoi_thue_cu = models.ForeignKey(
+        NguoiThue, on_delete=models.PROTECT, related_name="chuyen_giao_di",
+    )
+    nguoi_thue_moi = models.ForeignKey(
+        NguoiThue, on_delete=models.PROTECT, related_name="chuyen_giao_den",
+    )
+    luu_tru_ke_nhiem = models.ForeignKey(
+        "NguoiOCungPhong", on_delete=models.PROTECT,
+        related_name="lan_chuyen_thanh_nguoi_thue_chinh",
+    )
+    giao_dich_coc = models.ForeignKey(
+        "ThanhToanCocDatPhong", on_delete=models.PROTECT,
+        null=True, blank=True, related_name="chuyen_giao_quyen_coc",
+    )
+    tien_coc_chuyen_quyen = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    thoi_diem_chuyen_giao = models.DateTimeField()
+    ngay_hieu_luc_tai_chinh = models.DateField(
+        help_text="Ngay dau thang ke tiep; thang chuyen giao van thuoc nguoi cu.",
+    )
+    nguoi_xac_nhan = models.ForeignKey(
+        User, on_delete=models.PROTECT,
+        related_name="chuyen_giao_nguoi_thue_chinh_da_xac_nhan",
+    )
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["thoi_diem_chuyen_giao", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                check=~models.Q(nguoi_thue_cu=models.F("nguoi_thue_moi")),
+                name="primary_tenant_handover_distinct_people",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.pk and type(self).objects.filter(pk=self.pk).exists():
+            raise ValidationError("Lich su chuyen giao nguoi thue chinh la bat bien.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Khong duoc xoa lich su chuyen giao nguoi thue chinh.")
+
+
+class QuyetToanCocTraPhong(models.Model):
+    """Immutable checkout-deposit calculation with an explicit refund state."""
+
+    TRANG_THAI_HOAN = [
+        ("khong_phat_sinh", "Không phát sinh hoàn tiền"),
+        ("cho_hoan_tien", "Chờ hoàn tiền"),
+        ("da_hoan_tien", "Đã hoàn tiền"),
+    ]
+    SNAPSHOT_FIELDS = (
+        "yeu_cau_tra_phong_id",
+        "giao_dich_coc_id",
+        "nguoi_nhan_id",
+        "tien_coc_thuc_nhan",
+        "cong_no_chot",
+        "khau_tru_bo_sung",
+        "ly_do_khau_tru",
+        "tong_khau_tru",
+        "tien_bu_tru_cong_no",
+        "tien_hoan",
+        "so_con_thieu",
+        "nguoi_xac_nhan_id",
+    )
+
+    yeu_cau_tra_phong = models.OneToOneField(
+        YeuCauTraPhong, on_delete=models.PROTECT,
+        related_name="quyet_toan_coc_tra_phong",
+    )
+    giao_dich_coc = models.ForeignKey(
+        "ThanhToanCocDatPhong", on_delete=models.PROTECT,
+        null=True, blank=True, related_name="quyet_toan_tra_phong",
+    )
+    nguoi_nhan = models.ForeignKey(
+        NguoiThue, on_delete=models.PROTECT,
+        related_name="quyet_toan_coc_tra_phong_nhan",
+    )
+    tien_coc_thuc_nhan = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    cong_no_chot = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    khau_tru_bo_sung = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    ly_do_khau_tru = models.TextField(blank=True)
+    tong_khau_tru = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    tien_bu_tru_cong_no = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    tien_hoan = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    so_con_thieu = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(0)],
+    )
+    trang_thai_hoan = models.CharField(
+        max_length=24, choices=TRANG_THAI_HOAN,
+    )
+    ma_giao_dich_hoan_tien = models.CharField(
+        max_length=100, null=True, blank=True, unique=True,
+    )
+    thoi_diem_hoan_tien = models.DateTimeField(null=True, blank=True)
+    nguoi_xac_nhan = models.ForeignKey(
+        User, on_delete=models.PROTECT,
+        related_name="quyet_toan_coc_tra_phong_da_xac_nhan",
+    )
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        super().clean()
+        if self.tong_khau_tru != self.cong_no_chot + self.khau_tru_bo_sung:
+            raise ValidationError("Tong khau tru khong khop snapshot quyet toan.")
+        expected_refund = max(self.tien_coc_thuc_nhan - self.tong_khau_tru, 0)
+        expected_shortfall = max(self.tong_khau_tru - self.tien_coc_thuc_nhan, 0)
+        if self.tien_hoan != expected_refund or self.so_con_thieu != expected_shortfall:
+            raise ValidationError("Ket qua quyet toan coc khong khop cong thuc.")
+        if self.tien_bu_tru_cong_no != min(
+            self.tien_coc_thuc_nhan, self.cong_no_chot,
+        ):
+            raise ValidationError("So tien bu tru cong no khong hop le.")
+        if self.khau_tru_bo_sung > 0 and not self.ly_do_khau_tru.strip():
+            raise ValidationError("Can ly do cho khoan khau tru bo sung.")
+        has_refund_fact = bool(
+            self.ma_giao_dich_hoan_tien and self.thoi_diem_hoan_tien
+        )
+        if self.tien_hoan == 0:
+            if self.trang_thai_hoan != "khong_phat_sinh" or has_refund_fact:
+                raise ValidationError("Quyet toan khong phat sinh hoan tien khong can giao dich hoan.")
+        elif self.trang_thai_hoan == "cho_hoan_tien":
+            if self.ma_giao_dich_hoan_tien or self.thoi_diem_hoan_tien:
+                raise ValidationError("Giao dich cho hoan tien chua duoc co bang chung hoan.")
+        elif self.trang_thai_hoan == "da_hoan_tien":
+            if not has_refund_fact:
+                raise ValidationError("Can ma va thoi diem giao dich hoan tien.")
+        else:
+            raise ValidationError("Trang thai hoan tien khong phu hop so tien hoan.")
+
+    def save(self, *args, **kwargs):
+        if self.pk and not self._state.adding:
+            previous = type(self).objects.get(pk=self.pk)
+            if any(
+                getattr(previous, field) != getattr(self, field)
+                for field in self.SNAPSHOT_FIELDS
+            ):
+                raise ValidationError("Snapshot quyet toan coc tra phong la bat bien.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class BuTruCongNoBangCoc(models.Model):
+    """Non-cash offset that prevents an invoice debt from being collected twice."""
+
+    quyet_toan = models.ForeignKey(
+        QuyetToanCocTraPhong, on_delete=models.PROTECT,
+        related_name="phan_bo_cong_no",
+    )
+    hoa_don = models.ForeignKey(
+        "HoaDon", on_delete=models.PROTECT,
+        related_name="bu_tru_bang_coc",
+    )
+    so_tien = models.DecimalField(
+        max_digits=12, decimal_places=0, validators=[MinValueValidator(1)],
+    )
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("quyet_toan", "hoa_don"),
+                name="checkout_deposit_offset_unique_invoice",
+            ),
+            models.CheckConstraint(
+                check=models.Q(so_tien__gt=0),
+                name="checkout_deposit_offset_positive",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.pk and not self._state.adding:
+            raise ValidationError("But tru cong no bang coc la bat bien.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
 
 class YeuCauGhepNguoi(models.Model):
 
@@ -1825,6 +2607,13 @@ class BanChupNguoiOCungHopDong(models.Model):
 
 class HoaDon(models.Model):
 
+    NGUON_DIEN = [
+        ("legacy", "Dữ liệu lịch sử"),
+        ("phi_co_dinh", "Phí điện cố định"),
+        ("cong_to_that", "Công tơ thực tế"),
+        ("mo_phong_demo", "Mô phỏng demo"),
+    ]
+
     FINANCIAL_SNAPSHOT_FIELDS = (
         "thang",
         "nam",
@@ -1833,7 +2622,11 @@ class HoaDon(models.Model):
         "chi_so_dien_cu",
         "chi_so_dien_moi",
         "don_gia_dien",
+        "nguon_dien",
+        "kwh_tinh_tien",
         "tien_nuoc",
+        "so_nguoi_tinh_nuoc",
+        "don_gia_nuoc",
         "tien_dich_vu",
         "phi_khac",
         "chi_tiet_phi",
@@ -1853,6 +2646,14 @@ class HoaDon(models.Model):
         HopDong,
         on_delete=models.CASCADE,
         related_name="hoa_don"
+    )
+
+    nguoi_chiu_trach_nhiem = models.ForeignKey(
+        NguoiThue,
+        on_delete=models.PROTECT,
+        related_name="hoa_don_chiu_trach_nhiem",
+        editable=False,
+        help_text="Snapshot nguoi chiu trach nhiem; khong doi khi chuyen chu phong.",
     )
 
     thang = models.PositiveIntegerField()
@@ -1897,11 +2698,35 @@ class HoaDon(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(100000)],
     )
 
+    nguon_dien = models.CharField(
+        max_length=20,
+        choices=NGUON_DIEN,
+        default="legacy",
+        editable=False,
+    )
+
+    kwh_tinh_tien = models.DecimalField(
+        max_digits=18,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        editable=False,
+        validators=[MinValueValidator(0)],
+        help_text="Snapshot kWh dùng tính tiền; không phải chỉ số công tơ.",
+    )
+
     tien_nuoc = models.DecimalField(
         max_digits=12,
         decimal_places=0,
         default=0,
         validators=[MinValueValidator(0)]
+    )
+
+    # Billing snapshots: later contract/room changes cannot rewrite a period.
+    so_nguoi_tinh_nuoc = models.PositiveIntegerField(null=True, blank=True)
+    don_gia_nuoc = models.DecimalField(
+        max_digits=12, decimal_places=0, null=True, blank=True,
+        validators=[MinValueValidator(0)],
     )
 
     tien_dich_vu = models.DecimalField(
@@ -1924,6 +2749,11 @@ class HoaDon(models.Model):
     )
 
     han_thanh_toan = models.DateField()
+
+    # A due date is a deadline, not proof that the invoice was sent.  Keeping
+    # the publication timestamp separately lets tenant-facing screens state
+    # the correct obligation lifecycle.
+    ngay_phat_hanh = models.DateTimeField(null=True, blank=True)
 
     ngay_thanh_toan = models.DateTimeField(
         null=True,
@@ -2005,6 +2835,12 @@ class HoaDon(models.Model):
 
     def save(self, *args, **kwargs):
         """Freeze billed amounts after finalization or the first payment attempt."""
+        if not self.nguoi_chiu_trach_nhiem_id and self.hop_dong_id and self.thang and self.nam:
+            from core.dich_vu.hoa_don import nguoi_chiu_trach_nhiem_ky
+            self.nguoi_chiu_trach_nhiem = nguoi_chiu_trach_nhiem_ky(
+                self.hop_dong,
+                date(self.nam, self.thang, 1),
+            )
         update_fields = kwargs.get("update_fields")
         protected_write = (
             update_fields is None
@@ -2028,6 +2864,12 @@ class HoaDon(models.Model):
                         "Hoa don da phat hanh hoac da co chung tu thanh toan; "
                         "khong the thay doi du lieu tai chinh da chot."
                     )
+        if self.pk and not self._state.adding:
+            previous_owner_id = type(self).objects.filter(pk=self.pk).values_list(
+                "nguoi_chiu_trach_nhiem_id", flat=True,
+            ).first()
+            if previous_owner_id != self.nguoi_chiu_trach_nhiem_id:
+                raise ValidationError("Khong the thay doi nguoi chiu trach nhiem cua hoa don.")
         return super().save(*args, **kwargs)
 
     @property
@@ -2041,16 +2883,175 @@ class HoaDon(models.Model):
         )
 
     @property
-    def con_no(self):
-        if self.trang_thai == "da_thanh_toan":
-            return 0
+    def con_no_goc(self):
+        """Outstanding balance before invoice-adjustment documents."""
+        return max(
+            self.tong_tien
+            - self.da_thu
+            - self.tin_dung_da_ap_dung
+            - self.tien_bu_tru_coc,
+            0,
+        )
 
-        return self.tong_tien
+    @property
+    def tong_dieu_chinh_giam(self):
+        return self.chung_tu_dieu_chinh_giam.aggregate(
+            tong=models.Sum("so_tien")
+        )["tong"] or 0
+
+    @property
+    def con_no(self):
+        """Effective debt after immutable reductions and forward credit carry."""
+        if not self.pk:
+            return self.con_no_goc
+        invoices = (
+            type(self).objects.filter(
+                hop_dong_id=self.hop_dong_id,
+                nguoi_chiu_trach_nhiem_id=self.nguoi_chiu_trach_nhiem_id,
+                ngay_phat_hanh__isnull=False,
+            )
+            .exclude(trang_thai__in=("draft", "huy"))
+            .order_by("nam", "thang", "pk")
+        )
+        adjustment_credit = 0
+        for invoice in invoices:
+            adjustment_credit += invoice.tong_dieu_chinh_giam
+            effective = max(invoice.con_no_goc - adjustment_credit, 0)
+            adjustment_credit = max(
+                adjustment_credit - invoice.con_no_goc,
+                0,
+            )
+            if invoice.pk == self.pk:
+                return effective
+        return self.con_no_goc
+
+    @property
+    def dieu_chinh_giam_da_ap_dung(self):
+        """Reduction used on this balance, including credit carried forward."""
+        return max(self.con_no_goc - self.con_no, 0)
+
+    @property
+    def da_thu(self):
+        """Only Admin-confirmed, non-voided receipts reduce an invoice."""
+        return self.lich_su_thanh_toan.filter(da_vo_hieu=False).aggregate(
+            tong=models.Sum("so_tien")
+        )["tong"] or 0
+
+    @property
+    def tin_dung_da_ap_dung(self):
+        return self.tin_dung_nhan.filter(trang_thai="da_chuyen_ky_sau").aggregate(
+            tong=models.Sum("so_tien")
+        )["tong"] or 0
+
+    @property
+    def tien_bu_tru_coc(self):
+        return self.bu_tru_bang_coc.aggregate(
+            tong=models.Sum("so_tien")
+        )["tong"] or 0
+
+    @property
+    def du_thua(self):
+        return max(self.da_thu - self.tong_tien, 0)
+
+
+class ChungTuDieuChinhHoaDon(models.Model):
+    """Append-only document reducing an already-issued invoice obligation."""
+
+    hoa_don_goc = models.ForeignKey(
+        HoaDon,
+        on_delete=models.PROTECT,
+        related_name="chung_tu_dieu_chinh_giam",
+    )
+    ma_chung_tu = models.CharField(max_length=64, unique=True)
+    so_tien = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        validators=[MinValueValidator(1)],
+    )
+    ly_do = models.TextField()
+    nguoi_thuc_hien = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name="chung_tu_dieu_chinh_hoa_don_da_tao",
+    )
+    thoi_diem = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("thoi_diem", "pk")
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(so_tien__gt=0),
+                name="invoice_adjustment_positive_amount",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        self.ma_chung_tu = (self.ma_chung_tu or "").strip()
+        self.ly_do = (self.ly_do or "").strip()
+        if not self.ma_chung_tu:
+            raise ValidationError({"ma_chung_tu": "Ma chung tu la bat buoc."})
+        if not self.ly_do:
+            raise ValidationError({"ly_do": "Ly do dieu chinh la bat buoc."})
+
+    def save(self, *args, **kwargs):
+        if self.pk or not self._state.adding:
+            raise ValidationError("Chung tu dieu chinh da ghi nhan khong the sua.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Chung tu dieu chinh da ghi nhan khong the xoa.")
 
 
 # =========================================================
 # 6B. LỊCH SỬ THANH TOÁN
 # =========================================================
+
+class ThanhToanHoaDonDemo(models.Model):
+    """Persistent OCR-demo attempts, deliberately outside financial receipts."""
+
+    TRANG_THAI = [
+        ("cho_thuc_hien", "Chờ thực hiện"),
+        ("thanh_cong", "Mô phỏng thành công"),
+        ("tu_choi", "Không đạt quy tắc demo"),
+    ]
+    hoa_don = models.ForeignKey(
+        HoaDon, on_delete=models.PROTECT, related_name="thanh_toan_demo"
+    )
+    nguoi_thue = models.ForeignKey(
+        NguoiThue, on_delete=models.PROTECT, related_name="thanh_toan_hoa_don_demo"
+    )
+    so_lan = models.PositiveSmallIntegerField()
+    so_tien_ky_vong = models.DecimalField(max_digits=12, decimal_places=0)
+    ma_tham_chieu = models.CharField(max_length=8, unique=True, editable=False)
+    anh = models.ImageField(
+        storage=private_payment_demo_evidence_storage,
+        upload_to=payment_demo_evidence_upload_to,
+        null=True, blank=True,
+    )
+    mime_type = models.CharField(max_length=30, blank=True)
+    hash_anh = models.CharField(max_length=64, blank=True)
+    trang_thai = models.CharField(max_length=20, choices=TRANG_THAI, default="cho_thuc_hien")
+    ket_qua_kiem_tra = models.CharField(max_length=40, blank=True)
+    thoi_diem_thuc_hien = models.DateTimeField(null=True, blank=True)
+    active_slot = models.PositiveSmallIntegerField(null=True, blank=True, editable=False)
+    success_slot = models.PositiveSmallIntegerField(null=True, blank=True, editable=False)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        self.active_slot = 1 if self.trang_thai == "cho_thuc_hien" else None
+        self.success_slot = 1 if self.trang_thai == "thanh_cong" else None
+        return super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ["-ngay_tao", "-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=("hoa_don", "so_lan"), name="demo_invoice_attempt_number"),
+            models.UniqueConstraint(fields=("hoa_don", "active_slot"), name="demo_invoice_one_active_attempt"),
+            models.UniqueConstraint(fields=("hoa_don", "success_slot"), name="demo_invoice_one_success"),
+        ]
+
 
 class LichSuThanhToan(models.Model):
 
@@ -2098,6 +3099,21 @@ class LichSuThanhToan(models.Model):
         blank=True
     )
 
+    # A receipt is the authoritative Admin reconciliation fact.  The optional
+    # evidence link preserves the tenant's original attempt without treating it
+    # as proof of receipt (cash receipts intentionally have no evidence).
+    chung_tu = models.OneToOneField(
+        "ChungTuThanhToan", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="ban_ghi_thuc_nhan",
+    )
+    thoi_diem_thuc_nhan = models.DateTimeField(null=True, blank=True)
+    da_vo_hieu = models.BooleanField(default=False)
+    nguoi_vo_hieu = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="lich_su_thanh_toan_da_vo_hieu",
+    )
+    thoi_diem_vo_hieu = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         verbose_name = "Lịch sử thanh toán"
         verbose_name_plural = "Lịch sử thanh toán"
@@ -2109,6 +3125,39 @@ class LichSuThanhToan(models.Model):
             f"{self.so_tien:,.0f}đ - "
             f"{self.thoi_diem.strftime('%d/%m/%Y %H:%M:%S')}"
         )
+
+
+class DuThuaThanhToanHoaDon(models.Model):
+    """One explicit disposition for the excess created by an actual receipt."""
+    TRANG_THAI = [
+        ("cho_xu_ly", "Chờ xử lý"),
+        ("da_chuyen_ky_sau", "Đã chuyển sang hóa đơn khác"),
+        ("da_hoan_tien", "Đã hoàn tiền"),
+        ("da_vo_hieu", "Không còn hiệu lực do biên nhận bị hủy"),
+    ]
+    lich_su_thanh_toan = models.OneToOneField(
+        LichSuThanhToan, on_delete=models.PROTECT, related_name="du_thua",
+    )
+    hoa_don_nhan = models.ForeignKey(
+        HoaDon, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="tin_dung_nhan",
+    )
+    so_tien = models.DecimalField(max_digits=12, decimal_places=0, validators=[MinValueValidator(1)])
+    trang_thai = models.CharField(max_length=20, choices=TRANG_THAI, default="cho_xu_ly")
+    ma_giao_dich_hoan = models.CharField(max_length=100, blank=True)
+    nguoi_xu_ly = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True)
+    thoi_diem_xu_ly = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                check=(models.Q(trang_thai="cho_xu_ly", hoa_don_nhan__isnull=True, ma_giao_dich_hoan="")
+                       | models.Q(trang_thai="da_chuyen_ky_sau", hoa_don_nhan__isnull=False, ma_giao_dich_hoan="")
+                       | (models.Q(trang_thai="da_hoan_tien", hoa_don_nhan__isnull=True) & ~models.Q(ma_giao_dich_hoan=""))
+                       | models.Q(trang_thai="da_vo_hieu", hoa_don_nhan__isnull=True, ma_giao_dich_hoan="")),
+                name="invoice_excess_disposition_shape",
+            ),
+        ]
 
 
 class RaSoatThanhToanHoaDonCu(models.Model):
@@ -2134,6 +3183,11 @@ class ChungTuThanhToan(models.Model):
         ("da_chap_nhan", "Đã chấp nhận"),
         ("tu_choi", "Từ chối"),
     ]
+    KET_QUA_OCR = [
+        ("chua_kiem_tra", "Chưa kiểm tra"),
+        ("dat", "Đạt chính sách chứng từ"),
+        ("tu_choi", "Không đạt chính sách chứng từ"),
+    ]
 
     giao_dich_coc = models.OneToOneField(
         ThanhToanCocDatPhong, on_delete=models.PROTECT, null=True, blank=True,
@@ -2142,6 +3196,20 @@ class ChungTuThanhToan(models.Model):
     hoa_don = models.ForeignKey(
         HoaDon, on_delete=models.PROTECT, null=True, blank=True,
         related_name="chung_tu_thanh_toan",
+    )
+    quyet_toan_coc_tra_phong = models.OneToOneField(
+        QuyetToanCocTraPhong,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="chung_tu_hoan_tien",
+    )
+    du_thua_hoa_don = models.OneToOneField(
+        DuThuaThanhToanHoaDon,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="chung_tu_hoan_tien",
     )
     so_lan = models.PositiveIntegerField(
         null=True, blank=True, validators=[MinValueValidator(1)],
@@ -2160,30 +3228,48 @@ class ChungTuThanhToan(models.Model):
     )
     thoi_diem_xu_ly = models.DateTimeField(null=True, blank=True)
     ghi_chu_doi_soat = models.TextField(blank=True)
+    ket_qua_ocr = models.CharField(max_length=20, choices=KET_QUA_OCR, default="chua_kiem_tra")
+    ly_do_ocr = models.CharField(max_length=120, blank=True)
+    hash_anh = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    ma_giao_dich_ocr = models.CharField(max_length=100, null=True, blank=True, unique=True)
+    nguon_chap_nhan = models.CharField(max_length=20, blank=True)
+    thoi_diem_ocr = models.DateTimeField(null=True, blank=True)
     ngay_tao = models.DateTimeField(auto_now_add=True)
     ngay_cap_nhat = models.DateTimeField(auto_now=True)
 
     def clean(self):
         super().clean()
-        if bool(self.giao_dich_coc_id) == bool(self.hoa_don_id):
-            raise ValidationError("Chứng từ phải thuộc đúng một giao dịch cọc hoặc một hóa đơn.")
+        target_count = sum(bool(value) for value in (
+            self.giao_dich_coc_id,
+            self.hoa_don_id,
+            self.quyet_toan_coc_tra_phong_id,
+            self.du_thua_hoa_don_id,
+        ))
+        if target_count != 1:
+            raise ValidationError(
+                "Chứng từ phải thuộc đúng một giao dịch cọc, hóa đơn hoặc quyết toán hoàn tiền."
+            )
         if self.hoa_don_id and not self.so_lan:
             raise ValidationError("Chứng từ hóa đơn phải có số lần attempt.")
-        if self.giao_dich_coc_id and self.so_lan is not None:
-            raise ValidationError("Chứng từ cọc không có số lần attempt hóa đơn.")
+        if (self.giao_dich_coc_id or self.quyet_toan_coc_tra_phong_id or self.du_thua_hoa_don_id) and self.so_lan is not None:
+            raise ValidationError("Chứng từ cọc/hoàn tiền không có số lần attempt hóa đơn.")
 
     def save(self, *args, **kwargs):
         if self.pk and not self._state.adding:
             previous = type(self).objects.only(
-                "giao_dich_coc_id", "hoa_don_id", "so_lan", "nguoi_tai_len_id",
-                "anh", "mime_type", "ma_doi_chieu",
+                "giao_dich_coc_id", "hoa_don_id", "quyet_toan_coc_tra_phong_id", "du_thua_hoa_don_id",
+                "so_lan", "nguoi_tai_len_id",
+                "anh", "mime_type", "ma_doi_chieu", "hash_anh",
             ).get(pk=self.pk)
             immutable_fields = (
-                "giao_dich_coc_id", "hoa_don_id", "so_lan", "nguoi_tai_len_id",
+                "giao_dich_coc_id", "hoa_don_id", "quyet_toan_coc_tra_phong_id", "du_thua_hoa_don_id",
+                "so_lan", "nguoi_tai_len_id",
                 "anh", "mime_type", "ma_doi_chieu",
             )
             if any(getattr(previous, field) != getattr(self, field) for field in immutable_fields):
                 raise ValidationError("Chứng từ đã lưu là bằng chứng bất biến và không được ghi đè.")
+            if previous.hash_anh and previous.hash_anh != self.hash_anh:
+                raise ValidationError("Hash chung tu da ghi nhan khong duoc thay doi.")
         return super().save(*args, **kwargs)
 
     class Meta:
@@ -2191,8 +3277,30 @@ class ChungTuThanhToan(models.Model):
         constraints = [
             models.CheckConstraint(
                 check=(
-                    models.Q(giao_dich_coc__isnull=False, hoa_don__isnull=True)
-                    | models.Q(giao_dich_coc__isnull=True, hoa_don__isnull=False)
+                    models.Q(
+                        giao_dich_coc__isnull=False,
+                        hoa_don__isnull=True,
+                        quyet_toan_coc_tra_phong__isnull=True,
+                        du_thua_hoa_don__isnull=True,
+                    )
+                    | models.Q(
+                        giao_dich_coc__isnull=True,
+                        hoa_don__isnull=False,
+                        quyet_toan_coc_tra_phong__isnull=True,
+                        du_thua_hoa_don__isnull=True,
+                    )
+                    | models.Q(
+                        giao_dich_coc__isnull=True,
+                        hoa_don__isnull=True,
+                        quyet_toan_coc_tra_phong__isnull=False,
+                        du_thua_hoa_don__isnull=True,
+                    )
+                    | models.Q(
+                        giao_dich_coc__isnull=True,
+                        hoa_don__isnull=True,
+                        quyet_toan_coc_tra_phong__isnull=True,
+                        du_thua_hoa_don__isnull=False,
+                    )
                 ),
                 name="payment_evidence_exactly_one_target",
             ),
@@ -2202,12 +3310,63 @@ class ChungTuThanhToan(models.Model):
             ),
             models.CheckConstraint(
                 check=(
-                    models.Q(giao_dich_coc__isnull=False, hoa_don__isnull=True, so_lan__isnull=True)
-                    | models.Q(giao_dich_coc__isnull=True, hoa_don__isnull=False, so_lan__gte=1)
+                    models.Q(
+                        giao_dich_coc__isnull=False, hoa_don__isnull=True,
+                        quyet_toan_coc_tra_phong__isnull=True, so_lan__isnull=True,
+                        du_thua_hoa_don__isnull=True,
+                    )
+                    | models.Q(
+                        giao_dich_coc__isnull=True, hoa_don__isnull=False,
+                        quyet_toan_coc_tra_phong__isnull=True, so_lan__gte=1,
+                        du_thua_hoa_don__isnull=True,
+                    )
+                    | models.Q(
+                        giao_dich_coc__isnull=True, hoa_don__isnull=True,
+                        quyet_toan_coc_tra_phong__isnull=False, so_lan__isnull=True,
+                        du_thua_hoa_don__isnull=True,
+                    )
+                    | models.Q(
+                        giao_dich_coc__isnull=True, hoa_don__isnull=True,
+                        quyet_toan_coc_tra_phong__isnull=True, so_lan__isnull=True,
+                        du_thua_hoa_don__isnull=False,
+                    )
                 ),
                 name="payment_evidence_invoice_attempt_number",
             ),
         ]
+
+
+class ClaimGiaoDichNganHang(models.Model):
+    """One bank reference claim across inbound receipts and outbound refunds."""
+
+    NGUON = [
+        ("coc_manual", "Cọc manual"),
+        ("coc_ocr", "Cọc OCR"),
+        ("hoa_don_manual", "Hóa đơn manual"),
+        ("hoa_don_ocr", "Hóa đơn OCR"),
+        ("payos", "Tiền vào qua payOS"),
+        ("hoan_du_hoa_don", "Hoàn dư hóa đơn"),
+        ("hoan_coc_dat_phong", "Hoàn cọc đặt phòng"),
+        ("hoan_coc_huy_dat_phong", "Hoàn cọc hủy đặt phòng"),
+        ("hoan_coc_tra_phong", "Hoàn cọc trả phòng"),
+    ]
+    HUONG = [("inbound", "Tiền vào"), ("outbound", "Tiền ra")]
+    ma_giao_dich_chuan = models.CharField(max_length=100, unique=True)
+    hash_anh = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    nguon = models.CharField(max_length=30, choices=NGUON)
+    huong = models.CharField(max_length=8, choices=HUONG, null=True, blank=True)
+    dich_outbound = models.CharField(max_length=120, null=True, blank=True, unique=True)
+    chung_tu = models.OneToOneField(
+        ChungTuThanhToan,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="claim_giao_dich_ngan_hang",
+    )
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-ngay_tao"]
 
 
 # =========================================================
@@ -2642,6 +3801,126 @@ class DanhTinhNguoiOCung(models.Model):
         return self.cccd or f"Danh tinh chua doi chieu #{self.pk}"
 
 
+class LienKetDanhTinhDaXacMinh(models.Model):
+    """Verified identity association only; it grants no resident capability."""
+
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="lien_ket_danh_tinh")
+    danh_tinh = models.ForeignKey(DanhTinhNguoiOCung, on_delete=models.PROTECT, related_name="lien_ket_tai_khoan")
+    verified_at = models.DateTimeField()
+    verified_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="lien_ket_danh_tinh_da_xac_minh")
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True, related_name="lien_ket_danh_tinh_da_thu_hoi")
+    revocation_reason = models.TextField(default="", blank=True)
+    active_user_key = models.BigIntegerField(null=True, blank=True, unique=True)
+    active_identity_key = models.BigIntegerField(null=True, blank=True, unique=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                name="verified_identity_link_valid_state",
+                check=(
+                    models.Q(
+                        revoked_at__isnull=True, revoked_by__isnull=True,
+                        revocation_reason="", active_user_key__isnull=False,
+                        active_user_key=models.F("user_id"), active_identity_key__isnull=False,
+                        active_identity_key=models.F("danh_tinh_id"),
+                    )
+                    | (
+                        models.Q(
+                            revoked_at__isnull=False, revoked_by__isnull=False,
+                            active_user_key__isnull=True, active_identity_key__isnull=True,
+                            revoked_at__gte=models.F("verified_at"),
+                        ) & ~models.Q(revocation_reason="")
+                    )
+                ),
+            ),
+        ]
+
+
+class CapTaiKhoanNguoiOCung(models.Model):
+    """Prepared account for one residency; handover is a separate operation."""
+
+    residency = models.OneToOneField(
+        "NguoiOCungPhong", on_delete=models.PROTECT, related_name="cap_tai_khoan",
+    )
+    user = models.OneToOneField(
+        User, on_delete=models.PROTECT, related_name="cap_tai_khoan_nguoi_o_cung",
+    )
+    identity_link = models.OneToOneField(
+        LienKetDanhTinhDaXacMinh, on_delete=models.PROTECT, related_name="cap_tai_khoan",
+    )
+    prepared_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="tai_khoan_nguoi_o_cung_da_chuan_bi",
+    )
+    prepared_at = models.DateTimeField(default=timezone.now)
+    handed_off_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="tai_khoan_nguoi_o_cung_da_ban_giao",
+    )
+    handed_off_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                name="cotenant_account_handoff_pair",
+                check=(
+                    models.Q(handed_off_by__isnull=True, handed_off_at__isnull=True)
+                    | models.Q(handed_off_by__isnull=False, handed_off_at__isnull=False)
+                ),
+            ),
+            models.CheckConstraint(
+                name="cotenant_account_handoff_after_prepare",
+                check=(
+                    models.Q(handed_off_at__isnull=True)
+                    | models.Q(handed_off_at__gte=models.F("prepared_at"))
+                ),
+            ),
+        ]
+
+
+class LoiMoiXacMinhDanhTinh(models.Model):
+    residency = models.ForeignKey("NguoiOCungPhong", on_delete=models.PROTECT, related_name="loi_moi_danh_tinh")
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="loi_moi_danh_tinh_da_tao")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    token_hash = models.CharField(max_length=64, unique=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+
+class YeuCauXacMinhDanhTinh(models.Model):
+    TRANG_THAI = [
+        ("pending", "Chờ xác minh"),
+        ("approved", "Đã duyệt"),
+        ("rejected", "Từ chối"),
+    ]
+    claimant = models.ForeignKey(User, on_delete=models.PROTECT, related_name="yeu_cau_xac_minh_danh_tinh")
+    danh_tinh = models.ForeignKey(DanhTinhNguoiOCung, on_delete=models.PROTECT, related_name="yeu_cau_xac_minh_tai_khoan")
+    residency = models.ForeignKey("NguoiOCungPhong", on_delete=models.PROTECT, related_name="yeu_cau_xac_minh_danh_tinh")
+    invitation = models.OneToOneField(LoiMoiXacMinhDanhTinh, on_delete=models.PROTECT, related_name="claim")
+    status = models.CharField(max_length=16, default="pending", choices=TRANG_THAI)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.PROTECT, related_name="yeu_cau_xac_minh_danh_tinh_da_xu_ly")
+    decision_reason = models.TextField(default="", blank=True)
+    pending_user_key = models.BigIntegerField(null=True, blank=True, unique=True)
+    pending_identity_key = models.BigIntegerField(null=True, blank=True, unique=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            name="identity_claim_valid_state",
+            check=(
+                models.Q(status="pending", reviewed_at__isnull=True, reviewed_by__isnull=True,
+                    decision_reason="", pending_user_key__isnull=False,
+                    pending_user_key=models.F("claimant_id"), pending_identity_key__isnull=False,
+                    pending_identity_key=models.F("danh_tinh_id"))
+                | (models.Q(status__in=("approved", "rejected"), reviewed_at__isnull=False,
+                    reviewed_by__isnull=False, pending_user_key__isnull=True,
+                    pending_identity_key__isnull=True) & ~models.Q(decision_reason=""))
+            ),
+        )]
+
+
 class YeuCauNguoiOCung(models.Model):
     TRANG_THAI = [("cho_xac_minh", "Cho xac minh"), ("cho_bo_sung", "Cho bo sung"), ("da_duyet", "Da duyet"), ("tu_choi", "Tu choi"), ("da_huy", "Da huy")]
     hop_dong = models.ForeignKey(HopDong, on_delete=models.PROTECT, related_name="yeu_cau_nguoi_o_cung")
@@ -2696,6 +3975,157 @@ class YeuCauNguoiOCung(models.Model):
                     raise ValidationError("Transition request khong hop le.")
                 if self.revision != previous["revision"] + 1:
                     raise ValidationError("Request mutation phai tang revision mot lan.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class YeuCauOChung(models.Model):
+    """Applicant-to-principal consent record; never a residency record.
+
+    A successful principal decision only hands the applicant to the existing
+    ``YeuCauNguoiOCung`` Admin review workflow.  That canonical request remains
+    the sole path that can create a residency.
+    """
+
+    TRANG_THAI = [
+        ("cho_chu_phong", "Chờ người thuê chính quyết định"),
+        ("tu_choi", "Người thuê chính từ chối"),
+        ("da_chuyen_admin", "Đã chuyển Admin xử lý"),
+    ]
+    ACTIVE_STATES = ("cho_chu_phong", "da_chuyen_admin")
+
+    nguoi_nop = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="yeu_cau_o_chung_da_nop"
+    )
+    hop_dong_muc_tieu = models.ForeignKey(
+        HopDong, on_delete=models.PROTECT, related_name="yeu_cau_o_chung_nhan"
+    )
+    nguoi_thue_chinh = models.ForeignKey(
+        NguoiThue, on_delete=models.PROTECT, related_name="yeu_cau_o_chung_nhan"
+    )
+    yeu_cau_chuan = models.OneToOneField(
+        YeuCauNguoiOCung, null=True, blank=True, on_delete=models.PROTECT,
+        related_name="nguon_yeu_cau_o_chung",
+    )
+    trang_thai = models.CharField(max_length=24, choices=TRANG_THAI, default="cho_chu_phong")
+    ly_do_tu_choi = models.TextField(blank=True)
+    nguoi_quyet_dinh = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT,
+        related_name="yeu_cau_o_chung_da_quyet_dinh",
+    )
+    ngay_quyet_dinh = models.DateTimeField(null=True, blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    ma_idempotency = models.CharField(max_length=64, unique=True)
+    # Populated only while the request still reserves the applicant/tenancy pair.
+    pending_applicant_key = models.BigIntegerField(null=True, blank=True, editable=False)
+    pending_contract_key = models.BigIntegerField(null=True, blank=True, editable=False)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("pending_applicant_key", "pending_contract_key"),
+                name="unique_active_roommate_applicant_target",
+            ),
+            models.CheckConstraint(
+                name="roommate_request_state_shape",
+                check=(
+                    models.Q(
+                        trang_thai="cho_chu_phong", yeu_cau_chuan__isnull=True,
+                        nguoi_quyet_dinh__isnull=True, ngay_quyet_dinh__isnull=True,
+                        pending_applicant_key__isnull=False, pending_contract_key__isnull=False,
+                    )
+                    | models.Q(
+                        trang_thai="tu_choi", yeu_cau_chuan__isnull=True,
+                        nguoi_quyet_dinh__isnull=False, ngay_quyet_dinh__isnull=False,
+                        pending_applicant_key__isnull=True, pending_contract_key__isnull=True,
+                    )
+                    | models.Q(
+                        trang_thai="da_chuyen_admin", yeu_cau_chuan__isnull=False,
+                        nguoi_quyet_dinh__isnull=False, ngay_quyet_dinh__isnull=False,
+                        pending_applicant_key__isnull=False, pending_contract_key__isnull=False,
+                    )
+                ),
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.hop_dong_muc_tieu_id and self.nguoi_thue_chinh_id:
+            if self.hop_dong_muc_tieu.dat_phong.nguoi_thue_id != self.nguoi_thue_chinh_id:
+                raise ValidationError("Nguoi thue chinh phai khop hop dong muc tieu.")
+        if self.trang_thai == "tu_choi" and not self.ly_do_tu_choi.strip():
+            raise ValidationError("Tu choi yeu cau o chung can ly do.")
+
+    def save(self, *args, **kwargs):
+        active = self.trang_thai in self.ACTIVE_STATES
+        self.pending_applicant_key = self.nguoi_nop_id if active else None
+        self.pending_contract_key = self.hop_dong_muc_tieu_id if active else None
+        if self.pk:
+            previous = type(self).objects.filter(pk=self.pk).values("trang_thai", "revision").first()
+            if previous:
+                if previous["trang_thai"] != "cho_chu_phong":
+                    raise ValidationError("Yeu cau o chung da ket thuc la bat bien.")
+                if self.trang_thai not in {"tu_choi", "da_chuyen_admin"}:
+                    raise ValidationError("Chuyen trang thai yeu cau o chung khong hop le.")
+                if self.revision != previous["revision"] + 1:
+                    raise ValidationError("Moi quyet dinh phai tang revision mot lan.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class YeuCauRoiLuuTruNguoiOCung(models.Model):
+    """A resident's request for an Admin to close one active co-tenant stay."""
+
+    TRANG_THAI = [
+        ("cho_xac_nhan", "Chờ xác nhận"),
+        ("da_xac_nhan", "Đã xác nhận"),
+        ("tu_choi", "Từ chối"),
+        ("da_huy", "Đã hủy"),
+    ]
+
+    residency = models.ForeignKey(
+        "NguoiOCungPhong", on_delete=models.PROTECT, related_name="yeu_cau_roi_luu_tru"
+    )
+    nguoi_yeu_cau = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="yeu_cau_roi_luu_tru"
+    )
+    trang_thai = models.CharField(max_length=20, choices=TRANG_THAI, default="cho_xac_nhan")
+    ly_do = models.TextField(blank=True)
+    ly_do_xu_ly = models.TextField(blank=True)
+    nguoi_xu_ly = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="yeu_cau_roi_luu_tru_da_xu_ly",
+    )
+    ngay_xu_ly = models.DateTimeField(null=True, blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    ma_idempotency = models.CharField(max_length=64, unique=True)
+    pending_residency_key = models.BigIntegerField(null=True, blank=True, unique=True, editable=False)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-ngay_tao"]
+
+    def clean(self):
+        if self.trang_thai == "cho_xac_nhan":
+            if self.nguoi_xu_ly_id or self.ngay_xu_ly:
+                raise ValidationError("Yêu cầu chờ xác nhận chưa có người xử lý.")
+        elif not self.nguoi_xu_ly_id or not self.ngay_xu_ly:
+            raise ValidationError("Yêu cầu kết thúc phải có người và thời điểm xử lý.")
+
+    def save(self, *args, **kwargs):
+        self.pending_residency_key = self.residency_id if self.trang_thai == "cho_xac_nhan" else None
+        if self.pk:
+            previous = type(self).objects.filter(pk=self.pk).values("trang_thai", "revision").first()
+            if previous:
+                if previous["trang_thai"] != "cho_xac_nhan":
+                    raise ValidationError("Yêu cầu rời lưu trú đã kết thúc là bất biến.")
+                if self.trang_thai not in {"cho_xac_nhan", "da_xac_nhan", "tu_choi", "da_huy"}:
+                    raise ValidationError("Chuyển trạng thái yêu cầu rời lưu trú không hợp lệ.")
+                if self.revision != previous["revision"] + 1:
+                    raise ValidationError("Mỗi lần xử lý yêu cầu phải tăng revision một lần.")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -2901,6 +4331,63 @@ class NguoiOCungPhong(models.Model):
 # =========================================================
 # 11. HỒ SƠ KHUÔN MẶT
 # =========================================================
+
+# =========================================================
+# 10C. BAO VE LUU TRU HIEN TAI
+# =========================================================
+
+class BaoVeLuuTruHienTai(models.Model):
+    """Durable serialization row for one canonical active-residence key.
+
+    This is neither an identity record nor a residency-history record. Later
+    writers acquire/release the sole current owner and retain the guard row.
+    """
+
+    cccd_key = models.CharField(max_length=12, unique=True)
+    hop_dong_chinh_hien_tai = models.ForeignKey(
+        HopDong, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="bao_ve_luu_tru_chinh_hien_tai",
+    )
+    residency_o_cung_hien_tai = models.ForeignKey(
+        NguoiOCungPhong, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="bao_ve_luu_tru_o_cung_hien_tai",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("hop_dong_chinh_hien_tai",),
+                name="active_residence_guard_principal_owner_unique",
+            ),
+            models.UniqueConstraint(
+                fields=("residency_o_cung_hien_tai",),
+                name="active_residence_guard_cotenant_owner_unique",
+            ),
+            models.CheckConstraint(
+                name="active_residence_guard_at_most_one_owner",
+                check=(
+                    models.Q(hop_dong_chinh_hien_tai__isnull=True)
+                    | models.Q(residency_o_cung_hien_tai__isnull=True)
+                ),
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        self.cccd_key = normalize_cccd(self.cccd_key)
+        if (not self.cccd_key or not self.cccd_key.isascii()
+                or not self.cccd_key.isdigit()
+                or len(self.cccd_key) not in (9, 12)):
+            raise ValidationError({"cccd_key": "CCCD key phai gom dung 9 hoac 12 chu so."})
+
+    def save(self, *args, **kwargs):
+        self.cccd_key = normalize_cccd(self.cccd_key)
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.cccd_key
+
 
 class FaceProfile(models.Model):
 

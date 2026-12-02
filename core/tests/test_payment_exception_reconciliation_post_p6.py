@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
 import shutil
@@ -50,6 +51,16 @@ class PaymentExceptionReconciliationSourceTests(SimpleTestCase):
         self.assertNotIn("!important", css)
         self.assertNotIn("url(", css)
 
+    def test_actual_received_amount_uses_formatted_display_and_raw_submission_value(self):
+        template = self.source("templates/core/chi_tiet_hoa_don.html")
+        script = self.source("static/js/invoice_management_p6d.js")
+        self.assertIn('id="so_tien_thuc_nhan_display"', template)
+        self.assertIn('data-vnd-money-raw="so_tien_thuc_nhan"', template)
+        self.assertIn('id="so_tien_thuc_nhan" name="so_tien_thuc_nhan" type="hidden"', template)
+        self.assertIn('return value.replace(/\\D/g, "");', script)
+        self.assertIn('return digits.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");', script)
+        self.assertIn('raw.value = digits;', script)
+
 
 class PaymentExceptionReconciliationTests(Phase5BookingFixture):
     def setUp(self):
@@ -71,13 +82,14 @@ class PaymentExceptionReconciliationTests(Phase5BookingFixture):
         shutil.rmtree(self.private_directory)
         super().tearDown()
 
-    def invoice(self, *, status="cho_xac_nhan", method="chuyen_khoan"):
+    def invoice(self, *, status="cho_xac_nhan", method="chuyen_khoan", amount=2500000):
         self.invoice_counter += 1
+        period_offset = self.invoice_counter - 1
         return HoaDon.objects.create(
             hop_dong=self.contract(),
-            thang=self.invoice_counter,
-            nam=2028,
-            tien_phong=2500000,
+            thang=(period_offset % 12) + 1,
+            nam=2028 + (period_offset // 12),
+            tien_phong=amount,
             han_thanh_toan=self.today + timedelta(days=5),
             trang_thai=status,
             phuong_thuc=method,
@@ -161,7 +173,8 @@ class PaymentExceptionReconciliationTests(Phase5BookingFixture):
 
     def test_empty_legacy_cash_and_mismatch_states_render_safely(self):
         empty = self.get_as_admin()
-        self.assertContains(empty, "Không có ngoại lệ phù hợp")
+        self.assertEqual(empty.context["page_obj"].paginator.count, 0)
+        self.assertContains(empty, "Không có khoản thanh toán nào cần xử lý.")
 
         _booking, _payment, _evidence = self.pending_deposit(with_evidence=False)
         cash = self.invoice(method="tien_mat")
@@ -227,6 +240,79 @@ class PaymentExceptionReconciliationTests(Phase5BookingFixture):
         self.assertEqual(response.status_code, 200)
         for closer in response._resource_closers:
             closer()
+
+    def test_confirmation_form_uses_tenant_method_and_blank_actual_amount(self):
+        invoice = self.invoice()
+        self.evidence_for_invoice(invoice)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("chi_tiet_hoa_don", args=[invoice.pk]))
+
+        self.assertContains(response, "Lần gửi thanh toán 1")
+        self.assertContains(response, "Chờ xác nhận")
+        self.assertContains(response, "Xem ảnh giao dịch")
+        self.assertContains(response, "Số tiền thực nhận")
+        self.assertContains(response, "Nhập số tiền thực tế đã nhận.")
+        self.assertContains(response, "Mã giao dịch ngân hàng")
+        self.assertNotContains(response, 'name="phuong_thuc"')
+        self.assertContains(response, 'id="so_tien_thuc_nhan_display"')
+        self.assertContains(response, 'data-vnd-money-raw="so_tien_thuc_nhan"')
+        self.assertNotRegex(
+            response.content.decode(),
+            r'id="so_tien_thuc_nhan_display"[^>]*\svalue=',
+        )
+
+    def test_partial_transfer_records_actual_receipt_and_ignores_manipulated_method(self):
+        invoice = self.invoice(amount=4565000)
+        evidence = self.evidence_for_invoice(invoice)
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("xu_ly_hoa_don", args=[invoice.pk]), {
+            "hanh_dong": "xac_nhan_thanh_toan",
+            "so_tien_thuc_nhan": "2000",
+            "ma_giao_dich_thuc_nhan": "PARTIAL-2000",
+            "phuong_thuc": "tien_mat",
+        })
+
+        self.assertRedirects(response, reverse("chi_tiet_hoa_don", args=[invoice.pk]))
+        invoice.refresh_from_db()
+        evidence.refresh_from_db()
+        receipt = LichSuThanhToan.objects.get(hoa_don=invoice)
+        self.assertEqual(receipt.so_tien, Decimal("2000"))
+        self.assertEqual(receipt.phuong_thuc, "chuyen_khoan")
+        self.assertEqual(invoice.con_no, Decimal("4563000"))
+        self.assertEqual(invoice.trang_thai, "chua_thanh_toan")
+        self.assertEqual(evidence.trang_thai, "da_chap_nhan")
+
+    def test_transfer_requires_actual_bank_reference(self):
+        invoice = self.invoice()
+        self.evidence_for_invoice(invoice)
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("xu_ly_hoa_don", args=[invoice.pk]), {
+            "hanh_dong": "xac_nhan_thanh_toan",
+            "so_tien_thuc_nhan": "2000",
+        })
+
+        self.assertRedirects(response, reverse("chi_tiet_hoa_don", args=[invoice.pk]))
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.trang_thai, "cho_xac_nhan")
+        self.assertFalse(LichSuThanhToan.objects.filter(hoa_don=invoice).exists())
+
+    def test_cash_confirmation_has_no_bank_reference_requirement(self):
+        invoice = self.invoice(method="tien_mat")
+        self.client.force_login(self.admin)
+        form = self.client.get(reverse("chi_tiet_hoa_don", args=[invoice.pk]))
+        self.assertNotContains(form, "Mã giao dịch ngân hàng")
+        self.assertNotContains(form, 'name="ma_giao_dich_thuc_nhan"')
+        response = self.client.post(reverse("xu_ly_hoa_don", args=[invoice.pk]), {
+            "hanh_dong": "xac_nhan_thanh_toan",
+            "so_tien_thuc_nhan": "2000",
+            "phuong_thuc": "chuyen_khoan",
+        })
+
+        self.assertRedirects(response, reverse("chi_tiet_hoa_don", args=[invoice.pk]))
+        invoice.refresh_from_db()
+        receipt = LichSuThanhToan.objects.get(hoa_don=invoice)
+        self.assertEqual(receipt.phuong_thuc, "tien_mat")
+        self.assertEqual(invoice.trang_thai, "chua_thanh_toan")
 
     def test_valid_invoice_rejection_writes_one_audit_and_one_tenant_notice(self):
         invoice = self.invoice()
@@ -310,7 +396,8 @@ class PaymentExceptionReconciliationTests(Phase5BookingFixture):
         self.client.force_login(self.admin)
         self.client.post(reverse("xu_ly_hoa_don", args=[invoice.pk]), {
             "hanh_dong": "xac_nhan_thanh_toan",
-            "phuong_thuc": "chuyen_khoan",
+            "so_tien_thuc_nhan": str(invoice.tong_tien),
+            "ma_giao_dich_thuc_nhan": "INVOICE-APPROVAL-01",
         })
         invoice.refresh_from_db()
         evidence.refresh_from_db()

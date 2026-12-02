@@ -213,12 +213,16 @@ def du_dieu_kien_dang_ky_face_id(face_profile, hop_dong=None, tai_thoi_diem=None
             trang_thai="dang_o"
         ).select_related("hop_dong").first()
         if not resident:
-            return KetQuaDieuKien(False, "Danh tinh chua co dot cu tru dang hieu luc.", hop_dong)
+            return KetQuaDieuKien(False, "Danh tính chưa có đợt cư trú đang hiệu lực.", hop_dong)
         ly_do = ly_do_nguoi_o_cung_chua_du_dieu_kien(resident, tai_thoi_diem)
         if ly_do:
             return KetQuaDieuKien(False, ly_do, resident.hop_dong)
         if not has_effective_consent(face_profile.danh_tinh_nguoi_o_cung):
-            return KetQuaDieuKien(False, "Chua co dong y sinh trac hoc ca nhan con hieu luc.", resident.hop_dong)
+            return KetQuaDieuKien(
+                False,
+                "Chưa có đồng ý sinh trắc học cá nhân còn hiệu lực.",
+                resident.hop_dong,
+            )
         return KetQuaDieuKien(True, "", resident.hop_dong)
     if not face_profile.nguoi_thue_id:
         return KetQuaDieuKien(False, "Hồ sơ Face ID chưa gắn đúng chủ thể.")
@@ -407,6 +411,7 @@ def cap_nhat_trang_thai_luu_tru(
         raise ValueError("Trang thai luu tru khong hop le.")
 
     contracts_to_close = []
+    locked_room_ids = []
     if trang_thai_moi == TRANG_THAI_DA_TRA_PHONG:
         from core.models import HopDong
         contract_qs = HopDong.objects.filter(
@@ -419,6 +424,7 @@ def cap_nhat_trang_thai_luu_tru(
         if hop_dong is not None:
             contract_qs = contract_qs.filter(pk=hop_dong.pk)
         contracts_to_close = list(contract_qs.values_list("pk", flat=True))
+        locked_room_ids = list(contract_qs.values_list("dat_phong__phong_id", flat=True).order_by("dat_phong__phong_id"))
 
     if trang_thai_moi == TRANG_THAI_DA_TRA_PHONG and hop_dong is not None:
         if nguoi_thue_con_hop_dong_luu_tru_hieu_luc(
@@ -427,24 +433,28 @@ def cap_nhat_trang_thai_luu_tru(
         ):
             return 0
 
-    nguoi_thue.trang_thai_luu_tru = trang_thai_moi
-    nguoi_thue.save(update_fields=["trang_thai_luu_tru", "ngay_cap_nhat"])
-
     if trang_thai_moi == TRANG_THAI_DA_TRA_PHONG:
         # Checkout is the parent tenancy event.  It closes co-tenant stays
         # without fabricating voluntary-leave appendices or notifications.
-        from core.models import HopDong
+        from core.models import HopDong, NguoiThue, Phong
+        from core.dich_vu.bao_ve_luu_tru_chinh import giai_phong_bao_ve_luu_tru_chinh
         from core.dich_vu.yeu_cau_nguoi_o_cung import close_active_residencies_for_contract
+        # Principal checkout follows the same shared-resource order as the
+        # lifecycle writer: room -> tenant -> contract -> principal guard.
+        for room_id in locked_room_ids:
+            Phong.objects.select_for_update().get(pk=room_id)
+        nguoi_thue = NguoiThue.objects.select_for_update().get(pk=nguoi_thue.pk)
         for contract_id in contracts_to_close:
-            stub = HopDong.objects.select_related("dat_phong__phong").get(pk=contract_id)
-            stub.dat_phong.phong.__class__.objects.select_for_update().get(pk=stub.dat_phong.phong_id)
             locked_contract = HopDong.objects.select_for_update().select_related(
-                "dat_phong__phong"
+                "dat_phong__phong", "dat_phong__nguoi_thue"
             ).get(pk=contract_id)
+            giai_phong_bao_ve_luu_tru_chinh(locked_contract)
             close_active_residencies_for_contract(
                 contract=locked_contract, leave_date=timezone.localdate(),
                 access_status="bi_thu_hoi", access_source="Primary tenant checkout",
             )
+        nguoi_thue.trang_thai_luu_tru = trang_thai_moi
+        nguoi_thue.save(update_fields=["trang_thai_luu_tru", "ngay_cap_nhat"])
         ten_nguoi = nguoi_thuc_hien.username if nguoi_thuc_hien else "He thong"
         return thu_hoi_quyen_luu_tru(
             nguoi_thue,
@@ -452,4 +462,6 @@ def cap_nhat_trang_thai_luu_tru(
             hop_dong=hop_dong,
         )
 
+    nguoi_thue.trang_thai_luu_tru = trang_thai_moi
+    nguoi_thue.save(update_fields=["trang_thai_luu_tru", "ngay_cap_nhat"])
     return 0

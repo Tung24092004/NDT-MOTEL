@@ -13,6 +13,7 @@ from core.models import (
     YeuCauGiaHanHopDong, YeuCauGhepNguoi, YeuCauSuaChua,
 )
 from core.du_lieu_test.du_lieu_test_nghiep_vu import BusinessFixture
+from core.booking_identifiers import booking_business_reference
 from core.dich_vu.ngay_thue import tinh_ngay_ket_thuc_theo_thang
 
 
@@ -50,6 +51,7 @@ class RoleAccessFixture(BusinessFixture):
             booking = DatPhong.objects.create(
                 nguoi_thue=tenant, phong=room, ngay_nhan_phong=cls.today,
                 so_thang_thue=3, ngay_tra_du_kien=end, trang_thai='da_duyet',
+                ma_hien_thi=booking_business_reference(),
             )
             contract = HopDong.objects.create(
                 dat_phong=booking, so_hop_dong='ROLE-' + suffix.upper(),
@@ -77,10 +79,15 @@ class RoleAccessFixture(BusinessFixture):
                 'pending_booking': DatPhong.objects.create(
                     nguoi_thue=tenant, phong=room, ngay_nhan_phong=cls.today,
                     so_thang_thue=3, ngay_tra_du_kien=end,
+                    ma_hien_thi=booking_business_reference(),
                 ),
                 'invoice': HoaDon.objects.create(
                     hop_dong=contract, thang=cls.today.month, nam=cls.today.year,
                     tien_phong=2500000, han_thanh_toan=cls.today,
+                    trang_thai="da_thanh_toan" if suffix == "b" else "chua_thanh_toan",
+                    phuong_thuc="tien_mat" if suffix == "b" else "",
+                    ngay_thanh_toan=timezone.now() if suffix == "b" else None,
+                    nguoi_xac_nhan=cls.admin if suffix == "b" else None,
                 ),
                 'notice': ThongBao.objects.create(
                     nguoi_thue=tenant, tieu_de='Private notice ' + suffix,
@@ -110,7 +117,7 @@ class RoleAccessFixture(BusinessFixture):
                 setattr(cls, name + '_' + suffix, obj)
         cls.audit_records = [
             cls.audit_log, cls.access_log_b,
-            LichSuThanhToan.objects.create(hoa_don=cls.invoice_b, so_tien=2500000,
+            LichSuThanhToan.objects.create(hoa_don=cls.invoice_b, so_tien=cls.invoice_b.tong_tien,
                                           phuong_thuc='tien_mat'),
             LichSuHopDong.objects.create(hop_dong=cls.contract_b, hanh_dong='tao'),
             LichSuSuaChua.objects.create(yeu_cau=cls.repair_b, hanh_dong='tao'),

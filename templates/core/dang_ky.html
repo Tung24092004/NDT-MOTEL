@@ -13,9 +13,18 @@
                 <span class="p6i-auth-mark" aria-hidden="true">N</span>
                 <p class="ndt-f5-eyebrow">NDT MOTEL</p>
                 <h1 class="ndt-f5-card__title" id="register-title">Tạo tài khoản</h1>
+                {% if resident_mode %}
+                <p>Hồ sơ cư trú của bạn đã được khai báo. Bạn chỉ cần tạo thông tin đăng nhập.</p>
+                {% if resident_name %}<p class="ndt-f5-eyebrow">{{ resident_name }} · Người ở cùng</p>{% endif %}
+                {% else %}
                 <p>Đăng ký tài khoản để sử dụng các dịch vụ của NDT MOTEL.</p>
+                {% endif %}
             </div>
             <div class="ndt-f5-card__body">
+                {% if resident_invitation_invalid %}
+                <div class="ndt-f5-alert ndt-f5-alert--error" role="alert"><p>{{ resident_error }}</p></div>
+                <p class="p6i-auth-alternative"><a class="ndt-f5-link" href="{% url 'dang_nhap' %}">Đăng nhập</a></p>
+                {% else %}
                 {% if next %}
                 <div class="ndt-f5-alert ndt-f5-alert--info" role="status">
                     <span class="ndt-f5-alert__mark" aria-hidden="true">i</span>
@@ -32,6 +41,7 @@
                 <form method="POST" action="{% url 'dang_ky' %}" autocomplete="off" class="p6i-form" data-p6i-form>
                     {% csrf_token %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                    {% if resident_mode %}<input type="hidden" name="resident_invitation" value="{{ resident_invitation }}">{% endif %}
                     <section class="ndt-f5-form-section" aria-labelledby="account-fields-title">
                         <h2 class="ndt-f5-form-section__title" id="account-fields-title">Thông tin tài khoản</h2>
                         <div class="ndt-f5-form-grid">
@@ -58,7 +68,7 @@
                             </div>
                         </div>
                     </section>
-                    <section class="ndt-f5-form-section" aria-labelledby="personal-fields-title">
+                    {% if resident_mode %}{% else %}<section class="ndt-f5-form-section" aria-labelledby="personal-fields-title">
                         <h2 class="ndt-f5-form-section__title" id="personal-fields-title">Thông tin cá nhân</h2>
                         <div class="ndt-f5-form-grid">
                             <div class="ndt-f5-field ndt-f5-field--full">
@@ -83,11 +93,12 @@
                                 <p class="ndt-f5-help" id="cccd-help">CCCD được sử dụng để quản lý thông tin người thuê.</p>
                             </div>
                         </div>
-                    </section>
+                    </section>{% endif %}
                     <button type="submit" class="ndt-f5-button ndt-f5-button--primary p6i-submit-wide">Tạo tài khoản</button>
                 </form>
                 <p class="p6i-auth-alternative">Đã có tài khoản? <a class="ndt-f5-link" href="{% url 'dang_nhap' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Đăng nhập ngay</a></p>
                 <a href="{% url 'home' %}" class="ndt-f5-button ndt-f5-button--ghost p6i-home-link">← Quay lại trang chủ</a>
+                {% endif %}
             </div>
         </section>
     </div>

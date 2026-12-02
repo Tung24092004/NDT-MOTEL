@@ -1,12 +1,360 @@
 {% extends "core/base.html" %}
-{% load static %}
+{% load static notification_text %}
+
 {% block title %}Chi tiết thông báo Admin - NDT MOTEL{% endblock %}
 {% block page_title %}Chi tiết thông báo Admin{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">
+
+<style>
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] {
+        --admin-detail-teal-900: #075a60;
+        --admin-detail-teal-800: #08747a;
+        --admin-detail-teal-100: #dcefed;
+        --admin-detail-teal-050: #eff7f6;
+        --admin-detail-ink: #163638;
+        --admin-detail-muted: #687f81;
+        --admin-detail-line: #dce7e5;
+        background: #f2f6f5;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail {
+        width: 100%;
+        max-width: 1200px;
+        min-width: 0;
+        margin-inline: auto;
+        box-sizing: border-box;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__header {
+        margin-bottom: 0;
+        border-bottom: 1px solid var(--admin-detail-line);
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__header .ndt-f5-page-header__content {
+        max-width: none;
+        flex: 1 1 auto;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__header .ndt-f5-page-header__title {
+        color: var(--admin-detail-ink);
+        font-size: clamp(1.75rem, 2.5vw, 1.875rem);
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__header .ndt-f5-page-header__description {
+        color: var(--admin-detail-muted);
+        font-size: .94rem;
+        line-height: 1.55;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__surface {
+        overflow: hidden;
+        border: 1px solid var(--admin-detail-line);
+        border-radius: 14px;
+        background: var(--ndt-f5-surface);
+        box-shadow: 0 6px 18px rgba(7, 90, 96, .05);
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ndt-f5-space-4);
+        padding: 1rem clamp(1.25rem, 3vw, 1.75rem);
+        border-bottom: 1px solid var(--admin-detail-line);
+        background: var(--admin-detail-teal-050);
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__label {
+        margin: 0;
+        color: var(--admin-detail-teal-900);
+        font-size: 1.1rem;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__message {
+        padding: clamp(1.25rem, 3vw, 1.75rem);
+        border: 0;
+        border-left: 4px solid var(--admin-detail-teal-800);
+        background: transparent;
+        color: var(--admin-detail-ink);
+        font-size: .94rem;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__facts {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin: 0;
+        border-top: 1px solid var(--admin-detail-line);
+        border-bottom: 1px solid var(--admin-detail-line);
+        background: var(--admin-detail-teal-050);
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact {
+        min-width: 0;
+        padding: 1rem 1.15rem;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact + .notification-admin-detail__fact {
+        border-left: 1px solid var(--admin-detail-line);
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact dt {
+        margin: 0 0 .35rem;
+        color: var(--admin-detail-muted);
+        font-size: .8rem;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact dd {
+        margin: 0;
+        color: var(--admin-detail-ink);
+        font-size: .875rem;
+        font-weight: 750;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ndt-f5-space-4);
+        flex-wrap: wrap;
+        padding: 1rem clamp(1.25rem, 3vw, 1.75rem);
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__footer form {
+        margin: 0;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__footer .ndt-f5-button {
+        min-height: 2.75rem;
+        padding-inline: 1.1rem;
+        font-size: .9rem;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__read {
+        color: var(--admin-detail-teal-800);
+        font-size: var(--ndt-f5-text-sm);
+        font-weight: 750;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .ndt-f5-button--primary {
+        border-color: var(--admin-detail-teal-900);
+        background: var(--admin-detail-teal-900);
+        color: #fff;
+    }
+
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .ndt-f5-button--primary:hover,
+    .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .ndt-f5-button--primary:focus-visible {
+        border-color: var(--admin-detail-teal-800);
+        background: var(--admin-detail-teal-800);
+    }
+
+    @media (max-width: 900px) {
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact + .notification-admin-detail__fact {
+            border-left: 0;
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact:nth-child(even) {
+            border-left: 1px solid var(--admin-detail-line);
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact:nth-child(n+3) {
+            border-top: 1px solid var(--admin-detail-line);
+        }
+    }
+
+    @media (max-width: 620px) {
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__facts {
+            grid-template-columns: 1fr;
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact:nth-child(even) {
+            border-left: 0;
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__fact + .notification-admin-detail__fact {
+            border-top: 1px solid var(--admin-detail-line);
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .ndt-f5.ndt-notification-management[data-notification-screen="admin-inbox-detail"] .notification-admin-detail__footer .ndt-f5-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-notification-management" data-notification-screen="admin-inbox-detail"><div class="ndt-f5-container ndt-f5-container--readable ndt-f5-stack">
-    <header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Quản trị / Inbox / #{{ thong_bao.id }}</p><h1 class="ndt-f5-page-header__title">{{ thong_bao.tieu_de }}</h1><p class="ndt-f5-page-header__description">{{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }} · {{ thong_bao.get_loai_display }}</p></div><div class="ndt-f5-page-header__actions ndt-f5-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'thong_bao_admin' %}">Về inbox</a>{% if not thong_bao.da_doc %}<form method="post" action="{% url 'doc_thong_bao_admin' thong_bao.id %}">{% csrf_token %}<button class="ndt-f5-button ndt-f5-button--primary" type="submit">Đánh dấu đã đọc</button></form>{% endif %}</div></header>
-    <div class="notification-reader-layout"><article class="ndt-f5-panel"><div class="notification-section-heading"><div><p class="ndt-f5-eyebrow">Nội dung nghiệp vụ</p><h2 class="notification-panel-heading">Chi tiết thông báo</h2></div>{% include 'core/partials/notification_status_badge.html' with notice=thong_bao %}</div><div class="notification-message">{{ thong_bao.noi_dung|linebreaksbr }}</div>{% if thong_bao.url_lien_ket %}<p class="notification-related"><a class="ndt-f5-button ndt-f5-button--primary" href="{{ thong_bao.url_lien_ket }}">Mở nội dung liên quan</a></p>{% endif %}</article><aside class="ndt-f5-panel notification-reader-side"><p class="ndt-f5-eyebrow">Thông tin</p><dl class="notification-facts"><div><dt>Người nhận</dt><dd>{{ request.user.username }}</dd></div><div><dt>Loại</dt><dd>{{ thong_bao.get_loai_display }}</dd></div><div><dt>Mức độ</dt><dd>{{ thong_bao.get_muc_do_display }}</dd></div><div><dt>Trạng thái</dt><dd>{% if thong_bao.da_doc %}Đã đọc{% else %}Chưa đọc{% endif %}</dd></div>{% if thong_bao.ngay_doc %}<div><dt>Ngày đọc</dt><dd>{{ thong_bao.ngay_doc|date:'d/m/Y H:i' }}</dd></div>{% endif %}</dl></aside></div>
-</div></main>
-<script src="{% static 'js/notification_management_p6f.js' %}" defer></script>
+<main class="ndt-f5 ndt-f5-page ndt-notification-management"
+      data-notification-screen="admin-inbox-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack notification-admin-detail">
+
+        <header class="ndt-f5-page-header notification-admin-detail__header">
+
+            <div class="ndt-f5-page-header__content">
+                <h1 class="ndt-f5-page-header__title">
+                    {{ thong_bao.tieu_de|sua_loi_tieng_viet }}
+                </h1>
+
+                <p class="ndt-f5-page-header__description">
+                    {{ thong_bao.get_loai_display }}
+                    <span aria-hidden="true">·</span>
+                    {{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }}
+                </p>
+
+            </div>
+
+            <div class="ndt-f5-page-header__actions">
+                <a class="ndt-f5-button ndt-f5-button--secondary"
+                   href="{% url 'thong_bao_admin' %}">
+                    ← Quay lại Thông báo Admin
+                </a>
+            </div>
+
+        </header>
+
+        <article class="notification-admin-detail__surface">
+
+            <div class="notification-admin-detail__top">
+
+                <p class="notification-admin-detail__label">
+                    Nội dung thông báo
+                </p>
+
+                {% include 'core/partials/notification_status_badge.html' with notice=thong_bao %}
+
+            </div>
+
+            <div class="notification-admin-detail__message">
+                {{ thong_bao.noi_dung|sua_loi_tieng_viet|linebreaksbr }}
+            </div>
+
+            <dl class="notification-admin-detail__facts">
+
+                <div class="notification-admin-detail__fact">
+                    <dt>Người nhận</dt>
+                    <dd>{{ request.user.username }}</dd>
+                </div>
+
+                <div class="notification-admin-detail__fact">
+                    <dt>Loại</dt>
+                    <dd>{{ thong_bao.get_loai_display }}</dd>
+                </div>
+
+                <div class="notification-admin-detail__fact">
+                    <dt>Mức độ</dt>
+                    <dd>{{ thong_bao.get_muc_do_display }}</dd>
+                </div>
+
+                <div class="notification-admin-detail__fact">
+                    <dt>Trạng thái</dt>
+                    <dd>
+                        {% if thong_bao.da_doc %}
+                            Đã đọc
+                        {% else %}
+                            Chưa đọc
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div class="notification-admin-detail__fact">
+                    <dt>
+                        {% if thong_bao.ngay_doc %}
+                            Ngày đọc
+                        {% else %}
+                            Ngày tạo
+                        {% endif %}
+                    </dt>
+                    <dd>
+                        {% if thong_bao.ngay_doc %}
+                            {{ thong_bao.ngay_doc|date:'d/m/Y H:i' }}
+                        {% else %}
+                            {{ thong_bao.ngay_tao|date:'d/m/Y H:i' }}
+                        {% endif %}
+                    </dd>
+                </div>
+
+            </dl>
+
+            <footer class="notification-admin-detail__footer">
+
+                <div>
+                    {% if url_lien_ket_hop_le %}
+
+                        <a class="ndt-f5-button ndt-f5-button--primary"
+                           href="{{ url_lien_ket_hop_le }}">
+
+                            {% if thong_bao.loai == 'hop_dong' %}
+                                Xem hợp đồng
+                            {% elif thong_bao.loai == 'thanh_toan' %}
+                                Xem thanh toán
+                            {% elif thong_bao.loai == 'dat_phong' %}
+                                Xem đặt phòng
+                            {% elif thong_bao.loai == 'bao_tri' %}
+                                Xem nội dung hỗ trợ
+                            {% elif thong_bao.loai == 'smart_room' %}
+                                Xem Ra vào &amp; Face ID
+                            {% else %}
+                                Xem nội dung liên quan
+                            {% endif %}
+
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                    {% endif %}
+                </div>
+
+                {% if not thong_bao.da_doc %}
+
+                    <form method="post"
+                          action="{% url 'doc_thong_bao_admin' thong_bao.pk %}">
+
+                        {% csrf_token %}
+
+                        <button class="ndt-f5-button ndt-f5-button--secondary"
+                                type="submit">
+                            Đánh dấu đã đọc
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <span class="notification-admin-detail__read">
+                        ✓ Đã đọc
+                    </span>
+
+                {% endif %}
+
+            </footer>
+
+        </article>
+
+    </div>
+
+</main>
+
+<script src="{% static 'js/notification_management_p6f.js' %}"
+        defer></script>
+
 {% endblock %}

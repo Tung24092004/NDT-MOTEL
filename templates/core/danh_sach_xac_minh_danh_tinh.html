@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}
+{% block title %}Xet duyet xac minh danh tinh{% endblock %}
+{% block content %}<main class="container" style="max-width:1100px;margin:2rem auto"><h1>Yeu cau xac minh danh tinh</h1>
+<p>Chi cac yeu cau dang cho xu ly duoc hien thi.</p>
+<table><thead><tr><th>Nguoi yeu cau</th><th>Danh tinh ung vien</th><th>Phong / hop dong</th><th>Gui luc</th><th>Trang thai</th></tr></thead><tbody>
+{% for claim, warning in rows %}<tr><td><a href="{% url 'chi_tiet_xac_minh_danh_tinh' claim.pk %}">{{ claim.claimant.username }}</a><br><small>{{ claim.claimant.email }}</small></td><td>{{ claim.residency.ho_ten }}<br><small>CCCD: {% if claim.danh_tinh.cccd %}********{{ claim.danh_tinh.cccd|slice:"-4:" }}{% else %}Chua co{% endif %}</small></td><td>{{ claim.residency.hop_dong.dat_phong.phong.so_phong }} / {{ claim.residency.hop_dong.so_hop_dong }}</td><td>{{ claim.submitted_at }}</td><td>{% if warning %}<span role="alert">Can kiem tra: {{ warning }}</span>{% else %}San sang xem xet{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Khong co yeu cau dang cho xu ly.</td></tr>{% endfor %}
+</tbody></table></main>{% endblock %}

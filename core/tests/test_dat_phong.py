@@ -28,6 +28,7 @@ class BookingTests(BusinessFixture):
         return dict(ho_ten=self.tenant.ho_ten, so_dien_thoai=self.tenant.so_dien_thoai,
             cccd=self.tenant.cccd, ngay_nhan_phong=str(self.today), so_thang_thue='3',
             tien_coc_du_kien='1', so_nguoi_o='1', da_dong_y_dieu_khoan='on',
+            quote_monthly_rent=str(self.room.gia_thue), quote_deposit=str(self.room.tien_coc_mac_dinh),
             **{'companions-TOTAL_FORMS': '0', 'companions-INITIAL_FORMS': '0'})
 
     def test_guest_requires_login(self):
@@ -99,6 +100,7 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db import connection, IntegrityError, transaction
 from django.db.migrations.executor import MigrationExecutor
+from core.du_lieu_test.du_lieu_test_nghiep_vu import prepare_historical_migration
 from django.test import TransactionTestCase
 
 from core.models import DatPhong, KhaiBaoNguoiOCungDatPhong, NguoiOCungPhong, ThanhToanCocDatPhong
@@ -184,48 +186,79 @@ class BookingDepositModelTests(BusinessFixture):
             self.assertFalse(instance.has_add_permission(request))
             self.assertFalse(instance.has_change_permission(request))
             self.assertFalse(instance.has_delete_permission(request))
-            self.assertEqual(set(instance.get_readonly_fields(request)), {field.name for field in model._meta.fields})
+            expected = {field.name for field in model._meta.fields}
+            if model is ThanhToanCocDatPhong:
+                expected.add('settlement_status')
+            self.assertEqual(set(instance.get_readonly_fields(request)), expected)
 
 
 class BookingDepositMigrationTests(TransactionTestCase):
     def test_backfill_preserves_all_original_booking_and_room_fields(self):
         self.assertEqual(connection.settings_dict['NAME'], 'test_ndt_motel')
-        before = [('core', '0020_quyenravao_contract_provenance')]
-        after = [('core', '0021_booking_deposit_foundation')]
-        try:
-            executor = MigrationExecutor(connection)
-            executor.migrate(before)
-            old_apps = executor.loader.project_state(before).apps
-            facility = old_apps.get_model('core', 'CoSo').objects.create(ten_co_so='Backfill')
-            room = old_apps.get_model('core', 'Phong').objects.create(co_so=facility,
-                so_phong='MIG', gia_thue=2500000, dien_tich=20, tien_coc_mac_dinh=500000)
-            tenant = old_apps.get_model('core', 'NguoiThue').objects.create(ho_ten='Legacy', cccd='legacy')
-            from django.utils import timezone
-            old_bookings = old_apps.get_model('core', 'DatPhong')
-            for status, amount in [('cho_duyet', 0), ('da_duyet', 123), ('tu_choi', 500), ('da_huy', 700)]:
-                old_bookings.objects.create(phong=room, nguoi_thue=tenant,
-                    ngay_nhan_phong=timezone.localdate(), trang_thai=status, tien_coc_du_kien=amount)
-            originals = list(old_bookings.objects.order_by('pk').values())
-            room_before = old_apps.get_model('core', 'Phong').objects.values().get(pk=room.pk)
-            executor = MigrationExecutor(connection)
-            executor.migrate(after)
-            new_apps = executor.loader.project_state(after).apps
-            results = list(new_apps.get_model('core', 'DatPhong').objects.order_by('pk').values())
-            self.assertEqual(len(results), len(originals))
-            self.assertEqual(len({row['ma_yeu_cau'] for row in results}), len(results))
-            for original, result in zip(originals, results):
-                self.assertEqual({key: result[key] for key in original}, original)
-                self.assertEqual(result['so_nguoi_o'], 1)
-                self.assertEqual(result['gia_thue_thang_tai_thoi_diem_dat'], Decimal('2500000'))
-                self.assertTrue(result['snapshot_gia_la_backfill'])
-                self.assertFalse(result['da_dong_y_dieu_khoan'])
-                self.assertIsNone(result['thoi_diem_dong_y_dieu_khoan'])
-                self.assertIsNone(result['han_thanh_toan_coc'])
-            self.assertEqual(new_apps.get_model('core', 'Phong').objects.values().get(pk=room.pk), room_before)
-            for name in ('ThanhToanCocDatPhong', 'KhaiBaoNguoiOCungDatPhong', 'NguoiOCungPhong', 'HopDong'):
+        before = [('core', '0042_rasoatthanhtoanhoadoncu')]
+        after = [('core', '0043_booking_business_references_and_reconciliation')]
+        executor = prepare_historical_migration(self, connection, before)
+        executor.migrate(before)
+        old_apps = executor.loader.project_state(before).apps
+        facility = old_apps.get_model('core', 'CoSo').objects.create(ten_co_so='Backfill')
+        room = old_apps.get_model('core', 'Phong').objects.create(co_so=facility,
+            so_phong='MIG', gia_thue=2500000, dien_tich=20, tien_coc_mac_dinh=500000)
+        tenant = old_apps.get_model('core', 'NguoiThue').objects.create(ho_ten='Legacy', cccd='legacy')
+        from django.utils import timezone
+        old_bookings = old_apps.get_model('core', 'DatPhong')
+        for status, amount in [('cho_duyet', 0), ('da_duyet', 123), ('tu_choi', 500), ('da_huy', 700)]:
+            old_bookings.objects.create(phong=room, nguoi_thue=tenant,
+                ngay_nhan_phong=timezone.localdate(), trang_thai=status, tien_coc_du_kien=amount)
+        # This PK deliberately wraps the eight-character base-32 encoder
+        # onto an existing token, exercising migration collision handling.
+        old_bookings.objects.create(pk=(32 ** 8) + 1, phong=room, nguoi_thue=tenant,
+            ngay_nhan_phong=timezone.localdate(), trang_thai='cho_duyet', tien_coc_du_kien=0)
+        originals = list(old_bookings.objects.order_by('pk').values())
+        old_payments = old_apps.get_model('core', 'ThanhToanCocDatPhong')
+        first_booking = old_bookings.objects.order_by('pk').first()
+        first = old_payments.objects.create(
+            dat_phong=first_booking, so_tien=500000, trang_thai='tu_choi', active_slot=None,
+            noi_dung_chuyen_khoan='LEGACY-ATTEMPT-ONE',
+        )
+        second = old_payments.objects.create(
+            dat_phong=first_booking, so_tien=500000, trang_thai='da_huy', active_slot=None,
+            noi_dung_chuyen_khoan='LEGACY-ATTEMPT-TWO',
+        )
+        room_before = old_apps.get_model('core', 'Phong').objects.values().get(pk=room.pk)
+        executor = MigrationExecutor(connection)
+        executor.migrate(after)
+        new_apps = executor.loader.project_state(after).apps
+        results = list(new_apps.get_model('core', 'DatPhong').objects.order_by('pk').values())
+        self.assertEqual(len(results), len(originals))
+        self.assertEqual(len({row['ma_yeu_cau'] for row in results}), len(results))
+        self.assertEqual(len({row['ma_hien_thi'] for row in results}), len(results))
+        for original, result in zip(originals, results):
+            self.assertEqual({key: result[key] for key in original}, original)
+            self.assertRegex(result['ma_hien_thi'], r'^DP-[A-HJ-NP-Z2-9]{8}$')
+            self.assertEqual(result['so_nguoi_o'], 1)
+            self.assertIsNone(result['gia_thue_thang_tai_thoi_diem_dat'])
+            self.assertFalse(result['snapshot_gia_la_backfill'])
+            self.assertFalse(result['da_dong_y_dieu_khoan'])
+            self.assertIsNone(result['thoi_diem_dong_y_dieu_khoan'])
+            self.assertIsNone(result['han_thanh_toan_coc'])
+        self.assertEqual(new_apps.get_model('core', 'Phong').objects.values().get(pk=room.pk), room_before)
+        for name in ('ThanhToanCocDatPhong', 'KhaiBaoNguoiOCungDatPhong', 'NguoiOCungPhong', 'HopDong'):
+            if name != 'ThanhToanCocDatPhong':
                 self.assertEqual(new_apps.get_model('core', name).objects.count(), 0)
-        finally:
-            MigrationExecutor(connection).migrate(after)
+        NewPayment = new_apps.get_model('core', 'ThanhToanCocDatPhong')
+        attempts = list(NewPayment.objects.filter(dat_phong_id=first_booking.pk).order_by('so_lan').values_list('pk', 'so_lan'))
+        self.assertEqual(attempts, [(first.pk, 1), (second.pk, 2)])
+        self.assertTrue(all(
+            payment.thoi_diem_thuc_nhan is None and payment.ma_giao_dich_ngan_hang_xac_nhan == ''
+            for payment in NewPayment.objects.all()
+        ))
+        MigrationExecutor(connection).migrate(before)
+        reverted_fields = {
+            field.name for field in MigrationExecutor(connection).loader.project_state(before).apps
+            .get_model('core', 'ThanhToanCocDatPhong')._meta.fields
+        }
+        self.assertNotIn('so_lan', reverted_fields)
+        self.assertNotIn('thoi_diem_thuc_nhan', reverted_fields)
 
 """Guarded booking/deposit writers; never invoke the real database."""
 from datetime import date, timedelta
@@ -259,13 +292,40 @@ class BookingDepositServiceTests(BusinessFixture):
         return get_or_create_deposit(actor=self.user, booking_id=self.create().pk)
 
     def evidence(self, payment):
-        return ChungTuThanhToan.objects.create(
+        from io import BytesIO
+        from uuid import uuid4
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        token = uuid4()
+        payload = BytesIO()
+        color = tuple(token.bytes[:3])
+        Image.new('RGB', (8, 8), color).save(payload, format='PNG')
+
+        uploaded = SimpleUploadedFile(
+            f'test-receipt-{token.hex}.png',
+            payload.getvalue(),
+            content_type='image/png',
+        )
+
+        evidence = ChungTuThanhToan.objects.create(
             giao_dich_coc=payment,
             nguoi_tai_len=self.user,
-            anh='payment_evidence/test-receipt.png',
+            anh=uploaded,
             mime_type='image/png',
             ma_doi_chieu=payment.ma_tham_chieu,
         )
+
+        self.addCleanup(
+            evidence.anh.storage.delete,
+            evidence.anh.name,
+        )
+
+        self.assertTrue(
+            evidence.anh.storage.exists(evidence.anh.name)
+        )
+
+        return evidence
 
     def test_valid_booking_snapshots_and_terms_are_frozen(self):
         booking = self.create(people=2, companions=[dict(ho_ten='Companion', cccd='000000000003')], allow_sharing=True)
@@ -349,9 +409,12 @@ class BookingDepositServiceTests(BusinessFixture):
         DatPhong.objects.filter(pk=payment.dat_phong_id).update(han_thanh_toan_coc=timezone.now()+timedelta(hours=1))
         report_paid(actor=self.user, payment_id=payment.pk)
         self.evidence(payment)
-        DatPhong.objects.filter(pk=payment.dat_phong_id).update(han_thanh_toan_coc=timezone.now()-timedelta(seconds=1))
-        self.assertTrue(room_has_hold(self.room))
-        self.assertEqual(confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien).trang_thai, 'da_xac_nhan')
+        payment.refresh_from_db()
+        deadline = payment.thoi_diem_user_bao_da_thanh_toan + timedelta(seconds=1)
+        DatPhong.objects.filter(pk=payment.dat_phong_id).update(han_thanh_toan_coc=deadline)
+        self.assertTrue(room_has_hold(self.room, now=deadline + timedelta(seconds=1)))
+        self.assertEqual(confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+                                         actual_received_at=timezone.now(), confirmed_bank_reference='HOLD-REF').trang_thai, 'da_xac_nhan')
 
     def test_checkout_matches_existing_calendar_rule(self):
         from core.dich_vu.ngay_thue import tinh_ngay_ket_thuc_theo_thang
@@ -401,7 +464,8 @@ class BookingDepositServiceTests(BusinessFixture):
         payment = self.payment()
         report_paid(actor=self.user, payment_id=payment.pk)
         self.evidence(payment)
-        confirmed = confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien)
+        confirmed = confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+                                    actual_received_at=timezone.now(), confirmed_bank_reference='BOOKING-REF')
         self.assertEqual(confirmed.trang_thai, 'da_xac_nhan')
         self.assertEqual(confirmed.nguoi_xac_nhan, self.admin)
         with self.assertRaises(ValidationError):
@@ -418,7 +482,8 @@ class BookingDepositServiceTests(BusinessFixture):
                 confirm_deposit(actor=actor, payment_id=payment.pk, actual_amount=payment.so_tien)
         superuser = User.objects.create_user('deposit-super', is_superuser=True, is_staff=False)
         self.evidence(payment)
-        self.assertEqual(confirm_deposit(actor=superuser, payment_id=payment.pk, actual_amount=payment.so_tien).nguoi_xac_nhan, superuser)
+        self.assertEqual(confirm_deposit(actor=superuser, payment_id=payment.pk, actual_amount=payment.so_tien,
+                                         actual_received_at=timezone.now(), confirmed_bank_reference='SUPERUSER-REF').nguoi_xac_nhan, superuser)
 
     def test_foreign_user_cannot_create_or_report_deposit(self):
         payment = self.payment()
@@ -451,6 +516,58 @@ class BookingDepositServiceTests(BusinessFixture):
         retry = get_or_create_deposit(actor=self.user, booking_id=payment.dat_phong_id)
         self.assertNotEqual(retry.ma_tham_chieu, rejected.ma_tham_chieu)
         self.assertEqual(ThanhToanCocDatPhong.objects.count(), 2)
+
+    def test_business_codes_and_deposit_attempt_ordinal_are_stable(self):
+        payment = self.payment()
+        booking = payment.dat_phong
+        token = booking.ma_hien_thi.removeprefix('DP-')
+        room_code = ''.join(
+            character for character in booking.phong.so_phong.upper()
+            if character.isascii() and character.isalnum()
+        )
+        if room_code and room_code[0].isdigit():
+            room_code = f'P{room_code}'
+        self.assertRegex(booking.ma_hien_thi, r'^DP-[A-HJ-NP-Z2-9]{8}$')
+        self.assertEqual((payment.so_lan, payment.ma_hien_thi), (1, f'COC-{token}-01'))
+        self.assertEqual(payment.noi_dung_chuyen_khoan, f'COC {room_code} {token}01')
+
+        report_paid(actor=self.user, payment_id=payment.pk)
+        reject_deposit(actor=self.admin, payment_id=payment.pk, reason='Can doi chieu lai')
+        retry = get_or_create_deposit(actor=self.user, booking_id=booking.pk)
+        self.assertEqual((retry.so_lan, retry.ma_hien_thi), (2, f'COC-{token}-02'))
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ThanhToanCocDatPhong.objects.bulk_create([
+                ThanhToanCocDatPhong(
+                    dat_phong=booking, so_tien=booking.tien_coc_du_kien, so_lan=2,
+                    trang_thai='tu_choi', active_slot=None,
+                    noi_dung_chuyen_khoan=f'NDT {token}99',
+                )
+            ])
+        legacy_reference = f'NDT {token}03'
+        legacy = ThanhToanCocDatPhong.objects.create(
+            dat_phong=booking,
+            so_tien=booking.tien_coc_du_kien,
+            so_lan=3,
+            trang_thai='tu_choi',
+            noi_dung_chuyen_khoan=legacy_reference,
+        )
+        self.assertEqual(legacy.noi_dung_chuyen_khoan, legacy_reference)
+
+    def test_booking_business_code_collision_retries_with_database_uniqueness(self):
+        existing = self.create()
+        other_room = Phong.objects.create(
+            co_so=self.room.co_so, so_phong='COLLISION-RETRY', loai_phong='phong_tieu_chuan',
+            gia_thue=Decimal('2500000'), tien_coc_mac_dinh=Decimal('500000'), dien_tich=Decimal('20'),
+        )
+        replacement = 'DP-ABCDEFGH'
+        with patch('core.dich_vu.dat_phong.booking_business_reference',
+                   side_effect=[existing.ma_hien_thi, replacement]):
+            created = create_booking(
+                actor=self.user, room_id=other_room.pk, checkin=self.today, months=3,
+                people=1, companions=[], accept_terms=True,
+            )
+        self.assertEqual(created.ma_hien_thi, replacement)
+        self.assertEqual(DatPhong.objects.filter(ma_hien_thi=replacement).count(), 1)
 
     def test_vietqr_payload_uses_backend_snapshot_and_reference(self):
         payment = self.payment()
@@ -598,15 +715,19 @@ class TenantBookingUITests(Phase5BookingFixture):
         booking, payment = self.new_booking()
         other = self.booking(status='cho_duyet', tenant=self.other)
         response = self.client.get(reverse('dat_phong_cua_toi'))
-        self.assertContains(response, booking.ma_yeu_cau)
+        self.assertContains(response, booking.ma_hien_thi)
+        self.assertNotContains(response, booking.ma_yeu_cau)
+        self.assertNotContains(response, other.ma_hien_thi)
         self.assertNotContains(response, other.ma_yeu_cau)
         self.assertEqual(self.client.get(reverse('chi_tiet_dat_phong_cua_toi', args=[other.pk])).status_code, 404)
 
     def test_status_filter_and_snapshot_detail(self):
         booking, payment = self.new_booking(2)
         response = self.client.get(reverse('dat_phong_cua_toi'), {'status': 'unpaid'})
-        self.assertContains(response, booking.ma_yeu_cau)
+        self.assertContains(response, booking.ma_hien_thi)
+        self.assertNotContains(response, booking.ma_yeu_cau)
         response = self.client.get(reverse('dat_phong_cua_toi'), {'status': 'pending'})
+        self.assertNotContains(response, booking.ma_hien_thi)
         self.assertNotContains(response, booking.ma_yeu_cau)
         response = self.client.get(reverse('chi_tiet_dat_phong_cua_toi', args=[booking.pk]))
         self.assertContains(response, 'Companion 0')

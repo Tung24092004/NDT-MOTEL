@@ -1,0 +1,2374 @@
+
+{% extends 'core/base.html' %}
+{% load static bo_loc %}
+
+{% block title %}Ngân hàng payOS - NDT MOTEL{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/payos_checkout.css' %}?v=2">
+
+<style>
+    /* =========================================
+       NDT MOTEL - BANK MANAGEMENT
+       ========================================= */
+
+    .ndt-f5.bank-page {
+        --bank-primary: #066b80;
+        --bank-dark: #103642;
+        --bank-muted: #607986;
+        --bank-border: #d4e3e7;
+        --bank-light: #eaf3f4;
+        --bank-success: #137e6d;
+        --bank-warning: #a86e1c;
+        --bank-danger: #b83d3d;
+
+        padding: 16px 20px;
+        background: transparent;
+        color: var(--bank-dark);
+        min-height: 0;
+    }
+
+    .bank-page *,
+    .bank-page *::before,
+    .bank-page *::after {
+        box-sizing: border-box;
+    }
+
+    .bank-page .bank-container {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* =========================================
+       HEADER
+       ========================================= */
+
+    .bank-page .bank-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .bank-page .bank-eyebrow {
+        margin: 0 0 5px;
+        color: var(--bank-primary);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .bank-page .bank-title {
+        margin: 0 0 5px;
+        color: var(--bank-dark);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .bank-page .bank-description {
+        margin: 0;
+        color: var(--bank-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .bank-page .bank-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================================
+       NAVIGATION
+       ========================================= */
+
+    .bank-page .bank-nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .bank-page .bank-nav-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 9px 14px;
+        border: 1px solid var(--bank-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--bank-primary);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background .15s, border-color .15s;
+    }
+
+    .bank-page .bank-nav-link:hover {
+        background: var(--bank-light);
+        border-color: #9dbfc8;
+    }
+
+    .bank-page .bank-nav-link.is-active {
+        color: #ffffff;
+        background: var(--bank-primary);
+        border-color: var(--bank-primary);
+    }
+
+    /* =========================================
+       PANEL
+       ========================================= */
+
+    .bank-page .bank-panel {
+        min-width: 0;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        border: 1px solid var(--bank-border);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgba(15, 63, 58, .045);
+    }
+
+    .bank-page .bank-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .bank-page .bank-panel-title {
+        margin: 0;
+        color: var(--bank-dark);
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .bank-page .bank-panel-description {
+        margin: 5px 0 0;
+        color: var(--bank-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .bank-page .bank-count {
+        color: var(--bank-muted);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       STATUS
+       ========================================= */
+
+    .bank-page .bank-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--bank-muted);
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+    }
+
+    .bank-page .bank-status::before {
+        display: block;
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .bank-page .bank-status--success {
+        color: var(--bank-success);
+    }
+
+    .bank-page .bank-status--warning {
+        color: var(--bank-warning);
+    }
+
+    .bank-page .bank-status--danger {
+        color: var(--bank-danger);
+    }
+
+    .bank-page .bank-status--neutral {
+        color: var(--bank-muted);
+    }
+
+    /* =========================================
+       BANK ACCOUNT CARD
+       ========================================= */
+
+    .bank-page .bank-channel-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        align-items: stretch;
+        gap: 24px;
+    }
+
+    .bank-page .bank-account-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 225px;
+        overflow: hidden;
+        padding: 24px;
+        border-radius: 12px;
+        background: linear-gradient(
+            125deg,
+            #07566b 0%,
+            #08798b 100%
+        );
+        color: #ffffff;
+    }
+
+    .bank-page .bank-account-card::before,
+    .bank-page .bank-account-card::after {
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+    }
+
+    .bank-page .bank-account-card::before {
+        top: -130px;
+        right: -70px;
+    }
+
+    .bank-page .bank-account-card::after {
+        bottom: -190px;
+        right: -25px;
+    }
+
+    .bank-page .bank-card-top,
+    .bank-page .bank-card-number,
+    .bank-page .bank-card-footer {
+        position: relative;
+        z-index: 1;
+    }
+
+    .bank-page .bank-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .bank-page .bank-card-label {
+        display: block;
+        margin-bottom: 6px;
+        color: rgba(255,255,255,.85);
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .bank-page .bank-card-name {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .bank-page .bank-card-symbol {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 10px;
+        background: rgba(255,255,255,.12);
+    }
+
+    .bank-page .bank-card-symbol .bank-icon {
+        width: 25px;
+        height: 25px;
+    }
+
+    .bank-page .bank-card-number {
+        margin: 22px 0;
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 4px;
+    }
+
+    .bank-page .bank-card-footer {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .bank-page .bank-account-name {
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .bank-page .bank-verified {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #d9fbed;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    /* =========================================
+       CONNECTION INFORMATION
+       ========================================= */
+
+    .bank-page .bank-info {
+        min-width: 0;
+    }
+
+    .bank-page .bank-info-title {
+        margin: 0 0 4px;
+        color: var(--bank-dark);
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .bank-page .bank-info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e0e9ec;
+    }
+
+    .bank-page .bank-info-row:last-child {
+        border-bottom: 0;
+    }
+
+    .bank-page .bank-info-label {
+        color: var(--bank-muted);
+        font-size: 14px;
+    }
+
+    .bank-page .bank-info-value {
+        color: var(--bank-dark);
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .bank-page .bank-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        margin-top: 16px;
+        border: 1px solid #d5e7eb;
+        border-radius: 9px;
+        background: #f0f7f9;
+        color: var(--bank-primary);
+    }
+
+    .bank-page .bank-notice p {
+        margin: 0;
+        color: #526f7c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* =========================================
+       COLLAPSIBLE FILTER
+       ========================================= */
+
+    .bank-page .bank-filter-details {
+        margin: 0 0 14px;
+    }
+
+    .bank-page .bank-filter-details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .bank-page .bank-filter-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .bank-page .bank-filter-details > summary::marker {
+        content: "";
+    }
+
+    .bank-page .bank-summary-left {
+        min-width: 0;
+    }
+
+    .bank-page .bank-summary-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .bank-page .bank-filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 13px;
+        border: 1px solid var(--bank-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--bank-primary);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-filter-details[open] .bank-filter-toggle,
+    .bank-page summary:hover .bank-filter-toggle {
+        background: var(--bank-light);
+        border-color: #b2cdd4;
+    }
+
+    .bank-page .bank-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .15s;
+    }
+
+    .bank-page .bank-filter-details[open] .bank-chevron {
+        transform: rotate(180deg);
+    }
+
+    .bank-page .bank-filter-active {
+        color: var(--bank-primary);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .bank-page .bank-filter-box {
+        padding: 14px;
+        margin-top: 14px;
+        border: 1px solid var(--bank-border);
+        border-radius: 9px;
+        background: #f5f9fa;
+    }
+
+    .bank-page .bank-filter {
+        display: grid;
+        grid-template-columns:
+            minmax(180px, 1.6fr)
+            minmax(135px, 1fr)
+            minmax(135px, 1fr)
+            auto;
+        align-items: end;
+        gap: 12px;
+        margin: 0;
+    }
+
+    .bank-page .bank-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+        color: var(--bank-dark);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .bank-page .bank-filter-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .bank-page .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #cbdde3;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--bank-dark);
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .bank-page .ndt-f5-control:focus {
+        border-color: var(--bank-primary);
+        outline: 2px solid rgba(6,107,128,.12);
+    }
+
+    /* =========================================
+       BUTTONS
+       ========================================= */
+
+    .bank-page .bank-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 8px 13px;
+        border: 1px solid #cddfe4;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--bank-primary);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .bank-page .bank-button:hover {
+        background: var(--bank-light);
+    }
+
+    .bank-page .bank-button--primary {
+        border-color: var(--bank-primary);
+        background: var(--bank-primary);
+        color: #ffffff;
+    }
+
+    .bank-page .bank-button--primary:hover {
+        border-color: #04566a;
+        background: #04566a;
+    }
+
+    .bank-page .bank-button--danger {
+        border-color: #e7c9c9;
+        background: #ffffff;
+        color: var(--bank-danger);
+    }
+
+    .bank-page .bank-button--danger:hover {
+        background: #fff1f1;
+    }
+
+    .bank-page .bank-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    /* =========================================
+       TABLES - DASHBOARD STYLE
+       ========================================= */
+
+    .bank-page .bank-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow: auto;
+        border: 1px solid var(--bank-border);
+        border-radius: 11px;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: #bfd4da #f4f8fa;
+    }
+
+    .bank-page .bank-event-scroll {
+        max-height: 320px;
+    }
+
+    .bank-page .bank-order-scroll {
+        max-height: 350px;
+    }
+
+    .bank-page .bank-table {
+        width: 100%;
+        min-width: 980px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #ffffff;
+        table-layout: auto;
+    }
+
+    .bank-page .bank-order-table {
+        min-width: 680px;
+    }
+
+    .bank-page .bank-table thead {
+        display: table-header-group;
+    }
+
+    .bank-page .bank-table tbody {
+        display: table-row-group;
+    }
+
+    .bank-page .bank-table tr {
+        display: table-row;
+    }
+
+    .bank-page .bank-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: table-cell;
+        padding: 13px 12px;
+        border-bottom: 1px solid #cddfe3;
+        background: #eaf3f4;
+        color: #224e59;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .6px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-table tbody td {
+        display: table-cell;
+        padding: 13px 12px;
+        border-bottom: 1px solid #dce7ea;
+        background: transparent;
+        color: var(--bank-dark);
+        font-size: 14px;
+        line-height: 1.5;
+        vertical-align: middle;
+    }
+
+    .bank-page .bank-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .bank-page .bank-table tbody tr:hover,
+    .bank-page .bank-table tbody tr:focus-within {
+        background: #f3f9fa;
+    }
+
+    .bank-page .bank-table td::before {
+        display: none;
+        content: none;
+    }
+
+    .bank-page .bank-reference {
+        display: block;
+        max-width: 210px;
+        overflow: hidden;
+        color: var(--bank-dark);
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-reference:hover {
+        color: var(--bank-primary);
+        text-decoration: underline;
+    }
+
+    .bank-page .bank-secondary-text {
+        display: block;
+        margin-top: 4px;
+        color: var(--bank-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .bank-page .bank-amount {
+        color: var(--bank-dark);
+        font-size: 15px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-date {
+        color: var(--bank-muted);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-action-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #087985;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-action-link:hover {
+        text-decoration: underline;
+    }
+
+    .bank-page .bank-empty {
+        padding: 24px 15px !important;
+        color: var(--bank-muted) !important;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    /* =========================================
+       PAYMENT REQUESTS
+       ========================================= */
+
+    .bank-page .bank-order-code {
+        color: var(--bank-dark);
+        font-size: 15px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    .bank-page .bank-order-actions {
+        display: flex;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .bank-page .bank-order-actions form {
+        margin: 0;
+    }
+
+    .bank-page .bank-cancel-details {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .bank-page .bank-cancel-details > summary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid #e7d2ba;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--bank-warning);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        list-style: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .bank-page .bank-cancel-details > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .bank-page .bank-cancel-details > summary::marker {
+        content: "";
+    }
+
+    .bank-page .bank-cancel-details[open] {
+        flex-basis: 100%;
+    }
+
+    .bank-page .bank-cancel-details[open] > summary {
+        background: #fff5e8;
+    }
+
+    .bank-page .bank-cancel-details[open] .bank-chevron {
+        transform: rotate(180deg);
+    }
+
+    .bank-page .bank-cancel-form {
+        padding: 12px;
+        margin-top: 10px !important;
+        border: 1px solid #e6d5c3;
+        border-radius: 8px;
+        background: #fffcf7;
+    }
+
+    .bank-page .bank-cancel-form .bank-button {
+        align-self: flex-start;
+    }
+
+    .bank-page .bank-cancel-note {
+        margin: 0 0 6px;
+        color: #806541;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* =========================================
+       PAGINATION
+       ========================================= */
+
+    .bank-page .bank-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+        color: var(--bank-muted);
+        font-size: 13px;
+    }
+
+    .bank-page .bank-pagination a {
+        padding: 7px 11px;
+        border: 1px solid var(--bank-border);
+        border-radius: 7px;
+        color: var(--bank-primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .bank-page .bank-pagination a:hover {
+        background: var(--bank-light);
+    }
+
+    /* =========================================
+       EVENT DETAIL
+       ========================================= */
+
+    .bank-page .bank-event-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        border: 1px solid #d5e6ea;
+        border-radius: 10px;
+        background: #f1f8f9;
+    }
+
+    .bank-page .bank-event-label {
+        margin: 0 0 5px;
+        color: var(--bank-muted);
+        font-size: 13px;
+    }
+
+    .bank-page .bank-event-amount {
+        margin: 0;
+        color: var(--bank-dark);
+        font-size: 30px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bank-page .bank-event-reference {
+        margin: 0 0 5px;
+        color: var(--bank-dark);
+        font-size: 17px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .bank-page .bank-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 25px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .bank-page .bank-detail-item {
+        display: grid;
+        grid-template-columns: minmax(100px, .9fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: 12px;
+        min-width: 0;
+        padding: 12px 0;
+        border-bottom: 1px solid #e0e9ec;
+    }
+
+    .bank-page .bank-detail-item dt {
+        margin: 0;
+        color: var(--bank-muted);
+        font-size: 14px;
+    }
+
+    .bank-page .bank-detail-item dd {
+        margin: 0;
+        color: var(--bank-dark);
+        font-size: 14px;
+        font-weight: 650;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .bank-page .bank-review-form {
+        margin-top: 16px;
+    }
+
+    .bank-page .bank-review-form textarea {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .bank-page .bank-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 8px;
+    }
+
+    /* =========================================
+       FOCUS
+       ========================================= */
+
+    .bank-page a:focus-visible,
+    .bank-page button:focus-visible,
+    .bank-page summary:focus-visible,
+    .bank-page .bank-table-wrap:focus-visible {
+        outline: 2px solid var(--bank-primary);
+        outline-offset: 3px;
+    }
+
+    /* =========================================
+       RESPONSIVE
+       ========================================= */
+
+    @media (max-width: 1200px) {
+        .bank-page .bank-filter {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .ndt-f5.bank-page {
+            padding: 14px 12px;
+        }
+
+        .bank-page .bank-panel {
+            padding: 16px;
+        }
+
+        .bank-page .bank-channel-grid,
+        .bank-page .bank-detail-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 560px) {
+        .bank-page .bank-title {
+            font-size: 24px;
+        }
+
+        .bank-page .bank-panel-title {
+            font-size: 18px;
+        }
+
+        .bank-page .bank-panel {
+            padding: 12px;
+        }
+
+        .bank-page .bank-nav-link {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        .bank-page .bank-filter {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .bank-page .bank-summary-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .bank-page .bank-account-card {
+            padding: 19px;
+        }
+
+        .bank-page .bank-card-number {
+            font-size: 24px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="ndt-f5 ndt-f5-page bank-page">
+
+    <div class="bank-container">
+
+        <!-- =====================================
+             HEADER AND NAVIGATION
+             ===================================== -->
+
+        <header class="bank-header">
+
+            <div>
+
+                <p class="bank-eyebrow">Tài chính / Ngân hàng</p>
+
+                <h1 class="bank-title">
+
+                    {% if screen == 'channel' %}
+                        Liên kết ngân hàng
+                    {% elif screen == 'history' %}
+                        Lịch sử giao dịch ngân hàng
+                    {% elif screen == 'review' %}
+                        Đối soát giao dịch
+                    {% else %}
+                        Chi tiết giao dịch
+                    {% endif %}
+
+                </h1>
+
+                <p class="bank-description">
+
+                    {% if screen == 'channel' %}
+                        Thông tin tài khoản nhận tiền qua payOS.
+                    {% elif screen == 'review' %}
+                        Kiểm tra và xử lý giao dịch thanh toán qua payOS.
+                    {% elif screen == 'event' %}
+                        Thông tin và kết quả đối soát giao dịch.
+                    {% else %}
+                        Theo dõi giao dịch tiếp nhận qua payOS.
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            <nav class="bank-nav" aria-label="Ngân hàng payOS">
+
+                <a class="bank-nav-link{% if screen == 'channel' %} is-active{% endif %}"
+                   {% if screen == 'channel' %}aria-current="page"{% endif %}
+                   href="{% url 'payos_bank_channel' %}">
+
+                    <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m3 9 9-5 9 5M4 10h16M6 10v7M12 10v7M18 10v7M3 20h18M4 17h16"/>
+                    </svg>
+
+                    Kênh thanh toán
+
+                </a>
+
+                <a class="bank-nav-link{% if screen == 'history' %} is-active{% endif %}"
+                   {% if screen == 'history' %}aria-current="page"{% endif %}
+                   href="{% url 'payos_bank_history' %}">
+
+                    <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="3" width="14" height="18" rx="2"/>
+                        <path d="M9 8h6M9 12h6M9 16h4"/>
+                    </svg>
+
+                    Lịch sử giao dịch
+
+                </a>
+
+                <a class="bank-nav-link{% if screen == 'review' or screen == 'event' %} is-active{% endif %}"
+                   {% if screen == 'review' %}aria-current="page"{% endif %}
+                   href="{% url 'payos_bank_reconciliation' %}">
+
+                    <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>
+                    </svg>
+
+                    Đối soát
+
+                </a>
+
+            </nav>
+
+        </header>
+
+        {% if screen == 'channel' %}
+
+        <!-- =====================================
+             BANK CHANNEL
+             ===================================== -->
+
+        <section class="bank-panel">
+
+            <div class="bank-panel-header">
+
+                <h2 class="bank-panel-title">
+                    Kênh nhận tiền payOS
+                </h2>
+
+                {% if enabled %}
+
+                <span class="bank-status bank-status--success">
+                    Đã bật thanh toán
+                </span>
+
+                {% else %}
+
+                <span class="bank-status bank-status--warning">
+                    Đã tắt thanh toán
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="bank-channel-grid">
+
+                <!-- BANK ACCOUNT -->
+
+                <div class="bank-account-card">
+
+                    <div class="bank-card-top">
+
+                        <div>
+
+                            <span class="bank-card-label">
+                                Ngân hàng nhận tiền
+                            </span>
+
+                            <div class="bank-card-name">
+
+                                {% if channel %}
+                                    {{ bank_name|default:channel.bank_bin }}
+                                {% else %}
+                                    Chưa xác minh
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="bank-card-symbol">
+
+                            <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m3 9 9-5 9 5M4 10h16M6 10v7M12 10v7M18 10v7M3 20h18M4 17h16"/>
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+                    <div class="bank-card-number">
+
+                        {% if channel %}
+                            •••• {{ channel.account_number|slice:'-4:' }}
+                        {% else %}
+                            •••• ••••
+                        {% endif %}
+
+                    </div>
+
+                    <div class="bank-card-footer">
+
+                        <div>
+
+                            <span class="bank-card-label">
+                                Chủ tài khoản
+                            </span>
+
+                            <div class="bank-account-name">
+
+                                {% if channel %}
+                                    {{ channel.account_name }}
+                                {% else %}
+                                    Chưa có thông tin
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        {% if channel %}
+
+                        <span class="bank-verified">
+
+                            <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="m8 12 3 3 5-6"/>
+                            </svg>
+
+                            Đã xác minh
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- CONNECTION INFORMATION -->
+
+                <div class="bank-info">
+
+                    <h3 class="bank-info-title">
+                        Thông tin kết nối
+                    </h3>
+
+                    <div class="bank-info-row">
+
+                        <span class="bank-info-label">
+                            Cổng thanh toán
+                        </span>
+
+                        <span class="bank-info-value">
+                            payOS
+                        </span>
+
+                    </div>
+
+                    <div class="bank-info-row">
+
+                        <span class="bank-info-label">
+                            Thanh toán
+                        </span>
+
+                        {% if enabled %}
+
+                        <span class="bank-status bank-status--success">
+                            Đang bật
+                        </span>
+
+                        {% else %}
+
+                        <span class="bank-status bank-status--warning">
+                            Đang tắt
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="bank-info-row">
+
+                        <span class="bank-info-label">
+                            Cấu hình tích hợp
+                        </span>
+
+                        {% if credentials_configured %}
+
+                        <span class="bank-status bank-status--success">
+                            Đã khai báo
+                        </span>
+
+                        {% else %}
+
+                        <span class="bank-status bank-status--warning">
+                            Chưa đầy đủ
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="bank-info-row">
+
+                        <span class="bank-info-label">
+                            Tài khoản nhận tiền
+                        </span>
+
+                        {% if channel %}
+
+                        <span class="bank-status bank-status--success">
+                            Đã xác minh
+                        </span>
+
+                        {% else %}
+
+                        <span class="bank-status bank-status--neutral">
+                            Chưa xác minh
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="bank-info-row">
+
+                        <span class="bank-info-label">
+                            Xác minh gần nhất
+                        </span>
+
+                        <span class="bank-info-value">
+
+                            {% if channel %}
+                                {{ channel.connected_at|date:'d/m/Y H:i'|default:'—' }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- INFORMATION NOTE -->
+
+            <div class="bank-notice">
+
+                <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5M12 7h.01"/>
+                </svg>
+
+                <p>
+
+                    {% if channel %}
+                        Tài khoản được xác minh từ phản hồi tạo yêu cầu thanh toán qua payOS.
+                    {% else %}
+                        Chưa có phản hồi tạo yêu cầu thanh toán thành công để xác minh tài khoản.
+                    {% endif %}
+
+                    Sao kê đầy đủ được tra cứu tại ngân hàng.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        {% elif screen == 'event' %}
+
+        <!-- =====================================
+             BANK EVENT DETAIL
+             ===================================== -->
+
+        <section class="bank-panel ndt-f5-panel"
+                 id="payos-event-detail">
+
+            <div class="bank-event-hero">
+
+                <div>
+
+                    <p class="bank-event-label">
+                        Số tiền giao dịch
+                    </p>
+
+                    <div class="bank-event-amount">
+                        {{ event.amount|vnd }} VNĐ
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <p class="bank-event-label">
+                        Mã giao dịch ngân hàng
+                    </p>
+
+                    <h2 class="bank-event-reference">
+                        {{ event.bank_reference }}
+                    </h2>
+
+                    <span class="bank-status{% if event.state == 'review' %} bank-status--warning{% else %} bank-status--neutral{% endif %}">
+                        {{ event.get_state_display }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <dl class="bank-detail-grid">
+
+                <div class="bank-detail-item">
+
+                    <dt>Mã yêu cầu</dt>
+
+                    <dd>{{ event.order_code }}</dd>
+
+                </div>
+
+                <div class="bank-detail-item">
+
+                    <dt>Mã link</dt>
+
+                    <dd>{{ event.link_id }}</dd>
+
+                </div>
+
+                <div class="bank-detail-item">
+
+                    <dt>Thời điểm nhận</dt>
+
+                    <dd>
+                        {{ event.received_at|date:'d/m/Y H:i'|default:'Chưa xác minh' }}
+                    </dd>
+
+                </div>
+
+                <div class="bank-detail-item">
+
+                    <dt>Đối soát</dt>
+
+                    <dd>
+
+                        {{ event.get_state_display }}
+
+                        {% if event.reason %}
+                        <span class="bank-secondary-text">
+                            {{ event.reason }}
+                        </span>
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                {% if event.reviewed_at %}
+
+                <div class="bank-detail-item">
+
+                    <dt>Thời điểm đối soát</dt>
+
+                    <dd>
+                        {{ event.reviewed_at|date:'d/m/Y H:i' }}
+                    </dd>
+
+                </div>
+
+                {% endif %}
+
+                {% if event.review_note %}
+
+                <div class="bank-detail-item">
+
+                    <dt>Lý do xử lý</dt>
+
+                    <dd>{{ event.review_note }}</dd>
+
+                </div>
+
+                {% endif %}
+
+            </dl>
+
+            {% if event.state == 'review' and perms.core.reconcile_payos %}
+
+            <form method="post"
+                  action="{% url 'payos_bank_review' event.pk %}"
+                  class="ndt-f5-field bank-field bank-review-form"
+                  data-ndt-f5-confirm-submit
+                  data-confirm-title="Xác nhận xử lý đối soát"
+                  data-confirm-message="Kiểm tra lại giao dịch và lý do trước khi lưu kết quả.">
+
+                {% csrf_token %}
+
+                <label for="payos-note">
+                    Lý do và bằng chứng đã kiểm tra
+                </label>
+
+                <textarea id="payos-note"
+                          class="ndt-f5-control"
+                          name="note"
+                          maxlength="500"
+                          placeholder="Nhập lý do và thông tin đã kiểm tra..."
+                          required></textarea>
+
+                <div class="bank-actions">
+
+                    {% if can_apply %}
+
+                    <button type="submit"
+                            class="ndt-f5-button bank-button bank-button--primary"
+                            data-keep-enabled="true"
+                            name="action"
+                            value="apply">
+
+                        Ghi nhận thực nhận
+
+                    </button>
+
+                    {% endif %}
+
+                    <button type="submit"
+                            class="ndt-f5-button bank-button"
+                            data-keep-enabled="true"
+                            name="action"
+                            value="close">
+
+                        Đóng sau khi xử lý ngoài payOS
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% endif %}
+
+        </section>
+
+        {% else %}
+
+        <!-- =====================================
+             TRANSACTION TABLE
+             ===================================== -->
+
+        <section class="bank-panel"
+                 aria-label="Danh sách giao dịch ngân hàng">
+
+            <!-- COLLAPSIBLE FILTER -->
+
+            <details class="bank-filter-details"
+                     {% if q or request.GET.from or request.GET.to %}open{% endif %}>
+
+                <summary>
+
+                    <span class="bank-summary-left">
+
+                        <span class="bank-panel-title">
+
+                            {% if screen == 'review' %}
+                                Giao dịch cần đối soát
+                            {% else %}
+                                Danh sách giao dịch
+                            {% endif %}
+
+                        </span>
+
+                    </span>
+
+                    <span class="bank-summary-right">
+
+                        <span class="bank-count">
+                            {{ page.paginator.count }} giao dịch
+                        </span>
+
+                        <span class="bank-filter-toggle">
+
+                            <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M4 12h16M4 17h16"/>
+                                <circle cx="8" cy="7" r="2" fill="white"/>
+                                <circle cx="16" cy="12" r="2" fill="white"/>
+                                <circle cx="10" cy="17" r="2" fill="white"/>
+                            </svg>
+
+                            Bộ lọc
+
+                            {% if q or request.GET.from or request.GET.to %}
+
+                            <span class="bank-filter-active">
+                                · Đang lọc
+                            </span>
+
+                            {% endif %}
+
+                            <svg class="bank-icon bank-chevron"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="m6 9 6 6 6-6"/>
+
+                            </svg>
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+                <div class="bank-filter-box">
+
+                    <form class="bank-filter"
+                          method="get"
+                          aria-label="Lọc giao dịch ngân hàng">
+
+                        <label class="bank-field">
+
+                            Mã giao dịch hoặc mã yêu cầu
+
+                            <input class="ndt-f5-control"
+                                   type="search"
+                                   name="q"
+                                   value="{{ q }}"
+                                   maxlength="100"
+                                   placeholder="Nhập mã cần tìm...">
+
+                        </label>
+
+                        <label class="bank-field">
+
+                            Từ ngày tiếp nhận
+
+                            <input class="ndt-f5-control"
+                                   type="date"
+                                   name="from"
+                                   value="{{ request.GET.from }}">
+
+                        </label>
+
+                        <label class="bank-field">
+
+                            Đến ngày tiếp nhận
+
+                            <input class="ndt-f5-control"
+                                   type="date"
+                                   name="to"
+                                   value="{{ request.GET.to }}">
+
+                        </label>
+
+                        <div class="bank-filter-actions">
+
+                            <a class="bank-button"
+                               href="{{ request.path }}">
+
+                                Đặt lại
+
+                            </a>
+
+                            <button class="bank-button bank-button--primary"
+                                    type="submit">
+
+                                Lọc giao dịch
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+            <!-- TABLE -->
+
+            <div class="ndt-f5-table-wrap bank-table-wrap bank-event-scroll"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Bảng giao dịch ngân hàng">
+
+                <table class="ndt-f5-table bank-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th scope="col">Giao dịch / yêu cầu</th>
+
+                            <th scope="col">Số tiền</th>
+
+                            <th scope="col">Thời điểm nhận</th>
+
+                            <th scope="col">Khoản thanh toán</th>
+
+                            <th scope="col">Phòng / người thuê</th>
+
+                            <th scope="col">Đối soát</th>
+
+                            <th scope="col">Thao tác</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for row in page %}
+
+                        <tr class="ndt-f5-transaction-row"
+                            data-ndt-f5-detail-row>
+
+                            <td data-label="Giao dịch / yêu cầu">
+
+                                <a class="bank-reference"
+                                   data-ndt-f5-detail-link
+                                   href="{% url 'giao_dich_detail' 'bank' row.pk %}"
+                                   title="{{ row.bank_reference|default:row.order_code }}">
+
+                                    {{ row.bank_reference|default:row.order_code }}
+
+                                </a>
+
+                                <span class="bank-secondary-text">
+
+                                    {{ row.order_code }}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Số tiền">
+
+                                <span class="bank-amount">
+
+                                    {{ row.amount|vnd }} đ
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Thời điểm nhận">
+
+                                <span class="bank-date">
+
+                                    {{ row.received_at|date:'d/m/Y H:i'|default:'—' }}
+
+                                </span>
+
+                            </td>
+
+                            {% with order=row.payment_request %}
+
+                            <td data-label="Khoản thanh toán">
+
+                                {% if order.deposit_id %}
+
+                                    <strong>Tiền cọc</strong>
+
+                                    <span class="bank-secondary-text">
+                                        {{ order.deposit.dat_phong.ma_hien_thi }}
+                                    </span>
+
+                                {% elif order.invoice_id %}
+
+                                    <strong>Hóa đơn</strong>
+
+                                    <span class="bank-secondary-text">
+                                        {{ order.invoice_id }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="bank-secondary-text">
+                                        Chưa ghép
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td data-label="Phòng / người thuê">
+
+                                {% if order.deposit_id %}
+
+                                    <strong>
+                                        {{ order.deposit.dat_phong.nguoi_thue.ho_ten }}
+                                    </strong>
+
+                                    <span class="bank-secondary-text">
+                                        Phòng {{ order.deposit.dat_phong.phong.so_phong }}
+                                    </span>
+
+                                {% elif order.invoice_id %}
+
+                                    <strong>
+                                        {{ order.invoice.nguoi_chiu_trach_nhiem.ho_ten }}
+                                    </strong>
+
+                                    <span class="bank-secondary-text">
+                                        Phòng {{ order.invoice.hop_dong.dat_phong.phong.so_phong }}
+                                    </span>
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+                            {% endwith %}
+
+                            <td data-label="Đối soát">
+
+                                <span class="bank-status{% if row.state == 'review' %} bank-status--warning{% else %} bank-status--neutral{% endif %}">
+
+                                    {{ row.get_state_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Thao tác">
+
+                                <a class="bank-action-link"
+                                   data-ndt-f5-detail-link
+                                   href="{% url 'giao_dich_detail' 'bank' row.pk %}"
+                                   aria-label="Chi tiết giao dịch {{ row.bank_reference|default:row.order_code }}">
+
+                                    Chi tiết
+
+                                    <svg class="bank-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="7" class="bank-empty">
+
+                                Chưa có giao dịch phù hợp.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if page.has_other_pages %}
+
+            <nav class="bank-pagination"
+                 aria-label="Phân trang giao dịch">
+
+                {% if page.has_previous %}
+
+                <a href="{% querystring page=page.previous_page_number %}">
+                    ← Trang trước
+                </a>
+
+                {% endif %}
+
+                <span aria-current="page">
+
+                    Trang {{ page.number }} / {{ page.paginator.num_pages }}
+
+                </span>
+
+                {% if page.has_next %}
+
+                <a href="{% querystring page=page.next_page_number %}">
+                    Trang sau →
+                </a>
+
+                {% endif %}
+
+            </nav>
+
+            {% endif %}
+
+        </section>
+
+        <!-- =====================================
+             PAYMENT REQUEST TABLE
+             ===================================== -->
+
+        {% if orders %}
+
+        <section class="bank-panel"
+                 aria-labelledby="bank-orders-title">
+
+            <div class="bank-panel-header">
+
+                <h2 class="bank-panel-title"
+                    id="bank-orders-title">
+
+                    Yêu cầu thanh toán payOS
+
+                </h2>
+
+                <span class="bank-count">
+
+                    {{ orders|length }} yêu cầu
+
+                </span>
+
+            </div>
+
+            <div class="bank-table-wrap bank-order-scroll"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Bảng yêu cầu thanh toán payOS">
+
+                <table class="bank-table bank-order-table">
+
+                    <colgroup>
+                        <col style="width: 29%">
+                        <col style="width: 25%">
+                        <col style="width: 46%">
+                    </colgroup>
+
+                    <thead>
+
+                        <tr>
+
+                            <th scope="col">
+                                Mã yêu cầu
+                            </th>
+
+                            <th scope="col">
+                                Trạng thái
+                            </th>
+
+                            <th scope="col">
+                                Thao tác
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for order in orders %}
+
+                        <tr>
+
+                            <td data-label="Mã yêu cầu">
+
+                                <span class="bank-order-code">
+
+                                    {{ order.order_code }}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Trạng thái">
+
+                                <span class="bank-status{% if order.state == 'pending' or order.state == 'creating' or order.state == 'review' %} bank-status--warning{% else %} bank-status--neutral{% endif %}">
+
+                                    {{ order.get_state_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Thao tác">
+
+                                <div class="bank-order-actions">
+
+                                    {% if perms.core.reconcile_payos %}
+
+                                    <!-- CHECK STATUS -->
+
+                                    <form method="post"
+                                          action="{% url 'payos_bank_refresh' order.pk %}">
+
+                                        {% csrf_token %}
+
+                                        <button class="ndt-f5-button bank-button"
+                                                type="submit">
+
+                                            <svg class="bank-icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="M20 7v5h-5M4 17v-5h5"/>
+                                                <path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/>
+
+                                            </svg>
+
+                                            Kiểm tra trạng thái
+
+                                        </button>
+
+                                    </form>
+
+                                    {% endif %}
+
+                                    <!-- CANCEL PENDING QR -->
+
+                                    {% if perms.core.reconcile_payos and order.state == 'pending' or perms.core.reconcile_payos and order.state == 'creating' %}
+
+                                    <details class="bank-cancel-details">
+
+                                        <summary>
+
+                                            Hủy QR
+
+                                            <svg class="bank-icon bank-chevron"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="m6 9 6 6 6-6"/>
+
+                                            </svg>
+
+                                        </summary>
+
+                                        <form method="post"
+                                              action="{% url 'payos_bank_refresh' order.pk %}"
+                                              class="ndt-f5-field bank-field bank-cancel-form">
+
+                                            {% csrf_token %}
+
+                                            <p class="bank-cancel-note">
+
+                                                Chỉ yêu cầu hủy QR chưa nhận tiền.
+
+                                            </p>
+
+                                            <label for="cancel-{{ order.pk }}">
+                                                Lý do hủy
+                                            </label>
+
+                                            <input id="cancel-{{ order.pk }}"
+                                                   class="ndt-f5-control"
+                                                   name="note"
+                                                   maxlength="500"
+                                                   placeholder="Nhập lý do hủy..."
+                                                   required>
+
+                                            <button class="ndt-f5-button bank-button bank-button--danger"
+                                                    name="action"
+                                                    value="cancel"
+                                                    type="submit">
+
+                                                Yêu cầu hủy QR
+
+                                            </button>
+
+                                        </form>
+
+                                    </details>
+
+                                    {% endif %}
+
+                                    <!-- REVIEW AND CANCEL DEPOSIT QR -->
+
+                                    {% if perms.core.reconcile_payos and order.state == 'review' and order.deposit_id and not order.bank_events.exists %}
+
+                                    <details class="bank-cancel-details">
+
+                                        <summary>
+
+                                            Đối soát và hủy QR cọc đang review
+
+                                            <svg class="bank-icon bank-chevron"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="m6 9 6 6 6-6"/>
+
+                                            </svg>
+
+                                        </summary>
+
+                                        <form method="post"
+                                              action="{% url 'payos_bank_refresh' order.pk %}"
+                                              class="ndt-f5-field bank-field bank-cancel-form">
+
+                                            {% csrf_token %}
+
+                                            <p class="bank-cancel-note">
+
+                                                Hệ thống sẽ kiểm tra trạng thái payOS.
+                                                Chỉ order còn PENDING và chưa nhận tiền mới được hủy.
+                                                Trường hợp khác vẫn giữ nguyên để đối soát.
+
+                                            </p>
+
+                                            <label for="cancel-review-{{ order.pk }}">
+
+                                                Lý do xử lý
+
+                                            </label>
+
+                                            <input id="cancel-review-{{ order.pk }}"
+                                                   class="ndt-f5-control"
+                                                   name="note"
+                                                   maxlength="500"
+                                                   placeholder="Nhập lý do xử lý..."
+                                                   required>
+
+                                            <button class="ndt-f5-button bank-button bank-button--danger"
+                                                    name="action"
+                                                    value="cancel"
+                                                    type="submit">
+
+                                                Xác minh chưa nhận tiền và hủy QR
+
+                                            </button>
+
+                                        </form>
+
+                                    </details>
+
+                                    {% endif %}
+
+                                    {% if not perms.core.reconcile_payos %}
+
+                                    <span class="bank-secondary-text">
+                                        Chỉ xem thông tin
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block foundation_windows %}
+
+{% if screen == "review" %}
+
+    {% include "core/foundation/p5_dialog_root.html" with window_mode="drawer" window_close_icon=True window_backdrop_close=True only %}
+
+{% elif screen == "event" %}
+
+    {% include "core/foundation/p5_dialog_root.html" %}
+
+{% endif %}
+
+{% if screen != "channel" %}
+
+<style>
+    /* Drawer chi tiết dùng riêng tại trang ngân hàng */
+
+    body:has(.bank-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #dce7ea;
+        background: #ffffff;
+    }
+
+    body:has(.bank-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__title {
+        color: #103642;
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    body:has(.bank-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__body {
+        padding: 20px;
+        background: #ffffff;
+    }
+
+    body:has(.bank-page) .ndt-f5-window--drawer
+    .ndt-f5-dialog__footer {
+        padding: 15px 20px;
+        border-top: 1px solid #dce7ea;
+        background: #ffffff;
+    }
+
+    body:has(.bank-page) .ndt-f5-window--drawer
+    [data-ndt-f5-window-link]:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid #066b80;
+        border-radius: 9px;
+        background: #066b80;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-content {
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        color: #103642;
+        box-shadow: none;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-hero {
+        padding: 0 0 18px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #dce7ea;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-amount-label {
+        margin: 0 0 6px;
+        color: #607986;
+        font-size: 14px;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-amount {
+        margin: 0 0 12px;
+        color: #103642;
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-reference {
+        margin: 0 0 12px;
+        color: #607986;
+        font-size: 13px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #edf3f5;
+        color: #607986;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-status::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: currentColor;
+        content: "";
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-status--success {
+        background: #e2f4eb;
+        color: #167653;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-status--warning {
+        background: #fff3df;
+        color: #a66b17;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-status--danger {
+        background: #fcecec;
+        color: #b83d3d;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-status--refund {
+        background: #eaf2fa;
+        color: #326da5;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-fields {
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-row {
+        display: grid;
+        grid-template-columns: minmax(100px, .9fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #e0e9ec;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-row dt {
+        margin: 0;
+        color: #607986;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-row dd {
+        margin: 0;
+        color: #103642;
+        font-size: 14px;
+        font-weight: 650;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-row a {
+        color: #066b80;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-confirmation {
+        display: block;
+        margin-top: 4px;
+        color: #607986;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    body:has(.bank-page) .ndt-f5-window .tx-detail-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 9px 13px;
+        border: 1px solid #cbdde3;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #066b80;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+</style>
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}?v=041" defer></script>
+
+{% endif %}
+
+{% endblock %}

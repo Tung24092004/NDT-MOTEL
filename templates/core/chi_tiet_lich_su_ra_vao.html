@@ -1,1 +1,534 @@
-{% extends "core/base.html" %}{% load static %}{% block title %}Chi tiết lịch sử ra vào - NDT MOTEL{% endblock %}{% block page_title %}Chi tiết lịch sử{% endblock %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">{% endblock %}{% block content %}<main class="ndt-f5 ndt-f5-page ndt-smart-room-management" data-smart-screen="history-detail"><div class="ndt-f5-container ndt-f5-container--readable ndt-f5-stack"><header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Smart Room / Lịch sử / #{{ ls.id }}</p><h1 class="ndt-f5-page-header__title">Chi tiết sự kiện ra vào</h1><p class="ndt-f5-page-header__description">Bản ghi audit bất biến của một lượt truy cập.</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_lich_su_ra_vao' %}">Quay lại</a></div></header><section class="ndt-f5-panel smart-panel smart-stack"><div class="smart-section-head"><div><p class="ndt-f5-breadcrumb">{{ ls.thoi_diem|date:"d/m/Y H:i:s" }}</p><h2>{% if ls.ten_nguoi %}{{ ls.ten_nguoi }}{% elif ls.nguoi_thue %}{{ ls.nguoi_thue.ho_ten }}{% elif ls.nguoi_o_cung %}{{ ls.nguoi_o_cung.ho_ten }}{% else %}Không xác định{% endif %}</h2></div>{% if ls.ket_qua == "cho_phep" %}<span class="ndt-f5-badge ndt-f5-badge--success">Cho phép</span>{% elif ls.ket_qua == "tu_choi" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Từ chối</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">Không xác định</span>{% endif %}</div><dl class="smart-key-values"><div><dt>Phòng</dt><dd>{{ ls.phong.co_so.ten_co_so }} — Phòng {{ ls.phong.so_phong }}</dd></div><div><dt>Sự kiện</dt><dd>{{ ls.get_loai_su_kien_display }}</dd></div><div><dt>Nguồn</dt><dd>{{ ls.get_nguon_display }}</dd></div><div><dt>Thời điểm</dt><dd>{{ ls.thoi_diem|date:"d/m/Y H:i:s" }}</dd></div><div><dt>Chủ thể</dt><dd>{% if ls.nguoi_thue %}Người thuê{% elif ls.nguoi_o_cung %}Người ở cùng{% else %}Không xác định{% endif %}</dd></div><div><dt>Quyền liên quan</dt><dd>{% if ls.quyen_ra_vao %}<a href="{% url 'chi_tiet_quyen_ra_vao' ls.quyen_ra_vao.id %}">Quyền #{{ ls.quyen_ra_vao.id }}</a>{% else %}Không liên kết{% endif %}</dd></div></dl><div class="ndt-f5-alert ndt-f5-alert--info"><strong>Ghi chú hệ thống</strong><br>{{ ls.ghi_chu|default:"Không có ghi chú"|linebreaksbr }}</div></section><section class="ndt-f5-panel smart-panel smart-stack"><h2>Bảo toàn lịch sử</h2><p>Bản ghi ra vào không thể xóa vì là dữ liệu kiểm tra vận hành.</p><form method="post" action="{% url 'xu_ly_lich_su_ra_vao' ls.id %}" data-smart-confirm data-smart-confirm-title="Kiểm tra yêu cầu xóa?" data-smart-confirm-message="Hệ thống sẽ từ chối xóa và giữ nguyên bản ghi audit.">{% csrf_token %}<input type="hidden" name="hanh_dong" value="xoa"><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Yêu cầu xóa</button></form></section>{% include 'core/foundation/p5_dialog_root.html' %}</div></main><script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script><script src="{% static 'js/smart_room_p6h.js' %}" defer></script>{% endblock %}
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Chi tiết lượt ra vào - NDT MOTEL{% endblock %}
+{% block page_title %}Chi tiết lượt ra vào{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/smart_room_p6h.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_history_face_detail.css' %}">
+
+<style>
+.admin-access-history-detail.hd-compact {
+    --hd-primary: #087975;
+    --hd-text: #103642;
+    --hd-muted: #607986;
+    --hd-border: #d5e3e5;
+    --hd-soft: #eaf3f4;
+    padding: 12px 18px;
+    min-height: 0;
+    background: transparent !important;
+    color: var(--hd-text);
+}
+.hd-compact * { box-sizing: border-box; }
+.hd-compact .hd-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Tiêu đề */
+.hd-compact .hd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.hd-compact .hd-header h1 {
+    margin: 0 0 5px;
+    color: var(--hd-text) !important;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+.hd-compact .hd-header p {
+    margin: 0;
+    color: var(--hd-muted);
+    font-size: 14px;
+}
+.hd-compact .hd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 13px;
+    border: 1px solid var(--hd-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--hd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.hd-compact .hd-btn:hover { background: var(--hd-soft); }
+.hd-compact .hd-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Hai cột */
+.hd-compact .hd-layout {
+    display: grid;
+    grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+    align-items: start;
+    gap: 15px;
+}
+.hd-compact .hd-panel {
+    min-width: 0;
+    padding: 17px 19px;
+    border: 1px solid var(--hd-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(15,63,58,.035);
+}
+.hd-compact .hd-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+.hd-compact .hd-panel-head h2 {
+    margin: 0;
+    color: var(--hd-text);
+    font-size: 18px;
+    font-weight: 800;
+}
+.hd-compact .hd-small {
+    color: var(--hd-muted);
+    font-size: 12px;
+}
+
+/* Thông tin người truy cập */
+.hd-compact .hd-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 13px;
+    border: 1px solid var(--hd-border);
+    border-radius: 9px;
+    background: #f4f8f8;
+}
+.hd-compact .hd-avatar {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 9px;
+    background: #e1efed;
+    color: var(--hd-primary);
+}
+.hd-compact .hd-avatar svg {
+    width: 27px;
+    height: 27px;
+}
+.hd-compact .hd-person h3 {
+    margin: 4px 0 0;
+    color: var(--hd-text);
+    font-size: 19px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+/* Bảng thông tin */
+.hd-compact .hd-fact-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--hd-border);
+    border-radius: 9px;
+    background: #f8fafb;
+}
+.hd-compact .hd-fact {
+    min-width: 0;
+    padding: 11px 12px;
+    border-bottom: 1px solid #dce7e9;
+}
+.hd-compact .hd-fact:nth-child(odd) {
+    border-right: 1px solid #dce7e9;
+}
+.hd-compact .hd-fact:nth-last-child(-n+2) {
+    border-bottom: 0;
+}
+.hd-compact .hd-fact dt {
+    margin: 0 0 5px;
+    color: var(--hd-muted);
+    font-size: 12px;
+}
+.hd-compact .hd-fact dd {
+    margin: 0;
+    color: var(--hd-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.hd-compact .hd-related {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding-top: 12px;
+}
+.hd-compact .hd-link {
+    color: var(--hd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.hd-compact .hd-link:hover { text-decoration: underline; }
+
+/* Kết quả truy cập */
+.hd-compact .hd-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #cde7dd;
+    border-radius: 9px;
+    background: #eef8f3;
+    color: #087454;
+}
+.hd-compact .hd-result.is-denied {
+    border-color: #efd1d4;
+    background: #fff5f5;
+    color: #b42332;
+}
+.hd-compact .hd-result.is-unknown {
+    border-color: var(--hd-border);
+    background: #f4f7f8;
+    color: var(--hd-muted);
+}
+.hd-compact .hd-result-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    border: 1px solid currentColor;
+    border-radius: 9px;
+}
+.hd-compact .hd-result-icon svg {
+    width: 24px;
+    height: 24px;
+}
+.hd-compact .hd-result-content {
+    flex: 1;
+    min-width: 0;
+}
+.hd-compact .hd-result-content h3 {
+    margin: 0 0 7px;
+    color: inherit !important;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+.hd-compact .hd-result-content p {
+    margin: 0;
+    color: #49636d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.hd-compact .hd-result-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hd-border);
+    font-size: 13px;
+}
+.hd-compact .hd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--hd-muted);
+}
+.hd-compact .hd-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.hd-compact .hd-success { color: #087454; }
+.hd-compact .hd-danger { color: #b42332; }
+
+/* Thông tin kỹ thuật đóng mở */
+.hd-compact .hd-disclosure {
+    margin-top: 13px;
+    border: 1px solid var(--hd-border);
+    border-radius: 9px;
+    background: #fff;
+}
+.hd-compact .hd-disclosure summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    color: var(--hd-primary);
+    font-size: 13px;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+}
+.hd-compact summary::-webkit-details-marker { display: none; }
+.hd-compact summary::marker { content: ""; }
+.hd-compact summary:hover { background: #f4f8f8; }
+.hd-compact .hd-chevron { transition: transform .18s ease; }
+.hd-compact details[open] .hd-chevron { transform: rotate(180deg); }
+.hd-compact .hd-note-content {
+    max-height: 240px;
+    overflow: auto;
+    padding: 12px;
+    border-top: 1px solid var(--hd-border);
+    color: var(--hd-text);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.hd-compact .hd-storage-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 13px 0 0;
+    color: var(--hd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.hd-compact :focus-visible {
+    outline: 2px solid var(--hd-primary);
+    outline-offset: 3px;
+}
+@media (max-width: 950px) {
+    .hd-compact .hd-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .admin-access-history-detail.hd-compact { padding: 12px; }
+    .hd-compact .hd-header h1 { font-size: 24px; }
+    .hd-compact .hd-panel { padding: 13px; }
+    .hd-compact .hd-person h3 { font-size: 17px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ndt-f5 ndt-f5-page ndt-smart-room-management admin-access-history-detail hd-compact"
+      data-smart-screen="history-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full hd-container">
+
+        <header class="hd-header">
+            <div>
+                <h1>Chi tiết lượt ra vào</h1>
+                <p>Thông tin và kết quả truy cập đã được ghi nhận.</p>
+            </div>
+
+            <a class="hd-btn" href="{% url 'quan_ly_lich_su_ra_vao' %}">
+                <svg class="hd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+                </svg>
+                Về danh sách
+            </a>
+        </header>
+
+        <div class="hd-layout">
+
+            <!-- Cột trái: thông tin lượt ra vào -->
+            <section class="hd-panel" aria-labelledby="hd-information-title">
+
+                <div class="hd-panel-head">
+                    <h2 id="hd-information-title">Thông tin lượt ra vào</h2>
+                    <span class="hd-small">Bản ghi #{{ ls.id }}</span>
+                </div>
+
+                <div class="hd-person">
+                    <span class="hd-avatar" aria-hidden="true">
+                        <svg class="hd-icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21a8 8 0 0 1 16 0"/>
+                        </svg>
+                    </span>
+
+                    <div>
+                        <span class="hd-small">Người truy cập</span>
+                        <h3>
+                            {% if ls.ten_nguoi %}
+                                {{ ls.ten_nguoi }}
+                            {% elif ls.nguoi_thue %}
+                                {{ ls.nguoi_thue.ho_ten }}
+                            {% elif ls.nguoi_o_cung %}
+                                {{ ls.nguoi_o_cung.ho_ten }}
+                            {% else %}
+                                Không xác định
+                            {% endif %}
+                        </h3>
+                    </div>
+                </div>
+
+                <dl class="hd-fact-grid">
+
+                    <div class="hd-fact">
+                        <dt>Phòng truy cập</dt>
+                        <dd>Phòng {{ ls.phong.so_phong }}</dd>
+                    </div>
+
+                    <div class="hd-fact">
+                        <dt>Cơ sở</dt>
+                        <dd>
+                            {% if ls.phong.co_so %}
+                                {{ ls.phong.co_so.ten_co_so }}
+                            {% else %}
+                                Không xác định
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div class="hd-fact">
+                        <dt>Ngày ghi nhận</dt>
+                        <dd>{{ ls.thoi_diem|date:"d/m/Y" }}</dd>
+                    </div>
+
+                    <div class="hd-fact">
+                        <dt>Thời gian</dt>
+                        <dd>{{ ls.thoi_diem|date:"H:i:s" }}</dd>
+                    </div>
+
+                    <div class="hd-fact">
+                        <dt>Hướng di chuyển</dt>
+                        <dd>{{ ls.get_loai_su_kien_display }}</dd>
+                    </div>
+
+                    <div class="hd-fact">
+                        <dt>Cách ghi nhận</dt>
+                        <dd>{{ ls.get_nguon_display }}</dd>
+                    </div>
+
+                </dl>
+
+                {% if ls.quyen_ra_vao %}
+                    <div class="hd-related">
+                        <span class="hd-small">Quyền ra vào liên quan</span>
+                        <a class="hd-link"
+                           href="{% url 'chi_tiet_quyen_ra_vao' ls.quyen_ra_vao.id %}">
+                            Xem quyền #{{ ls.quyen_ra_vao.id }} →
+                        </a>
+                    </div>
+                {% endif %}
+
+            </section>
+
+            <!-- Cột phải: kết quả truy cập -->
+            <section class="hd-panel" aria-labelledby="hd-result-title">
+
+                <div class="hd-panel-head">
+                    <h2 id="hd-result-title">Kết quả truy cập</h2>
+                </div>
+
+                <div class="hd-result {% if ls.ket_qua == 'tu_choi' %}is-denied{% elif ls.ket_qua != 'cho_phep' %}is-unknown{% endif %}">
+
+                    <span class="hd-result-icon" aria-hidden="true">
+                        <svg class="hd-icon" viewBox="0 0 24 24">
+                            {% if ls.ket_qua == "cho_phep" %}
+                                <path d="m5 12 4 4L19 6"/>
+                            {% elif ls.ket_qua == "tu_choi" %}
+                                <path d="m6 6 12 12M18 6 6 18"/>
+                            {% else %}
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 8v5M12 17h.01"/>
+                            {% endif %}
+                        </svg>
+                    </span>
+
+                    <div class="hd-result-content">
+                        <h3>
+                            {% if ls.ket_qua == "cho_phep" %}
+                                Lượt ra vào được cho phép
+                            {% elif ls.ket_qua == "tu_choi" %}
+                                Lượt ra vào bị từ chối
+                            {% else %}
+                                Chưa xác định được kết quả
+                            {% endif %}
+                        </h3>
+
+                        <p>
+                            {% if ls.ket_qua == "cho_phep" %}
+                                Hệ thống ghi nhận lượt {{ ls.get_loai_su_kien_display|lower }} này là hợp lệ.
+                            {% elif ls.ket_qua == "tu_choi" %}
+                                Hệ thống ghi nhận lượt {{ ls.get_loai_su_kien_display|lower }} này không được chấp nhận.
+                            {% else %}
+                                Chưa có đủ thông tin để xác định kết quả của lượt này.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="hd-result-meta">
+                    <span class="hd-small">Trạng thái ghi nhận</span>
+
+                    {% if ls.ket_qua == "cho_phep" %}
+                        <span class="hd-status hd-success">Cho phép</span>
+                    {% elif ls.ket_qua == "tu_choi" %}
+                        <span class="hd-status hd-danger">Từ chối</span>
+                    {% else %}
+                        <span class="hd-status">Không xác định</span>
+                    {% endif %}
+                </div>
+
+                <!-- Thông tin hệ thống -->
+                {% if ls.ghi_chu %}
+                    <details class="hd-disclosure">
+                        <summary>
+                            <span>Thông tin hệ thống</span>
+
+                            <svg class="hd-icon hd-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </summary>
+
+                        <div class="hd-note-content">
+                            {{ ls.ghi_chu|linebreaksbr }}
+                        </div>
+                    </details>
+                {% endif %}
+
+                <p class="hd-storage-note">
+                    <svg class="hd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 11v5M12 8h.01"/>
+                    </svg>
+                    <span>Bản ghi được lưu để phục vụ kiểm tra và đối soát vận hành.</span>
+                </p>
+
+            </section>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

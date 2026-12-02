@@ -1,0 +1,868 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<style>
+    /* =========================================================
+       YÊU CẦU Ở GHÉP GỬI ĐẾN TÔI
+       Desktop-first, scoped riêng cho màn hình này.
+       ========================================================= */
+
+    .roommate-review-page {
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 18px 0 40px;
+        box-sizing: border-box;
+    }
+
+    /* =========================================================
+       PAGE HEADER
+       ========================================================= */
+
+    .roommate-review-header {
+        align-items: flex-start;
+        margin-bottom: 24px;
+    }
+
+    .roommate-review-eyebrow {
+        margin: 0 0 8px;
+        color: #b84d16;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.5;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .roommate-review-title {
+        margin: 0;
+        color: #14243b;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -.025em;
+    }
+
+    .roommate-review-description {
+        max-width: 760px;
+        margin: 12px 0 0;
+        color: #596273;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       LIST
+       Mỗi yêu cầu chiếm một hàng desktop.
+       ========================================================= */
+
+    .roommate-review-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+    }
+
+    /* =========================================================
+       REQUEST CARD
+       ========================================================= */
+
+    .roommate-review-card {
+        width: 100%;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #dce6e1;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(23, 53, 43, .06);
+    }
+
+    .roommate-review-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e9efec;
+        background: #ffffff;
+    }
+
+    .roommate-review-person {
+        min-width: 0;
+    }
+
+    .roommate-review-person__label {
+        display: block;
+        margin-bottom: 4px;
+        color: #75877e;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    .roommate-review-person__name {
+        margin: 0;
+        color: #17352b;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    /* =========================================================
+       STATUS
+       ========================================================= */
+
+    .roommate-review-status {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .roommate-review-status--waiting {
+        background: #fff4d8;
+        color: #8a6200;
+    }
+
+    .roommate-review-status--admin {
+        background: #e8f3fb;
+        color: #17658a;
+    }
+
+    .roommate-review-status--rejected {
+        background: #fdecec;
+        color: #a13f3f;
+    }
+
+    .roommate-review-status--default {
+        background: #eef3f0;
+        color: #52675d;
+    }
+
+    /* =========================================================
+       MAIN DESKTOP LAYOUT
+
+       Trái: thông tin để ra quyết định.
+       Phải: hành động.
+       ========================================================= */
+
+    .roommate-review-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(360px, .85fr);
+    }
+
+    .roommate-review-content {
+        min-width: 0;
+        padding: 22px 24px 24px;
+    }
+
+    .roommate-review-actions {
+        min-width: 0;
+        padding: 22px 24px 24px;
+        border-left: 1px solid #e6ece9;
+        background: #f8faf9;
+    }
+
+    /* =========================================================
+       ROOM SUMMARY
+       ========================================================= */
+
+    .roommate-review-section-label {
+        margin: 0 0 14px;
+        color: #17352b;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .roommate-review-room {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .roommate-review-room__item {
+        min-width: 0;
+        padding: 14px 16px;
+        border: 1px solid #e1e9e5;
+        border-radius: 12px;
+        background: #f7faf8;
+    }
+
+    .roommate-review-room__label {
+        display: block;
+        margin-bottom: 6px;
+        color: #71837a;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    .roommate-review-room__value {
+        display: block;
+        color: #17352b;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================================
+       EXPLANATION
+       ========================================================= */
+
+    .roommate-review-note {
+        position: relative;
+        margin-top: 16px;
+        padding: 14px 16px 14px 19px;
+        border-radius: 12px;
+        background: #eef7f2;
+        color: #50695d;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.7;
+    }
+
+    .roommate-review-note::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4px;
+        border-radius: 12px 0 0 12px;
+        background: #4ca37e;
+    }
+
+    .roommate-review-note strong {
+        color: #244a3a;
+        font-weight: 700;
+    }
+
+    /* =========================================================
+       ACTION PANEL
+       ========================================================= */
+
+    .roommate-review-actions__eyebrow {
+        margin: 0 0 5px;
+        color: #0b7f6a;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .roommate-review-actions__title {
+        margin: 0;
+        color: #17352b;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .roommate-review-actions__description {
+        margin: 8px 0 18px;
+        color: #687a71;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       ACCEPT
+       ========================================================= */
+
+    .roommate-review-accept {
+        margin: 0;
+    }
+
+    .roommate-review-accept__button {
+        width: 100%;
+        min-height: 48px;
+        padding: 11px 18px;
+        border: 1px solid #0b876f;
+        border-radius: 10px;
+        background: #0b876f;
+        color: #ffffff;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        cursor: pointer;
+        transition:
+            background .18s ease,
+            border-color .18s ease,
+            transform .18s ease,
+            box-shadow .18s ease;
+    }
+
+    .roommate-review-accept__button:hover {
+        background: #076f5c;
+        border-color: #076f5c;
+        box-shadow: 0 7px 18px rgba(11, 135, 111, .16);
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       DECLINE
+       ========================================================= */
+
+    .roommate-review-decline {
+        margin: 18px 0 0;
+        padding-top: 18px;
+        border-top: 1px solid #dde6e1;
+    }
+
+    .roommate-review-decline__title {
+        display: block;
+        margin-bottom: 5px;
+        color: #465d51;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .roommate-review-decline__hint {
+        display: block;
+        margin-bottom: 11px;
+        color: #7b8b83;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .roommate-review-decline__input {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 13px;
+        box-sizing: border-box;
+        border: 1px solid #ccd9d2;
+        border-radius: 9px;
+        outline: none;
+        background: #ffffff;
+        color: #263c31;
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.4;
+        transition:
+            border-color .18s ease,
+            box-shadow .18s ease;
+    }
+
+    .roommate-review-decline__input::placeholder {
+        color: #9aa7a0;
+    }
+
+    .roommate-review-decline__input:focus {
+        border-color: #87b8a3;
+        box-shadow: 0 0 0 3px rgba(11, 135, 111, .08);
+    }
+
+    .roommate-review-decline__button {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 10px;
+        padding: 9px 16px;
+        border: 1px solid #d99595;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #a23e3e;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        cursor: pointer;
+        transition:
+            background .18s ease,
+            border-color .18s ease;
+    }
+
+    .roommate-review-decline__button:hover {
+        border-color: #c87575;
+        background: #fff4f4;
+    }
+
+    /* =========================================================
+       PROCESSED STATES
+       ========================================================= */
+
+    .roommate-review-result {
+        padding: 16px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.65;
+    }
+
+    .roommate-review-result strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .roommate-review-result--admin {
+        border: 1px solid #cfe3ef;
+        background: #eef7fb;
+        color: #416777;
+    }
+
+    .roommate-review-result--admin strong {
+        color: #235c73;
+    }
+
+    .roommate-review-result--rejected {
+        border: 1px solid #efd5d5;
+        background: #fff4f4;
+        color: #7f5555;
+    }
+
+    .roommate-review-result--rejected strong {
+        color: #9a3e3e;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+       ========================================================= */
+
+    .roommate-review-empty {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        width: 100%;
+        padding: 20px 22px;
+        box-sizing: border-box;
+        border: 1px dashed #c9d8d0;
+        border-radius: 16px;
+        background: #ffffff;
+    }
+
+    .roommate-review-empty__icon {
+        width: 56px;
+        height: 56px;
+        flex: 0 0 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: #eaf5ef;
+        color: #0b876f;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .roommate-review-empty__title {
+        display: block;
+        color: #17352b;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .roommate-review-empty__text {
+        display: block;
+        max-width: 620px;
+        margin-top: 5px;
+        color: #71837a;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1050px) {
+        .roommate-review-body {
+            grid-template-columns: 1fr;
+        }
+
+        .roommate-review-actions {
+            border-top: 1px solid #e6ece9;
+            border-left: 0;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .roommate-review-page {
+            padding: 10px 0 30px;
+        }
+
+        .roommate-review-title {
+            font-size: 28px;
+        }
+
+        .roommate-review-card__top {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px;
+        }
+
+        .roommate-review-content,
+        .roommate-review-actions {
+            padding: 18px;
+        }
+
+        .roommate-review-room {
+            grid-template-columns: 1fr;
+        }
+
+        .roommate-review-empty {
+            align-items: flex-start;
+            padding: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<main class="ndt-f5 roommate-review-page">
+
+    <header class="ndt-f5-page-header roommate-review-header">
+
+        <div class="ndt-f5-page-header__content">
+
+        <p class="ndt-f5-eyebrow roommate-review-eyebrow">
+            Ở ghép
+        </p>
+
+        <h1 class="ndt-f5-page-header__title roommate-review-title">
+            Yêu cầu ở ghép gửi đến tôi
+        </h1>
+
+        <p class="ndt-f5-page-header__description roommate-review-description">
+            Xem người muốn tham gia lưu trú tại phòng của bạn và quyết định
+            đồng ý hoặc từ chối trước khi hồ sơ được chuyển đến quản trị viên.
+        </p>
+
+        </div>
+
+    </header>
+
+
+    <section class="roommate-review-list">
+
+        {% for item in requests %}
+
+        <article class="roommate-review-card">
+
+            <!-- =================================================
+                 HEADER YÊU CẦU
+                 ================================================= -->
+
+            <div class="roommate-review-card__top">
+
+                <div class="roommate-review-person">
+
+                    <span class="roommate-review-person__label">
+                        Người gửi yêu cầu
+                    </span>
+
+                    <h2 class="roommate-review-person__name">
+                        {% if item.nguoi_nop.nguoi_thue %}
+                            {{ item.nguoi_nop.nguoi_thue.ho_ten }}
+                        {% else %}
+                            {{ item.nguoi_nop.username }}
+                        {% endif %}
+                    </h2>
+
+                </div>
+
+
+                {% if item.trang_thai == 'cho_chu_phong' %}
+
+                    <span class="roommate-review-status roommate-review-status--waiting">
+                        Chờ bạn xác nhận
+                    </span>
+
+                {% elif item.trang_thai == 'da_chuyen_admin' %}
+
+                    <span class="roommate-review-status roommate-review-status--admin">
+                        Đang chờ quản trị viên
+                    </span>
+
+                {% elif item.trang_thai == 'tu_choi' %}
+
+                    <span class="roommate-review-status roommate-review-status--rejected">
+                        Đã từ chối
+                    </span>
+
+                {% else %}
+
+                    <span class="roommate-review-status roommate-review-status--default">
+                        {{ item.get_trang_thai_display }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 NỘI DUNG CHÍNH
+                 ================================================= -->
+
+            <div class="roommate-review-body">
+
+                <!-- =========================
+                     THÔNG TIN
+                     ========================= -->
+
+                <div class="roommate-review-content">
+
+                    <h3 class="roommate-review-section-label">
+                        Thông tin yêu cầu
+                    </h3>
+
+
+                    <div class="roommate-review-room">
+
+                        <div class="roommate-review-room__item">
+
+                            <span class="roommate-review-room__label">
+                                Phòng muốn ở ghép
+                            </span>
+
+                            <strong class="roommate-review-room__value">
+                                Phòng {{ item.hop_dong_muc_tieu.dat_phong.phong.so_phong }}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="roommate-review-room__item">
+
+                            <span class="roommate-review-room__label">
+                                Cơ sở
+                            </span>
+
+                            <strong class="roommate-review-room__value">
+                                {{ item.hop_dong_muc_tieu.dat_phong.phong.co_so.ten_co_so }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if item.trang_thai == 'cho_chu_phong' %}
+
+                    <div class="roommate-review-note">
+                        <strong>
+                            {% if item.nguoi_nop.nguoi_thue %}
+                                {{ item.nguoi_nop.nguoi_thue.ho_ten }}
+                            {% else %}
+                                {{ item.nguoi_nop.username }}
+                            {% endif %}
+                        </strong>
+                        muốn tham gia lưu trú tại
+                        <strong>
+                            phòng {{ item.hop_dong_muc_tieu.dat_phong.phong.so_phong }}
+                        </strong>.
+                        Người này chỉ chính thức trở thành
+                        <strong>Người ở cùng</strong> sau khi được duyệt.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- =========================
+                     HÀNH ĐỘNG
+                     ========================= -->
+
+                <aside class="roommate-review-actions">
+
+                    {% if item.trang_thai == 'cho_chu_phong' %}
+
+                        <p class="roommate-review-actions__eyebrow">
+                            Cần bạn quyết định
+                        </p>
+
+                        <h3 class="roommate-review-actions__title">
+                            Xử lý yêu cầu
+                        </h3>
+
+                        <p class="roommate-review-actions__description">
+                            Đồng ý nếu bạn chấp nhận người này ở ghép.
+                            Hồ sơ sẽ tiếp tục được quản trị viên xét duyệt.
+                        </p>
+
+
+                        <form
+                            method="post"
+                            action="{% url 'xu_ly_yeu_cau_o_chung' item.id %}"
+                            class="roommate-review-accept"
+                        >
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="expected_revision"
+                                value="{{ item.revision }}"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="action"
+                                value="accept"
+                            >
+
+                            <button
+                                type="submit"
+                                data-roommate-action="accept"
+                                class="roommate-review-accept__button"
+                            >
+                                Đồng ý &amp; gửi xét duyệt
+                            </button>
+
+                        </form>
+
+
+                        <form
+                            method="post"
+                            action="{% url 'xu_ly_yeu_cau_o_chung' item.id %}"
+                            class="roommate-review-decline"
+                        >
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="expected_revision"
+                                value="{{ item.revision }}"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="action"
+                                value="decline"
+                            >
+
+                            <label
+                                for="reason-{{ item.id }}"
+                                class="roommate-review-decline__title"
+                            >
+                                Không đồng ý?
+                            </label>
+
+                            <span class="roommate-review-decline__hint">
+                                Nhập lý do ngắn gọn để người gửi biết vì sao
+                                yêu cầu bị từ chối.
+                            </span>
+
+                            <input
+                                id="reason-{{ item.id }}"
+                                type="text"
+                                name="reason"
+                                required
+                                class="roommate-review-decline__input"
+                                placeholder="Ví dụ: Phòng hiện không còn phù hợp để ở thêm"
+                            >
+
+                            <button
+                                type="submit"
+                                data-roommate-action="decline"
+                                class="roommate-review-decline__button"
+                            >
+                                Từ chối yêu cầu
+                            </button>
+
+                        </form>
+
+
+                    {% elif item.yeu_cau_chuan %}
+
+                        <div class="roommate-review-result roommate-review-result--admin">
+
+                            <strong>
+                                Đã chuyển quản trị viên
+                            </strong>
+
+                            Bạn đã đồng ý cho người này ở ghép.
+                            Hồ sơ đang chờ quản trị viên xét duyệt trước khi
+                            người này chính thức trở thành Người ở cùng.
+
+                        </div>
+
+
+                    {% elif item.trang_thai == 'tu_choi' %}
+
+                        <div class="roommate-review-result roommate-review-result--rejected">
+
+                            <strong>
+                                Yêu cầu đã bị từ chối
+                            </strong>
+
+                            Bạn đã từ chối yêu cầu ở ghép này.
+
+                            {% if item.ly_do_tu_choi %}
+                                <br><br>
+                                <strong>Lý do</strong>
+                                {{ item.ly_do_tu_choi }}
+                            {% endif %}
+
+                        </div>
+
+
+                    {% else %}
+
+                        <div class="roommate-review-result roommate-review-result--admin">
+
+                            <strong>
+                                {{ item.get_trang_thai_display }}
+                            </strong>
+
+                            Yêu cầu này hiện không cần bạn thực hiện thêm thao tác.
+
+                        </div>
+
+                    {% endif %}
+
+                </aside>
+
+            </div>
+
+        </article>
+
+
+        {% empty %}
+
+        <div class="roommate-review-empty">
+
+            <div class="roommate-review-empty__icon">
+                ✓
+            </div>
+
+            <div>
+
+                <strong class="roommate-review-empty__title">
+                    Không có yêu cầu cần xử lý
+                </strong>
+
+                <span class="roommate-review-empty__text">
+                    Khi có người gửi yêu cầu ở ghép vào phòng của bạn,
+                    yêu cầu sẽ xuất hiện tại đây để bạn quyết định.
+                </span>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+{% endblock %}

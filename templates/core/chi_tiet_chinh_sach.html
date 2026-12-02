@@ -1,75 +1,1492 @@
+
 {% extends "core/base.html" %}
 {% load static bo_loc %}
-{% block title %}Chi tiết chính sách - NDT Motel{% endblock %}
-{% block page_title %}Chi tiết chính sách{% endblock %}
+
+{% block title %}Chi tiết ưu đãi - NDT Motel{% endblock %}
+{% block page_title %}Chi tiết ưu đãi{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/admin_policies_post_p6.css' %}">
+
+<style>
+    /* =========================================
+       NDT MOTEL - CHI TIẾT ƯU ĐÃI
+       ========================================= */
+
+    .ndt-admin-policies.policy-detail-compact[data-policy-screen="detail"] {
+        --pd-primary: #087975;
+        --pd-dark: #103642;
+        --pd-muted: #607986;
+        --pd-border: #d5e3e5;
+        --pd-light: #eaf3f4;
+        --pd-danger: #b83d3d;
+
+        min-height: 0;
+        padding: 12px 18px;
+        background: transparent;
+        color: var(--pd-dark);
+    }
+
+    .policy-detail-compact *,
+    .policy-detail-compact *::before,
+    .policy-detail-compact *::after {
+        box-sizing: border-box;
+    }
+
+    .policy-detail-compact .pd-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0 auto;
+        background: transparent;
+    }
+
+    /* =========================================
+       HEADER
+       ========================================= */
+
+    .policy-detail-compact .pd-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+    }
+
+    .policy-detail-compact .pd-header-main {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .policy-detail-compact .pd-title {
+        margin: 0 0 6px;
+        color: var(--pd-dark);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .policy-detail-compact .pd-subtitle {
+        margin: 0;
+        color: var(--pd-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .policy-detail-compact .pd-header-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .policy-detail-compact .pd-icon {
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================================
+       BUTTONS
+       ========================================= */
+
+    .policy-detail-compact .pd-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 39px;
+        padding: 9px 14px;
+        margin: 0;
+        border: 1px solid var(--pd-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--pd-primary);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .policy-detail-compact .pd-button:hover {
+        background: var(--pd-light);
+        border-color: #aacbd0;
+    }
+
+    .policy-detail-compact .pd-button--primary {
+        border-color: var(--pd-primary);
+        background: var(--pd-primary);
+        color: #ffffff;
+    }
+
+    .policy-detail-compact .pd-button--primary:hover {
+        border-color: #056460;
+        background: #056460;
+        color: #ffffff;
+    }
+
+    .policy-detail-compact .pd-button--danger {
+        border-color: #e9cccc;
+        background: #ffffff;
+        color: var(--pd-danger);
+    }
+
+    .policy-detail-compact .pd-button--danger:hover {
+        border-color: #d7a8a8;
+        background: #fff1f1;
+    }
+
+    /* =========================================
+       STATUS
+       ========================================= */
+
+    .policy-detail-compact .pd-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--pd-muted);
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .policy-detail-compact .pd-status::before {
+        display: block;
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .policy-detail-compact .pd-status--active {
+        color: #137e6d;
+    }
+
+    .policy-detail-compact .pd-status--inactive {
+        color: #a87629;
+    }
+
+    /* =========================================
+       COMMON PANEL
+       ========================================= */
+
+    .policy-detail-compact .pd-panel {
+        min-width: 0;
+        padding: 18px 20px;
+        margin: 0;
+        border: 1px solid var(--pd-border);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 6px 20px rgba(15, 63, 58, .035);
+    }
+
+    .policy-detail-compact .pd-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .policy-detail-compact .pd-panel-title {
+        margin: 0;
+        color: var(--pd-dark);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .policy-detail-compact .pd-panel-description {
+        margin: 5px 0 0;
+        color: var(--pd-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       MAIN DETAIL LAYOUT
+       ========================================= */
+
+    .policy-detail-compact .pd-main-grid {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 2.5fr)
+            minmax(240px, 1fr);
+        align-items: start;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    /* =========================================
+       DISCOUNT OVERVIEW
+       ========================================= */
+
+    .policy-detail-compact .pd-overview {
+        display: grid;
+        grid-template-columns:
+            minmax(0, .8fr)
+            minmax(0, 1.2fr)
+            minmax(0, 1.3fr);
+        gap: 12px;
+        padding: 0;
+        margin: 0 0 16px;
+    }
+
+    .policy-detail-compact .pd-metric {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+        min-height: 100px;
+        padding: 13px 15px;
+        border: 1px solid var(--pd-border);
+        border-radius: 9px;
+        background: #f6f9f9;
+    }
+
+    .policy-detail-compact .pd-metric--discount {
+        border-color: #bcdcd8;
+        background: #eef8f5;
+    }
+
+    .policy-detail-compact .pd-metric-label {
+        color: var(--pd-muted);
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.4;
+    }
+
+    .policy-detail-compact .pd-metric-value {
+        color: var(--pd-dark);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .policy-detail-compact .pd-metric--discount
+    .pd-metric-value {
+        color: var(--pd-primary);
+        font-size: 30px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .policy-detail-compact .pd-metric-note {
+        color: var(--pd-muted);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.45;
+    }
+
+    /* =========================================
+       POLICY INFORMATION
+       ========================================= */
+
+    .policy-detail-compact .pd-facts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .policy-detail-compact .pd-fact {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        align-items: start;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #dce7e9;
+    }
+
+    .policy-detail-compact .pd-fact:first-child {
+        padding-top: 0;
+    }
+
+    .policy-detail-compact .pd-fact:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .policy-detail-compact .pd-fact dt {
+        margin: 0;
+        color: var(--pd-muted);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.6;
+    }
+
+    .policy-detail-compact .pd-fact dd {
+        margin: 0;
+        color: var(--pd-dark);
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       MANAGEMENT ACTIONS
+       ========================================= */
+
+    .policy-detail-compact .pd-management-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px;
+        margin-bottom: 14px;
+        border: 1px solid var(--pd-border);
+        border-radius: 8px;
+        background: #f5f9f9;
+    }
+
+    .policy-detail-compact .pd-management-status > span:first-child {
+        color: var(--pd-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .policy-detail-compact .pd-operation-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin: 0;
+    }
+
+    .policy-detail-compact .pd-operation-list form {
+        width: 100%;
+        margin: 0;
+    }
+
+    .policy-detail-compact .pd-operation-list .pd-button {
+        width: 100%;
+        min-height: 41px;
+    }
+
+    .policy-detail-compact .pd-management-note {
+        padding: 11px 0 0;
+        margin: 12px 0 0;
+        border-top: 1px solid #dce7e9;
+        color: var(--pd-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* =========================================
+       COLLAPSIBLE EDIT FORM
+       ========================================= */
+
+    .policy-detail-compact .pd-edit {
+        padding: 16px 20px;
+        margin: 0;
+    }
+
+    .policy-detail-compact .pd-edit > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .policy-detail-compact
+    .pd-edit > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .policy-detail-compact
+    .pd-edit > summary::marker {
+        content: "";
+    }
+
+    .policy-detail-compact .pd-edit-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .policy-detail-compact .pd-edit-symbol {
+        display: grid;
+        place-items: center;
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: #e5f2ef;
+        color: var(--pd-primary);
+    }
+
+    .policy-detail-compact .pd-edit-title {
+        display: block;
+        margin: 0 0 3px;
+        color: var(--pd-dark);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .policy-detail-compact .pd-edit-description {
+        display: block;
+        color: var(--pd-muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .policy-detail-compact .pd-edit-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 13px;
+        border: 1px solid var(--pd-border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--pd-primary);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .policy-detail-compact
+    .pd-edit > summary:hover .pd-edit-toggle,
+    .policy-detail-compact
+    .pd-edit[open] .pd-edit-toggle {
+        background: var(--pd-light);
+        border-color: #b7d0d5;
+    }
+
+    .policy-detail-compact .pd-chevron {
+        width: 15px;
+        height: 15px;
+        transition: transform .18s ease;
+    }
+
+    .policy-detail-compact
+    .pd-edit[open] .pd-chevron {
+        transform: rotate(180deg);
+    }
+
+    .policy-detail-compact .pd-close-label {
+        display: none;
+    }
+
+    .policy-detail-compact
+    .pd-edit[open] .pd-close-label {
+        display: inline;
+    }
+
+    .policy-detail-compact
+    .pd-edit[open] .pd-open-label {
+        display: none;
+    }
+
+    /* =========================================
+       EDIT FORM
+       ========================================= */
+
+    .policy-detail-compact .pd-edit-form {
+        padding: 16px 0 0;
+        margin: 15px 0 0;
+        border-top: 1px solid #dce7e9;
+    }
+
+    .policy-detail-compact .pd-form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: start;
+        gap: 14px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .policy-detail-compact .pd-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .policy-detail-compact .pd-field--half {
+        grid-column: span 2;
+    }
+
+    .policy-detail-compact .pd-field--full {
+        grid-column: 1 / -1;
+    }
+
+    .policy-detail-compact .pd-label {
+        color: var(--pd-dark);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.5;
+    }
+
+    .policy-detail-compact .pd-required {
+        color: var(--pd-danger);
+    }
+
+    .policy-detail-compact .pd-field .ndt-f5-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 39px;
+        padding: 8px 11px;
+        margin: 0;
+        border: 1px solid #cbdde1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--pd-dark);
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .policy-detail-compact .pd-field
+    textarea.ndt-f5-control {
+        min-height: 78px;
+        resize: vertical;
+    }
+
+    .policy-detail-compact .pd-field
+    .ndt-f5-control:focus {
+        border-color: var(--pd-primary);
+        outline: 2px solid rgba(8, 121, 117, .12);
+    }
+
+    .policy-detail-compact .pd-help {
+        margin: 0;
+        color: var(--pd-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       ACTIVE CHECKBOX
+       ========================================= */
+
+    .policy-detail-compact .pd-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 12px 14px;
+        margin: 0;
+        border: 1px solid var(--pd-border);
+        border-radius: 8px;
+        background: #f5f9f9;
+    }
+
+    .policy-detail-compact .pd-active-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .policy-detail-compact .pd-active-label input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex-shrink: 0;
+        accent-color: var(--pd-primary);
+        cursor: pointer;
+    }
+
+    .policy-detail-compact .pd-active-label strong {
+        color: var(--pd-dark);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .policy-detail-compact .pd-toggle-note {
+        color: var(--pd-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* =========================================
+       FORM ACTIONS
+       ========================================= */
+
+    .policy-detail-compact .pd-form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 9px;
+        padding: 14px 0 0;
+        margin: 0;
+    }
+
+    /* =========================================
+       KEYBOARD FOCUS
+       ========================================= */
+
+    .policy-detail-compact a:focus-visible,
+    .policy-detail-compact button:focus-visible,
+    .policy-detail-compact summary:focus-visible {
+        outline: 2px solid var(--pd-primary);
+        outline-offset: 3px;
+    }
+
+    /* =========================================
+       RESPONSIVE
+       ========================================= */
+
+    @media (max-width: 1200px) {
+        .policy-detail-compact .pd-main-grid {
+            grid-template-columns:
+                minmax(0, 2fr)
+                minmax(220px, 1fr);
+        }
+
+        .policy-detail-compact .pd-metric {
+            padding: 12px;
+        }
+
+        .policy-detail-compact .pd-metric-value {
+            font-size: 16px;
+        }
+
+        .policy-detail-compact .pd-metric--discount
+        .pd-metric-value {
+            font-size: 26px;
+        }
+    }
+
+    @media (max-width: 1000px) {
+        .policy-detail-compact .pd-main-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .policy-detail-compact .pd-operation-list {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .policy-detail-compact .pd-operation-list form {
+            flex: 1 1 160px;
+            width: auto;
+        }
+
+        .policy-detail-compact .pd-form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .policy-detail-compact .pd-field--half {
+            grid-column: span 1;
+        }
+
+        .policy-detail-compact .pd-field--wide-mobile {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .ndt-admin-policies.policy-detail-compact[data-policy-screen="detail"] {
+            padding: 12px;
+        }
+
+        .policy-detail-compact .pd-title {
+            font-size: 24px;
+        }
+
+        .policy-detail-compact .pd-panel {
+            padding: 14px;
+        }
+
+        .policy-detail-compact .pd-overview {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 9px;
+        }
+
+        .policy-detail-compact .pd-metric {
+            min-height: 0;
+        }
+
+        .policy-detail-compact .pd-fact {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 4px;
+        }
+
+        .policy-detail-compact .pd-form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .policy-detail-compact .pd-field--half,
+        .policy-detail-compact .pd-field--full {
+            grid-column: 1 / -1;
+        }
+
+        .policy-detail-compact .pd-edit-heading {
+            align-items: flex-start;
+        }
+
+        .policy-detail-compact .pd-edit-title {
+            font-size: 16px;
+        }
+
+        .policy-detail-compact .pd-edit-toggle {
+            margin-left: auto;
+        }
+    }
+</style>
+
 {% endblock %}
+
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-admin-policies" data-policy-screen="detail">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
-            <div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Quản trị / Chính sách / Chi tiết</p><h1 class="ndt-f5-page-header__title">{{ chinh_sach.ten_chinh_sach }}</h1><p class="ndt-f5-page-header__description">Xem nội dung, cập nhật thông tin và quản lý trạng thái chính sách.</p>{% if chinh_sach.trang_thai %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang hoạt động</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--neutral">Đang tắt</span>{% endif %}</div>
-            <div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_chinh_sach' %}">Quay lại danh sách</a></div>
+
+<main class="ndt-f5 ndt-f5-page ndt-admin-policies policy-detail-compact"
+      data-policy-screen="detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full pd-container">
+
+        <!-- TIÊU ĐỀ -->
+
+        <header class="pd-header">
+
+            <div class="pd-header-main">
+
+                <h1 class="pd-title">
+                    {{ chinh_sach.ten_chinh_sach }}
+                </h1>
+
+                <p class="pd-subtitle">
+                    Thông tin và quản lý chương trình ưu đãi.
+                </p>
+
+            </div>
+
+            <div class="pd-header-actions">
+
+                <a class="ndt-f5-button pd-button"
+                   href="{% url 'quan_ly_chinh_sach' %}">
+
+                    <svg class="pd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5m7-7-7 7 7 7"/>
+                    </svg>
+
+                    Quay lại danh sách
+
+                </a>
+
+            </div>
+
         </header>
 
-        <section class="policy-stat-grid" aria-label="Tóm tắt chính sách">
-            <article class="ndt-f5-panel policy-stat"><span>Mức hỗ trợ</span><strong>{% if chinh_sach.loai_ho_tro == "phan_tram" %}{{ chinh_sach.gia_tri_ho_tro|floatformat:0 }}%{% elif chinh_sach.loai_ho_tro == "so_tien" %}{{ chinh_sach.gia_tri_ho_tro|vnd }} đ{% else %}Miễn phí{% endif %}</strong><small>{{ chinh_sach.get_loai_ho_tro_display }}</small></article>
-            <article class="ndt-f5-panel policy-stat policy-stat--accent"><span>Ngân sách</span><strong>{{ chinh_sach.ngan_sach|vnd }} đ</strong><small>Ngân sách dự kiến</small></article>
-            <article class="ndt-f5-panel policy-stat policy-stat--success"><span>Số người áp dụng</span><strong>{% if chinh_sach.so_luong_nguoi_duoc_ap_dung == 0 %}Không giới hạn{% else %}{{ chinh_sach.so_luong_nguoi_duoc_ap_dung }}{% endif %}</strong><small>Giới hạn khai báo</small></article>
-            <article class="ndt-f5-panel policy-stat policy-stat--info"><span>Thời gian</span><strong>{{ chinh_sach.ngay_bat_dau|date:"d/m/Y" }}</strong><small>đến {{ chinh_sach.ngay_ket_thuc|date:"d/m/Y" }}</small></article>
-        </section>
+        <!-- THÔNG TIN VÀ QUẢN LÝ -->
 
-        <section class="policy-detail-grid" aria-label="Thông tin và thao tác chính sách">
-            <article class="ndt-f5-panel policy-profile" aria-labelledby="policy-profile-title">
-                <div class="policy-section-heading"><div><p class="ndt-f5-eyebrow">Hồ sơ</p><h2 id="policy-profile-title">Thông tin áp dụng</h2></div></div>
-                <dl class="policy-facts">
-                    <div><dt>Đối tượng</dt><dd>{{ chinh_sach.get_doi_tuong_display }}{% if chinh_sach.doi_tuong == "khac" and chinh_sach.doi_tuong_khac %} — {{ chinh_sach.doi_tuong_khac }}{% endif %}</dd></div>
-                    <div><dt>Hình thức hỗ trợ</dt><dd>{{ chinh_sach.get_loai_ho_tro_display }}</dd></div>
-                    <div><dt>Ngày bắt đầu</dt><dd>{{ chinh_sach.ngay_bat_dau|date:"d/m/Y" }}</dd></div>
-                    <div><dt>Ngày kết thúc</dt><dd>{{ chinh_sach.ngay_ket_thuc|date:"d/m/Y" }}</dd></div>
-                    <div class="policy-facts__full"><dt>Điều kiện áp dụng</dt><dd>{{ chinh_sach.dieu_kien|default:"Không có điều kiện đặc biệt."|linebreaksbr }}</dd></div>
-                    <div class="policy-facts__full"><dt>Mô tả</dt><dd>{{ chinh_sach.mo_ta|default:"Chưa có mô tả."|linebreaksbr }}</dd></div>
-                </dl>
-            </article>
-            <aside class="ndt-f5-panel policy-operations" aria-labelledby="policy-operations-title">
-                <div class="policy-section-heading"><div><p class="ndt-f5-eyebrow">Thao tác</p><h2 id="policy-operations-title">Quản lý trạng thái</h2><p>Các thay đổi được gửi bằng POST và giữ nguyên kiểm tra phía máy chủ.</p></div></div>
-                <div class="policy-operation-list">
+        <div class="pd-main-grid">
+
+            <!-- THÔNG TIN ƯU ĐÃI -->
+
+            <section class="pd-panel"
+                     aria-labelledby="policy-profile-title">
+
+                <div class="pd-panel-header">
+
+                    <h2 class="pd-panel-title"
+                        id="policy-profile-title">
+
+                        Thông tin ưu đãi
+
+                    </h2>
+
                     {% if chinh_sach.trang_thai %}
-                    <form method="post" action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}" data-policy-confirm data-dialog-title="Tắt chính sách" data-dialog-message="Chính sách sẽ chuyển sang trạng thái tắt và không còn được xem là đang áp dụng." data-dialog-confirm-label="Tắt chính sách">{% csrf_token %}<input type="hidden" name="hanh_dong" value="tat"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit">Tắt chính sách</button></form>
-                    {% else %}
-                    <form method="post" action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}">{% csrf_token %}<input type="hidden" name="hanh_dong" value="bat"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Kích hoạt chính sách</button></form>
-                    {% endif %}
-                    <form method="post" action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}" data-policy-confirm data-dialog-title="Xóa chính sách" data-dialog-message="Thao tác này xóa vĩnh viễn chính sách và không thể hoàn tác." data-dialog-confirm-label="Xóa chính sách">{% csrf_token %}<input type="hidden" name="hanh_dong" value="xoa"><button class="ndt-f5-button ndt-f5-button--danger" type="submit">Xóa chính sách</button></form>
-                </div>
-            </aside>
-        </section>
 
-        <section class="ndt-f5-form-section policy-edit" aria-labelledby="policy-edit-title">
-            <div class="policy-section-heading"><div><p class="ndt-f5-eyebrow">Chỉnh sửa</p><h2 id="policy-edit-title">Cập nhật chính sách</h2><p>Thay đổi nội dung theo đúng field và validation hiện có.</p></div></div>
-            <form class="policy-edit-form" method="post" action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}">
-                {% csrf_token %}<input type="hidden" name="hanh_dong" value="cap_nhat">
-                <div class="ndt-f5-form-grid">
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="ten_chinh_sach">Tên chính sách <span class="ndt-f5-required">*</span></label><input class="ndt-f5-control" id="ten_chinh_sach" name="ten_chinh_sach" value="{{ chinh_sach.ten_chinh_sach }}" required></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="doi_tuong">Đối tượng áp dụng <span class="ndt-f5-required">*</span></label><select class="ndt-f5-control" id="doi_tuong" name="doi_tuong" required><option value="sinh_vien"{% if chinh_sach.doi_tuong == "sinh_vien" %} selected{% endif %}>Sinh viên</option><option value="nguoi_lao_dong"{% if chinh_sach.doi_tuong == "nguoi_lao_dong" %} selected{% endif %}>Người lao động</option><option value="ho_gia_dinh"{% if chinh_sach.doi_tuong == "ho_gia_dinh" %} selected{% endif %}>Hộ gia đình</option><option value="nguoi_cao_tuoi"{% if chinh_sach.doi_tuong == "nguoi_cao_tuoi" %} selected{% endif %}>Người cao tuổi</option><option value="khach_thue_moi"{% if chinh_sach.doi_tuong == "khach_thue_moi" %} selected{% endif %}>Khách thuê mới</option><option value="khach_thue_lau_dai"{% if chinh_sach.doi_tuong == "khach_thue_lau_dai" %} selected{% endif %}>Khách thuê lâu dài</option><option value="khac"{% if chinh_sach.doi_tuong == "khac" %} selected{% endif %}>Khác</option></select></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="doi_tuong_khac">Đối tượng khác</label><input class="ndt-f5-control" id="doi_tuong_khac" name="doi_tuong_khac" value="{{ chinh_sach.doi_tuong_khac|default:'' }}"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="loai_ho_tro">Loại hỗ trợ <span class="ndt-f5-required">*</span></label><select class="ndt-f5-control" id="loai_ho_tro" name="loai_ho_tro" required><option value="phan_tram"{% if chinh_sach.loai_ho_tro == "phan_tram" %} selected{% endif %}>Theo phần trăm</option><option value="so_tien"{% if chinh_sach.loai_ho_tro == "so_tien" %} selected{% endif %}>Theo số tiền</option><option value="mien_phi"{% if chinh_sach.loai_ho_tro == "mien_phi" %} selected{% endif %}>Miễn phí</option></select></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="gia_tri_ho_tro">Giá trị hỗ trợ</label><input class="ndt-f5-control" id="gia_tri_ho_tro" name="gia_tri_ho_tro" type="number" min="0" step="0.01" value="{{ chinh_sach.gia_tri_ho_tro }}"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="ngan_sach">Ngân sách</label><input class="ndt-f5-control" id="ngan_sach" name="ngan_sach" type="number" min="0" step="0.01" value="{{ chinh_sach.ngan_sach }}"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="so_luong_nguoi_duoc_ap_dung">Số người được áp dụng</label><input class="ndt-f5-control" id="so_luong_nguoi_duoc_ap_dung" name="so_luong_nguoi_duoc_ap_dung" type="number" min="0" step="1" value="{{ chinh_sach.so_luong_nguoi_duoc_ap_dung }}"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="ngay_bat_dau">Ngày bắt đầu</label><input class="ndt-f5-control" id="ngay_bat_dau" name="ngay_bat_dau" type="date" value="{{ chinh_sach.ngay_bat_dau|date:'Y-m-d' }}"></div>
-                    <div class="ndt-f5-field"><label class="ndt-f5-label" for="ngay_ket_thuc">Ngày kết thúc</label><input class="ndt-f5-control" id="ngay_ket_thuc" name="ngay_ket_thuc" type="date" value="{{ chinh_sach.ngay_ket_thuc|date:'Y-m-d' }}"></div>
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="dieu_kien">Điều kiện áp dụng</label><textarea class="ndt-f5-control" id="dieu_kien" name="dieu_kien" rows="4">{{ chinh_sach.dieu_kien|default:'' }}</textarea></div>
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="ndt-f5-label" for="mo_ta">Mô tả</label><textarea class="ndt-f5-control" id="mo_ta" name="mo_ta" rows="4">{{ chinh_sach.mo_ta|default:'' }}</textarea></div>
-                    <div class="ndt-f5-field ndt-f5-field--full"><label class="policy-toggle" for="trang_thai"><input id="trang_thai" type="checkbox" name="trang_thai"{% if chinh_sach.trang_thai %} checked{% endif %}><span><strong>Kích hoạt chính sách</strong><small>Khi bật, chính sách được xem là đang áp dụng trong hệ thống.</small></span></label></div>
+                        <span class="pd-status pd-status--active">
+                            Đang hoạt động
+                        </span>
+
+                    {% else %}
+
+                        <span class="pd-status pd-status--inactive">
+                            Đang tắt
+                        </span>
+
+                    {% endif %}
+
                 </div>
-                <div class="policy-form-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_chinh_sach' %}">Hủy</a><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Lưu thay đổi</button></div>
+
+                <!-- TÓM TẮT -->
+
+                <div class="pd-overview">
+
+                    <article class="pd-metric pd-metric--discount">
+
+                        <span class="pd-metric-label">
+                            Mức giảm
+                        </span>
+
+                        <strong class="pd-metric-value">
+
+                            {% if chinh_sach.loai_ho_tro == "phan_tram" %}
+
+                                {{ chinh_sach.gia_tri_ho_tro|floatformat:0 }}%
+
+                            {% elif chinh_sach.loai_ho_tro == "so_tien" %}
+
+                                {{ chinh_sach.gia_tri_ho_tro|vnd }} đ
+
+                            {% else %}
+
+                                Không xác định
+
+                            {% endif %}
+
+                        </strong>
+
+                        <span class="pd-metric-note">
+
+                            {% if chinh_sach.loai_ho_tro == "phan_tram" %}
+
+                                Giảm theo phần trăm
+
+                            {% elif chinh_sach.loai_ho_tro == "so_tien" %}
+
+                                Giảm số tiền cố định
+
+                            {% else %}
+
+                                Hình thức cũ
+
+                            {% endif %}
+
+                        </span>
+
+                    </article>
+
+                    <article class="pd-metric">
+
+                        <span class="pd-metric-label">
+                            Đối tượng áp dụng
+                        </span>
+
+                        <strong class="pd-metric-value">
+                            {{ chinh_sach.get_doi_tuong_display }}
+                        </strong>
+
+                    </article>
+
+                    <article class="pd-metric">
+
+                        <span class="pd-metric-label">
+                            Thời gian áp dụng
+                        </span>
+
+                        <strong class="pd-metric-value">
+                            {{ chinh_sach.ngay_bat_dau|date:"d/m/Y" }}
+                        </strong>
+
+                        <span class="pd-metric-note">
+                            Đến {{ chinh_sach.ngay_ket_thuc|date:"d/m/Y" }}
+                        </span>
+
+                    </article>
+
+                </div>
+
+                <!-- ĐIỀU KIỆN VÀ MÔ TẢ -->
+
+                <dl class="pd-facts">
+
+                    <div class="pd-fact">
+
+                        <dt>Điều kiện áp dụng</dt>
+
+                        <dd>
+                            {{ chinh_sach.dieu_kien|default:"Không có điều kiện bổ sung."|linebreaksbr }}
+                        </dd>
+
+                    </div>
+
+                    <div class="pd-fact">
+
+                        <dt>Mô tả</dt>
+
+                        <dd>
+                            {{ chinh_sach.mo_ta|default:"Chưa có mô tả."|linebreaksbr }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+            </section>
+
+            <!-- QUẢN LÝ TRẠNG THÁI -->
+
+            <aside class="pd-panel policy-operations"
+                   aria-labelledby="policy-operations-title">
+
+                <div class="pd-panel-header">
+
+                    <h2 class="pd-panel-title"
+                        id="policy-operations-title">
+
+                        Quản lý ưu đãi
+
+                    </h2>
+
+                </div>
+
+                <div class="pd-management-status">
+
+                    <span>Trạng thái</span>
+
+                    {% if chinh_sach.trang_thai %}
+
+                        <span class="pd-status pd-status--active">
+                            Đang bật
+                        </span>
+
+                    {% else %}
+
+                        <span class="pd-status pd-status--inactive">
+                            Đang tắt
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="policy-operation-list pd-operation-list">
+
+                    {% if chinh_sach.trang_thai %}
+
+                        <form method="post"
+                              action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}"
+                              data-policy-confirm
+                              data-dialog-title="Tắt ưu đãi"
+                              data-dialog-message="Ưu đãi sẽ chuyển sang trạng thái tắt và không còn được áp dụng cho người thuê."
+                              data-dialog-confirm-label="Tắt ưu đãi">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="hanh_dong"
+                                   value="tat">
+
+                            <button class="ndt-f5-button pd-button"
+                                    type="submit">
+
+                                <svg class="pd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <rect x="3" y="7"
+                                          width="18" height="10" rx="5"/>
+                                    <circle cx="8" cy="12" r="2"/>
+
+                                </svg>
+
+                                Tắt ưu đãi
+
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <form method="post"
+                              action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="hanh_dong"
+                                   value="bat">
+
+                            <button class="ndt-f5-button pd-button pd-button--primary"
+                                    type="submit">
+
+                                <svg class="pd-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <rect x="3" y="7"
+                                          width="18" height="10" rx="5"/>
+                                    <circle cx="16" cy="12" r="2"/>
+
+                                </svg>
+
+                                Kích hoạt ưu đãi
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- XÓA ƯU ĐÃI -->
+
+                    <form method="post"
+                          action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}"
+                          data-policy-confirm
+                          data-dialog-title="Xóa ưu đãi"
+                          data-dialog-message="Thao tác này xóa vĩnh viễn ưu đãi và không thể hoàn tác."
+                          data-dialog-confirm-label="Xóa ưu đãi">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="hanh_dong"
+                               value="xoa">
+
+                        <button class="ndt-f5-button pd-button pd-button--danger"
+                                type="submit">
+
+                            <svg class="pd-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M4 7h16M9 7V4h6v3"/>
+                                <path d="m6 7 1 13h10l1-13M10 10v7M14 10v7"/>
+
+                            </svg>
+
+                            Xóa ưu đãi
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <p class="pd-management-note">
+
+                    Có thể bật hoặc tắt ưu đãi mà không cần thay đổi nội dung.
+
+                </p>
+
+            </aside>
+
+        </div>
+
+        <!-- BIỂU MẪU CẬP NHẬT THU GỌN -->
+
+        <details class="pd-panel pd-edit"
+                 id="policy-edit-panel">
+
+            <summary>
+
+                <span class="pd-edit-heading">
+
+                    <span class="pd-edit-symbol">
+
+                        <svg class="pd-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15v5Z"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span>
+
+                        <span class="pd-edit-title"
+                              id="policy-edit-title">
+
+                            Cập nhật ưu đãi
+
+                        </span>
+
+                        <span class="pd-edit-description">
+
+                            Chỉnh sửa thông tin, mức giảm và thời gian áp dụng.
+
+                        </span>
+
+                    </span>
+
+                </span>
+
+                <span class="pd-edit-toggle">
+
+                    <span class="pd-open-label">
+                        Chỉnh sửa
+                    </span>
+
+                    <span class="pd-close-label">
+                        Thu gọn
+                    </span>
+
+                    <svg class="pd-icon pd-chevron"
+                         viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="m6 9 6 6 6-6"/>
+
+                    </svg>
+
+                </span>
+
+            </summary>
+
+            <form class="policy-edit-form pd-edit-form"
+                  method="post"
+                  action="{% url 'xu_ly_chinh_sach' chinh_sach.id %}">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="hanh_dong"
+                       value="cap_nhat">
+
+                <div class="pd-form-grid">
+
+                    <!-- TÊN ƯU ĐÃI -->
+
+                    <div class="ndt-f5-field pd-field pd-field--half pd-field--wide-mobile">
+
+                        <label class="pd-label"
+                               for="ten_chinh_sach">
+
+                            Tên ưu đãi
+
+                            <span class="pd-required">*</span>
+
+                        </label>
+
+                        <input class="ndt-f5-control"
+                               id="ten_chinh_sach"
+                               name="ten_chinh_sach"
+                               maxlength="200"
+                               value="{{ chinh_sach.ten_chinh_sach }}"
+                               required>
+
+                    </div>
+
+                    <!-- ĐỐI TƯỢNG -->
+
+                    <div class="ndt-f5-field pd-field">
+
+                        <label class="pd-label"
+                               for="doi_tuong">
+
+                            Đối tượng áp dụng
+
+                            <span class="pd-required">*</span>
+
+                        </label>
+
+                        <select class="ndt-f5-control"
+                                id="doi_tuong"
+                                name="doi_tuong"
+                                required>
+
+                            <option value="sinh_vien"
+                                {% if chinh_sach.doi_tuong == "sinh_vien" %}selected{% endif %}>
+
+                                Sinh viên
+
+                            </option>
+
+                            <option value="khach_thue_moi"
+                                {% if chinh_sach.doi_tuong == "khach_thue_moi" %}selected{% endif %}>
+
+                                Khách thuê mới
+
+                            </option>
+
+                            <option value="khach_thue_lau_dai"
+                                {% if chinh_sach.doi_tuong == "khach_thue_lau_dai" %}selected{% endif %}>
+
+                                Khách thuê lâu dài
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- HÌNH THỨC GIẢM -->
+
+                    <div class="ndt-f5-field pd-field">
+
+                        <label class="pd-label"
+                               for="loai_ho_tro">
+
+                            Hình thức giảm
+
+                            <span class="pd-required">*</span>
+
+                        </label>
+
+                        <select class="ndt-f5-control"
+                                id="loai_ho_tro"
+                                name="loai_ho_tro"
+                                required>
+
+                            <option value="phan_tram"
+                                {% if chinh_sach.loai_ho_tro == "phan_tram" %}selected{% endif %}>
+
+                                Giảm theo phần trăm
+
+                            </option>
+
+                            <option value="so_tien"
+                                {% if chinh_sach.loai_ho_tro == "so_tien" %}selected{% endif %}>
+
+                                Giảm số tiền cố định
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- GIÁ TRỊ ƯU ĐÃI -->
+
+                    <div class="ndt-f5-field pd-field pd-field--half">
+
+                        <label class="pd-label"
+                               for="gia_tri_ho_tro">
+
+                            Giá trị ưu đãi
+
+                            <span class="pd-required">*</span>
+
+                        </label>
+
+                        <input class="ndt-f5-control"
+                               id="gia_tri_ho_tro"
+                               name="gia_tri_ho_tro"
+                               type="number"
+                               min="1"
+                               step="1"
+                               value="{{ chinh_sach.gia_tri_ho_tro|floatformat:0 }}"
+                               aria-describedby="policy-value-help"
+                               required>
+
+                        <p class="ndt-f5-help pd-help"
+                           id="policy-value-help">
+
+                            Phần trăm: từ 1 đến 100. Số tiền cố định: nhập VNĐ.
+
+                        </p>
+
+                    </div>
+
+                    <!-- NGÀY BẮT ĐẦU -->
+
+                    <div class="ndt-f5-field pd-field">
+
+                        <label class="pd-label"
+                               for="ngay_bat_dau">
+
+                            Ngày bắt đầu
+
+                            <span class="pd-required">*</span>
+
+                        </label>
+
+                        <input class="ndt-f5-control"
+                               id="ngay_bat_dau"
+                               name="ngay_bat_dau"
+                               type="date"
+                               value="{{ chinh_sach.ngay_bat_dau|date:'Y-m-d' }}"
+                               required>
+
+                    </div>
+
+                    <!-- NGÀY KẾT THÚC -->
+
+                    <div class="ndt-f5-field pd-field">
+
+                        <label class="pd-label"
+                               for="ngay_ket_thuc">
+
+                            Ngày kết thúc
+
+                            <span class="pd-required">*</span>
+
+                        </label>
+
+                        <input class="ndt-f5-control"
+                               id="ngay_ket_thuc"
+                               name="ngay_ket_thuc"
+                               type="date"
+                               value="{{ chinh_sach.ngay_ket_thuc|date:'Y-m-d' }}"
+                               required>
+
+                    </div>
+
+                    <!-- ĐIỀU KIỆN ÁP DỤNG -->
+
+                    <div class="ndt-f5-field pd-field pd-field--half">
+
+                        <label class="pd-label"
+                               for="dieu_kien">
+
+                            Điều kiện áp dụng
+
+                        </label>
+
+                        <textarea class="ndt-f5-control"
+                                  id="dieu_kien"
+                                  name="dieu_kien"
+                                  rows="3"
+                                  placeholder="Nhập điều kiện áp dụng ưu đãi...">{{ chinh_sach.dieu_kien|default:'' }}</textarea>
+
+                        <p class="pd-help">
+
+                            Ghi rõ phạm vi và điều kiện được hưởng ưu đãi.
+
+                        </p>
+
+                    </div>
+
+                    <!-- MÔ TẢ -->
+
+                    <div class="ndt-f5-field pd-field pd-field--half">
+
+                        <label class="pd-label"
+                               for="mo_ta">
+
+                            Mô tả
+
+                        </label>
+
+                        <textarea class="ndt-f5-control"
+                                  id="mo_ta"
+                                  name="mo_ta"
+                                  rows="3"
+                                  placeholder="Mô tả lợi ích của ưu đãi...">{{ chinh_sach.mo_ta|default:'' }}</textarea>
+
+                    </div>
+
+                    <!-- KÍCH HOẠT -->
+
+                    <div class="pd-field pd-field--full">
+
+                        <div class="pd-toggle-row">
+
+                            <label class="pd-active-label"
+                                   for="trang_thai">
+
+                                <input id="trang_thai"
+                                       type="checkbox"
+                                       name="trang_thai"
+                                       {% if chinh_sach.trang_thai %}checked{% endif %}>
+
+                                <strong>
+                                    Kích hoạt ưu đãi
+                                </strong>
+
+                            </label>
+
+                            <span class="pd-toggle-note">
+
+                                Chỉ ưu đãi đang hoạt động và còn thời hạn mới hiển thị cho người thuê.
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- LƯU THAY ĐỔI -->
+
+                <div class="policy-form-actions pd-form-actions">
+
+                    <a class="ndt-f5-button pd-button"
+                       href="{% url 'quan_ly_chinh_sach' %}">
+
+                        Hủy
+
+                    </a>
+
+                    <button class="ndt-f5-button pd-button pd-button--primary"
+                            type="submit">
+
+                        <svg class="pd-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m5 12 4 4L19 6"/>
+
+                        </svg>
+
+                        Lưu thay đổi
+
+                    </button>
+
+                </div>
+
             </form>
-        </section>
+
+        </details>
+
     </div>
+
 </main>
+
 {% include 'core/foundation/p5_dialog_root.html' %}
+
 <script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+
 <script src="{% static 'js/admin_policies_post_p6.js' %}" defer></script>
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const panel = document.getElementById("policy-edit-panel");
+
+    if (!panel) {
+        return;
+    }
+
+    const form = panel.querySelector("form");
+
+    if (!form) {
+        return;
+    }
+
+    if (form.querySelector(".errorlist, [aria-invalid='true']")) {
+        panel.open = true;
+    }
+});
+</script>
+
 {% endblock %}

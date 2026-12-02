@@ -3,26 +3,105 @@
 {% block title %}Đặt phòng của tôi - NDT MOTEL{% endblock %}
 {% block page_title %}Đặt phòng của tôi{% endblock %}
 {% block booking_content %}
-<div class="booking-page" data-booking-screen="list">
+<div class="booking-page booking-list-page" data-booking-screen="list">
     {% url 'danh_sach_phong' as rooms_url %}
-    <header class="ndt-f5-page-header">
-        <div class="ndt-f5-page-header__content"><h1 class="ndt-f5-page-header__title">Đặt phòng của tôi</h1><p class="ndt-f5-page-header__description">Theo dõi yêu cầu, tiền cọc và bước cần thực hiện tiếp theo.</p><div class="ndt-f5-page-header__meta"><span>{{ rows.paginator.count }} yêu cầu{% if selected %} phù hợp{% endif %}</span></div></div>
-        <div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--primary" href="{{ rooms_url }}">Đặt phòng mới</a></div>
+
+    <header class="ndt-f5-page-header booking-list-page__header">
+        <div class="ndt-f5-page-header__content">
+            <p class="ndt-f5-eyebrow">NDT MOTEL · THUÊ PHÒNG</p>
+            <h1 class="ndt-f5-page-header__title">Đặt phòng của tôi</h1>
+            <p class="ndt-f5-page-header__description">Theo dõi yêu cầu, tiền cọc và bước cần thực hiện tiếp theo.</p>
+        </div>
+        <div class="ndt-f5-page-header__actions">
+            <a class="ndt-f5-button ndt-f5-button--primary booking-list-page__new" href="{{ rooms_url }}">Đặt phòng mới</a>
+        </div>
     </header>
-    <form method="get" class="ndt-f5-filter booking-filter" aria-label="Lọc yêu cầu đặt phòng">
-        <div class="ndt-f5-field"><label class="ndt-f5-label" for="booking-status">Trạng thái</label><select class="ndt-f5-control" id="booking-status" name="status"><option value="">Tất cả trạng thái</option><option value="unpaid" {% if selected == 'unpaid' %}selected{% endif %}>Chờ thanh toán</option><option value="pending" {% if selected == 'pending' %}selected{% endif %}>Chờ xác nhận</option><option value="confirmed" {% if selected == 'confirmed' %}selected{% endif %}>Đã xác nhận / duyệt</option><option value="rejected" {% if selected == 'rejected' %}selected{% endif %}>Từ chối</option><option value="cancelled" {% if selected == 'cancelled' %}selected{% endif %}>Đã hủy</option><option value="expired" {% if selected == 'expired' %}selected{% endif %}>Hết hạn</option></select></div>
-        <div class="ndt-f5-filter__actions"><button type="submit" class="ndt-f5-button ndt-f5-button--secondary">Áp dụng bộ lọc</button>{% if selected %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'dat_phong_cua_toi' %}">Xóa bộ lọc</a>{% endif %}</div>
+
+    <section class="booking-list-overview" aria-label="Tổng quan danh sách đặt phòng">
+        <div class="booking-list-overview__icon" aria-hidden="true">✓</div>
+        <div class="booking-list-overview__copy">
+            <span class="booking-list-overview__eyebrow">Tổng quan đặt phòng</span>
+            <strong>{{ rows.paginator.count }} yêu cầu{% if selected %} phù hợp{% endif %}</strong>
+            <p>{% if selected %}Danh sách đang hiển thị theo trạng thái bạn đã chọn.{% else %}Tất cả yêu cầu đặt phòng của bạn được tổng hợp tại đây.{% endif %}</p>
+        </div>
+    </section>
+
+    <form method="get" class="ndt-f5-filter booking-filter booking-list-filter" aria-label="Lọc yêu cầu đặt phòng">
+        <div class="ndt-f5-field booking-list-filter__field">
+            <label class="ndt-f5-label" for="booking-status">Trạng thái</label>
+            <select class="ndt-f5-control" id="booking-status" name="status">
+                <option value="">Tất cả trạng thái</option>
+                <option value="unpaid" {% if selected == 'unpaid' %}selected{% endif %}>Chờ thanh toán</option>
+                <option value="pending" {% if selected == 'pending' %}selected{% endif %}>Chờ xác nhận</option>
+                <option value="confirmed" {% if selected == 'confirmed' %}selected{% endif %}>Đã xác nhận / duyệt</option>
+                <option value="rejected" {% if selected == 'rejected' %}selected{% endif %}>Từ chối</option>
+                <option value="cancelled" {% if selected == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+                <option value="expired" {% if selected == 'expired' %}selected{% endif %}>Hết hạn</option>
+            </select>
+        </div>
+        <div class="ndt-f5-filter__actions">
+            <button type="submit" class="ndt-f5-button ndt-f5-button--secondary">Áp dụng bộ lọc</button>
+            {% if selected %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'dat_phong_cua_toi' %}">Xóa bộ lọc</a>{% endif %}
+        </div>
     </form>
+
     {% if rows %}
-    <div class="ndt-f5-table-wrap booking-table-wrap"><table class="ndt-f5-table booking-table"><thead><tr><th>Yêu cầu / phòng</th><th>Thời gian</th><th>Tiền cọc</th><th>Trạng thái</th><th>Hành động</th></tr></thead><tbody>
-    {% for row in rows %}<tr>
-        <td data-label="Yêu cầu / phòng"><strong>{{ row.booking.ma_yeu_cau }}</strong><span class="booking-cell-note">{{ row.booking.phong.co_so.ten_co_so }} · Phòng {{ row.booking.phong.so_phong }}</span></td>
-        <td data-label="Thời gian"><strong>Nhận {{ row.booking.ngay_nhan_phong|date:'d/m/Y' }}</strong><span class="booking-cell-note">Gửi {{ row.booking.ngay_dat|date:'d/m/Y H:i' }} · {{ row.booking.so_nguoi_o }} người</span></td>
-        <td data-label="Tiền cọc"><strong class="booking-money">{{ row.booking.tien_coc_du_kien|vnd }} VNĐ</strong></td>
-        <td data-label="Trạng thái"><div class="booking-badges">{% if row.booking.trang_thai == 'da_duyet' %}<span class="ndt-f5-badge ndt-f5-badge--success">{{ row.booking.get_trang_thai_display }}</span>{% elif row.booking.trang_thai == 'tu_choi' or row.booking.trang_thai == 'da_huy' %}<span class="ndt-f5-badge ndt-f5-badge--danger">{{ row.booking.get_trang_thai_display }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--warning">{{ row.booking.get_trang_thai_display }}</span>{% endif %}{% if row.payment and row.payment.trang_thai == 'da_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--success">{{ row.payment_status }}</span>{% elif row.payment and row.payment.trang_thai == 'tu_choi' %}<span class="ndt-f5-badge ndt-f5-badge--danger">{{ row.payment_status }}</span>{% elif row.payment and row.payment.trang_thai == 'cho_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--warning">{{ row.payment_status }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">{{ row.payment_status }}</span>{% endif %}{% if row.expired %}<span class="ndt-f5-badge ndt-f5-badge--danger">Hết hạn thanh toán</span>{% endif %}</div></td>
-        <td data-label="Hành động"><div class="ndt-f5-table__actions"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_dat_phong_cua_toi' row.booking.pk %}">Xem chi tiết</a>{% if row.can_pay or row.can_view_qr %}<a class="ndt-f5-button ndt-f5-button--primary ndt-f5-button--small" href="{% url 'thanh_toan_coc_cua_toi' row.booking.pk %}">{% if row.can_pay %}Chuyển khoản tiền cọc{% else %}Xem thông tin cọc{% endif %}</a>{% endif %}</div></td>
-    </tr>{% endfor %}</tbody></table></div>
-    {% else %}<div class="ndt-f5-empty"><div class="ndt-f5-empty__icon" aria-hidden="true">0</div><h2 class="ndt-f5-empty__title">{% if selected %}Không có yêu cầu phù hợp{% else %}Bạn chưa có yêu cầu đặt phòng{% endif %}</h2><p class="ndt-f5-empty__description">{% if selected %}Hãy chọn trạng thái khác hoặc xem lại toàn bộ yêu cầu đặt phòng.{% else %}Khám phá các phòng đang trống để bắt đầu.{% endif %}</p><div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--primary" href="{% if selected %}{% url 'dat_phong_cua_toi' %}{% else %}{{ rooms_url }}{% endif %}">{% if selected %}Xem tất cả yêu cầu{% else %}Xem phòng{% endif %}</a></div></div>{% endif %}
-    {% if rows.has_other_pages %}<nav class="ndt-f5-pagination booking-pagination" aria-label="Phân trang">{% if rows.has_previous %}<a href="?status={{ selected|urlencode }}&page={{ rows.previous_page_number }}">Trước</a>{% endif %}<span aria-current="page">{{ rows.number }} / {{ rows.paginator.num_pages }}</span>{% if rows.has_next %}<a href="?status={{ selected|urlencode }}&page={{ rows.next_page_number }}">Sau</a>{% endif %}</nav>{% endif %}
+    <div class="ndt-f5-table-wrap booking-table-wrap booking-list-table-wrap">
+        <table class="ndt-f5-table booking-table booking-list-table">
+            <thead>
+                <tr>
+                    <th>Yêu cầu / phòng</th>
+                    <th>Thời gian</th>
+                    <th>Tiền cọc</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td data-label="Yêu cầu / phòng">
+                        <strong>{{ row.booking.ma_hien_thi }}</strong>
+                        <span class="booking-cell-note">{{ row.booking.phong.co_so.ten_co_so }} · Phòng {{ row.booking.phong.so_phong }}</span>
+                    </td>
+                    <td data-label="Thời gian">
+                        <strong>Nhận {{ row.booking.ngay_nhan_phong|date:'d/m/Y' }}</strong>
+                        <span class="booking-cell-note">Gửi {{ row.booking.ngay_dat|date:'d/m/Y H:i' }} · {{ row.booking.so_nguoi_o }} người</span>
+                    </td>
+                    <td data-label="Tiền cọc"><strong class="booking-money">{{ row.booking.tien_coc_du_kien|nghin_dong }} nghìn đồng</strong></td>
+                    <td data-label="Trạng thái">
+                        <div class="booking-badges">
+                            {% if row.booking.trang_thai == 'da_duyet' %}<span class="ndt-f5-badge ndt-f5-badge--success">{{ row.booking.get_trang_thai_display }}</span>{% elif row.booking.trang_thai == 'tu_choi' or row.booking.trang_thai == 'da_huy' %}<span class="ndt-f5-badge ndt-f5-badge--danger">{{ row.booking.get_trang_thai_display }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--warning">{{ row.booking.get_trang_thai_display }}</span>{% endif %}
+                            {% if row.payment and row.payment.trang_thai == 'da_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--success">{{ row.payment_status }}</span>{% elif row.payment and row.payment.trang_thai == 'tu_choi' %}<span class="ndt-f5-badge ndt-f5-badge--danger">{{ row.payment_status }}</span>{% elif row.payment and row.payment.trang_thai == 'cho_xac_nhan' %}<span class="ndt-f5-badge ndt-f5-badge--warning">{{ row.payment_status }}</span>{% else %}<span class="ndt-f5-badge ndt-f5-badge--info">{{ row.payment_status }}</span>{% endif %}
+                            {% if row.expired %}<span class="ndt-f5-badge ndt-f5-badge--danger">Hết hạn thanh toán</span>{% endif %}
+                        </div>
+                    </td>
+                    <td data-label="Hành động">
+                        <div class="ndt-f5-table__actions booking-list-actions">
+                            <a class="booking-list-detail-link" href="{% url 'chi_tiet_dat_phong_cua_toi' row.booking.pk %}">Chi tiết <span aria-hidden="true">→</span></a>
+                            {% if row.can_pay or row.can_view_qr %}{% load ndt_payos_checkout %}{% ndt_payos_enabled as ndt_payos_active %}{% if ndt_payos_active and row.can_pay %}<form method="post" action="{% url 'payos_start' 'deposit' row.booking.pk %}" style="display:inline-flex;margin:0">{% csrf_token %}<button type="submit" class="ndt-f5-button ndt-f5-button--primary ndt-f5-button--small" >{% if row.can_pay %}Chuyển khoản tiền cọc{% else %}Xem thông tin cọc{% endif %}</button></form>{% else %}<a class="ndt-f5-button ndt-f5-button--primary ndt-f5-button--small" href="{% url 'thanh_toan_coc_cua_toi' row.booking.pk %}">{% if row.can_pay %}Chuyển khoản tiền cọc{% else %}Xem thông tin cọc{% endif %}</a>{% endif %}{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="ndt-f5-empty booking-list-empty">
+        <div class="ndt-f5-empty__icon" aria-hidden="true">0</div>
+        <h2 class="ndt-f5-empty__title">{% if selected %}Không có yêu cầu phù hợp{% else %}Bạn chưa có yêu cầu đặt phòng{% endif %}</h2>
+        <p class="ndt-f5-empty__description">{% if selected %}Hãy chọn trạng thái khác hoặc xem lại toàn bộ yêu cầu đặt phòng.{% else %}Khám phá các phòng đang trống để bắt đầu.{% endif %}</p>
+        <div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--primary" href="{% if selected %}{% url 'dat_phong_cua_toi' %}{% else %}{{ rooms_url }}{% endif %}">{% if selected %}Xem tất cả yêu cầu{% else %}Xem phòng{% endif %}</a></div>
+    </div>
+    {% endif %}
+
+    {% if rows.has_other_pages %}
+    <nav class="ndt-f5-pagination booking-pagination" aria-label="Phân trang">
+        {% if rows.has_previous %}<a href="?status={{ selected|urlencode }}&page={{ rows.previous_page_number }}">Trước</a>{% endif %}
+        <span aria-current="page">{{ rows.number }} / {{ rows.paginator.num_pages }}</span>
+        {% if rows.has_next %}<a href="?status={{ selected|urlencode }}&page={{ rows.next_page_number }}">Sau</a>{% endif %}
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

@@ -1,11 +1,615 @@
+
 {% extends "core/tenant_base.html" %}
-{% load static %}
-{% block title %}{{ thong_bao.tieu_de }} - NDT MOTEL{% endblock %}{% block page_title %}Chi tiết thông báo{% endblock %}
-{% block tenant_styles %}<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}"><link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">{% endblock %}
+{% load static notification_text %}
+
+{% block title %}{{ thong_bao.tieu_de|sua_loi_tieng_viet }} - NDT MOTEL{% endblock %}
+{% block page_title %}Thông báo{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">
+
+<style>
+/* ==========================================================
+   NDT MOTEL — CHI TIẾT THÔNG BÁO NGƯỜI THUÊ
+   Giao diện teal đồng bộ Dashboard
+   Chỉ tác động trong .notification-tenant-detail
+   ========================================================== */
+
+.notification-tenant-detail {
+    --nt-teal: #075a60;
+    --nt-teal-light: #08747a;
+    --nt-ink: #102f3b;
+    --nt-muted: #587681;
+    --nt-border: #d5e4e5;
+    --nt-surface: #ffffff;
+    --nt-soft: #f2f6f5;
+    --nt-warning: #ad7415;
+
+    width: 100%;
+    min-width: 0;
+    color: var(--nt-ink);
+    background: var(--nt-soft);
+    padding: 24px 0 40px;
+}
+
+.notification-tenant-detail .ndt-f5-container {
+    width: calc(100% - 40px) !important;
+    max-width: none !important;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+.notification-tenant-detail .tenant-notification-focus {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.notification-tenant-detail .tenant-notification-focus__card {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--nt-border);
+    border-radius: 14px;
+    background: var(--nt-surface);
+    box-shadow: 0 8px 24px rgba(7, 90, 96, 0.06);
+}
+
+/* ===== HEADER ===== */
+
+.notification-tenant-detail .tenant-notification-focus__body {
+    padding: 34px 38px 36px;
+}
+
+.notification-tenant-detail .tenant-notification-focus__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-bottom: 22px;
+}
+
+.notification-tenant-detail .tenant-notification-focus__type {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+}
+
+/* ===== NHÃN CHỮ MÀU — KHÔNG BADGE NỀN ===== */
+
+.notification-tenant-detail .tenant-notification-focus__type-badge,
+.notification-tenant-detail .tenant-notification-focus__priority,
+.notification-tenant-detail .tenant-notification-focus__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.notification-tenant-detail .tenant-notification-focus__type-badge {
+    color: var(--nt-teal);
+}
+
+.notification-tenant-detail .tenant-notification-focus__priority {
+    color: #687782;
+}
+
+.notification-tenant-detail .tenant-notification-focus__priority--important {
+    color: var(--nt-warning);
+}
+
+.notification-tenant-detail .tenant-notification-focus__status--read {
+    color: var(--nt-teal-light);
+}
+
+.notification-tenant-detail .tenant-notification-focus__status--unread {
+    color: var(--nt-warning);
+}
+
+.notification-tenant-detail .tenant-notification-focus__dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* ===== TIÊU ĐỀ ===== */
+
+.notification-tenant-detail .tenant-notification-focus__title {
+    margin: 0;
+    color: var(--nt-ink);
+    font-size: clamp(25px, 2.3vw, 32px);
+    line-height: 1.3;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+}
+
+.notification-tenant-detail .tenant-notification-focus__description {
+    margin: 12px 0 0;
+    color: var(--nt-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ===== NỘI DUNG THÔNG BÁO ===== */
+
+.notification-tenant-detail .tenant-notification-focus__message {
+    margin-top: 26px;
+    padding: 24px 26px;
+    border: 1px solid var(--nt-border);
+    border-left: 4px solid var(--nt-teal-light);
+    border-radius: 10px;
+    background: #f7fbfa;
+    color: var(--nt-ink);
+    font-size: 16px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.notification-tenant-detail .tenant-notification-focus__message p {
+    margin: 0;
+}
+
+/* ===== NỘI DUNG LIÊN QUAN ===== */
+
+.notification-tenant-detail .tenant-notification-focus__related {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 24px;
+    padding: 24px 26px;
+    border: 1px solid var(--nt-border);
+    border-radius: 12px;
+    background: #f2f8f7;
+}
+
+.notification-tenant-detail .tenant-notification-focus__related-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-tenant-detail .tenant-notification-focus__related-title {
+    margin: 0;
+    color: var(--nt-teal);
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 750;
+}
+
+.notification-tenant-detail .tenant-notification-focus__related-description {
+    margin: 7px 0 0;
+    color: var(--nt-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.notification-tenant-detail .tenant-notification-focus__related-action {
+    flex: 0 0 auto;
+}
+
+.notification-tenant-detail .tenant-notification-focus__related-action .ndt-f5-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 20px;
+    border: 1px solid var(--nt-teal);
+    border-radius: 8px;
+    background: var(--nt-teal);
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.notification-tenant-detail .tenant-notification-focus__related-action .ndt-f5-button:hover {
+    background: #064a4f;
+    border-color: #064a4f;
+    color: #ffffff;
+}
+
+/* ===== FOOTER ===== */
+
+.notification-tenant-detail .tenant-notification-focus__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    padding: 22px 38px;
+    border-top: 1px solid var(--nt-border);
+    background: #edf6f5;
+}
+
+.notification-tenant-detail .tenant-notification-focus__recipient {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.notification-tenant-detail .tenant-notification-focus__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #dcefee;
+    color: var(--nt-teal);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.notification-tenant-detail .tenant-notification-focus__recipient-text {
+    min-width: 0;
+}
+
+.notification-tenant-detail .tenant-notification-focus__recipient-name {
+    margin: 0;
+    color: var(--nt-ink);
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.notification-tenant-detail .tenant-notification-focus__recipient-meta {
+    margin: 3px 0 0;
+    color: var(--nt-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notification-tenant-detail .tenant-notification-focus__read {
+    margin: 0;
+    color: var(--nt-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: right;
+}
+
+.notification-tenant-detail .tenant-notification-focus__read time {
+    font-weight: 600;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 900px) {
+    .notification-tenant-detail .ndt-f5-container {
+        width: calc(100% - 32px) !important;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__body {
+        padding: 28px;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__footer {
+        padding: 20px 28px;
+    }
+}
+
+@media (max-width: 760px) {
+    .notification-tenant-detail .tenant-notification-focus__related {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__related-action {
+        width: 100%;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__related-action .ndt-f5-button {
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__read {
+        text-align: left;
+    }
+}
+
+@media (max-width: 560px) {
+    .notification-tenant-detail {
+        padding: 14px 0 24px;
+    }
+
+    .notification-tenant-detail .ndt-f5-container {
+        width: calc(100% - 24px) !important;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__body {
+        padding: 24px 20px;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__top {
+        align-items: flex-start;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__title {
+        font-size: 25px;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__message {
+        padding: 18px;
+        font-size: 15px;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__related {
+        padding: 18px;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__footer {
+        padding: 18px 20px;
+    }
+}
+
+@media print {
+    .notification-tenant-detail .tenant-notification-focus__card {
+        box-shadow: none;
+    }
+
+    .notification-tenant-detail .tenant-notification-focus__related-action {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
 {% block tenant_content %}
-<main class="ndt-f5 ndt-f5-page ndt-notification-management" data-notification-screen="tenant-detail"><div class="ndt-f5-container ndt-f5-container--readable ndt-f5-stack">
-    <header class="ndt-f5-page-header"><div class="ndt-f5-page-header__content"><p class="ndt-f5-breadcrumb">Tài khoản / Thông báo / #{{ thong_bao.id }}</p><h1 class="ndt-f5-page-header__title">{{ thong_bao.tieu_de }}</h1><p class="ndt-f5-page-header__description">{{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }} · {{ thong_bao.get_loai_display }}</p></div><div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'thong_bao_cua_toi' %}">Về danh sách</a></div></header>
-    <section class="notification-overview" aria-label="Tổng quan thông báo"><div><p class="ndt-f5-eyebrow">Thông báo dành cho</p><h2>{{ nguoi_thue.ho_ten }}</h2><p>Đã mở thông báo lúc {% if thong_bao.ngay_doc %}{{ thong_bao.ngay_doc|date:'H:i, d/m/Y' }}{% else %}hiện tại{% endif %}</p></div><div class="notification-badges"><span class="ndt-f5-badge ndt-f5-badge--info">{{ thong_bao.get_loai_display }}</span>{% include 'core/partials/notification_priority_badge.html' with notice=thong_bao %}<span class="ndt-f5-badge ndt-f5-badge--success">Đã đọc</span></div></section>
-    <div class="notification-reader-layout"><article class="ndt-f5-panel"><p class="ndt-f5-eyebrow">Nội dung</p><h2 class="notification-panel-heading">Chi tiết thông báo</h2><div class="notification-message">{{ thong_bao.noi_dung|linebreaksbr }}</div><div class="notification-reader-actions">{% if thong_bao.url_lien_ket %}<a class="ndt-f5-button ndt-f5-button--primary" href="{{ thong_bao.url_lien_ket }}">Mở nội dung liên quan</a>{% elif thong_bao.loai == 'dat_phong' %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'dat_phong_cua_toi' %}">Xem đặt phòng</a>{% elif thong_bao.loai == 'hop_dong' %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'hop_dong_cua_toi' %}">Xem hợp đồng</a>{% elif thong_bao.loai == 'thanh_toan' %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'hoa_don_cua_toi' %}">Xem hóa đơn</a>{% elif thong_bao.loai == 'bao_tri' %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'yeu_cau_sua_chua_cua_toi' %}">Xem yêu cầu sửa chữa</a>{% endif %}<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'thong_bao_cua_toi' %}">Về danh sách</a></div></article><aside class="ndt-f5-panel notification-reader-side"><p class="ndt-f5-eyebrow">Thông tin</p><dl class="notification-facts"><div><dt>Người nhận</dt><dd>{{ nguoi_thue.ho_ten }}</dd></div><div><dt>Loại</dt><dd>{{ thong_bao.get_loai_display }}</dd></div><div><dt>Mức độ</dt><dd>{{ thong_bao.get_muc_do_display }}</dd></div><div><dt>Trạng thái</dt><dd>Đã đọc{% if thong_bao.ngay_doc %} lúc {{ thong_bao.ngay_doc|date:'H:i, d/m/Y' }}{% endif %}</dd></div></dl></aside></div>
-</div></main>
+
+<main class="ndt-f5 ndt-f5-page ndt-notification-management notification-tenant-detail"
+      data-notification-screen="tenant-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full">
+
+        <div class="tenant-notification-focus">
+
+            <article class="tenant-notification-focus__card">
+
+                <div class="tenant-notification-focus__body">
+
+                    <!-- LOẠI, MỨC ĐỘ VÀ TRẠNG THÁI -->
+
+                    <div class="tenant-notification-focus__top">
+
+                        <div class="tenant-notification-focus__type">
+
+                            <span class="tenant-notification-focus__type-badge">
+                                <span class="tenant-notification-focus__dot" aria-hidden="true"></span>
+                                {{ thong_bao.get_loai_display }}
+                            </span>
+
+                            <span class="tenant-notification-focus__priority{% if thong_bao.muc_do == 'quan_trong' or thong_bao.muc_do == 'cao' or thong_bao.muc_do == 'khan_cap' %} tenant-notification-focus__priority--important{% endif %}">
+                                <span class="tenant-notification-focus__dot" aria-hidden="true"></span>
+                                {{ thong_bao.get_muc_do_display }}
+                            </span>
+
+                        </div>
+
+                        {% if thong_bao.da_doc %}
+                            <span class="tenant-notification-focus__status tenant-notification-focus__status--read">
+                                <span class="tenant-notification-focus__dot" aria-hidden="true"></span>
+                                Đã đọc
+                            </span>
+                        {% else %}
+                            <span class="tenant-notification-focus__status tenant-notification-focus__status--unread">
+                                <span class="tenant-notification-focus__dot" aria-hidden="true"></span>
+                                Chưa đọc
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- TIÊU ĐỀ -->
+
+                    <h1 class="tenant-notification-focus__title">
+                        {{ thong_bao.tieu_de|sua_loi_tieng_viet }}
+                    </h1>
+
+                    <!-- MÔ TẢ THEO LOẠI THÔNG BÁO -->
+
+                    <p class="tenant-notification-focus__description">
+
+                        {% if thong_bao.loai == 'hop_dong' %}
+                            Thông tin cần bạn kiểm tra và xác nhận trong quá trình thuê phòng.
+
+                        {% elif thong_bao.loai == 'thanh_toan' %}
+                            Cập nhật liên quan đến hóa đơn và thanh toán của bạn.
+
+                        {% elif thong_bao.loai == 'dat_phong' %}
+                            Cập nhật liên quan đến quá trình đặt phòng của bạn.
+
+                        {% elif thong_bao.loai == 'bao_tri' %}
+                            Cập nhật liên quan đến yêu cầu hỗ trợ trong quá trình lưu trú.
+
+                        {% elif thong_bao.loai == 'smart_room' %}
+                            Cập nhật liên quan đến quyền ra vào và tiện ích phòng.
+
+                        {% else %}
+                            Cập nhật liên quan đến tài khoản và quá trình lưu trú của bạn tại NDT Motel.
+
+                        {% endif %}
+
+                    </p>
+
+                    <!-- NỘI DUNG ĐẦY ĐỦ -->
+
+                    <div class="tenant-notification-focus__message">
+                        {{ thong_bao.noi_dung|sua_loi_tieng_viet|linebreaksbr }}
+                    </div>
+
+                    <!-- ĐỐI TƯỢNG NGHIỆP VỤ LIÊN QUAN -->
+
+                    {% if thong_bao.url_lien_ket %}
+
+                        <section class="tenant-notification-focus__related">
+
+                            <div class="tenant-notification-focus__related-content">
+
+                                <h2 class="tenant-notification-focus__related-title">
+
+                                    {% if thong_bao.loai == 'hop_dong' %}
+                                        Hợp đồng cần xác nhận
+
+                                    {% elif thong_bao.loai == 'thanh_toan' %}
+                                        Thông tin thanh toán
+
+                                    {% elif thong_bao.loai == 'dat_phong' %}
+                                        Thông tin đặt phòng
+
+                                    {% elif thong_bao.loai == 'bao_tri' %}
+                                        Nội dung hỗ trợ
+
+                                    {% elif thong_bao.loai == 'smart_room' %}
+                                        Ra vào &amp; Face ID
+
+                                    {% else %}
+                                        Nội dung liên quan
+
+                                    {% endif %}
+
+                                </h2>
+
+                                <p class="tenant-notification-focus__related-description">
+
+                                    {% if thong_bao.loai == 'hop_dong' %}
+                                        Kiểm tra nội dung hợp đồng và xác nhận nếu các thông tin đã chính xác.
+
+                                    {% elif thong_bao.loai == 'thanh_toan' %}
+                                        Xem chi tiết hóa đơn hoặc nội dung thanh toán liên quan đến thông báo này.
+
+                                    {% elif thong_bao.loai == 'dat_phong' %}
+                                        Xem chi tiết đặt phòng và trạng thái xử lý hiện tại.
+
+                                    {% elif thong_bao.loai == 'bao_tri' %}
+                                        Xem chi tiết yêu cầu và cập nhật xử lý liên quan.
+
+                                    {% elif thong_bao.loai == 'smart_room' %}
+                                        Xem thông tin quyền ra vào và Face ID liên quan đến phòng của bạn.
+
+                                    {% else %}
+                                        Xem thông tin chi tiết liên quan đến thông báo này.
+
+                                    {% endif %}
+
+                                </p>
+
+                            </div>
+
+                            <div class="tenant-notification-focus__related-action">
+
+                                <a class="ndt-f5-button ndt-f5-button--primary"
+                                   href="{{ thong_bao.url_lien_ket }}">
+
+                                    {% if thong_bao.loai == 'hop_dong' %}
+                                        Xem và xác nhận hợp đồng →
+
+                                    {% elif thong_bao.loai == 'thanh_toan' %}
+                                        Xem thanh toán →
+
+                                    {% elif thong_bao.loai == 'dat_phong' %}
+                                        Xem đặt phòng →
+
+                                    {% elif thong_bao.loai == 'bao_tri' %}
+                                        Xem yêu cầu →
+
+                                    {% elif thong_bao.loai == 'smart_room' %}
+                                        Xem Ra vào &amp; Face ID →
+
+                                    {% else %}
+                                        Xem chi tiết →
+
+                                    {% endif %}
+
+                                </a>
+
+                            </div>
+
+                        </section>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- NGƯỜI NHẬN VÀ THỜI GIAN ĐỌC -->
+
+                <footer class="tenant-notification-focus__footer">
+
+                    <div class="tenant-notification-focus__recipient">
+
+                        <div class="tenant-notification-focus__avatar"
+                             aria-hidden="true">
+                            {{ nguoi_thue.ho_ten|slice:":1"|upper }}
+                        </div>
+
+                        <div class="tenant-notification-focus__recipient-text">
+
+                            <p class="tenant-notification-focus__recipient-name">
+                                {{ nguoi_thue.ho_ten }}
+                            </p>
+
+                            <p class="tenant-notification-focus__recipient-meta">
+                                Người nhận · {{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p class="tenant-notification-focus__read">
+
+                        {% if thong_bao.ngay_doc %}
+
+                            Đã đọc lúc
+                            <time datetime="{{ thong_bao.ngay_doc|date:'c' }}">
+                                {{ thong_bao.ngay_doc|date:'H:i, d/m/Y' }}
+                            </time>
+
+                        {% else %}
+
+                            Chưa đọc
+
+                        {% endif %}
+
+                    </p>
+
+                </footer>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</main>
+
 {% endblock %}

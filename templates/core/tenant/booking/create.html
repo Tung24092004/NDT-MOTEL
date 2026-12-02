@@ -1,70 +1,753 @@
-﻿{% extends 'core/tenant/booking/base.html' %}
-{% load bo_loc %}
+{% extends 'core/tenant/booking/base.html' %}
+{% load static bo_loc %}
 {% block title %}Yêu cầu đặt phòng - NDT MOTEL{% endblock %}
 {% block page_title %}Yêu cầu đặt phòng{% endblock %}
+{% block tenant_styles %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/tenant/booking_create_premium.css' %}?v=1">
+{% endblock %}
 {% block booking_content %}
-<div class="booking-create-page">
-<nav class="booking-local-breadcrumb" aria-label="Điều hướng đặt phòng">
-    <a href="{% url 'danh_sach_phong' %}">Tìm phòng</a>
-    <span aria-hidden="true">/</span>
-    <a href="{% url 'chi_tiet_phong' phong.pk %}">Phòng {{ phong.so_phong }}</a>
-    <span aria-hidden="true">/</span>
-    <span>Yêu cầu đặt phòng</span>
-</nav>
-<header class="booking-heading">
-    <div>
-        <p class="booking-kicker">Đặt phòng NDT MOTEL</p>
-        <h1>Yêu cầu đặt phòng</h1>
-        <p>Hoàn tất 6 bước để gửi yêu cầu giữ phòng và chuyển sang thanh toán cọc.</p>
+<div id="ndt-booking-create-premium" class="booking-create-page" data-booking-screen="create">
+    <header class="booking-heading booking-create-header">
+        <div class="booking-create-header__content">
+            <p class="booking-kicker">NDT MOTEL · THUÊ PHÒNG</p>
+            <h1>Yêu cầu đặt phòng</h1>
+            <p>Hoàn tất từng bước để giữ đúng phòng, đúng thời hạn và kiểm tra chi phí trước khi gửi.</p>
+        </div>
+        <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'dat_phong_cua_toi' %}">
+            Đặt phòng của tôi
+        </a>
+    </header>
+
+    {% if configuration_error %}
+        <p class="booking-alert" role="alert">{{ configuration_error }}</p>
+    {% endif %}
+
+    {% if quote_form.errors %}
+        <div class="booking-alert rental-error" role="alert">
+            <h2>Không thể xem dự tính</h2>
+            {% for field in quote_form %}
+                {% if field.errors %}<p><strong>{{ field.label }}:</strong> {{ field.errors|join:"; " }}</p>{% endif %}
+            {% endfor %}
+            {% for error in quote_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+
+    {% if form.errors or companions.total_error_count %}
+        <div class="booking-alert" role="alert">
+            <h2>Vui lòng kiểm tra thông tin</h2>
+            {% for field in form %}
+                {% if field.errors %}
+                    <p><strong>{{ field.label }}:</strong> {{ field.errors|join:"; " }}</p>
+                {% endif %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            {{ companions.non_form_errors }}
+            {% for occupant in companions %}
+                {{ occupant.non_field_errors }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="booking-premium-panel">
+    <nav class="booking-progress-shell" aria-label="Tiến trình yêu cầu đặt phòng">
+        <div class="booking-progress-shell__summary">
+            <div>
+                <span class="booking-progress-shell__eyebrow">Tiến trình đặt phòng</span>
+                <strong id="booking-current-step-name">Kiểm tra phòng</strong>
+            </div>
+            <span id="booking-progress-count" class="booking-progress-shell__count" aria-live="polite">Bước 1 / 6</span>
+        </div>
+        <div class="booking-progress-shell__bar" aria-hidden="true"><span id="booking-progress-bar"></span></div>
+        <ol class="booking-progress">
+            <li data-step-name="Kiểm tra phòng"><span class="booking-progress-index">1</span><span class="booking-progress-copy"><strong>Phòng</strong><small>Kiểm tra lựa chọn</small></span></li>
+            <li data-step-name="Xác nhận người đặt"><span class="booking-progress-index">2</span><span class="booking-progress-copy"><strong>Người đặt</strong><small>Thông tin hồ sơ</small></span></li>
+            <li data-step-name="Chọn thời hạn thuê"><span class="booking-progress-index">3</span><span class="booking-progress-copy"><strong>Thời hạn</strong><small>Ngày và kỳ thuê</small></span></li>
+            <li data-step-name="Khai báo người ở"><span class="booking-progress-index">4</span><span class="booking-progress-copy"><strong>Người đi cùng</strong><small>Danh sách lưu trú</small></span></li>
+            <li data-step-name="Xem chi phí và điều khoản"><span class="booking-progress-index">5</span><span class="booking-progress-copy"><strong>Điều khoản</strong><small>Chi phí và chính sách</small></span></li>
+            <li data-step-name="Kiểm tra và gửi yêu cầu"><span class="booking-progress-index">6</span><span class="booking-progress-copy"><strong>Xác nhận</strong><small>Rà soát lần cuối</small></span></li>
+        </ol>
+    </nav>
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        id="booking-create"
+        class="booking-form"
+        data-capacity="{{ phong.so_nguoi_toi_da }}"
+        data-has-errors="{% if form.errors or companions.total_error_count %}true{% else %}false{% endif %}"
+    >
+        {% csrf_token %}
+
+        <input type="hidden" name="quote_monthly_rent" value="{{ phong.gia_thue }}">
+        <input type="hidden" name="quote_deposit" value="{{ phong.tien_coc_mac_dinh }}">
+        <input type="hidden" name="ho_ten" value="{{ nguoi_thue.ho_ten }}">
+        <input type="hidden" name="so_dien_thoai" value="{{ nguoi_thue.so_dien_thoai }}">
+        <input type="hidden" name="cccd" value="{{ nguoi_thue.cccd }}">
+
+        <div class="booking-workspace rental-selection">
+            <aside class="booking-persistent-summary booking-summary rental-room-summary" aria-label="Tóm tắt phòng đã chọn">
+                <div class="booking-step-one-room-card">
+                    {% include 'core/tenant/booking/components/room_summary.html' %}
+                </div>
+                <div class="booking-room-context" aria-label="Phòng đang đặt">
+                    <span class="booking-room-context__label">Phòng đang đặt</span>
+                    <span class="booking-room-context__details">
+                        <strong>{{ phong.so_phong }}</strong>
+                        <span aria-hidden="true">·</span>
+                        <span>{{ phong.co_so.ten_co_so }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Tối đa {{ phong.so_nguoi_toi_da }} người</span>
+                    </span>
+                </div>
+            </aside>
+
+            <div class="booking-flow">
+
+                <!-- BƯỚC 1: PHÒNG -->
+                <section class="booking-section booking-room-confirmation" data-step="0">
+                    <div class="booking-room-confirmation__note">
+                        Nếu giá thuê hoặc tiền cọc thay đổi trong lúc bạn đặt,
+                        bạn sẽ cần xem lại trước khi gửi yêu cầu.
+                    </div>
+                </section>
+
+                <!-- BƯỚC 2: NGƯỜI ĐẶT -->
+                <section class="booking-section booking-applicant-confirmation" data-step="1">
+
+    <div class="ndt-applicant-card">
+
+        <div class="ndt-applicant-cover">
+
+            <div class="ndt-applicant-identity">
+
+                <p class="ndt-applicant-eyebrow">
+                    Người đứng tên đặt phòng
+                </p>
+
+                <h2>{{ nguoi_thue.ho_ten }}</h2>
+
+                <p class="ndt-applicant-subtitle">
+                    Hồ sơ khách thuê NDT MOTEL
+                </p>
+
+            </div>
+
+            <a href="{% url 'cap_nhat_thong_tin' %}"
+               class="ndt-applicant-edit">
+                Chỉnh sửa hồ sơ
+            </a>
+
+        </div>
+
+        <dl class="ndt-applicant-details">
+
+            <div>
+                <dt>Số điện thoại</dt>
+                <dd>
+                    {{ nguoi_thue.so_dien_thoai|default:"Chưa cập nhật" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Email liên hệ</dt>
+                <dd>
+                    {{ nguoi_thue.email|default:"Chưa cập nhật" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Căn cước công dân</dt>
+                <dd>
+                    {% if nguoi_thue.cccd %}
+                        <span class="booking-masked-value"
+                              aria-label="CCCD kết thúc bằng {{ nguoi_thue.cccd|slice:'-4:' }}">
+                            •••• •••• {{ nguoi_thue.cccd|slice:"-4:" }}
+                        </span>
+                    {% else %}
+                        Chưa cập nhật
+                    {% endif %}
+                </dd>
+            </div>
+
+        </dl>
+
     </div>
-    <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'dat_phong_cua_toi' %}">Đặt phòng của tôi</a>
-</header>
-{% if configuration_error %}<p class="booking-alert" role="alert">{{ configuration_error }}</p>{% endif %}
-{% if quote_form.errors %}<div class="booking-alert rental-error" role="alert"><h2>Không thể xem dự tính</h2>{{ quote_form.errors }}</div>{% endif %}
-{% if form.errors or companions.errors or companions.non_form_errors %}<div class="booking-alert" role="alert"><h2>Vui lòng kiểm tra thông tin</h2>{{ form.errors }}{{ companions.non_form_errors }}{% for occupant in companions %}{{ occupant.non_field_errors }}{% endfor %}</div>{% endif %}
-<ol class="booking-progress" aria-label="Tiến trình yêu cầu">
-    <li><span class="booking-progress-index">1</span><span>Phòng</span></li>
-    <li><span class="booking-progress-index">2</span><span>Người đặt</span></li>
-    <li><span class="booking-progress-index">3</span><span>Thời hạn</span></li>
-    <li><span class="booking-progress-index">4</span><span>Người đi cùng</span></li>
-    <li><span class="booking-progress-index">5</span><span>Điều khoản</span></li>
-    <li><span class="booking-progress-index">6</span><span>Xác nhận</span></li>
-</ol>
-<form method="post" id="booking-create" class="booking-form" data-capacity="{{ phong.so_nguoi_toi_da }}" data-has-errors="{% if form.errors or companions.errors or companions.non_form_errors %}true{% else %}false{% endif %}">
-{% csrf_token %}
-{% if quote %}<input type="hidden" name="quote_monthly_rent" value="{{ quote.monthly_rent }}"><input type="hidden" name="quote_deposit" value="{{ quote.deposit }}"><input type="hidden" name="quote_checkout" value="{{ quote.checkout|date:'Y-m-d' }}">{% endif %}
-<input type="hidden" name="ho_ten" value="{{ nguoi_thue.ho_ten }}">
-<input type="hidden" name="so_dien_thoai" value="{{ nguoi_thue.so_dien_thoai }}">
-<input type="hidden" name="cccd" value="{{ nguoi_thue.cccd }}">
-<div class="booking-workspace rental-selection">
-<aside class="booking-persistent-summary booking-summary rental-room-summary" aria-label="Tóm tắt phòng đã chọn">
-    {% include 'core/tenant/booking/components/room_summary.html' %}
-    <p class="booking-summary-note">Giá và tiền cọc được lấy trực tiếp từ thông tin phòng hiện tại.</p>
-</aside>
-<div class="booking-flow">
-<section class="booking-section" data-step="0"><p class="booking-step-kicker">Bước 1</p><h2>Kiểm tra phòng đã chọn</h2><p>Hãy kiểm tra cơ sở, giá thuê, tiền cọc và sức chứa trong phần tóm tắt trước khi tiếp tục.</p><dl class="booking-facts booking-room-check"><div><dt>Phòng</dt><dd>{{ phong.so_phong }}</dd></div><div><dt>Cơ sở</dt><dd>{{ phong.co_so.ten_co_so }}</dd></div><div><dt>Sức chứa</dt><dd>{{ phong.so_nguoi_toi_da }} người</dd></div><div><dt>Trạng thái</dt><dd>{{ phong.get_trang_thai_display }}</dd></div></dl></section>
-<section class="booking-section" data-step="1"><h2>2. Người đặt</h2>{% include 'core/tenant/booking/components/tenant_information.html' %}</section>
-<section class="booking-section booking-period rental-term" data-step="2"><h2>3. Thông tin thuê</h2><p>Chọn thời hạn để xem chi phí dự tính hiện tại.</p><div class="booking-fields">
-{% for field in quote_form %}<div class="booking-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
-<div class="booking-field"><label for="{{ form.so_nguoi_o.id_for_label }}">{{ form.so_nguoi_o.label }}</label>{{ form.so_nguoi_o }}{{ form.so_nguoi_o.errors }}</div><div class="booking-field checkbox-field"><label for="{{ form.dong_y_nhan_yeu_cau_ghep.id_for_label }}">{{ form.dong_y_nhan_yeu_cau_ghep.label }}</label>{{ form.dong_y_nhan_yeu_cau_ghep }}{{ form.dong_y_nhan_yeu_cau_ghep.errors }}</div><div class="booking-field"><label for="{{ form.ghi_chu.id_for_label }}">{{ form.ghi_chu.label }}</label>{{ form.ghi_chu }}{{ form.ghi_chu.errors }}</div></div>
-<p>Ngày trả dự kiến: <output id="checkout-preview">{% if quote %}{{ quote.checkout|date:'d/m/Y' }}{% else %}Chưa chọn ngày{% endif %}</output></p><p>Số chỗ còn lại sau khai báo: <output id="remaining-preview">{{ phong.so_nguoi_toi_da }}</output></p>
-<div class="booking-actions rental-actions"><button class="ndt-f5-button ndt-f5-button--secondary" type="submit" name="action" value="preview_quote">Xem chi phí dự tính</button><p>Đây chỉ là dự tính hiện tại, chưa tạo yêu cầu đặt phòng hoặc giữ chỗ.</p></div></section>
-<section class="booking-section" data-step="3"><h2>4. Người đi cùng</h2><p>Người thuê chính được tính một người. Danh sách đã biết phải đủ số người đã chọn; nhu cầu ghép sau này không thay cho bản khai còn thiếu.</p>
-{{ companions.management_form }}<div id="companion-rows">{% for occupant in companions %}{% include 'core/tenant/booking/components/companion_row.html' %}{% endfor %}</div>
-<p id="companion-count" aria-live="polite">0 người đi cùng</p><button class="ndt-f5-button ndt-f5-button--secondary" type="button" id="add-companion">Thêm người đi cùng</button>
-<button class="ndt-f5-button ndt-f5-button--neutral" type="submit" id="prepare-companions" name="action" value="prepare_occupants" formnovalidate>Cập nhật danh sách theo số người</button>
-<template id="companion-template">{% include 'core/tenant/booking/components/companion_row.html' with occupant=companions.empty_form %}</template></section>
-<section class="booking-section booking-price booking-deposit rental-quote" data-step="4"><h2>5. Chi phí và điều khoản</h2><dl class="booking-facts rental-cost-breakdown"><div><dt>Giá thuê mỗi tháng</dt><dd>{% if quote %}{{ quote.monthly_rent|vnd }}{% else %}{{ phong.gia_thue|vnd }}{% endif %} VNĐ</dd></div><div><dt>Tổng tiền thuê dự kiến</dt><dd>{% if quote %}{{ quote.estimated_rent|vnd }} VNĐ / {{ quote.months }} tháng{% else %}Chọn thời hạn để xem dự tính{% endif %}</dd></div><div><dt>Tiền cọc dự kiến</dt><dd>{% if quote %}{{ quote.deposit|vnd }}{% else %}{{ phong.tien_coc_mac_dinh|vnd }}{% endif %} VNĐ</dd></div>{% if quote %}<div><dt>Tổng dự tính theo thời hạn</dt><dd>{{ quote.estimated_term_total|vnd }} VNĐ</dd></div><div><dt>Chưa bao gồm</dt><dd>Điện, nước và dịch vụ phát sinh theo sử dụng thực tế.</dd></div>{% endif %}<div><dt>Hạn thanh toán dự kiến</dt><dd>{{ deadline|date:'d/m/Y H:i' }}</dd></div><div><dt>Không thống nhất sau xem/trao đổi</dt><dd>Hoàn {{ refund }}%: {{ expected_refund|vnd }} VNĐ</dd></div><div><dt>Lỗi bên cho thuê/thông tin khác thực tế</dt><dd>Hoàn 100%: {{ phong.tien_coc_mac_dinh|vnd }} VNĐ</dd></div><div><dt>Thông tin giả/bỏ nhận sau hợp đồng</dt><dd>Hoàn 0%: 0 VNĐ</dd></div></dl>
-<div class="booking-terms">{{ terms|linebreaksbr }}</div><div class="booking-field checkbox-field">{{ form.da_dong_y_dieu_khoan }}<label for="{{ form.da_dong_y_dieu_khoan.id_for_label }}">{{ form.da_dong_y_dieu_khoan.label }}</label>{{ form.da_dong_y_dieu_khoan.errors }}</div></section>
-<section class="booking-section" data-step="5"><h2>6. Xác nhận yêu cầu</h2><dl class="booking-facts"><div><dt>Người đặt</dt><dd>{{ nguoi_thue.ho_ten }}</dd></div><div><dt>Phòng</dt><dd>{{ phong.co_so.ten_co_so }} / {{ phong.so_phong }}</dd></div><div><dt>Giá tháng</dt><dd>{{ phong.gia_thue|vnd }} VNĐ</dd></div><div><dt>Cọc</dt><dd>{{ phong.tien_coc_mac_dinh|vnd }} VNĐ</dd></div></dl><div id="confirmation-summary"></div><p>Xác nhận thông tin và chuyển đến thanh toán cọc. Yêu cầu chưa được chấp thuận; cọc cần quản lý đối soát trước khi xử lý hợp đồng.</p>
-<div class="booking-actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit" id="booking-submit" {% if configuration_error %}disabled{% endif %}>Gửi yêu cầu đặt phòng</button></div></section>
-<div class="booking-step-actions" hidden>
-    <button type="button" id="booking-prev" class="ndt-f5-button ndt-f5-button--neutral">Quay lại</button>
-    <span id="step-position" class="booking-step-position" aria-live="polite"></span>
-    <button type="button" id="booking-next" class="ndt-f5-button ndt-f5-button--primary">Tiếp tục</button>
-</div>
-</div>
-</div>
-</form>
+
+    <p class="ndt-applicant-note">
+        Thông tin được lấy từ hồ sơ tài khoản và sử dụng để
+        liên hệ về yêu cầu đặt phòng.
+    </p>
+
+</section>
+
+                <!-- BƯỚC 3: THỜI HẠN -->
+                <section class="booking-section booking-period rental-term booking-term-selection" data-step="2">
+
+    <div class="ndt-term-card">
+
+        <div class="ndt-term-main">
+
+            <div class="ndt-term-inputs">
+
+                {% for field in quote_form %}
+                    <div class="booking-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="ndt-term-timeline"
+                 aria-label="Thời gian thuê dự kiến"
+                 aria-live="polite">
+
+                <div class="ndt-term-date ndt-term-date--start">
+                    <span>Bắt đầu thuê</span>
+
+                    <strong>
+                        <output id="start-preview">
+                            Chưa chọn ngày
+                        </output>
+                    </strong>
+                </div>
+
+                <div class="ndt-term-duration">
+
+                    <strong>
+                        <output id="months-preview">
+                            Chưa chọn
+                        </output>
+                    </strong>
+
+                    <div class="ndt-term-track" aria-hidden="true">
+                        <span></span>
+                    </div>
+
+                </div>
+
+                <div class="ndt-term-date ndt-term-date--end">
+
+                    <span>Kết thúc dự kiến</span>
+
+                    <strong>
+                        <output id="checkout-preview">
+                            {% if quote %}
+                                {{ quote.checkout|date:'d/m/Y' }}
+                            {% else %}
+                                Chưa chọn ngày
+                            {% endif %}
+                        </output>
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="ndt-term-occupancy">
+
+            <div class="ndt-term-occupancy__info">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.6"
+                     aria-hidden="true">
+
+                    <circle cx="9" cy="8" r="3"/>
+                    <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
+                    <path d="M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5"/>
+
+                </svg>
+
+                <strong>
+                    <output id="people-preview">
+                        1 người
+                    </output>
+                    ở
+                </strong>
+
+                <span class="ndt-term-separator">·</span>
+
+                <span>
+                    Còn
+                    <output id="remaining-preview">
+                        {{ phong.so_nguoi_toi_da }} chỗ
+                    </output>
+                </span>
+
+            </div>
+
+            <span class="ndt-term-occupancy__hint">
+                Cập nhật tại bước 4
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="ndt-term-people-field" hidden>
+        {{ form.so_nguoi_o }}
+    </div>
+
+    {% if form.so_nguoi_o.errors %}
+        <div role="alert">
+            {{ form.so_nguoi_o.errors }}
+        </div>
+    {% endif %}
+
+    <div class="ndt-term-options">
+
+        <div class="booking-field checkbox-field booking-sharing-option">
+
+            {{ form.dong_y_nhan_yeu_cau_ghep }}
+
+            <div>
+                <label for="{{ form.dong_y_nhan_yeu_cau_ghep.id_for_label }}">
+                    Nhận yêu cầu ở ghép
+                </label>
+
+                <small>
+                    Sau khi có hợp đồng và phòng còn chỗ.
+                </small>
+            </div>
+
+            {{ form.dong_y_nhan_yeu_cau_ghep.errors }}
+
+        </div>
+
+        <details class="booking-term-notes"
+                 {% if form.ghi_chu.errors %}open{% endif %}>
+
+            <summary>
+                Thêm ghi chú
+                <span>(Không bắt buộc)</span>
+            </summary>
+
+            <div class="booking-field">
+                <label for="{{ form.ghi_chu.id_for_label }}">
+                    Ghi chú
+                </label>
+
+                {{ form.ghi_chu }}
+                {{ form.ghi_chu.errors }}
+            </div>
+
+        </details>
+
+    </div>
+
+</section>
+
+<!-- BƯỚC 4: NGƯỜI ĐI CÙNG -->
+                <section class="booking-section booking-companion-selection" data-step="3">
+                    <p class="booking-step-kicker">Bước 4</p>
+                    <h2>Người đi cùng</h2>
+                    <p class="booking-companion-selection__intro">
+                        Người đặt được tính là một người. Nếu thuê phòng một mình, bạn không cần khai thêm. Nếu có người đi cùng, hãy bổ sung thông tin trong giới hạn sức chứa của phòng.
+                    </p>
+
+                    <section class="booking-companion-summary" aria-label="Tóm tắt số người ở">
+                        <dl>
+                            <div>
+                                <dt>Tổng số người ở</dt>
+                                <dd><output id="companion-total">1 người</output></dd>
+                            </div>
+                            <div>
+                                <dt>Người đặt</dt>
+                                <dd>1 người</dd>
+                            </div>
+                            <div>
+                                <dt>Số người đi cùng</dt>
+                                <dd><output id="companion-required">0 người</output></dd>
+                            </div>
+                        </dl>
+                        <p id="companion-count" aria-live="polite">
+                            Không cần khai người đi cùng.
+                        </p>
+                    </section>
+
+                    {{ companions.management_form }}
+
+                    <div id="companion-rows">
+                        {% for occupant in companions %}
+                            {% include 'core/tenant/booking/components/companion_row.html' %}
+                        {% endfor %}
+                    </div>
+
+                    <p id="companion-empty" class="booking-companion-empty" hidden>
+                        Chưa có người đi cùng nào được khai báo.
+                    </p>
+
+                    <div id="companion-actions" class="booking-companion-actions">
+                        <button class="ndt-f5-button ndt-f5-button--secondary"
+                                type="button" id="add-companion">
+                            Thêm người đi cùng
+                        </button>
+                        <button class="ndt-f5-button ndt-f5-button--neutral"
+                                type="submit" id="prepare-companions"
+                                name="action" value="prepare_occupants" formnovalidate>
+                            Cập nhật danh sách theo số người
+                        </button>
+                    </div>
+
+                    <template id="companion-template">
+                        {% include 'core/tenant/booking/components/companion_row.html' with occupant=companions.empty_form %}
+                    </template>
+                </section>
+
+                <!-- BƯỚC 5: CHI PHÍ, ƯU ĐÃI VÀ ĐIỀU KHOẢN -->
+                <section class="booking-section booking-policy-review" data-step="4">
+
+                    <div class="booking-policy-columns">
+                    <section class="booking-policy-review__section booking-discount-selection" aria-labelledby="booking-discount-title">
+                        <div class="booking-discount-heading">
+                            <div>
+                                <h3 id="booking-discount-title">Ưu đãi tiền thuê</h3>
+                                <p>Chọn ưu đãi phù hợp.</p>
+                            </div>
+                            <span class="booking-discount-limit">Tối đa 1 ưu đãi</span>
+                        </div>
+
+                        <div class="ndt-offer-grid">
+                            {% for radio in form.uu_dai %}
+                            <label class="ndt-offer" for="{{ radio.id_for_label }}">
+                                {{ radio.tag }}
+                                <span><strong>{{ radio.choice_label }}</strong>
+                                <small>{% if radio.data.value == 'none' %}Giá thuê thông thường{% elif radio.data.value == 'sinh_vien' %}{{ discount_labels.sinh_vien|default:'Chưa có ưu đãi hiệu lực' }}{% elif radio.data.value == 'khach_thue_moi' %}{{ discount_labels.khach_thue_moi|default:'Chưa có ưu đãi hiệu lực' }}{% elif radio.data.value == 'khach_thue_lau_dai' %}{{ discount_labels.khach_thue_lau_dai|default:'Chưa có ưu đãi hiệu lực' }}{% endif %}</small></span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        {{ form.uu_dai.errors }}
+
+                        <div class="booking-student-proof" id="booking-student-proof-field" {% if form.uu_dai.value != 'sinh_vien' %}hidden{% endif %}>
+                            <strong>Minh chứng sinh viên</strong>
+                            <p>Tải ảnh thẻ sinh viên hoặc giấy xác nhận sinh viên để kiểm tra ưu đãi.</p>
+                            {{ form.minh_chung_sinh_vien }}
+                            {{ form.minh_chung_sinh_vien.errors }}
+                        </div>
+
+                        <button type="button" id="ndt-preview-quote" class="ndt-f5-button ndt-f5-button--secondary">Kiểm tra báo giá</button>
+                        <p class="booking-discount-status" id="booking-discount-status" role="status" aria-live="polite">
+                            {% if quote %}
+                                {% if quote.discount.ten %}
+                                    Đang áp dụng: {{ quote.discount.ten }}
+                                {% else %}
+                                    Không áp dụng ưu đãi.
+                                {% endif %}
+                            {% else %}
+                                Kiểm tra báo giá để xem chi phí theo ưu đãi.
+                            {% endif %}
+                        </p>
+                    </section>
+
+                    <section class="booking-policy-review__section booking-policy-costs"
+                             aria-labelledby="booking-costs-title">
+                        <h3 id="booking-costs-title">Tóm tắt chi phí</h3>
+                        <dl>
+                            <div>
+                                <dt>Giá thuê mỗi tháng</dt>
+                                <dd>
+                                    {% if quote %}{{ quote.monthly_rent|vnd }}{% else %}{{ phong.gia_thue|vnd }}{% endif %} VNĐ
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Thời hạn thuê</dt>
+                                <dd>
+                                    <output id="booking-cost-months">
+                                        {% if quote %}{{ quote.months }} tháng{% else %}Chờ báo giá{% endif %}
+                                    </output>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Tổng tiền thuê ban đầu</dt>
+                                <dd>
+                                    <output id="booking-original-rent">
+                                        {% if quote %}{{ quote.estimated_rent|vnd }} VNĐ{% else %}Chờ báo giá{% endif %}
+                                    </output>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Ưu đãi áp dụng</dt>
+                                <dd>
+                                    <output id="booking-discount-name">
+                                        {% if quote and quote.discount.ten %}{{ quote.discount.ten }}{% else %}Không có{% endif %}
+                                    </output>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Tổng tiền được giảm</dt>
+                                <dd>
+                                    <output id="booking-discount-total">
+                                        {% if quote %}{{ quote.discount_total|vnd }} VNĐ{% else %}Chưa có báo giá{% endif %}
+                                    </output>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Tiền thuê dự kiến sau ưu đãi</dt>
+                                <dd>
+                                    <strong>
+                                        <output id="booking-final-rent" data-quote-ready="{% if quote %}true{% else %}false{% endif %}">
+                                            {% if quote %}{{ quote.estimated_rent_after_discount|vnd }} VNĐ{% else %}Chưa có báo giá{% endif %}
+                                        </output>
+                                    </strong>
+                                </dd>
+                            </div>
+                            <div class="booking-policy-costs__deposit">
+                                <dt>Tiền cọc dự kiến</dt>
+                                <dd>
+                                    {% if quote %}{{ quote.deposit|vnd }}{% else %}{{ phong.tien_coc_mac_dinh|vnd }}{% endif %} VNĐ
+                                </dd>
+                                <small>
+                                    Tiền cọc không thay đổi khi áp dụng ưu đãi.
+                                    Đây là khoản cần thanh toán tiếp theo sau khi gửi yêu cầu.
+                                </small>
+                            </div>
+                            <div class="ndt-deposit-deadline">
+                                <dt>Hạn thanh toán cọc dự kiến</dt>
+                                <dd>{{ deadline|date:'d/m/Y H:i'|default:'Chưa xác định' }}</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    </div>
+                    <div class="booking-policy-folds">
+                    <details class="booking-policy-review__section booking-policy-fold" aria-labelledby="booking-payment-policy-title">
+                        <summary><h3 id="booking-payment-policy-title">Chính sách thanh toán / tiền cọc</h3></summary>
+                        <div class="booking-policy-fold-body">
+                        <ol class="booking-policy-process">
+                            <li>Gửi yêu cầu đặt phòng để tạo khoản cọc theo thông tin đã xác nhận.</li>
+                            <li>Thanh toán trong thời hạn hiển thị và gửi bằng chứng giao dịch theo hướng dẫn.</li>
+                            <li>Giao dịch được kiểm tra theo quy trình thanh toán hiện hành.</li>
+                            <li>Kết quả xác minh được hiển thị trên trang thanh toán cọc.</li>
+                        </ol>
+                    
+                        </div>
+                    </details>
+
+                    <details class="booking-policy-review__section booking-policy-fold" aria-labelledby="booking-refund-policy-title">
+                        <summary><h3 id="booking-refund-policy-title">Chính sách hủy / hoàn tiền</h3></summary>
+                        <div class="booking-policy-fold-body">
+                        <div class="booking-refund-policy">
+                            <article>
+                                <h4>Không thống nhất điều kiện thuê</h4>
+                                <p>Nếu hai bên đã xem phòng hoặc trao đổi nhưng không thống nhất được điều kiện thuê.</p>
+                                <p><strong>Kết quả:</strong> Hoàn {{ refund }}% tiền cọc,
+                                    tương ứng {{ expected_refund|vnd }} VNĐ; phần còn lại được ghi nhận
+                                    là chi phí giữ phòng và xử lý yêu cầu.</p>
+                            </article>
+                            <article>
+                                <h4>Phòng hoặc thông tin không đúng như đã công bố</h4>
+                                <p>Áp dụng khi phòng không còn khả dụng do bên cho thuê hoặc hệ thống,
+                                    yêu cầu bị từ chối không do thông tin sai lệch từ người đặt,
+                                    hoặc giá/điều kiện thực tế khác thông tin đã hiển thị.</p>
+                                <p><strong>Kết quả:</strong> Hoàn 100% tiền cọc,
+                                    tương ứng {{ phong.tien_coc_mac_dinh|vnd }} VNĐ.</p>
+                            </article>
+                            <article>
+                                <h4>Thông tin không trung thực hoặc không nhận phòng</h4>
+                                <p>Áp dụng khi có thông tin giả, sai CCCD, khai sai số người ở,
+                                    vi phạm điều kiện thuê hoặc đã xác nhận đặt phòng và tạo hợp đồng
+                                    nhưng tự ý không nhận phòng.</p>
+                                <p><strong>Kết quả:</strong> Không hoàn tiền cọc.</p>
+                            </article>
+                            <article>
+                                <h4>Hủy khi cọc chưa được xác nhận</h4>
+                                <p>Yêu cầu hủy được chuyển để quản trị viên kiểm tra;
+                                    hệ thống không tự động hoàn tiền.</p>
+                            </article>
+                        </div>
+                    
+                        </div>
+                    </details>
+
+                    <details class="booking-policy-review__section booking-policy-fold" aria-labelledby="booking-terms-title">
+                        <summary><h3 id="booking-terms-title">Điều khoản đặt phòng</h3></summary>
+                        <div class="booking-policy-fold-body">
+                        <ol class="booking-terms-summary">
+                            <li><strong>Thông tin khai báo:</strong>
+                                Người đặt chịu trách nhiệm về thông tin cá nhân, số người ở
+                                và người đi cùng đã khai báo.</li>
+                            <li><strong>Giá và tiền cọc:</strong>
+                                Thông tin đang hiển thị sẽ được lưu để đối chiếu khi yêu cầu được tạo;
+                                nếu có thay đổi thực tế, người đặt cần xem lại trước khi tiếp tục.</li>
+                            <li><strong>Thanh toán và xác nhận:</strong>
+                                Khoản cọc được xử lý theo quy trình xác minh thanh toán hiện hành.</li>
+                            <li><strong>Hủy và hoàn tiền:</strong>
+                                Việc hoàn cọc được ghi nhận theo điều kiện áp dụng,
+                                số tiền, lý do và thời điểm xử lý.</li>
+                            <li><strong>Hợp đồng:</strong>
+                                Các bước xử lý hợp đồng được thực hiện riêng sau khi tiền cọc
+                                được xác minh.</li>
+                        </ol>
+                        <details class="booking-policy-terms">
+                            <summary>Xem toàn văn điều khoản</summary>
+                            <div>{{ terms|linebreaksbr }}</div>
+                        </details>
+                    
+                        </div>
+                    </details>
+
+                    </div>
+                    <div class="booking-field checkbox-field booking-policy-consent">
+                        {{ form.da_dong_y_dieu_khoan }}
+                        <label for="{{ form.da_dong_y_dieu_khoan.id_for_label }}">
+                            {{ form.da_dong_y_dieu_khoan.label }}
+                        </label>
+                        {{ form.da_dong_y_dieu_khoan.errors }}
+                    </div>
+                </section>
+
+                <!-- BƯỚC 6: XÁC NHẬN -->
+                <section class="booking-section booking-confirmation-review" data-step="5">
+                    <p class="booking-step-kicker">Bước 6</p>
+                    <h2>Xác nhận yêu cầu</h2>
+                    <p class="booking-confirmation-review__intro">
+                        Kiểm tra lại thông tin và ưu đãi trước khi gửi yêu cầu đặt phòng.
+                    </p>
+
+                    <div class="booking-confirmation-review__grid">
+                        <section class="booking-confirmation-review__booking"
+                                 aria-labelledby="confirmation-booking-title">
+                            <h3 id="confirmation-booking-title">Thông tin đặt phòng</h3>
+                            <dl>
+                                <div class="booking-confirmation-review__room">
+                                    <dt>Phòng / cơ sở</dt>
+                                    <dd>{{ phong.so_phong }} · {{ phong.co_so.ten_co_so }}</dd>
+                                </div>
+                                <div class="booking-confirmation-review__stay">
+                                    <dt>Thời gian dự kiến</dt>
+                                    <dd>
+                                        <output id="confirmation-checkin">Chưa chọn ngày</output>
+                                        <span aria-hidden="true">→</span>
+                                        <output id="confirmation-checkout">Chưa chọn ngày</output>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Thời hạn</dt>
+                                    <dd><output id="confirmation-months">Chưa chọn</output></dd>
+                                </div>
+                                <div>
+                                    <dt>Số người ở</dt>
+                                    <dd><output id="confirmation-people">1 người</output></dd>
+                                </div>
+                            </dl>
+                        </section>
+
+                        <section class="booking-confirmation-review__costs"
+                                 aria-labelledby="confirmation-costs-title">
+                            <h3 id="confirmation-costs-title">Chi phí</h3>
+                            <dl>
+                                <div>
+                                    <dt>Giá thuê mỗi tháng</dt>
+                                    <dd>{{ phong.gia_thue|vnd }} VNĐ</dd>
+                                </div>
+                                <div>
+                                    <dt>Ưu đãi</dt>
+                                    <dd>
+                                        <output id="confirmation-discount-name">
+                                            {% if quote and quote.discount.ten %}{{ quote.discount.ten }}{% else %}Không có{% endif %}
+                                        </output>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Tổng tiền được giảm</dt>
+                                    <dd>
+                                        <output id="confirmation-discount-total">
+                                            {% if quote %}{{ quote.discount_total|vnd }} VNĐ{% else %}Chưa có báo giá{% endif %}
+                                        </output>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Tiền thuê sau ưu đãi</dt>
+                                    <dd>
+                                        <strong>
+                                            <output id="confirmation-final-rent">
+                                                {% if quote %}{{ quote.estimated_rent_after_discount|vnd }} VNĐ{% else %}Chưa có báo giá{% endif %}
+                                            </output>
+                                        </strong>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Tiền cọc</dt>
+                                    <dd>{{ phong.tien_coc_mac_dinh|vnd }} VNĐ</dd>
+                                </div>
+                            </dl>
+                        </section>
+
+                        <section class="booking-confirmation-review__applicant"
+                                 aria-labelledby="confirmation-applicant-title">
+                            <h3 id="confirmation-applicant-title">Người đặt</h3>
+                            <dl>
+                                <div>
+                                    <dt>Họ và tên</dt>
+                                    <dd>{{ nguoi_thue.ho_ten }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Số điện thoại</dt>
+                                    <dd>{{ nguoi_thue.so_dien_thoai }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Email</dt>
+                                    <dd>{{ nguoi_thue.email|default:'Chưa cập nhật' }}</dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </div>
+
+                    <ul class="booking-confirmation-review__statuses" aria-label="Trạng thái xác nhận">
+                        <li>
+                            <span aria-hidden="true">✓</span>
+                            <output id="confirmation-companions">
+                                Không cần khai người đi cùng.
+                            </output>
+                        </li>
+                        <li>
+                            <span aria-hidden="true">✓</span>
+                            <output id="confirmation-consent">Chưa đồng ý</output>
+                        </li>
+                    </ul>
+
+                    <div id="confirmation-summary" hidden></div>
+
+                    <p class="booking-confirmation-review__notice">
+                        Yêu cầu đặt phòng gửi đi chưa đồng nghĩa được phê duyệt.
+                        Việc thanh toán cọc và xác minh tiếp tục theo quy trình hiện hành.
+                    </p>
+                </section>
+
+                <div class="booking-step-actions" hidden>
+                    <div class="booking-step-actions__context">
+                        <strong id="booking-action-title">Kiểm tra thông tin</strong>
+                        <span id="step-position" class="booking-step-position" aria-live="polite"></span>
+                    </div>
+                    <div class="booking-step-actions__buttons">
+                        <button type="button" id="booking-prev"
+                                class="ndt-f5-button ndt-f5-button--neutral">
+                            Quay lại
+                        </button>
+                        <button type="button" id="booking-next"
+                                class="ndt-f5-button ndt-f5-button--primary">
+                            Tiếp tục
+                        </button>
+                        <button class="ndt-f5-button ndt-f5-button--primary"
+                                type="submit" id="booking-submit"
+                                {% if configuration_error %}disabled{% endif %}>
+                            Gửi yêu cầu đặt phòng
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+    </div>
 </div>
 {% endblock %}

@@ -1,6 +1,8 @@
 """Read-only query and display-state contract for public room surfaces."""
 
-from django.db.models import Exists, OuterRef, Q
+from datetime import timedelta
+
+from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from core.dich_vu.dat_phong import room_has_hold
@@ -20,6 +22,8 @@ TRANG_THAI_CONG_KHAI = {
     ),
 }
 
+PAYOS_DEMO_MARKER = "NDT_PAYOS_DEMO_V1"
+
 
 def dieu_kien_giu_cho_hop_le(now=None):
     """Return the booking predicate that reserves a room for public display."""
@@ -27,7 +31,16 @@ def dieu_kien_giu_cho_hop_le(now=None):
     cho_coc = Q(trang_thai="cho_duyet") & (
         Q(han_thanh_toan_coc__isnull=True)
         | Q(han_thanh_toan_coc__gt=now)
-        | Q(giao_dich_coc__trang_thai__in=["cho_xac_nhan", "da_xac_nhan"])
+        | Q(
+            giao_dich_coc__trang_thai="cho_xac_nhan",
+            giao_dich_coc__thoi_diem_user_bao_da_thanh_toan__lte=F("han_thanh_toan_coc"),
+            giao_dich_coc__thoi_diem_user_bao_da_thanh_toan__gt=now - timedelta(hours=24),
+        )
+        | Q(
+            giao_dich_coc__trang_thai="da_xac_nhan",
+            giao_dich_coc__thoi_diem_thuc_nhan__lte=F("han_thanh_toan_coc"),
+            giao_dich_coc__thoi_diem_user_bao_da_thanh_toan__lte=F("han_thanh_toan_coc"),
+        )
     )
     da_duyet = Q(trang_thai="da_duyet") & (
         Q(hop_dong__isnull=True)
@@ -51,6 +64,8 @@ def queryset_phong_cong_khai():
     """Return every public room in the single order used by room discovery."""
     return (
         Phong.objects.filter(co_so__trang_thai="hoat_dong")
+        .exclude(co_so__mo_ta=PAYOS_DEMO_MARKER)
+        .exclude(mo_ta=PAYOS_DEMO_MARKER)
         .select_related("co_so")
         .prefetch_related("hinh_anh")
         .order_by("co_so__quan", "co_so__ten_co_so", "so_phong", "id")

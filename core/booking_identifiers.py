@@ -1,5 +1,6 @@
 """Stable opaque references; shared by models and historical migrations."""
 import re
+import secrets
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
@@ -11,6 +12,12 @@ def booking_reference():
 
 def deposit_reference():
     return 'COC' + uuid4().hex.upper()
+
+
+def booking_business_reference():
+    """Return a short user-facing token; UUID fields remain canonical identity."""
+    alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    return 'DP-' + ''.join(secrets.choice(alphabet) for _ in range(8))
 
 
 def normalize_cccd(value):

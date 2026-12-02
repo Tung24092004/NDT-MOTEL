@@ -1,3 +1,4 @@
+
 {% extends "core/base.html" %}
 {% load static %}
 
@@ -7,55 +8,964 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/admin_facilities_post_p6.css' %}">
+
+<style>
+/* NDT MOTEL - Quản lý cơ sở */
+.ndt-admin-facilities.fc-compact {
+    --fc-primary: #087975;
+    --fc-text: #103642;
+    --fc-muted: #607986;
+    --fc-border: #d5e3e5;
+    --fc-soft: #eaf3f4;
+    min-height: 0;
+    padding: 12px 18px;
+    background: transparent !important;
+    color: var(--fc-text);
+}
+.fc-compact * { box-sizing: border-box; }
+.fc-compact .fc-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+.fc-compact .fc-header,
+.fc-compact .fc-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.fc-compact .fc-header h1 {
+    margin: 0 0 5px;
+    color: var(--fc-text) !important;
+    font-size: 27px;
+    font-weight: 800;
+}
+.fc-compact .fc-header p {
+    margin: 0;
+    color: var(--fc-muted);
+    font-size: 13px;
+}
+.fc-compact .fc-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 15px;
+    border: 1px solid var(--fc-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--fc-primary);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+}
+.fc-compact .fc-button:hover {
+    background: var(--fc-soft);
+}
+.fc-compact .fc-button--primary {
+    border-color: var(--fc-primary);
+    background: var(--fc-primary);
+    color: #fff !important;
+}
+.fc-compact .fc-button--primary:hover {
+    background: #056460;
+}
+.fc-compact .fc-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Không gian làm việc */
+.fc-compact .facility-workspace {
+    display: grid;
+    grid-template-columns: minmax(290px,.8fr) minmax(0,1.3fr);
+    align-items: start;
+    gap: 15px;
+    margin: 0;
+    min-height: 0;
+}
+.fc-compact .fc-directory,
+.fc-compact .fc-preview {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--fc-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(15,63,58,.035);
+}
+.fc-compact .fc-directory {
+    padding: 15px;
+}
+.fc-compact .fc-panel-head {
+    margin-bottom: 12px;
+}
+.fc-compact .fc-panel-head h2 {
+    margin: 0;
+    color: var(--fc-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+.fc-compact .fc-count {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--fc-muted);
+    font-size: 12px;
+}
+.fc-compact .fc-count strong {
+    color: var(--fc-primary);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+/* Tìm kiếm cơ sở */
+.fc-compact .fc-search {
+    margin: 0 0 12px;
+    padding: 0;
+}
+.fc-compact .fc-search-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.fc-compact .fc-search-line input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    min-height: 38px;
+    padding: 8px 11px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    background: white;
+    font-size: 13px;
+}
+.fc-compact .fc-clear {
+    display: inline-block;
+    margin-top: 7px;
+    color: var(--fc-primary);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+/* Danh sách lựa chọn */
+.fc-compact .fc-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: clamp(280px,calc(100dvh - 330px),510px);
+    overflow: auto;
+    padding: 1px;
+    scrollbar-width: thin;
+}
+.fc-compact .fc-choice {
+    display: grid;
+    grid-template-columns: 37px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 10px;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #f7fafb;
+    color: var(--fc-text);
+    text-align: left;
+    cursor: pointer;
+}
+.fc-compact .fc-choice:hover {
+    border-color: #b8d8d7;
+    background: #f0f7f6;
+}
+.fc-compact .fc-choice.is-selected {
+    border-color: #a8d0cc;
+    border-left: 3px solid var(--fc-primary);
+    padding-left: 8px;
+    background: #eaf5f4;
+}
+.fc-compact .fc-building-icon {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 8px;
+    background: #e5eff1;
+    color: var(--fc-primary);
+}
+.fc-compact .fc-choice.is-selected .fc-building-icon {
+    background: var(--fc-primary);
+    color: #fff;
+}
+.fc-compact .fc-choice-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.fc-compact .fc-choice-copy strong {
+    color: var(--fc-text);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.fc-compact .fc-choice-copy small {
+    color: var(--fc-muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+.fc-compact .fc-choice-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: var(--fc-muted);
+    font-size: 11px;
+}
+.fc-compact .fc-choice-arrow {
+    color: #7e9ba4;
+    font-size: 20px;
+}
+.fc-compact .fc-choice.is-selected .fc-choice-arrow {
+    color: var(--fc-primary);
+}
+
+/* Trạng thái hoạt động */
+.fc-compact .fc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fc-muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+.fc-compact .fc-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.fc-compact .fc-success { color: #087454; }
+.fc-compact .fc-warning { color: #a66b0a; }
+.fc-compact .fc-danger { color: #b42332; }
+
+/* Hồ sơ cơ sở đang chọn */
+.fc-compact .fc-preview {
+    padding: 15px;
+}
+.fc-compact .fc-detail {
+    min-width: 0;
+}
+.fc-compact [data-facility-detail][hidden] {
+    display: none !important;
+}
+.fc-compact .fc-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 19px 20px;
+    border-radius: 10px;
+    background: linear-gradient(115deg,#084e58,#087975);
+    color: #fff;
+}
+.fc-compact .fc-hero::after {
+    content: "";
+    position: absolute;
+    top: -100px;
+    right: -80px;
+    width: 280px;
+    height: 280px;
+    border: 40px solid rgba(255,255,255,.04);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.fc-compact .fc-hero-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fc-compact .fc-eyebrow {
+    color: #b9e1e0;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.3px;
+}
+.fc-compact .fc-hero .fc-status {
+    color: #d1e9e9;
+}
+.fc-compact .fc-hero .fc-success {
+    color: #a9f1ce;
+}
+.fc-compact .fc-hero .fc-warning {
+    color: #ffda96;
+}
+.fc-compact .fc-hero .fc-danger {
+    color: #ffc1c1;
+}
+.fc-compact .fc-hero h2 {
+    position: relative;
+    z-index: 1;
+    margin: 10px 0 5px;
+    color: #fff !important;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.fc-compact .fc-hero p {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #cce4e6;
+    font-size: 12px;
+    line-height: 1.55;
+}
+.fc-compact .fc-section-title {
+    margin: 16px 0 11px;
+    color: var(--fc-text);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* Thống kê phòng */
+.fc-compact .fc-stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 9px;
+}
+.fc-compact .fc-stat {
+    min-width: 0;
+    padding: 12px 10px;
+    border: 1px solid var(--fc-border);
+    border-radius: 8px;
+    background: #f7fafb;
+}
+.fc-compact .fc-stat:first-child {
+    border-color: #c2dfdc;
+    background: #edf7f4;
+}
+.fc-compact .fc-stat strong {
+    display: block;
+    color: var(--fc-text);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+.fc-compact .fc-stat:first-child strong {
+    color: var(--fc-primary);
+}
+.fc-compact .fc-stat span {
+    display: block;
+    margin-top: 5px;
+    color: var(--fc-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Công suất sử dụng */
+.fc-compact .fc-occupancy {
+    display: grid;
+    grid-template-columns: 120px minmax(0,1fr);
+    align-items: center;
+    gap: 21px;
+    padding: 16px;
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+    background: #fff;
+}
+.fc-compact .fc-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #e4eef0;
+    isolation: isolate;
+}
+.fc-compact .fc-ring::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: white;
+    z-index: -1;
+}
+.fc-compact .fc-ring-center {
+    text-align: center;
+}
+.fc-compact .fc-ring-center strong {
+    display: block;
+    color: var(--fc-primary);
+    font-size: 24px;
+    font-weight: 800;
+}
+.fc-compact .fc-ring-center span {
+    color: var(--fc-muted);
+    font-size: 10px;
+}
+.fc-compact .fc-occupancy-info {
+    min-width: 0;
+}
+.fc-compact .fc-occupancy-info h3 {
+    margin: 0 0 5px;
+    color: var(--fc-text);
+    font-size: 14px;
+    font-weight: 750;
+}
+.fc-compact .fc-occupancy-info > strong {
+    display: block;
+    margin-bottom: 13px;
+    color: var(--fc-text);
+    font-size: 23px;
+    font-weight: 800;
+}
+.fc-compact .fc-occupancy-info > strong small {
+    color: var(--fc-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+.fc-compact .fc-track {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #e4eef0;
+}
+.fc-compact .fc-track span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--fc-primary);
+}
+.fc-compact .fc-occupancy-info p {
+    margin: 8px 0 0;
+    color: var(--fc-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.fc-compact .fc-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    border-left: 3px solid #c38b2c;
+    border-radius: 6px;
+    background: #fffbf1;
+    color: #986713;
+    font-size: 12px;
+}
+.fc-compact .fc-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: 1px solid var(--fc-border);
+}
+.fc-compact .fc-empty {
+    padding: 25px 12px;
+    text-align: center;
+    color: var(--fc-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.fc-compact .fc-empty strong {
+    color: var(--fc-text);
+}
+.fc-compact .fc-empty p {
+    margin: 8px 0 14px;
+}
+.fc-compact :focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 1050px) {
+    .fc-compact .facility-workspace {
+        grid-template-columns: minmax(250px,.8fr) minmax(0,1fr);
+    }
+    .fc-compact .fc-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+@media (max-width: 800px) {
+    .fc-compact .facility-workspace {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .fc-compact .fc-choices {
+        max-height: 260px;
+    }
+}
+@media (max-width: 500px) {
+    .ndt-admin-facilities.fc-compact {
+        padding: 10px;
+    }
+    .fc-compact .fc-header h1 {
+        font-size: 23px;
+    }
+    .fc-compact .fc-directory,
+    .fc-compact .fc-preview {
+        padding: 11px;
+    }
+    .fc-compact .fc-hero {
+        padding: 15px;
+    }
+    .fc-compact .fc-hero h2 {
+        font-size: 19px;
+    }
+    .fc-compact .fc-occupancy {
+        grid-template-columns: 100px minmax(0,1fr);
+        gap: 13px;
+        padding: 12px;
+    }
+    .fc-compact .fc-ring {
+        width: 100px;
+        height: 100px;
+    }
+    .fc-compact .fc-ring-center strong {
+        font-size: 20px;
+    }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<main class="ndt-f5 ndt-f5-page ndt-admin-facilities" data-facility-screen="list">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
-            <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Quản trị / Cơ sở</p>
-                <h1 class="ndt-f5-page-header__title">Quản lý cơ sở</h1>
-                <p class="ndt-f5-page-header__description">Theo dõi địa điểm vận hành, quy mô phòng và trạng thái của từng cơ sở.</p>
+<main class="ndt-f5 ndt-f5-page ndt-admin-facilities fc-compact"
+      data-facility-screen="list">
+
+<div class="ndt-f5-container ndt-f5-container--full fc-container">
+
+    <!-- Tiêu đề -->
+    <header class="fc-header">
+
+        <div>
+            <h1>Quản lý cơ sở</h1>
+            <p>Theo dõi tình hình khai thác phòng tại từng cơ sở.</p>
+        </div>
+
+        <a class="fc-button fc-button--primary"
+           href="{% url 'tao_co_so' %}">
+            + Tạo cơ sở
+        </a>
+
+    </header>
+
+    <div class="facility-workspace" data-facility-workspace>
+
+        <!-- CỘT TRÁI: DANH SÁCH CƠ SỞ -->
+        <section class="fc-directory"
+                 aria-labelledby="facility-directory-title">
+
+            <div class="fc-panel-head">
+
+                <h2 id="facility-directory-title">Danh sách cơ sở</h2>
+
+                <span class="fc-count">
+
+                    {% if tu_khoa %}
+                        <strong>{{ co_so|length }}</strong> kết quả
+                    {% else %}
+                        <strong>{{ tong_co_so|default:0 }}</strong> cơ sở
+                    {% endif %}
+
+                </span>
+
             </div>
-            <div class="ndt-f5-page-header__actions ndt-f5-actions">
-                <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'dashboard_admin' %}">Về tổng quan</a>
-                <a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_co_so' %}">Tạo cơ sở</a>
-            </div>
-        </header>
 
-        <section class="facility-summary" aria-label="Tổng quan cơ sở">
-            <article class="ndt-f5-panel facility-summary__item"><span>Tổng cơ sở</span><strong>{{ tong_co_so|default:0 }}</strong><small>Toàn hệ thống</small></article>
-            <article class="ndt-f5-panel facility-summary__item facility-summary__item--accent"><span>Kết quả hiện tại</span><strong>{{ co_so|length }}</strong><small>{% if tu_khoa %}Theo từ khóa đang lọc{% else %}Đang hiển thị đầy đủ{% endif %}</small></article>
-        </section>
+            <form class="fc-search"
+                  method="get"
+                  action="{% url 'quan_ly_co_so' %}"
+                  role="search">
 
-        <form class="ndt-f5-filter facility-filter" method="get" action="{% url 'quan_ly_co_so' %}" aria-label="Tìm kiếm cơ sở">
-            <div class="ndt-f5-field facility-filter__search"><label class="ndt-f5-label" for="facility-query">Tên cơ sở hoặc quận</label><input class="ndt-f5-control" id="facility-query" type="search" name="q" value="{{ tu_khoa }}" placeholder="Ví dụ: Sơn Trà"></div>
-            <div class="ndt-f5-filter__actions"><button class="ndt-f5-button ndt-f5-button--primary" type="submit">Tìm kiếm</button>{% if tu_khoa %}<a class="ndt-f5-button ndt-f5-button--ghost" href="{% url 'quan_ly_co_so' %}">Xóa lọc</a>{% endif %}</div>
-        </form>
+                <div class="fc-search-line">
 
-        <section class="ndt-f5-stack" aria-labelledby="facility-list-title">
-            <div class="facility-section-heading"><div><h2 id="facility-list-title">Danh sách cơ sở</h2><p>{% if tu_khoa %}Kết quả cho “{{ tu_khoa }}”{% else %}Sắp xếp theo tên cơ sở{% endif %}</p></div><span>{{ co_so|length }} kết quả</span></div>
+                    <input class="ndt-f5-control"
+                           id="facility-query"
+                           type="search"
+                           name="q"
+                           value="{{ tu_khoa|default:'' }}"
+                           aria-label="Tìm cơ sở"
+                           placeholder="Tên cơ sở hoặc quận...">
+
+                    <button class="fc-button" type="submit">
+
+                        <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m16 16 4 4"/>
+                        </svg>
+
+                        Tìm
+
+                    </button>
+
+                </div>
+
+                {% if tu_khoa %}
+
+                    <a class="fc-clear" href="{% url 'quan_ly_co_so' %}">
+                        Xóa bộ lọc
+                    </a>
+
+                {% endif %}
+
+            </form>
+
             {% if co_so %}
-            <div class="ndt-f5-table-wrap facility-table-wrap">
-                <table class="ndt-f5-table facility-table">
-                    <thead><tr><th scope="col">Cơ sở</th><th scope="col">Khu vực</th><th scope="col">Tổng phòng</th><th scope="col">Phòng trống</th><th scope="col">Đang thuê</th><th scope="col">Bảo trì</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
-                    <tbody>
-                        {% for cs in co_so %}
-                        <tr>
-                            <td data-label="Cơ sở"><strong class="facility-name">{{ cs.ten_co_so }}</strong><span class="facility-meta">{{ cs.dia_chi }}</span></td>
-                            <td data-label="Khu vực">{{ cs.quan|default:"Chưa cập nhật" }}</td><td data-label="Tổng phòng"><strong>{{ cs.so_luong_phong }}</strong></td><td data-label="Phòng trống">{{ cs.so_phong_trong }}</td><td data-label="Đang thuê">{{ cs.so_phong_dang_thue }}</td><td data-label="Bảo trì">{{ cs.so_phong_bao_tri }}</td>
-                            <td data-label="Trạng thái">{% if cs.trang_thai == "hoat_dong" %}<span class="ndt-f5-badge ndt-f5-badge--success">Đang hoạt động</span>{% elif cs.trang_thai == "tam_ngung" %}<span class="ndt-f5-badge ndt-f5-badge--warning">Tạm ngưng</span>{% elif cs.trang_thai == "dong_cua" %}<span class="ndt-f5-badge ndt-f5-badge--danger">Đóng cửa</span>{% else %}<span class="ndt-f5-badge">{{ cs.get_trang_thai_display }}</span>{% endif %}</td>
-                            <td data-label="Thao tác"><div class="ndt-f5-table__actions"><a class="ndt-f5-button ndt-f5-button--secondary ndt-f5-button--small" href="{% url 'chi_tiet_co_so' cs.id %}">Xem chi tiết</a></div></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+
+                <div class="fc-choices" role="group" aria-label="Chọn cơ sở">
+
+                    {% for cs in co_so %}
+
+                        <button type="button"
+                                class="fc-choice{% if forloop.first %} is-selected{% endif %}"
+                                data-facility-choice="facility-{{ forloop.counter }}"
+                                aria-controls="facility-{{ forloop.counter }}"
+                                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+
+                            <span class="fc-building-icon" aria-hidden="true">
+
+                                <svg class="fc-icon" viewBox="0 0 24 24">
+                                    <rect x="4" y="3" width="16" height="18" rx="2"/>
+                                    <path d="M8 7h2m4 0h2M8 11h2m4 0h2M10 21v-6h4v6"/>
+                                </svg>
+
+                            </span>
+
+                            <span class="fc-choice-copy">
+
+                                <strong>{{ cs.ten_co_so }}</strong>
+
+                                <small>{{ cs.quan|default:cs.dia_chi }}</small>
+
+                                <span class="fc-choice-meta">
+
+                                    {{ cs.so_luong_phong }} phòng
+
+                                    <span aria-hidden="true">·</span>
+
+                                    {% if cs.trang_thai == 'hoat_dong' %}
+
+                                        <span class="fc-status fc-success">Hoạt động</span>
+
+                                    {% elif cs.trang_thai == 'tam_ngung' %}
+
+                                        <span class="fc-status fc-warning">Tạm ngưng</span>
+
+                                    {% elif cs.trang_thai == 'dong_cua' %}
+
+                                        <span class="fc-status fc-danger">Đóng cửa</span>
+
+                                    {% else %}
+
+                                        <span class="fc-status">{{ cs.get_trang_thai_display }}</span>
+
+                                    {% endif %}
+
+                                </span>
+
+                            </span>
+
+                            <span class="fc-choice-arrow" aria-hidden="true">›</span>
+
+                        </button>
+
+                    {% endfor %}
+
+                </div>
+
             {% else %}
-            <div class="ndt-f5-empty" role="status"><div class="ndt-f5-empty__icon" aria-hidden="true">CS</div><h2 class="ndt-f5-empty__title">{% if tu_khoa %}Không tìm thấy cơ sở phù hợp{% else %}Chưa có cơ sở{% endif %}</h2><p class="ndt-f5-empty__description">{% if tu_khoa %}Hãy thử tên hoặc khu vực khác, hoặc xóa bộ lọc để xem toàn bộ danh sách.{% else %}Tạo cơ sở đầu tiên để bắt đầu quản lý phòng theo địa điểm.{% endif %}</p><div class="ndt-f5-empty__action">{% if tu_khoa %}<a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'quan_ly_co_so' %}">Xóa bộ lọc</a>{% else %}<a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_co_so' %}">Tạo cơ sở</a>{% endif %}</div></div>
+
+                <div class="fc-empty">
+
+                    {% if tu_khoa %}
+
+                        <strong>Không tìm thấy cơ sở phù hợp</strong>
+                        <p>Thử từ khóa khác hoặc đặt lại bộ lọc.</p>
+
+                        <a class="fc-button" href="{% url 'quan_ly_co_so' %}">
+                            Xem tất cả cơ sở
+                        </a>
+
+                    {% else %}
+
+                        <strong>Chưa có cơ sở</strong>
+                        <p>Tạo cơ sở để bắt đầu quản lý phòng.</p>
+
+                        <a class="fc-button fc-button--primary"
+                           href="{% url 'tao_co_so' %}">
+                            + Tạo cơ sở
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
             {% endif %}
+
         </section>
+
+        <!-- CỘT PHẢI: TỔNG QUAN CƠ SỞ -->
+        <section class="fc-preview"
+                 aria-label="Thông tin cơ sở được chọn"
+                 aria-live="off">
+
+            {% if co_so %}
+
+                {% for cs in co_so %}
+
+                    <article id="facility-{{ forloop.counter }}"
+                             class="fc-detail"
+                             data-facility-detail
+                             {% if not forloop.first %}hidden{% endif %}>
+
+                        <!-- Nhận diện cơ sở -->
+                        <div class="fc-hero">
+
+                            <div class="fc-hero-top">
+
+                                <span class="fc-eyebrow">CƠ SỞ ĐANG CHỌN</span>
+
+                                {% if cs.trang_thai == 'hoat_dong' %}
+
+                                    <span class="fc-status fc-success">Đang hoạt động</span>
+
+                                {% elif cs.trang_thai == 'tam_ngung' %}
+
+                                    <span class="fc-status fc-warning">Tạm ngưng</span>
+
+                                {% elif cs.trang_thai == 'dong_cua' %}
+
+                                    <span class="fc-status fc-danger">Đóng cửa</span>
+
+                                {% else %}
+
+                                    <span class="fc-status">{{ cs.get_trang_thai_display }}</span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <h2>{{ cs.ten_co_so }}</h2>
+
+                            <p>
+                                {{ cs.dia_chi }}
+                                {% if cs.quan %} · {{ cs.quan }}{% endif %}
+                            </p>
+
+                        </div>
+
+                        <!-- Thống kê phòng -->
+                        <h3 class="fc-section-title">Tình hình khai thác phòng</h3>
+
+                        <div class="fc-stats">
+
+                            <div class="fc-stat">
+                                <strong>{{ cs.so_luong_phong }}</strong>
+                                <span>Tổng phòng</span>
+                            </div>
+
+                            <div class="fc-stat">
+                                <strong>{{ cs.so_phong_trong }}</strong>
+                                <span>Phòng trống</span>
+                            </div>
+
+                            <div class="fc-stat">
+                                <strong>{{ cs.so_phong_dang_thue }}</strong>
+                                <span>Đang thuê</span>
+                            </div>
+
+                            <div class="fc-stat">
+                                <strong class="{% if cs.so_phong_bao_tri %}fc-warning{% endif %}">
+                                    {{ cs.so_phong_bao_tri|default:0 }}
+                                </strong>
+                                <span>Bảo trì</span>
+                            </div>
+
+                        </div>
+
+                        <!-- Công suất phòng -->
+                        <h3 class="fc-section-title">Công suất sử dụng</h3>
+
+                        <div class="fc-occupancy">
+
+                            <div class="fc-ring"
+                                 data-occupancy-ring
+                                 role="img"
+                                 aria-label="{{ cs.so_phong_dang_thue }} trong {{ cs.so_luong_phong }} phòng đang thuê">
+
+                                <div class="fc-ring-center">
+                                    <strong data-occupancy-percent>—</strong>
+                                    <span>Đang thuê</span>
+                                </div>
+
+                            </div>
+
+                            <div class="fc-occupancy-info">
+
+                                <h3>Phòng đang có người thuê</h3>
+
+                                <strong>
+                                    {{ cs.so_phong_dang_thue }}
+                                    <small>/ {{ cs.so_luong_phong }} phòng</small>
+                                </strong>
+
+                                <div class="fc-track"
+                                     role="img"
+                                     aria-label="Tỷ lệ phòng đang thuê">
+
+                                    <span data-rented="{{ cs.so_phong_dang_thue }}"
+                                          data-total="{{ cs.so_luong_phong }}">
+                                    </span>
+
+                                </div>
+
+                                <p>Tỷ lệ phòng đang thuê trên tổng số phòng của cơ sở.</p>
+
+                            </div>
+
+                        </div>
+
+                        {% if cs.so_phong_bao_tri %}
+
+                            <div class="fc-notice">
+
+                                <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M10 3 2 18a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 3a2.3 2.3 0 0 0-4 0Z"/>
+                                    <path d="M12 9v4m0 4h.01"/>
+                                </svg>
+
+                                Có {{ cs.so_phong_bao_tri }} phòng đang bảo trì.
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- Mở hồ sơ -->
+                        <div class="fc-detail-actions">
+
+                            <a class="fc-button fc-button--primary"
+                               href="{% url 'chi_tiet_co_so' cs.id %}">
+                                Xem hồ sơ cơ sở →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="fc-empty">
+                    <strong>Chưa có cơ sở để xem</strong>
+                    <p>Chọn cơ sở từ danh sách để theo dõi tình hình vận hành.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
     </div>
+
+</div>
 </main>
+
+<script>
+(function () {
+    'use strict';
+
+    var root = document.querySelector('[data-facility-workspace]');
+    if (!root) return;
+
+    var buttons = Array.from(
+        root.querySelectorAll('[data-facility-choice]')
+    );
+
+    var details = Array.from(
+        root.querySelectorAll('[data-facility-detail]')
+    );
+
+    /* Chuyển đổi cơ sở */
+    buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+
+            var target = button.getAttribute('data-facility-choice');
+
+            buttons.forEach(function (item) {
+                var active = item === button;
+                item.classList.toggle('is-selected', active);
+                item.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+
+            details.forEach(function (detail) {
+                detail.hidden = detail.id !== target;
+            });
+
+        });
+    });
+
+    /* Tính công suất theo dữ liệu thực tế */
+    details.forEach(function (detail) {
+
+        var bar = detail.querySelector('[data-rented][data-total]');
+        if (!bar) return;
+
+        var rented = Number(bar.dataset.rented);
+        var total = Number(bar.dataset.total);
+
+        var valid = Number.isFinite(rented)
+            && Number.isFinite(total)
+            && total > 0;
+
+        var percentage = valid
+            ? Math.min(100, Math.max(0, rented / total * 100))
+            : 0;
+
+        bar.style.width = percentage + '%';
+
+        var ring = detail.querySelector('[data-occupancy-ring]');
+        var label = detail.querySelector('[data-occupancy-percent]');
+
+        if (ring) {
+            ring.style.background =
+                'conic-gradient(#087975 0% ' +
+                percentage +
+                '%, #e4eef0 ' +
+                percentage +
+                '% 100%)';
+        }
+
+        if (label) {
+            label.textContent = valid
+                ? percentage.toLocaleString('vi-VN', {
+                    maximumFractionDigits: 1
+                }) + '%'
+                : '—';
+        }
+
+    });
+
+}());
+</script>
 {% endblock %}

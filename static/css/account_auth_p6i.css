@@ -81,6 +81,109 @@
     margin-bottom: 20px;
 }
 
+.ndt-f5.ndt-account-auth .account-local-nav {
+    border-bottom: 1px solid var(--ndt-f5-line);
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+}
+
+.ndt-f5.ndt-account-auth .account-local-nav a {
+    border-bottom: 3px solid transparent;
+    color: var(--ndt-f5-text-muted);
+    flex: 0 0 auto;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 10px 16px 7px;
+    text-decoration: none;
+}
+
+.ndt-f5.ndt-account-auth .account-local-nav a:hover,
+.ndt-f5.ndt-account-auth .account-local-nav a:focus-visible {
+    color: var(--ndt-f5-navy);
+}
+
+.ndt-f5.ndt-account-auth .account-local-nav a[aria-current="page"] {
+    border-bottom-color: var(--ndt-f5-orange);
+    color: var(--ndt-f5-navy);
+}
+
+.ndt-f5.ndt-account-auth .account-identity {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ndt-f5.ndt-account-auth .account-identity h2 {
+    color: var(--ndt-f5-navy);
+    font-size: var(--ndt-f5-text-xl);
+    margin: 0 0 4px;
+}
+
+.ndt-f5.ndt-account-auth .account-identity p {
+    margin: 0;
+}
+
+.ndt-f5.ndt-account-auth .account-identity__mark {
+    align-items: center;
+    background: var(--ndt-f5-navy);
+    border-radius: 50%;
+    color: var(--ndt-f5-surface);
+    display: inline-flex;
+    flex: 0 0 48px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    height: 48px;
+    justify-content: center;
+}
+
+.ndt-f5.ndt-account-auth .account-overview-grid {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ndt-f5.ndt-account-auth .account-overview-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ndt-f5.ndt-account-auth .account-overview-card .ndt-f5-card__body {
+    display: grid;
+    gap: 20px;
+    margin-top: auto;
+}
+
+.ndt-f5.ndt-account-auth .account-summary-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.ndt-f5.ndt-account-auth .account-summary-list div {
+    display: grid;
+    gap: 2px;
+}
+
+.ndt-f5.ndt-account-auth .account-summary-list dt,
+.ndt-f5.ndt-account-auth .account-security-note {
+    color: var(--ndt-f5-text-muted);
+    font-size: 0.9375rem;
+}
+
+.ndt-f5.ndt-account-auth .account-summary-list dd {
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ndt-f5.ndt-account-auth .account-security-note {
+    margin: 0;
+}
+
 .ndt-f5.ndt-account-auth .account-hero,
 .ndt-f5.ndt-account-auth .account-next-step {
     align-items: center;
@@ -275,6 +378,14 @@
 }
 
 @media (max-width: 720px) {
+    .ndt-f5.ndt-account-auth .account-overview-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ndt-f5.ndt-account-auth .account-identity {
+        align-items: flex-start;
+    }
+
     .ndt-f5.ndt-account-auth .account-hero,
     .ndt-f5.ndt-account-auth .account-next-step,
     .ndt-f5.ndt-account-auth .account-section__header,

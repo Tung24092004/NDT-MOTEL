@@ -1,101 +1,115 @@
 {% extends "core/tenant_base.html" %}
 {% load static bo_loc %}
 
-{% block title %}Chi tiết sửa chữa - NDT MOTEL{% endblock %}
-{% block page_title %}Chi tiết sửa chữa{% endblock %}
+{% block title %}Chi tiết phản ánh - NDT MOTEL{% endblock %}
+{% block page_title %}Chi tiết phản ánh{% endblock %}
 
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/repair_management_p6e.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/repair_detail_p5.css' %}?v=repair-detail-p5-01">
 {% endblock %}
 
 {% block tenant_content %}
-<main class="ndt-f5 ndt-f5-page ndt-repair-management" data-repair-screen="tenant-detail">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
+<main class="ndt-f5 ndt-f5-page ndt-repair-management repair-detail" data-repair-screen="tenant-detail">
+    <div class="ndt-f5-container ndt-f5-container--full repair-detail__container">
+        <header class="ndt-f5-page-header repair-detail__header">
             <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Tài khoản / Sửa chữa / #{{ yeu_cau.id }}</p>
-                <h1 class="ndt-f5-page-header__title">{{ yeu_cau.tieu_de }}</h1>
-                <p class="ndt-f5-page-header__description">Theo dõi phòng, trạng thái xử lý và phản hồi mới nhất.</p>
+                <p class="ndt-f5-eyebrow">NDT MOTEL · LƯU TRÚ</p>
+                <h1 class="ndt-f5-page-header__title">Chi tiết phản ánh</h1>
+                <p class="ndt-f5-page-header__description">Theo dõi tình trạng và tiến độ xử lý yêu cầu của bạn.</p>
             </div>
-            <div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'yeu_cau_sua_chua_cua_toi' %}">Về danh sách</a></div>
+            <div class="ndt-f5-page-header__actions">
+                <a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'yeu_cau_sua_chua_cua_toi' %}">Về danh sách</a>
+            </div>
         </header>
 
-        <section class="repair-detail-hero repair-detail-hero--{{ yeu_cau.trang_thai }}">
-            <div>
-                <p class="ndt-f5-eyebrow">Phòng {{ yeu_cau.phong.so_phong }}</p>
-                <h2>{{ yeu_cau.get_loai_su_co_display }}</h2>
-                <p>Gửi {{ yeu_cau.ngay_tao|date:'d/m/Y H:i' }}{% if yeu_cau.phong.co_so %} · {{ yeu_cau.phong.co_so.ten_co_so }}{% endif %}</p>
+        <section class="repair-detail__banner" aria-label="Tổng quan phản ánh">
+            <div class="repair-detail__banner-content">
+                <p class="repair-detail__banner-label">YÊU CẦU HỖ TRỢ <span aria-hidden="true">·</span> PHÒNG {{ yeu_cau.phong.so_phong }}</p>
+                {% if yeu_cau.tieu_de %}<h2>{{ yeu_cau.tieu_de }}</h2>{% endif %}
+                <p class="repair-detail__banner-meta">{% if yeu_cau.phong.co_so %}{{ yeu_cau.phong.co_so.ten_co_so }}<span aria-hidden="true">·</span>{% endif %}Gửi {{ yeu_cau.ngay_tao|date:'d/m/Y H:i' }}</p>
             </div>
-            <div class="repair-badge-group">
-                {% include 'core/partials/repair_priority_badge.html' with repair=yeu_cau %}
-                {% include 'core/partials/repair_status_badge.html' with repair=yeu_cau %}
+            <div class="repair-detail__banner-state">
+                <span>TRẠNG THÁI</span>
+                {% if yeu_cau.trang_thai == 'moi' %}<strong class="repair-detail-status repair-detail-status--new">Đã gửi</strong>
+                {% elif yeu_cau.trang_thai == 'dang_xu_ly' %}<strong class="repair-detail-status repair-detail-status--processing">Đang xử lý</strong>
+                {% elif yeu_cau.trang_thai == 'cho_thay_the' %}<strong class="repair-detail-status repair-detail-status--waiting">Chờ thay thế</strong>
+                {% elif yeu_cau.trang_thai == 'hoan_thanh' %}<strong class="repair-detail-status repair-detail-status--done">Hoàn tất</strong>
+                {% elif yeu_cau.trang_thai == 'tu_choi' %}<strong class="repair-detail-status repair-detail-status--rejected">Từ chối</strong>
+                {% else %}<strong class="repair-detail-status">Đang cập nhật</strong>{% endif %}
             </div>
         </section>
 
-        <section class="ndt-f5-panel">
-            <p class="ndt-f5-eyebrow">Bước tiếp theo</p>
-            <h2 class="repair-section-heading">{% if yeu_cau.trang_thai == 'moi' %}Chờ quản lý tiếp nhận{% elif yeu_cau.trang_thai == 'dang_xu_ly' %}Đang được xử lý{% elif yeu_cau.trang_thai == 'cho_thay_the' %}Chờ thay thế vật tư{% elif yeu_cau.trang_thai == 'hoan_thanh' %}Đã hoàn thành{% elif yeu_cau.trang_thai == 'tu_choi' %}Yêu cầu bị từ chối{% else %}Theo dõi cập nhật{% endif %}</h2>
-            <p>{% if yeu_cau.trang_thai == 'moi' %}Quản lý sẽ kiểm tra thông tin và phân công người xử lý.{% elif yeu_cau.trang_thai == 'dang_xu_ly' %}Kỹ thuật đang kiểm tra hoặc xử lý tại phòng; hãy theo dõi phản hồi mới.{% elif yeu_cau.trang_thai == 'cho_thay_the' %}Yêu cầu đang chờ vật tư hoặc lịch thay thế trước khi hoàn tất.{% elif yeu_cau.trang_thai == 'hoan_thanh' %}Kiểm tra ghi chú, chi phí và liên hệ quản lý nếu sự cố tái diễn.{% elif yeu_cau.trang_thai == 'tu_choi' %}Xem phản hồi; nếu vấn đề vẫn còn, gửi yêu cầu mới với thông tin bổ sung.{% endif %}</p>
+        <section class="ndt-f5-panel repair-detail__progress" aria-labelledby="repair-progress-title">
+            <div class="repair-detail__section-heading">
+                <div><p>TRẠNG THÁI YÊU CẦU</p><h2 id="repair-progress-title">Tiến trình xử lý</h2></div>
+                {% if yeu_cau.trang_thai == 'moi' %}<span>Đang chờ tiếp nhận</span>
+                {% elif yeu_cau.trang_thai == 'dang_xu_ly' %}<span>Đang được xử lý</span>
+                {% elif yeu_cau.trang_thai == 'cho_thay_the' %}<span>Chờ thay thế</span>
+                {% elif yeu_cau.trang_thai == 'hoan_thanh' %}<span>Đã hoàn tất</span>
+                {% elif yeu_cau.trang_thai == 'tu_choi' %}<span>Đã dừng xử lý</span>{% endif %}
+            </div>
+            <ol class="repair-detail__steps">
+                <li class="is-complete">
+                    <span class="repair-detail__step-marker" aria-hidden="true">✓</span>
+                    <div><strong>Đã gửi</strong><small>{{ yeu_cau.ngay_tao|date:'d/m/Y H:i' }}</small></div>
+                </li>
+                <li class="{% if yeu_cau.trang_thai == 'dang_xu_ly' or yeu_cau.trang_thai == 'cho_thay_the' %}is-active{% elif yeu_cau.trang_thai == 'hoan_thanh' %}is-complete{% else %}is-pending{% endif %}">
+                    <span class="repair-detail__step-marker" aria-hidden="true">{% if yeu_cau.trang_thai == 'hoan_thanh' %}✓{% else %}2{% endif %}</span>
+                    <div><strong>Đang xử lý</strong><small>{% if yeu_cau.ngay_bat_dau_xu_ly %}{{ yeu_cau.ngay_bat_dau_xu_ly|date:'d/m/Y H:i' }}{% else %}Chưa bắt đầu{% endif %}</small></div>
+                </li>
+                <li class="{% if yeu_cau.trang_thai == 'hoan_thanh' %}is-complete{% else %}is-pending{% endif %}">
+                    <span class="repair-detail__step-marker" aria-hidden="true">{% if yeu_cau.trang_thai == 'hoan_thanh' %}✓{% else %}3{% endif %}</span>
+                    <div><strong>Hoàn tất</strong><small>{% if yeu_cau.ngay_hoan_thanh %}{{ yeu_cau.ngay_hoan_thanh|date:'d/m/Y H:i' }}{% else %}Chưa hoàn tất{% endif %}</small></div>
+                </li>
+            </ol>
+            <p class="repair-detail__next-step">
+                <span aria-hidden="true">→</span>
+                {% if yeu_cau.trang_thai == 'moi' %}Bước tiếp theo: Quản lý tiếp nhận và cập nhật tiến độ xử lý.
+                {% elif yeu_cau.trang_thai == 'dang_xu_ly' %}Phản ánh đang được xử lý; bạn có thể theo dõi kết quả tại đây.
+                {% elif yeu_cau.trang_thai == 'cho_thay_the' %}Yêu cầu đang chờ thiết bị hoặc vật tư thay thế trước khi tiếp tục.
+                {% elif yeu_cau.trang_thai == 'hoan_thanh' %}Phản ánh đã hoàn tất; kết quả từ quản lý được hiển thị bên dưới.
+                {% elif yeu_cau.trang_thai == 'tu_choi' %}Phản ánh không thể tiếp tục xử lý; xem phản hồi của quản lý bên dưới.
+                {% else %}Trạng thái phản ánh đang được cập nhật.{% endif %}
+            </p>
         </section>
 
-        <ol class="repair-progress" aria-label="Tiến độ xử lý">
-            <li class="is-active"><span>1</span><strong>Đã gửi</strong><small>{{ yeu_cau.ngay_tao|date:'d/m/Y H:i' }}</small></li>
-            <li class="{% if yeu_cau.trang_thai == 'dang_xu_ly' or yeu_cau.trang_thai == 'cho_thay_the' or yeu_cau.trang_thai == 'hoan_thanh' %}is-active{% endif %}"><span>2</span><strong>Đang xử lý</strong><small>{{ yeu_cau.ngay_bat_dau_xu_ly|date:'d/m/Y H:i'|default:'Chưa bắt đầu' }}</small></li>
-            <li class="{% if yeu_cau.trang_thai == 'cho_thay_the' %}is-active{% endif %}"><span>3</span><strong>Chờ thay thế</strong><small>Khi cần vật tư</small></li>
-            <li class="{% if yeu_cau.trang_thai == 'hoan_thanh' %}is-active{% endif %}"><span>4</span><strong>Hoàn thành</strong><small>{{ yeu_cau.ngay_hoan_thanh|date:'d/m/Y H:i'|default:'Chưa hoàn thành' }}</small></li>
-        </ol>
-
-        <div class="repair-detail-layout">
-            <div class="repair-detail-main">
-                <section class="ndt-f5-panel">
-                    <h2 class="repair-section-heading">Mô tả sự cố</h2>
-                    <div class="repair-prose">{{ yeu_cau.noi_dung|linebreaks }}</div>
-                    {% if yeu_cau.hinh_anh %}<figure class="repair-image"><img src="{{ yeu_cau.hinh_anh.url }}" alt="Hình ảnh sự cố {{ yeu_cau.tieu_de }}"></figure>{% endif %}
-                </section>
-
-                {% if yeu_cau.ghi_chu_admin %}
-                    <section class="ndt-f5-panel">
-                        <h2 class="repair-section-heading">Phản hồi từ quản lý</h2>
-                        <div class="repair-callout"><p>{{ yeu_cau.ghi_chu_admin|linebreaksbr }}</p></div>
-                    </section>
-                {% endif %}
-
-                {% with lich_su=yeu_cau.lich_su.all %}
-                    {% if lich_su %}
-                        <section class="ndt-f5-panel">
-                            <h2 class="repair-section-heading">Lịch sử xử lý</h2>
-                            <div class="repair-timeline">
-                                {% for item in lich_su %}
-                                    <div class="repair-timeline__item">
-                                        <span class="repair-timeline__dot" aria-hidden="true"></span>
-                                        <strong>{{ item.get_hanh_dong_display }}</strong>
-                                        <small>{{ item.thoi_diem|date:'d/m/Y H:i' }}</small>
-                                        {% if item.noi_dung %}<div>{{ item.noi_dung }}</div>{% endif %}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </section>
-                    {% endif %}
-                {% endwith %}
+        <div data-ndt-f5-detail data-ndt-f5-detail-heading="{{ yeu_cau.tieu_de }}">
+        <section class="ndt-f5-panel repair-detail__panel repair-detail__request" aria-labelledby="repair-content-title">
+            <div class="repair-detail__panel-heading">
+                <span aria-hidden="true" data-ndt-f5-preview-decoration><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span>
+                <h2 id="repair-content-title">Nội dung phản ánh</h2>
             </div>
+            <div class="repair-detail__prose">{{ yeu_cau.noi_dung|linebreaks }}</div>
+            {% if yeu_cau.hinh_anh %}<figure class="repair-detail__image"><img src="{{ yeu_cau.hinh_anh.url }}" alt="Ảnh đính kèm của phản ánh"></figure>{% endif %}
+        </section>
 
-            <aside class="repair-detail-side">
-                <section class="ndt-f5-panel">
-                    <h2 class="repair-section-heading">Thông tin yêu cầu</h2>
-                    <dl class="repair-facts repair-facts--stack">
-                        <div><dt>Phòng</dt><dd>{{ yeu_cau.phong.so_phong }}</dd></div>
-                        <div><dt>Cơ sở</dt><dd>{{ yeu_cau.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</dd></div>
-                        <div><dt>Loại sự cố</dt><dd>{{ yeu_cau.get_loai_su_co_display }}</dd></div>
-                        <div><dt>Mức độ</dt><dd>{% include 'core/partials/repair_priority_badge.html' with repair=yeu_cau %}</dd></div>
-                        <div><dt>Trạng thái</dt><dd>{% include 'core/partials/repair_status_badge.html' with repair=yeu_cau %}</dd></div>
-                        <div><dt>Người xử lý</dt><dd>{{ yeu_cau.nguoi_xu_ly|default:'Chưa phân công' }}</dd></div>
-                        <div><dt>Chi phí</dt><dd>{{ yeu_cau.chi_phi|vnd }} đ</dd></div>
-                    </dl>
-                    {% if yeu_cau.chi_tiet_chi_phi %}<div class="repair-callout"><strong>Chi tiết chi phí</strong><p>{{ yeu_cau.chi_tiet_chi_phi|linebreaksbr }}</p></div>{% endif %}
-                </section>
-            </aside>
+        {% if yeu_cau.ghi_chu_admin %}
+        <section class="ndt-f5-panel repair-detail__panel repair-detail__response">
+            <h2>{% if yeu_cau.trang_thai == 'hoan_thanh' %}Kết quả xử lý{% else %}Phản hồi từ quản lý{% endif %}</h2>
+            <div class="repair-detail__response-body{% if yeu_cau.trang_thai == 'hoan_thanh' %} is-done{% endif %}">
+                <span aria-hidden="true">{% if yeu_cau.trang_thai == 'hoan_thanh' %}✓{% else %}i{% endif %}</span>
+                <p>{{ yeu_cau.ghi_chu_admin|linebreaksbr }}</p>
+            </div>
+        </section>
+        {% endif %}
         </div>
+
+        {% with lich_su=yeu_cau.lich_su.all %}{% if lich_su %}
+        <section class="ndt-f5-panel repair-detail__panel repair-detail__history">
+            <h2>Lịch sử xử lý</h2>
+            <div class="repair-detail__timeline">
+                {% for item in lich_su %}
+                <div class="repair-detail__timeline-item">
+                    <span aria-hidden="true"></span>
+                    <strong>{% if item.trang_thai_moi == 'moi' %}Đã gửi phản ánh{% elif item.trang_thai_moi == 'dang_xu_ly' %}Bắt đầu xử lý{% elif item.trang_thai_moi == 'cho_thay_the' %}Đang tiếp tục xử lý{% elif item.trang_thai_moi == 'hoan_thanh' %}Hoàn tất xử lý{% elif item.trang_thai_moi == 'tu_choi' %}Không thể xử lý{% else %}Cập nhật phản ánh{% endif %}</strong>
+                    <time>{{ item.thoi_diem|date:'d/m/Y H:i' }}</time>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}{% endwith %}
     </div>
 </main>
 {% endblock %}

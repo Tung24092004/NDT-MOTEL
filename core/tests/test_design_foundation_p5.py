@@ -44,7 +44,35 @@ class DesignFoundationP5Tests(SimpleTestCase):
                 str(Path("templates/core/danh_sach_phong.html")),
                 str(Path("templates/core/chi_tiet_phong.html")),
                 str(Path("templates/core/huong_dan_thue_phong.html")),
-                str(Path("templates/core/trung_tam_tro_giup.html")),
+                str(Path("templates/core/admin_chi_tiet_face_profile.html")),
+                str(Path("templates/core/bao_cao_cong_no.html")),
+                str(Path("templates/core/bao_cao_doanh_thu.html")),
+                str(Path("templates/core/chi_tiet_yeu_cau_nguoi_o_cung.html")),
+                str(Path("templates/core/chi_tiet_yeu_cau_tra_phong.html")),
+                str(Path("templates/core/chot_chi_so_dien_hang_loat.html")),
+                str(Path("templates/core/doi_soat_ngoai_le_thanh_toan.html")),
+                str(Path("templates/core/hoa_don_thang_tu_dong.html")),
+                str(Path("templates/core/luu_tru_cua_toi.html")),
+                str(Path("templates/core/payos_admin.html")),
+                str(Path("templates/core/giao_dich_list.html")),
+                str(Path("templates/core/giao_dich_detail.html")),
+                str(Path("templates/core/quan_ly_yeu_cau_nguoi_o_cung.html")),
+                str(Path("templates/core/quan_ly_yeu_cau_roi_luu_tru.html")),
+                str(Path("templates/core/quan_ly_yeu_cau_tra_phong.html")),
+                str(Path("templates/core/quyen_va_lich_su_ra_vao_cua_toi.html")),
+                str(Path("templates/core/resident_chi_tiet_thong_bao_cua_toi.html")),
+                str(Path("templates/core/resident_face_detail.html")),
+                str(Path("templates/core/resident_smart_room_history.html")),
+                str(Path("templates/core/resident_smart_room_permissions.html")),
+                str(Path("templates/core/resident_thong_bao_cua_toi.html")),
+                str(Path("templates/core/tenant_face_detail.html")),
+                str(Path("templates/core/tenant_nguoi_o_cung.html")),
+                str(Path("templates/core/tenant_smart_room_history.html")),
+                str(Path("templates/core/tenant_smart_room_overview.html")),
+                str(Path("templates/core/tenant_smart_room_permissions.html")),
+                str(Path("templates/core/thanh_toan_hoa_don_demo.html")),
+                str(Path("templates/core/yeu_cau_o_chung_cua_toi.html")),
+                str(Path("templates/core/yeu_cau_o_chung_nhan.html")),
                 str(Path("templates/core/chinh_sach_ho_tro.html")),
                 str(Path("templates/core/quan_ly_phong.html")),
                 str(Path("templates/core/sua_phong.html")),
@@ -204,6 +232,16 @@ class DesignFoundationP5Tests(SimpleTestCase):
         ):
             self.assertIn(contract, self.js)
         self.assertNotIn("window.confirm", self.js)
+
+    def test_shared_window_variants_have_separate_scroll_body_and_footer(self):
+        for mode in ("detail", "drawer"):
+            with self.subTest(mode=mode):
+                rendered = render_to_string("core/foundation/p5_dialog_root.html", {"window_mode": mode})
+                self.assertIn(f"ndt-f5-window--{mode}", rendered)
+                self.assertIn("data-ndt-f5-window-body", rendered)
+                self.assertIn("data-ndt-f5-window-close", rendered)
+        self.assertIn("grid-template-rows: 56px minmax(0, 1fr) 64px", self.css)
+        self.assertIn("form.requestSubmit(submitter || undefined)", self.js)
 
     def test_p5_tokens_use_navy_orange_and_semantic_states(self):
         for token in (

@@ -1,0 +1,545 @@
+
+{% extends "core/tenant_base.html" %}
+{% load static notification_text %}
+
+{% block title %}{{ thong_bao.tieu_de|sua_loi_tieng_viet }} - NDT MOTEL{% endblock %}
+{% block page_title %}Thông báo{% endblock %}
+
+{% block tenant_styles %}
+<link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
+<link rel="stylesheet" href="{% static 'css/notification_management_p6f.css' %}">
+
+<style>
+/* ======================================================
+   NDT MOTEL - CHI TIẾT THÔNG BÁO NGƯỜI Ở
+   Màu teal, khung rộng, trạng thái dạng chấm + chữ
+   ====================================================== */
+
+.ndt-notification-management[data-notification-screen="resident-detail"] {
+    --notice-primary: #075a60;
+    --notice-accent: #08747a;
+    --notice-ink: #14333b;
+    --notice-muted: #526b72;
+    --notice-border: #d3e3e3;
+    --notice-bg: #f2f6f5;
+    --notice-warning: #ad7415;
+
+    width: 100%;
+    min-width: 0;
+    padding: 24px 0 36px;
+    background: var(--notice-bg);
+    color: var(--notice-ink);
+}
+
+.ndt-notification-management[data-notification-screen="resident-detail"] *,
+.ndt-notification-management[data-notification-screen="resident-detail"] *::before,
+.ndt-notification-management[data-notification-screen="resident-detail"] *::after {
+    box-sizing: border-box;
+}
+
+/* Khung rộng gần hết vùng nội dung */
+
+.ndt-notification-management[data-notification-screen="resident-detail"]
+.ndt-f5-container {
+    width: calc(100% - 40px) !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    min-width: 0;
+}
+
+/* Tiêu đề trang */
+
+.ndt-notification-management .resident-notice-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.ndt-notification-management .resident-notice-header__content {
+    min-width: 0;
+    flex: 1;
+}
+
+.ndt-notification-management .resident-notice-header__title {
+    margin: 0 0 9px;
+    color: var(--notice-primary);
+    font-size: clamp(26px, 2.5vw, 32px);
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.ndt-notification-management .resident-notice-header__date {
+    margin: 0;
+    color: var(--notice-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.ndt-notification-management .resident-notice-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid var(--notice-primary);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--notice-primary);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .15s ease;
+}
+
+.ndt-notification-management .resident-notice-back:hover {
+    background: #e4f2f0;
+    color: var(--notice-primary);
+}
+
+/* Bố cục chính */
+
+.ndt-notification-management .resident-notice-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+}
+
+.ndt-notification-management .resident-notice-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--notice-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(7, 90, 96, .055);
+}
+
+.ndt-notification-management .resident-notice-panel__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 62px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #0b747a;
+    background: linear-gradient(105deg, #075a60, #08747a);
+}
+
+.ndt-notification-management .resident-notice-panel__heading h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.ndt-notification-management .resident-notice-panel__body {
+    padding: 26px 28px;
+}
+
+/* Nhãn loại, mức độ và trạng thái:
+   chỉ có chấm màu + chữ, tuyệt đối không badge nền */
+
+.ndt-notification-management .resident-notice-labels {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-bottom: 22px;
+}
+
+.ndt-notification-management .resident-notice-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--notice-primary);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.ndt-notification-management .resident-notice-label::before {
+    content: "";
+    display: inline-block;
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ndt-notification-management .resident-notice-label--normal {
+    color: #61747b;
+}
+
+.ndt-notification-management .resident-notice-label--important {
+    color: #ad7415;
+}
+
+.ndt-notification-management .resident-notice-label--read {
+    color: #08747a;
+}
+
+.ndt-notification-management .resident-notice-label--unread {
+    color: #ad7415;
+}
+
+/* Nội dung thông báo */
+
+.ndt-notification-management .resident-notice-message {
+    padding: 24px 26px;
+    border: 1px solid var(--notice-border);
+    border-left: 4px solid var(--notice-accent);
+    border-radius: 10px;
+    background: #f7fbfa;
+    color: var(--notice-ink);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.ndt-notification-management .resident-notice-message p {
+    margin: 0;
+}
+
+/* Nút thao tác */
+
+.ndt-notification-management .resident-notice-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.ndt-notification-management .resident-notice-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 20px;
+    border: 1px solid var(--notice-primary);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--notice-primary);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+
+.ndt-notification-management .resident-notice-button:hover {
+    background: #e4f2f0;
+    color: var(--notice-primary);
+}
+
+.ndt-notification-management .resident-notice-button--primary {
+    background: var(--notice-primary);
+    color: #fff;
+}
+
+.ndt-notification-management .resident-notice-button--primary:hover {
+    background: #064a4f;
+    color: #fff;
+}
+
+.ndt-notification-management .resident-notice-button:focus-visible,
+.ndt-notification-management .resident-notice-back:focus-visible {
+    outline: 3px solid #6fc3c7;
+    outline-offset: 3px;
+}
+
+/* Thông tin chi tiết */
+
+.ndt-notification-management .resident-notice-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+}
+
+.ndt-notification-management .resident-notice-facts > div {
+    min-width: 0;
+    padding: 22px 24px;
+    border-right: 1px solid var(--notice-border);
+}
+
+.ndt-notification-management .resident-notice-facts > div:last-child {
+    border-right: 0;
+}
+
+.ndt-notification-management .resident-notice-facts dt {
+    margin: 0 0 11px;
+    color: var(--notice-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ndt-notification-management .resident-notice-facts dd {
+    margin: 0;
+    color: var(--notice-ink);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.ndt-notification-management .resident-notice-read-time {
+    display: block;
+    margin-top: 6px;
+    color: var(--notice-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .ndt-notification-management .resident-notice-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ndt-notification-management .resident-notice-facts > div {
+        border-right: 0;
+        border-bottom: 1px solid var(--notice-border);
+    }
+
+    .ndt-notification-management .resident-notice-facts > div:nth-child(odd) {
+        border-right: 1px solid var(--notice-border);
+    }
+
+    .ndt-notification-management .resident-notice-facts > div:last-child {
+        border-bottom: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .ndt-notification-management[data-notification-screen="resident-detail"] {
+        padding: 14px 0 26px;
+    }
+
+    .ndt-notification-management[data-notification-screen="resident-detail"]
+    .ndt-f5-container {
+        width: calc(100% - 24px) !important;
+    }
+
+    .ndt-notification-management .resident-notice-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .ndt-notification-management .resident-notice-header__title {
+        font-size: 25px;
+    }
+
+    .ndt-notification-management .resident-notice-panel__heading {
+        padding: 15px 18px;
+    }
+
+    .ndt-notification-management .resident-notice-panel__body {
+        padding: 18px;
+    }
+
+    .ndt-notification-management .resident-notice-message {
+        padding: 18px;
+        font-size: 15px;
+    }
+
+    .ndt-notification-management .resident-notice-facts {
+        grid-template-columns: 1fr;
+    }
+
+    .ndt-notification-management .resident-notice-facts > div,
+    .ndt-notification-management .resident-notice-facts > div:nth-child(odd) {
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--notice-border);
+    }
+
+    .ndt-notification-management .resident-notice-facts > div:last-child {
+        border-bottom: 0;
+    }
+
+    .ndt-notification-management .resident-notice-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ndt-notification-management .resident-notice-button {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block tenant_content %}
+<main class="ndt-f5 ndt-f5-page ndt-notification-management"
+      data-notification-screen="resident-detail">
+
+    <div class="ndt-f5-container ndt-f5-container--full">
+
+        <!-- Tiêu đề trang, không lặp breadcrumb -->
+        <header class="resident-notice-header">
+            <div class="resident-notice-header__content">
+                <h1 class="resident-notice-header__title">
+                    {{ thong_bao.tieu_de|sua_loi_tieng_viet }}
+                </h1>
+
+                <p class="resident-notice-header__date">
+                    {{ thong_bao.ngay_tao|date:'H:i, d/m/Y' }}
+                </p>
+            </div>
+
+            <a class="resident-notice-back"
+               href="{% url 'resident_thong_bao_cua_toi' %}">
+                ← Về danh sách
+            </a>
+        </header>
+
+        <div class="resident-notice-layout">
+
+            <!-- Nội dung chính -->
+            <article class="resident-notice-panel"
+                     aria-labelledby="resident-notice-content-title">
+
+                <div class="resident-notice-panel__heading">
+                    <h2 id="resident-notice-content-title">
+                        Nội dung thông báo
+                    </h2>
+                </div>
+
+                <div class="resident-notice-panel__body">
+
+                    <div class="resident-notice-labels">
+
+                        <span class="resident-notice-label">
+                            {{ thong_bao.get_loai_display }}
+                        </span>
+
+                        {% if thong_bao.muc_do == 'quan_trong' or thong_bao.muc_do == 'cao' or thong_bao.muc_do == 'khan_cap' %}
+                            <span class="resident-notice-label resident-notice-label--important">
+                                {{ thong_bao.get_muc_do_display }}
+                            </span>
+                        {% else %}
+                            <span class="resident-notice-label resident-notice-label--normal">
+                                {{ thong_bao.get_muc_do_display }}
+                            </span>
+                        {% endif %}
+
+                        {% if thong_bao.da_doc %}
+                            <span class="resident-notice-label resident-notice-label--read">
+                                Đã đọc
+                            </span>
+                        {% else %}
+                            <span class="resident-notice-label resident-notice-label--unread">
+                                Chưa đọc
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="resident-notice-message">
+                        {{ thong_bao.noi_dung|sua_loi_tieng_viet|linebreaksbr }}
+                    </div>
+
+                    <div class="resident-notice-actions">
+
+                        {% if thong_bao.url_lien_ket %}
+                            <a class="resident-notice-button resident-notice-button--primary"
+                               href="{{ thong_bao.url_lien_ket }}">
+                                Mở nội dung liên quan →
+                            </a>
+                        {% endif %}
+
+                        <a class="resident-notice-button"
+                           href="{% url 'resident_thong_bao_cua_toi' %}">
+                            ← Về danh sách
+                        </a>
+
+                    </div>
+
+                </div>
+            </article>
+
+            <!-- Thông tin thông báo -->
+            <aside class="resident-notice-panel"
+                   aria-labelledby="resident-notice-facts-title">
+
+                <div class="resident-notice-panel__heading">
+                    <h2 id="resident-notice-facts-title">
+                        Thông tin thông báo
+                    </h2>
+                </div>
+
+                <dl class="resident-notice-facts">
+
+                    <div>
+                        <dt>Loại</dt>
+                        <dd>
+                            <span class="resident-notice-label">
+                                {{ thong_bao.get_loai_display }}
+                            </span>
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Mức độ</dt>
+                        <dd>
+                            {% if thong_bao.muc_do == 'quan_trong' or thong_bao.muc_do == 'cao' or thong_bao.muc_do == 'khan_cap' %}
+                                <span class="resident-notice-label resident-notice-label--important">
+                                    {{ thong_bao.get_muc_do_display }}
+                                </span>
+                            {% else %}
+                                <span class="resident-notice-label resident-notice-label--normal">
+                                    {{ thong_bao.get_muc_do_display }}
+                                </span>
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Trạng thái</dt>
+                        <dd>
+                            {% if thong_bao.da_doc %}
+                                <span class="resident-notice-label resident-notice-label--read">
+                                    Đã đọc
+                                </span>
+                            {% else %}
+                                <span class="resident-notice-label resident-notice-label--unread">
+                                    Chưa đọc
+                                </span>
+                            {% endif %}
+
+                            {% if thong_bao.ngay_doc %}
+                                <time class="resident-notice-read-time"
+                                      datetime="{{ thong_bao.ngay_doc|date:'c' }}">
+                                    Đọc lúc {{ thong_bao.ngay_doc|date:'H:i, d/m/Y' }}
+                                </time>
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                </dl>
+            </aside>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

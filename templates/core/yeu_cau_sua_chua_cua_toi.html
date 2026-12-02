@@ -1,90 +1,788 @@
+
 {% extends "core/tenant_base.html" %}
 {% load static %}
 
-{% block title %}Sửa chữa của tôi - NDT MOTEL{% endblock %}
-{% block page_title %}Sửa chữa của tôi{% endblock %}
+{% block title %}Phản ánh & hỗ trợ - NDT MOTEL{% endblock %}
+{% block page_title %}Phản ánh & hỗ trợ{% endblock %}
 
 {% block tenant_styles %}
 <link rel="stylesheet" href="{% static 'css/foundation/p5.css' %}">
 <link rel="stylesheet" href="{% static 'css/repair_management_p6e.css' %}">
+<link rel="stylesheet" href="{% static 'css/tenant/feedback_list_p5.css' %}?v=feedback-list-p5-01">
+
+<style>
+/* NDT MOTEL - Tenant Feedback */
+.feedback-list.fb-compact {
+    --fb-primary: #087975;
+    --fb-ink: #103642;
+    --fb-muted: #607986;
+    --fb-border: #d5e3e5;
+    width: 100%;
+    max-width: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--fb-ink);
+}
+.fb-compact * { box-sizing: border-box; }
+
+.fb-compact .fb-container {
+    display: grid;
+    gap: 15px;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 auto;
+    padding: 12px 16px;
+    background: transparent !important;
+}
+.fb-compact h1, .fb-compact h2,
+.fb-compact h3, .fb-compact p {
+    margin: 0;
+}
+.fb-compact h1 {
+    color: var(--fb-ink);
+    font-size: 27px;
+    font-weight: 800;
+}
+.fb-compact h2 {
+    color: var(--fb-ink);
+    font-size: 17px;
+    font-weight: 800;
+}
+.fb-compact .fb-muted {
+    color: var(--fb-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Tiêu đề */
+.fb-compact .fb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+.fb-compact .fb-header p {
+    margin-top: 5px;
+}
+.fb-compact .fb-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 37px;
+    padding: 8px 14px;
+    border: 1px solid #bdd5d8;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--fb-primary) !important;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.fb-compact .fb-button:hover {
+    background: #edf6f5;
+}
+.fb-compact .fb-button--primary {
+    background: var(--fb-primary) !important;
+    border-color: var(--fb-primary) !important;
+    color: #fff !important;
+}
+.fb-compact .fb-button--primary:hover {
+    background: #05615e !important;
+}
+.fb-compact .fb-icon {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Khung danh sách */
+.fb-compact .fb-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(16,54,66,.035);
+}
+.fb-compact .fb-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 17px;
+}
+.fb-compact .fb-panel-head p {
+    margin-top: 5px;
+}
+.fb-compact .fb-count {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+.fb-compact .fb-count strong {
+    color: var(--fb-primary);
+    font-size: 21px;
+    font-weight: 850;
+}
+
+/* Bộ lọc thu gọn */
+.fb-compact .fb-filter {
+    margin: 0 17px 13px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: #f8fbfb;
+}
+.fb-compact .fb-filter > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    color: var(--fb-primary);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+.fb-compact .fb-filter > summary::-webkit-details-marker {
+    display: none;
+}
+.fb-compact .fb-filter > summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 19px;
+}
+.fb-compact .fb-filter[open] > summary::after {
+    content: "−";
+}
+.fb-compact .fb-filter-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+    border-top: 1px solid var(--fb-border);
+}
+.fb-compact .fb-field {
+    flex: 1;
+    min-width: 180px;
+}
+.fb-compact .fb-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--fb-ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+.fb-compact .fb-field select {
+    width: 100%;
+    height: 38px;
+    padding: 7px 11px;
+    border: 1px solid #c9dadd;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--fb-ink);
+    font-size: 13px;
+}
+
+/* Bảng phản ánh */
+.fb-compact .fb-table-wrap {
+    width: 100%;
+    max-height: 510px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #bdd4d9 #f1f6f7;
+}
+.fb-compact .fb-table {
+    width: 100%;
+    min-width: 740px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.fb-compact .fb-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 14px;
+    background: #e9f2f3;
+    border-top: 1px solid var(--fb-border);
+    border-bottom: 1px solid var(--fb-border);
+    color: #28515c;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: left;
+    white-space: nowrap;
+}
+.fb-compact .fb-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #e2ebed;
+    color: var(--fb-ink);
+    vertical-align: middle;
+    line-height: 1.6;
+}
+.fb-compact .fb-table tr:last-child td {
+    border-bottom: 0;
+}
+.fb-compact .fb-table tbody tr:hover {
+    background: #f6faf9;
+}
+.fb-compact .fb-table td:first-child,
+.fb-compact .fb-table th:first-child {
+    padding-left: 17px;
+}
+.fb-compact .fb-table td:last-child,
+.fb-compact .fb-table th:last-child {
+    padding-right: 17px;
+}
+.fb-compact .fb-table strong {
+    font-weight: 750;
+}
+.fb-compact .fb-table small {
+    display: block;
+    margin-top: 3px;
+    color: var(--fb-muted);
+    font-size: 11px;
+}
+.fb-compact .fb-request-title {
+    color: var(--fb-ink) !important;
+    font-size: 14px;
+    font-weight: 750;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.fb-compact .fb-request-title:hover {
+    color: var(--fb-primary) !important;
+}
+.fb-compact .fb-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    margin-top: 5px;
+    max-width: 430px;
+    color: var(--fb-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.fb-compact .fb-room {
+    color: var(--fb-primary);
+    font-weight: 750;
+}
+.fb-compact .fb-link {
+    color: var(--fb-primary) !important;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.fb-compact .fb-link:hover {
+    text-decoration: underline;
+}
+
+/* Trạng thái phản ánh */
+.fb-compact .fb-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+.fb-compact .fb-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.fb-compact .fb-success { color: #087454; }
+.fb-compact .fb-warning { color: #a66b0a; }
+.fb-compact .fb-info { color: #236b91; }
+.fb-compact .fb-danger { color: #b42332; }
+
+/* Phân trang */
+.fb-compact .fb-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 17px;
+    border-top: 1px solid var(--fb-border);
+}
+.fb-compact .fb-pagination nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+.fb-compact .fb-pagination nav a,
+.fb-compact .fb-pagination nav span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 31px;
+    min-height: 32px;
+    padding: 5px 9px;
+    border: 1px solid var(--fb-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--fb-primary);
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+.fb-compact .fb-pagination nav a:hover {
+    background: #edf6f5;
+}
+.fb-compact .fb-pagination nav .fb-current {
+    border-color: var(--fb-primary);
+    background: var(--fb-primary);
+    color: #fff;
+}
+.fb-compact .fb-pagination nav .fb-ellipsis {
+    border-color: transparent;
+    background: transparent;
+}
+
+/* Trạng thái trống */
+.fb-compact .fb-empty {
+    padding: 36px 20px;
+    border-top: 1px solid var(--fb-border);
+    text-align: center;
+}
+.fb-compact .fb-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 13px;
+    border-radius: 12px;
+    background: #e8f4f2;
+    color: var(--fb-primary);
+}
+.fb-compact .fb-empty-icon svg {
+    width: 25px;
+    height: 25px;
+}
+.fb-compact .fb-empty h3 {
+    color: var(--fb-ink);
+    font-size: 16px;
+    font-weight: 750;
+}
+.fb-compact .fb-empty p {
+    margin: 7px 0 15px;
+}
+.fb-compact :focus-visible {
+    outline: 2px solid var(--fb-primary);
+    outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+    .fb-compact .fb-container {
+        padding: 10px;
+    }
+    .fb-compact h1 {
+        font-size: 23px;
+    }
+    .fb-compact .fb-panel-head {
+        padding: 12px;
+    }
+    .fb-compact .fb-filter {
+        margin: 0 12px 12px;
+    }
+    .fb-compact .fb-filter-form {
+        align-items: stretch;
+    }
+    .fb-compact .fb-field {
+        flex-basis: 100%;
+    }
+    .fb-compact .fb-pagination {
+        padding: 12px;
+    }
+}
+</style>
 {% endblock %}
 
 {% block tenant_content %}
-<main class="ndt-f5 ndt-f5-page ndt-repair-management" data-repair-screen="tenant-list">
-    <div class="ndt-f5-container ndt-f5-container--full ndt-f5-stack">
-        <header class="ndt-f5-page-header">
-            <div class="ndt-f5-page-header__content">
-                <p class="ndt-f5-breadcrumb">Tài khoản / Hỗ trợ / Sửa chữa</p>
-                <h1 class="ndt-f5-page-header__title">Sửa chữa của tôi</h1>
-                <p class="ndt-f5-page-header__description">Theo dõi phòng, vấn đề, tiến độ xử lý và phản hồi từ quản lý.</p>
+<main class="ndt-f5 ndt-f5-page ndt-repair-management feedback-list fb-compact"
+      data-repair-screen="tenant-list">
+
+    <div class="ndt-f5-container ndt-f5-container--full fb-container">
+
+        <!-- TIÊU ĐỀ -->
+        <header class="fb-header">
+            <div>
+                <h1>Phản ánh &amp; hỗ trợ</h1>
+                <p class="fb-muted">
+                    Gửi phản ánh và theo dõi kết quả xử lý trong thời gian lưu trú.
+                </p>
             </div>
-            <div class="ndt-f5-page-header__actions"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_yeu_cau_sua_chua' %}">Gửi yêu cầu</a></div>
+
+            <a class="fb-button fb-button--primary"
+               href="{% url 'tao_yeu_cau_sua_chua' %}">
+                <svg class="fb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Gửi phản ánh
+            </a>
         </header>
 
-        <form class="ndt-f5-filter" method="get" aria-label="Lọc yêu cầu sửa chữa">
-            <div class="ndt-f5-field">
-                <label class="ndt-f5-label" for="repair-status">Trạng thái</label>
-                <select class="ndt-f5-control" id="repair-status" name="trang_thai">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="moi" {% if trang_thai == 'moi' %}selected{% endif %}>Mới</option>
-                    <option value="dang_xu_ly" {% if trang_thai == 'dang_xu_ly' %}selected{% endif %}>Đang xử lý</option>
-                    <option value="cho_thay_the" {% if trang_thai == 'cho_thay_the' %}selected{% endif %}>Chờ thay thế</option>
-                    <option value="hoan_thanh" {% if trang_thai == 'hoan_thanh' %}selected{% endif %}>Hoàn thành</option>
-                    <option value="tu_choi" {% if trang_thai == 'tu_choi' %}selected{% endif %}>Từ chối</option>
-                </select>
-            </div>
-            <div class="ndt-f5-filter__actions">
-                <button class="ndt-f5-button ndt-f5-button--primary" type="submit">Áp dụng</button>
-                {% if trang_thai %}<a class="ndt-f5-button ndt-f5-button--neutral" href="{% url 'yeu_cau_sua_chua_cua_toi' %}">Xóa lọc</a>{% endif %}
-            </div>
-        </form>
+        <!-- DANH SÁCH -->
+        <section class="fb-panel"
+                 aria-labelledby="feedback-list-title">
 
-        {% if yeu_cau %}
-            <section class="repair-request-list" aria-label="Danh sách yêu cầu sửa chữa">
-                {% for item in yeu_cau %}
-                    <article class="repair-request-card repair-request-card--{{ item.trang_thai }}">
-                        <div class="repair-request-card__content">
-                            <div class="repair-request-card__top">
-                                <div>
-                                    <span class="repair-cell-meta">Yêu cầu #{{ item.id }}</span>
-                                    <h2>{{ item.tieu_de }}</h2>
-                                    <p>{{ item.get_loai_su_co_display }} · Gửi {{ item.ngay_tao|date:'d/m/Y H:i' }}</p>
-                                </div>
-                                <div class="repair-badge-group">
-                                    {% include 'core/partials/repair_priority_badge.html' with repair=item %}
-                                    {% include 'core/partials/repair_status_badge.html' with repair=item %}
-                                </div>
-                            </div>
-                            <dl class="repair-facts">
-                                <div><dt>Phòng</dt><dd>{{ item.phong.so_phong }}</dd></div>
-                                <div><dt>Cơ sở</dt><dd>{{ item.phong.co_so.ten_co_so|default:'NDT MOTEL' }}</dd></div>
-                                <div><dt>Người xử lý</dt><dd>{{ item.nguoi_xu_ly|default:'Chưa phân công' }}</dd></div>
-                                <div><dt>Cập nhật</dt><dd>{{ item.ngay_cap_nhat|date:'d/m/Y H:i' }}</dd></div>
-                            </dl>
-                            <div class="repair-callout">
-                                <strong>Bước tiếp theo</strong>
-                                <p>{% if item.trang_thai == 'moi' %}Chờ quản lý tiếp nhận và phân công xử lý.{% elif item.trang_thai == 'dang_xu_ly' %}Kỹ thuật đang kiểm tra hoặc xử lý sự cố.{% elif item.trang_thai == 'cho_thay_the' %}Yêu cầu đang chờ vật tư hoặc lịch thay thế.{% elif item.trang_thai == 'hoan_thanh' %}Kiểm tra kết quả và phản hồi nếu sự cố tái diễn.{% else %}Xem phản hồi của quản lý và bổ sung yêu cầu mới nếu cần.{% endif %}</p>
-                            </div>
-                        </div>
-                        <div class="repair-inline-actions"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'chi_tiet_yeu_cau_sua_chua_cua_toi' item.id %}">Xem chi tiết</a></div>
-                    </article>
-                {% endfor %}
-            </section>
-        {% elif trang_thai %}
-            <section class="ndt-f5-empty">
-                <div class="ndt-f5-empty__icon" aria-hidden="true">0</div>
-                <h2 class="ndt-f5-empty__title">Không có yêu cầu phù hợp</h2>
-                <p class="ndt-f5-empty__description">Không có yêu cầu sửa chữa ở trạng thái đã chọn.</p>
-                <div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--secondary" href="{% url 'yeu_cau_sua_chua_cua_toi' %}">Xem tất cả</a></div>
-            </section>
-        {% else %}
-            <section class="ndt-f5-empty">
-                <div class="ndt-f5-empty__icon" aria-hidden="true">SC</div>
-                <h2 class="ndt-f5-empty__title">Chưa có yêu cầu sửa chữa</h2>
-                <p class="ndt-f5-empty__description">Khi phòng gặp sự cố, hãy gửi thông tin để quản lý tiếp nhận.</p>
-                <div class="ndt-f5-empty__action"><a class="ndt-f5-button ndt-f5-button--primary" href="{% url 'tao_yeu_cau_sua_chua' %}">Gửi yêu cầu đầu tiên</a></div>
-            </section>
-        {% endif %}
+            <div class="fb-panel-head">
+                <div>
+                    <h2 id="feedback-list-title">Danh sách phản ánh</h2>
+                    <p class="fb-muted">
+                        {% if trang_thai %}
+                            Kết quả theo trạng thái đã chọn
+                        {% else %}
+                            Theo dõi các phản ánh đã gửi
+                        {% endif %}
+                    </p>
+                </div>
+
+                <span class="fb-count">
+                    <strong>{{ page_obj.paginator.count }}</strong>
+                    yêu cầu
+                </span>
+            </div>
+
+            <!-- BỘ LỌC -->
+            <details class="fb-filter"
+                     {% if trang_thai %}open{% endif %}>
+
+                <summary>
+                    <svg class="fb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6h16M7 12h10M10 18h4"/>
+                    </svg>
+
+                    {% if trang_thai %}
+                        Bộ lọc đang áp dụng
+                    {% else %}
+                        Lọc theo trạng thái
+                    {% endif %}
+                </summary>
+
+                <form class="fb-filter-form"
+                      method="get"
+                      action="{% url 'yeu_cau_sua_chua_cua_toi' %}">
+
+                    <div class="fb-field">
+                        <label for="feedback-status">
+                            Trạng thái phản ánh
+                        </label>
+
+                        <select class="ndt-f5-control"
+                                id="feedback-status"
+                                name="trang_thai">
+
+                            <option value="">Tất cả trạng thái</option>
+
+                            {% for value, label in trang_thai_choices %}
+                                <option value="{{ value }}"
+                                        {% if value == trang_thai %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    {% if trang_thai %}
+                        <a class="fb-button"
+                           href="{% url 'yeu_cau_sua_chua_cua_toi' %}">
+                            Xóa lọc
+                        </a>
+                    {% endif %}
+
+                    <button class="fb-button fb-button--primary"
+                            type="submit">
+                        Áp dụng
+                    </button>
+
+                </form>
+            </details>
+
+            {% if yeu_cau %}
+
+            <!-- BẢNG PHẢN ÁNH -->
+            <div class="fb-table-wrap"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Danh sách phản ánh">
+
+                <table class="fb-table">
+
+                    <colgroup>
+                        <col style="width:38%">
+                        <col style="width:21%">
+                        <col style="width:15%">
+                        <col style="width:15%">
+                        <col style="width:11%">
+                    </colgroup>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Nội dung phản ánh</th>
+                            <th scope="col">Phòng / Cơ sở</th>
+                            <th scope="col">Ngày gửi</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in yeu_cau %}
+
+                        <tr data-ndt-f5-detail-row>
+
+                            <td data-label="Nội dung phản ánh">
+
+                                <a class="fb-request-title"
+                                   data-ndt-f5-detail-link
+                                   href="{% url 'chi_tiet_yeu_cau_sua_chua_cua_toi' item.id %}">
+                                    {{ item.tieu_de|default:"Phản ánh" }}
+                                </a>
+
+                                {% if item.noi_dung %}
+                                    <div class="fb-description">
+                                        {{ item.noi_dung|truncatechars:150 }}
+                                    </div>
+                                {% endif %}
+
+                                <small>Mã yêu cầu #{{ item.id }}</small>
+
+                            </td>
+
+                            <td data-label="Phòng / Cơ sở">
+
+                                <strong class="fb-room">
+                                    Phòng {{ item.phong.so_phong }}
+                                </strong>
+
+                                {% if item.phong.co_so %}
+                                    <small>
+                                        {{ item.phong.co_so.ten_co_so }}
+                                    </small>
+                                {% endif %}
+
+                            </td>
+
+                            <td data-label="Ngày gửi">
+
+                                <time datetime="{{ item.ngay_tao|date:'c' }}">
+
+                                    <strong>
+                                        {{ item.ngay_tao|date:'d/m/Y' }}
+                                    </strong>
+
+                                    <small>
+                                        {{ item.ngay_tao|date:'H:i' }}
+                                    </small>
+
+                                </time>
+
+                            </td>
+
+                            <td data-label="Trạng thái">
+
+                                {% if item.trang_thai == 'moi' %}
+
+                                    <span class="fb-status fb-warning">
+                                        Đã gửi
+                                    </span>
+
+                                {% elif item.trang_thai == 'dang_xu_ly' %}
+
+                                    <span class="fb-status fb-info">
+                                        Đang xử lý
+                                    </span>
+
+                                {% elif item.trang_thai == 'cho_thay_the' %}
+
+                                    <span class="fb-status fb-warning">
+                                        Chờ thay thế
+                                    </span>
+
+                                {% elif item.trang_thai == 'hoan_thanh' %}
+
+                                    <span class="fb-status fb-success">
+                                        Hoàn tất
+                                    </span>
+
+                                {% elif item.trang_thai == 'tu_choi' %}
+
+                                    <span class="fb-status fb-danger">
+                                        Không thể xử lý
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="fb-status">
+                                        {{ item.get_trang_thai_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td data-label="Thao tác">
+
+                                <a class="fb-link"
+                                   data-ndt-f5-detail-link
+                                   href="{% url 'chi_tiet_yeu_cau_sua_chua_cua_toi' item.id %}"
+                                   aria-label="Chi tiết phản ánh {{ item.id }}">
+                                    Chi tiết →
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- PHÂN TRANG -->
+            {% if page_obj.paginator.num_pages > 1 %}
+
+                <footer class="fb-pagination">
+
+                    <p class="fb-muted">
+                        Hiển thị {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                        trong {{ page_obj.paginator.count }} phản ánh
+                    </p>
+
+                    <nav aria-label="Phân trang phản ánh">
+
+                        {% if page_obj.has_previous %}
+
+                            <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                               rel="prev">
+                                ← Trước
+                            </a>
+
+                        {% endif %}
+
+                        {% for page_number in pagination_range %}
+
+                            {% if page_number == page_obj.paginator.ELLIPSIS %}
+
+                                <span class="fb-ellipsis"
+                                      aria-hidden="true">
+                                    {{ page_number }}
+                                </span>
+
+                            {% elif page_number == page_obj.number %}
+
+                                <span class="fb-current"
+                                      aria-current="page">
+                                    {{ page_number }}
+                                </span>
+
+                            {% else %}
+
+                                <a href="?page={{ page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                                   aria-label="Trang {{ page_number }}">
+                                    {{ page_number }}
+                                </a>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+
+                            <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}"
+                               rel="next">
+                                Sau →
+                            </a>
+
+                        {% endif %}
+
+                    </nav>
+                </footer>
+
+            {% endif %}
+
+            {% elif trang_thai %}
+
+                <!-- KHÔNG CÓ KẾT QUẢ LỌC -->
+                <div class="fb-empty" role="status">
+
+                    <div class="fb-empty-icon">
+                        <svg class="fb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5"/>
+                            <path d="m16 16 4 4"/>
+                        </svg>
+                    </div>
+
+                    <h3>Không có phản ánh phù hợp</h3>
+
+                    <p class="fb-muted">
+                        Thay đổi trạng thái để xem các phản ánh khác.
+                    </p>
+
+                    <a class="fb-button"
+                       href="{% url 'yeu_cau_sua_chua_cua_toi' %}">
+                        Xem tất cả
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <!-- CHƯA CÓ PHẢN ÁNH -->
+                <div class="fb-empty" role="status">
+
+                    <div class="fb-empty-icon">
+                        <svg class="fb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 5h16v12H9l-5 4V5Z"/>
+                            <path d="M8 9h8M8 13h5"/>
+                        </svg>
+                    </div>
+
+                    <h3>Chưa có phản ánh nào</h3>
+
+                    <p class="fb-muted">
+                        Bạn có thể gửi phản ánh khi gặp vấn đề trong quá trình lưu trú.
+                    </p>
+
+                    <a class="fb-button fb-button--primary"
+                       href="{% url 'tao_yeu_cau_sua_chua' %}">
+                        + Gửi phản ánh
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
     </div>
 </main>
+
+{% include "core/foundation/p5_dialog_root.html" with window_mode="detail" window_title="Chi tiết phản ánh" %}
+
+<script src="{% static 'js/foundation/p5-dialog.js' %}" defer></script>
+
 {% endblock %}

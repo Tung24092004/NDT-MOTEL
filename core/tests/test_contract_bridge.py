@@ -1,9 +1,14 @@
 """Contract bridge: only a reconciled deposit may enter the draft lifecycle."""
 import threading
+from io import BytesIO
+from uuid import uuid4
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from django.core.exceptions import ValidationError
 from django.db import close_old_connections
 from django.test import TransactionTestCase, skipUnlessDBFeature
+from django.utils import timezone
 
 from core.dich_vu.hop_dong import create_draft_contract
 from core.dich_vu.tien_coc import confirm_deposit, reject_deposit, report_paid
@@ -11,13 +16,28 @@ from core.du_lieu_test.du_lieu_test_dat_phong import Phase5BookingFixture
 from core.models import ChungTuThanhToan, HopDong, ThanhToanCocDatPhong
 
 
+
+def bridge_evidence_upload(prefix):
+    """Create a real, unique PNG inside isolated test storage."""
+    unique = uuid4()
+    buffer = BytesIO()
+    image = Image.frombytes("RGB", (2, 2), unique.bytes[:12])
+    image.save(buffer, format="PNG")
+    return SimpleUploadedFile(
+        f"{prefix}-{unique.hex}.png",
+        buffer.getvalue(),
+        content_type="image/png",
+    )
+
+
 class ContractBridgeTests(Phase5BookingFixture):
     def confirmed_booking(self):
         booking, payment = self.new_booking()
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction='BRIDGE-TEST')
         ChungTuThanhToan.objects.create(giao_dich_coc=payment, nguoi_tai_len=self.user,
-            anh='payment_evidence/bridge-test.png', mime_type='image/png', ma_doi_chieu=payment.ma_tham_chieu)
-        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien)
+            anh=bridge_evidence_upload("bridge-test"), mime_type='image/png', ma_doi_chieu=payment.ma_tham_chieu)
+        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=timezone.now(), confirmed_bank_reference=f"BRIDGE-RECEIVER-{payment.pk}")
         return booking, payment
 
     def test_confirmed_deposit_creates_one_snapshot_authoritative_draft(self):
@@ -63,8 +83,9 @@ class ContractBridgeConcurrencyTests(TransactionTestCase):
         booking, payment = Phase5BookingFixture.new_booking(self)
         report_paid(actor=self.user, payment_id=payment.pk, bank_transaction='BRIDGE-RACE')
         ChungTuThanhToan.objects.create(giao_dich_coc=payment, nguoi_tai_len=self.user,
-            anh='payment_evidence/bridge-race.png', mime_type='image/png', ma_doi_chieu=payment.ma_tham_chieu)
-        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien)
+            anh=bridge_evidence_upload("bridge-race"), mime_type='image/png', ma_doi_chieu=payment.ma_tham_chieu)
+        confirm_deposit(actor=self.admin, payment_id=payment.pk, actual_amount=payment.so_tien,
+            actual_received_at=timezone.now(), confirmed_bank_reference=f"BRIDGE-RACE-RECEIVER-{payment.pk}")
         self.booking_id, self.payment_id = booking.pk, payment.pk
 
     def _run_two(self, first, second):
