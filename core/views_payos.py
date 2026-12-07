@@ -191,11 +191,11 @@ def start(request, kind, pk):
     try:
         if kind == "deposit":
             deposit = tien_coc.get_or_create_deposit(actor=request.user, booking_id=booking.pk)
-            payos_payments.recover_creating_checkout(deposit_id=deposit.pk)
+            payos_payments.recover_creating_checkout(deposit_id=deposit.pk, path=path)
             payos_payments.recover_expired_checkout(deposit_id=deposit.pk)
             order = payos_payments.create_payment(path=path, deposit_id=deposit.pk)
         else:
-            payos_payments.recover_creating_checkout(invoice_id=pk)
+            payos_payments.recover_creating_checkout(invoice_id=pk, path=path)
             payos_payments.recover_expired_checkout(invoice_id=pk)
             order = payos_payments.create_payment(path=path, invoice_id=pk)
     except ValidationError as exc:

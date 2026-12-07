@@ -15,7 +15,12 @@ from django.utils.dateparse import parse_datetime
 
 from core.dich_vu import tien_coc
 from core.dich_vu.claim_giao_dich_ngan_hang import claim_transaction, normalize_transaction_id
-from core.dich_vu.payos_gateway import PayOSGateway, PayOSUnavailable, return_origin
+from core.dich_vu.payos_gateway import (
+    PayOSGateway,
+    PayOSUnavailable,
+    PayOSOrderNotFound,
+    return_origin,
+)
 from core.dich_vu.thanh_toan_hoa_don import settle_verified_invoice_payment
 from core.dich_vu.thong_bao import create_notification
 from core.models import (
@@ -91,6 +96,12 @@ def create_payment(*, path, deposit_id=None, invoice_id=None, gateway=None):
     if not created:
         return order
 
+    return _connect_reserved_order(
+        order=order, path=path, account=account, gateway=gateway
+    )
+
+
+def _connect_reserved_order(*, order, path, account, gateway=None):
     # An ambiguous timeout leaves this order reserved. Never generate a second
     # provider order while an operator cannot determine whether the first exists.
     result = (gateway or PayOSGateway()).create(order=order, path=path)
@@ -302,7 +313,9 @@ def _lock_order(order):
 CREATING_RECOVERY_GRACE = timedelta(seconds=60)
 
 
-def recover_creating_checkout(*, deposit_id=None, invoice_id=None, gateway=None):
+def recover_creating_checkout(
+    *, deposit_id=None, invoice_id=None, gateway=None, path=None
+):
     if not settings.PAYOS_ENABLED:
         raise PayOSUnavailable
 
@@ -365,7 +378,31 @@ def recover_creating_checkout(*, deposit_id=None, invoice_id=None, gateway=None)
 
         return_origin()
 
-        current = provider.status(locked.order_code)
+        try:
+            current = provider.status(locked.order_code)
+        except PayOSOrderNotFound:
+            if not path:
+                raise
+
+            account = settings.PAYOS_RECEIVING_ACCOUNT
+
+            if (
+                not account.isascii()
+                or not account.isdigit()
+                or len(account) > 40
+            ):
+                raise ValidationError("Invalid receiving account.")
+
+            # Reuse the same reserved order code.
+            # Keep the existing active slot.
+            _connect_reserved_order(
+                order=locked,
+                path=path,
+                account=account,
+                gateway=provider,
+            )
+            return
+
         _validate_status(locked, current)
 
         if (

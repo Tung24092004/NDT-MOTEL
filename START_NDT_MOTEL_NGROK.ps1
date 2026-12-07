@@ -8,7 +8,6 @@ Set-Location $PSScriptRoot
 
 $Python = "D:\NDT_MOTEL_ENV_OFFICIAL\Scripts\python.exe"
 $GatewayFile = Join-Path $PSScriptRoot "tools\payos_webhook_gateway.py"
-$Cloudflare = "C:\Program Files (x86)\cloudflared\cloudflared.exe"
 
 $CredentialDir = Join-Path $env:LOCALAPPDATA "NDT_MOTEL\credentials"
 
@@ -153,7 +152,7 @@ try {
         throw "WEBHOOK GATEWAY NOT FOUND"
     }
 
-    $Ngrok = "D:\Tools\ngrok\ngrok.exe"
+    $Ngrok = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\ngrok.exe"
 
     if (-not (Test-Path $Ngrok)) {
         throw "NGROK NOT FOUND"
